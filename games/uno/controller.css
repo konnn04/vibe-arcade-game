@@ -1,0 +1,3 @@
+.cp .now { padding: .2em .9em; border: 3px solid var(--ink); border-radius: 1em; font-weight: 800; font-size: 20px; text-shadow: 0 2px 0 var(--ink); }
+.cp .shout { min-height: 66px; font-size: 28px; font-weight: 800; background: var(--red); color: #fff; animation: shout .5s infinite alternate; } .cp .grab { background: var(--gold); color: var(--ink); font-size: 21px; } @keyframes shout { to { scale: 1.03; } } @media (prefers-reduced-motion: reduce) { .cp .shout { animation: none; } }
+.cp .pickc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; } .cp .pickc h2, .cp .pickc .no { grid-column: 1 / -1; } .cp .pickc button:not(.no) { min-height: 84px; color: #fff; font-weight: 800; font-size: 22px; text-shadow: 0 2px 0 var(--ink); }

@@ -1,0 +1,9 @@
+import { addEnglish } from '@arcade/sdk'
+import '@arcade/cards/en'
+addEnglish({
+  'Bài Uno': 'Uno', 'Cùng màu hoặc cùng số, nhớ hô khi còn một lá': 'Match color or number, and shout on your last card', 'Đánh lá cùng màu hoặc cùng số với lá giữa bàn': 'Play a card matching the color or number on the table', 'Không có thì rút một lá': 'Nothing to play? Draw one card', 'Còn hai lá thì bấm hô UNO, quên là bị bắt phạt 2 lá': 'With two cards left, press UNO. Forget and you may be caught for 2 cards', 'Lá +2 và +4 chồng được lên nhau, người cuối rút hết': '+2 and +4 stack up, and the last player draws them all',
+  'Chồng lá phạt': 'Stack penalties', 'đỏ': 'red', 'vàng': 'yellow', 'xanh lá': 'green', 'xanh dương': 'blue', '{0} hết bài trước!': '{0} is out first!', 'Hết bài': 'No cards left', 'còn {0} lá, {1} điểm': '{0} cards left, {1} points',
+  'Đang dồn {0} lá phạt': 'Penalty so far: {0} cards', 'Đang đánh màu {0}': 'Color in play: {0}', 'Quên hô UNO?': 'Forgot UNO?', '{0} ra lá +4!': '{0} plays +4!', '{0} mất lượt': '{0} is skipped', '{0} rút phạt {1} lá': '{0} draws {1} penalty cards', '{0} hô UNO!': '{0} shouts UNO!', '{0} bắt {1} quên hô, phạt 2 lá': '{0} catches {1} without UNO: draw 2',
+  'Đổi màu': 'Wild', 'Đổi màu, cộng 4': 'Wild, draw 4', 'cấm lượt': 'skip', 'đổi chiều': 'reverse', 'Bạn thắng!': 'You win!', 'Bạn bị phạt {0} lá': 'You draw {0} cards', 'Rút được lá đánh được': 'You drew a playable card', 'Xem màn hình…': 'Watch the screen…', 'Chồng thêm lá phạt, hoặc rút {0} lá': 'Stack another penalty, or draw {0}',
+  'Màu {0}': 'Color: {0}', 'Hô UNO!': 'Shout UNO!', 'Bắt {0} quên hô!': 'Catch {0} without UNO!', 'Chọn màu': 'Pick a color', 'Thôi': 'Cancel', 'Giữ lại, qua lượt': 'Keep it and pass', 'Rút {0} lá phạt': 'Draw {0} penalty cards', 'Rút một lá': 'Draw a card',
+})

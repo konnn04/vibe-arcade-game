@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.4.0
+
+- Ba game bài mới, bài úp chỉ hiện trên điện thoại của từng người:
+  - Bài Uno: 2 đến 8 người, chồng lá phạt, hô UNO và bắt người quên hô, một hoặc ba ván.
+  - Tiến Lên miền Nam: 2 đến 4 người, chặt heo, bốn đôi thông chặt ngoài lượt, cóng, thối, tới trắng, nút gợi ý, một hoặc năm ván.
+  - Xì Dách: 2 đến 8 người thay nhau làm cái, xét từng nhà, xì bàng, xì dách, ngũ linh. Chỉ chơi điểm.
+- Gói `packages/cards` để thêm game bài khác: bàn 3D, lá bài, tay bài trên điện thoại.
+
 ## 0.3.0
 
 - Mẫu 3D dựng bằng Blender cho tám linh vật (dùng ở mọi game), xe kart, xe tăng, đồ nghề và cảnh vật của Đua Kart và Hai Đứa. Màu từng người chơi được tô lúc vào trận.

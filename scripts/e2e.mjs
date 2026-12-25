@@ -23,7 +23,7 @@ const english = (games) => async (l) => {
     await scan('lobby'); await l.shot(l.tv, 'en-lobby'); await l.shot(l.pads[0], 'en-phone')
     for (const g of games) {
       // Game cầm dọc mà để máy ngang thì chỉ thấy lời nhắc xoay máy
-      const tall = g === 'buckshot' || g === 'pool'
+      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach'].includes(g)
       for (const p of l.pads) await p.setViewport({ ...(tall ? { width: 390, height: 844 } : { width: 844, height: 390 }), isMobile: true, hasTouch: true })
       await l.nav('lobby'); await l.nav('game', g); await sleep(300); await scan(g + ' mở'); await l.until('menu'); await sleep(400); await scan(g + ' menu'); await sleep(1500); await l.shot(l.tv, 'en-' + g + '-menu')
       await l.play(g, g === 'zombie' ? { mode: 'surv', waves: '3' } : {}, g === 'duo' ? 0 : 2)
@@ -115,10 +115,29 @@ const S = {
     await l.nav('menu'); await l.nav('start'); await l.until('playing')
     assert.equal(await l.tv.evaluate(() => window.__host.game.track.id), 'bay', 'về menu rồi vào lại thì giải phải bắt đầu từ chặng 1')
   }],
+  // Bấm thật trên điện thoại: bài úp chỉ máy đó thấy, đánh xong bài mới rời tay
+  cards: [18800, 2, async (l) => {
+    const [a, b] = l.pads
+    for (const p of l.pads) await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    const my = () => l.tv.evaluate(() => window.__host.game.hud(window.__host.st.players[0].id)), turn = async () => { for (const t = Date.now(); Date.now() - t < 40000; await sleep(100)) if ((await my()).mine) return my(); assert.fail('không tới lượt') }
+    const tap = (p, sel) => p.waitForFunction((s) => { const e = document.querySelector(s); e?.click(); return !!e }, { timeout: 8000 }, sel)
+    await l.play('uno', {}, 0); let h = await turn()
+    if (h.ok.length) { await tap(a, '.hand .card:not(:disabled)'); if (h.ok[0] >= 52) await l.click(a, 'xanh lá') } else await l.click(a, 'Rút một lá')
+    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length !== n, { timeout: 8000 }, h.hand.length)
+    const names = (p) => p.$$eval('.hand .card', (e) => e.map((x) => x.getAttribute('aria-label')))
+    assert.notDeepEqual(await names(a), await names(b))
+    await l.play('tienlen', { white: 'off' }, 0); h = await turn(); await l.click(a, 'Gợi ý'); await a.waitForSelector('.card.up'); await l.click(a, 'Đánh')
+    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length < n, { timeout: 8000 }, h.hand.length)
+    await l.play('xidach', {}, 0); const boss = (await my()).boss, son = boss ? b : a
+    await l.click(son, '20'); await has(son, 'Đã đặt 20 điểm'); await son.waitForSelector('.hand .card', { timeout: 20000 })
+    assert.equal((await l.st()).state.seats[boss ? 1 : 0].bet, 20)
+  }],
   'english-1': [18780, 2, english(['kart', 'zombie', 'buckshot']), 'en'],
   'english-2': [18860, 2, english(['pool', 'tank', 'duo']), 'en'],
+  'english-3': [18820, 2, english(['uno', 'tienlen', 'xidach']), 'en'],
   'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
   'full-2': [18880, 2, full([['pool', {}], ['tank', {}], ['duo', { mission: '1' }]])],
+  'full-3': [18900, 2, full([['uno', {}], ['tienlen', {}], ['xidach', {}]])],
 }
 const names = process.argv.slice(2).filter((n) => S[n])
 if (names.length === 1) { const [port, phones, fn, lang = 'vi'] = S[names[0]]; await run({ port, phones, lang }, fn); console.log(process.exitCode ? '✗' : '✓', names[0]) }

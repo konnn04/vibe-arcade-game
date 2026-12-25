@@ -20,6 +20,9 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Bắn Tăng | 1 đến 8, đấu tự do, chia đội hoặc cùng nhau qua 12 màn | TV |
 | Bida 3D | 2 đến 8, thiếu thì máy vào thay: 8 bi, 9 bi, phăng, ba băng | TV, ngắm và lấy lực trên điện thoại |
 | Vòng Quay Đạn | 2 đến 8, tự do hoặc chia đội | TV, đồ nghề nằm trên điện thoại |
+| Bài Uno | 2 đến 8, chồng lá phạt, hô UNO | TV, bài úp trên điện thoại |
+| Tiến Lên | 2 đến 4, luật miền Nam | TV, bài úp trên điện thoại |
+| Xì Dách | 2 đến 8, thay nhau làm cái, chỉ chơi điểm | TV, bài úp trên điện thoại |
 
 Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
 
@@ -43,6 +46,7 @@ host/            server Go: phòng, chuyển tiếp tin, HTTPS, nhúng sẵn web
 web/             sảnh, vòng đời trận đấu, khung tay cầm
 packages/sdk     kiểu dữ liệu, điều khiển, âm thanh, nội suy
 packages/kit3d   tiện ích three.js dùng chung
+packages/cards   bàn, lá bài và khung lượt chơi cho game bài
 games/<tên>/     mỗi game một thư mục, có package.json riêng, chỉ tải khi mở
 android/         vỏ APK chạy server Go
 ```

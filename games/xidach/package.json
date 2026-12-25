@@ -1,0 +1,13 @@
+{
+  "name": "@arcade/game-xidach",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@arcade/cards": "workspace:*",
+    "@arcade/kit3d": "workspace:*",
+    "@arcade/sdk": "workspace:*",
+    "react": "^19.3.1",
+    "three": "^0.188.0"
+  }
+}

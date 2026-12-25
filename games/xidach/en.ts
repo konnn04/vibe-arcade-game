@@ -1,0 +1,9 @@
+import { addEnglish } from '@arcade/sdk'
+import '@arcade/cards/en'
+addEnglish({
+  'Xì Dách': 'Xi Dach', 'Gần 21 nhất thì ăn, mỗi người làm cái một lần': 'Vietnamese blackjack where everyone gets to deal', 'Rút bài sao cho gần 21 nút mà không vượt': 'Draw as close to 21 as you can without going over', 'Nhà con đủ 16 nút mới được dằn, nhà cái đủ 15 mới được xét': 'Players need 16 to stand, the dealer needs 15 to check hands', 'Xì bàng (hai lá xì) ăn gấp 3, xì dách và ngũ linh ăn gấp 2': 'A pair of aces pays 3x, blackjack and five-card hands pay 2x', 'Hai bên cùng quắc thì hoà': 'If both go over 21 it is a tie', 'Chỉ chơi điểm, mỗi người bắt đầu với 100': 'Points only, everyone starts with 100',
+  'Mỗi người làm cái': 'Turns as dealer', 'Một lần': 'Once', 'Hai lần': 'Twice', 'Xì bàng': 'Pair of aces', 'Xì dách': 'Blackjack', 'Ngũ linh': 'Five cards', 'Quắc': 'Bust',
+  'Đặt điểm': 'Place your bets', 'Các nhà con rút bài': 'Players draw', 'Nhà cái {0} xét bài': 'Dealer {0} checks hands', 'Lật bài': 'Showdown', 'Vòng {0}/{1} · Nhà cái: {2}': 'Round {0}/{1} · Dealer: {2}', '{0} nút': 'Total {0}', 'hoà': 'tie', 'Nhà cái · {0} điểm': 'Dealer · {0} points', 'Dằn': 'Stand', 'Đang rút…': 'Drawing…', '{0} có {1}!': '{0} has it: {1}!',
+  'Bạn ăn {0} điểm': 'You win {0} points', 'Bạn thua {0} điểm': 'You lose {0} points', 'Hoà': 'Tie', 'Bạn làm cái': 'You are the dealer', 'Đã đặt {0} điểm': 'You bet {0} points', 'Đặt bao nhiêu điểm?': 'How much do you bet?', 'Rút hay dằn?': 'Draw or stand?', 'Rút, hoặc xét từng nhà': 'Draw, or check hands', 'Chờ các nhà con rút': 'Waiting for the players', 'Chờ nhà cái xét bài': 'Waiting for the dealer', 'Vòng {0}/{1}': 'Round {0}/{1}',
+  'Nhà cái phải đủ {0} nút mới được xét': 'The dealer needs {0} to check hands', 'Phải đủ {0} nút mới được dằn': 'You need {0} to stand', 'Rút thêm': 'Draw', 'Xét hết': 'Check all', 'Xét {0}': 'Check {0}', '{0} lá, đặt {1}': '{0} cards, bet {1}',
+})

@@ -1,0 +1,13 @@
+{
+  "name": "@arcade/cards",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./en": "./src/en.ts", "./table": "./src/table.ts", "./hand": "./src/hand.tsx" },
+  "dependencies": {
+    "@arcade/kit3d": "workspace:*",
+    "@arcade/sdk": "workspace:*",
+    "react": "^19.3.1",
+    "three": "^0.188.0"
+  }
+}

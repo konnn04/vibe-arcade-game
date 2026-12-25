@@ -22,6 +22,9 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Tank Battle | 1 to 8, free for all, teams or 12 co-op stages | TV |
 | 3D Billiards | 2 to 8 with bots filling in: 8-ball, 9-ball, carom, three-cushion | TV, aim and power on the phone |
 | Shell Roulette | 2 to 8, free for all or teams | TV, items stay on the phones |
+| Uno | 2 to 8, stacked penalties, shout on your last card | TV, hidden cards on the phones |
+| Tien Len | 2 to 4, Southern Vietnamese rules | TV, hidden cards on the phones |
+| Xi Dach | 2 to 8, Vietnamese blackjack with a rotating dealer, points only | TV, hidden cards on the phones |
 
 Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
 
