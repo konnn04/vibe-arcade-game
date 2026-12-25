@@ -1,0 +1,10 @@
+.k-vp { position: absolute; overflow: hidden; color: #fff4dc; font: 800 calc(var(--u) * 1px)/1 'Baloo 2', sans-serif; text-shadow: 0 .06em 0 #1b1530, 0 0 .2em #1b1530; }
+.k-vp.split { box-shadow: inset 0 0 0 3px #1b1530; }
+.k-rank { position: absolute; left: .35em; bottom: .15em; font-size: 4.4em; letter-spacing: -.04em; } .k-rank small { font-size: .36em; letter-spacing: 0; opacity: .85; }
+.k-lap { position: absolute; left: .8em; top: .7em; font-size: 1.25em; } .k-name { display: flex; align-items: center; gap: .35em; margin-bottom: .3em; } .k-name i { width: .8em; height: .8em; border-radius: 50%; border: 2px solid #fff4dc; }
+.k-item { position: absolute; right: .8em; top: .7em; width: 4.2em; height: 4.2em; border-radius: 1em; background: rgba(27,21,48,.6); border: .18em solid #fff4dc; display: grid; place-items: center; transition: scale .1s; } .k-item svg { width: 78%; height: 78%; } .k-item.none { opacity: .3; } .k-item b { position: absolute; right: .3em; bottom: .15em; font-size: 1.1em; }
+.k-mid { position: absolute; inset: 0 0 25%; display: grid; place-items: center; text-align: center; } .k-mid b { font-size: 6em; animation: k-pop .35s ease-out; } .k-mid.warn b { font-size: 2.4em; color: #ffb61e; } .k-mid.end b { font-size: 3.4em; color: #ffb61e; }
+@keyframes k-pop { from { scale: 1.9; opacity: 0; } }
+.k-map { position: absolute; width: calc(var(--m) * 1px); height: calc(var(--m) * 1px); translate: -50% -50%; }
+.k-vp.pad .k-rank { left: 50%; translate: -50%; bottom: auto; top: 1.1em; font-size: 2.6em; } .k-vp.pad .k-lap { top: .5em; left: 3em; } .k-vp.pad .k-item { display: none; }
+.k-vp.mir .k-rank { left: auto; right: .35em; } .k-vp.mir .k-lap { left: auto; right: .8em; text-align: right; } .k-vp.mir .k-name { justify-content: flex-end; } .k-vp.mir .k-item { right: auto; left: .8em; }

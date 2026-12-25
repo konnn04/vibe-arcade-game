@@ -1,0 +1,14 @@
+node_modules/
+host/webdist/*
+!host/webdist/.gitkeep
+release/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/jniLibs/
+*.log
+.vite/
+artifacts/tmp/
+*.jks
+*.keystore

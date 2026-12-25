@@ -1,0 +1,130 @@
+import * as THREE from 'three'
+
+export interface Rect { x: number; y: number; w: number; h: number }
+
+/** Chia màn hình cho n người, toạ độ tính từ góc trên trái. */
+export function splitRects(n: number, W: number, H: number): Rect[] {
+  if (n <= 1) return [{ x: 0, y: 0, w: W, h: H }]
+  if (n === 2) return W >= H ? [0, 1].map((i) => ({ x: (i * W) / 2, y: 0, w: W / 2, h: H })) : [0, 1].map((i) => ({ x: 0, y: (i * H) / 2, w: W, h: H / 2 }))
+  return Array.from({ length: Math.min(n, 4) }, (_, i) => ({ x: ((i % 2) * W) / 2, y: (Math.floor(i / 2) * H) / 2, w: W / 2, h: H / 2 }))
+}
+
+export class Stage {
+  renderer: THREE.WebGLRenderer
+  scene = new THREE.Scene()
+  /** Lớp HTML phủ lên trên canvas cho HUD. */
+  hud = document.createElement('div')
+  W = 1
+  H = 1
+  private dpr: number
+  private maxDpr: number
+  private slow = 0
+  private fast = 0
+
+  constructor(public el: HTMLElement, o: { maxDpr?: number; shadows?: boolean } = {}) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.shadowMap.enabled = o.shadows ?? true
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
+    this.maxDpr = Math.min(devicePixelRatio || 1, o.maxDpr ?? 1.5)
+    this.dpr = this.maxDpr
+    this.hud.className = 'g-hud'
+    Object.assign(this.hud.style, { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden' })
+    el.append(this.renderer.domElement, this.hud)
+    this.resize()
+  }
+  resize() {
+    this.W = this.el.clientWidth || innerWidth
+    this.H = this.el.clientHeight || innerHeight
+    this.renderer.setPixelRatio(this.dpr)
+    this.renderer.setSize(this.W, this.H)
+  }
+  /** Tự hạ độ phân giải khi máy yếu, nâng lại khi máy rảnh. */
+  private adapt(dt: number) {
+    if (dt <= 0) return
+    if (dt > 1 / 42) { this.slow += dt; this.fast = 0 } else { this.fast += dt; this.slow = Math.max(0, this.slow - dt * 0.5) }
+    if (this.slow > 1.5 && this.dpr > 0.6) { this.dpr = Math.max(0.6, this.dpr * 0.8); this.slow = 0; this.resize() }
+    if (this.fast > 20 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr * 1.12); this.fast = 0; this.resize() }
+  }
+  render(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {
+    const r = this.renderer
+    this.adapt(dt)
+    r.setScissorTest(cams.length > 1)
+    cams.forEach((c, i) => {
+      before?.(i)
+      const v = rects[i]
+      const asp = v.w / v.h
+      if (Math.abs(c.aspect - asp) > 1e-3) c.aspect = asp
+      c.updateProjectionMatrix()
+      const y = this.H - v.y - v.h
+      r.setViewport(v.x, y, v.w, v.h)
+      r.setScissor(v.x, y, v.w, v.h)
+      r.render(this.scene, c)
+    })
+  }
+  dispose() {
+    this.scene.traverse((o: any) => {
+      o.geometry?.dispose()
+      for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+        for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose()
+        m.dispose()
+      }
+      if (o.isInstancedMesh) o.dispose()
+      if (o.shadow?.map) o.shadow.map.dispose()
+    })
+    this.renderer.dispose()
+    this.renderer.forceContextLoss()
+    this.renderer.domElement.remove()
+    this.hud.remove()
+  }
+}
+
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat = false) {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  draw(c.getContext('2d')!)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping
+  return t
+}
+
+export function sky(top: string, mid: string, bottom: string, stars = false) {
+  const tex = canvasTex(stars ? 1024 : 16, 512, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 512)
+    gr.addColorStop(0, top)
+    gr.addColorStop(0.42, mid)
+    gr.addColorStop(0.52, bottom)
+    gr.addColorStop(1, bottom)
+    g.fillStyle = gr
+    g.fillRect(0, 0, g.canvas.width, 512)
+    if (stars) for (let i = 0; i < 420; i++) {
+      g.fillStyle = `rgba(255,255,255,${Math.random() * 0.8})`
+      g.fillRect(Math.random() * 1024, Math.random() * 230, 1.4, 1.4)
+    }
+  })
+  const m = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }))
+  m.renderOrder = -10
+  m.frustumCulled = false
+  return m
+}
+
+/** Bảng tên luôn quay về camera. */
+export function label(text: string, color: string, size = 1) {
+  const t = canvasTex(256, 64, (g) => {
+    g.font = "800 38px 'Baloo 2', sans-serif"
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.lineWidth = 9
+    g.lineJoin = 'round'
+    g.strokeStyle = '#1b1530'
+    g.strokeText(text, 128, 34, 244)
+    g.fillStyle = color
+    g.fillText(text, 128, 34, 244)
+  })
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, fog: false, toneMapped: false }))
+  s.scale.set(3.2 * size, 0.8 * size, 1)
+  return s
+}

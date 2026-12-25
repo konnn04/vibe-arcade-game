@@ -1,0 +1,18 @@
+.kc { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; background: #e8432f; color: var(--cream); }
+.pad-glass .kc { background: none; }
+.kc-left { position: relative; min-height: 0; } .kc-right { position: relative; min-height: 0; }
+.kc-touch { position: absolute; inset: 18% 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .kc-touch svg { width: 44%; }
+.kc-wheel { position: absolute; inset: 18% 0 0; display: grid; place-items: center; } .kc-wheel svg { height: 100%; max-width: 100%; }
+.pad-glass .kc-wheel { opacity: .45; } .pad-glass .kc-wheel svg { height: 60%; }
+.kc-item { position: absolute !important; right: 0; top: 0; width: 46%; height: 40%; --btn: var(--gold); } .kc-item svg { height: 62%; max-height: 90px; } .kc-item span { font-size: 14px; }
+.kc-drift { position: absolute !important; right: 0; bottom: 6px; width: 66%; height: 54%; --btn: var(--cream); font-size: 28px; } .kc-drift.c1 { --btn: #7fdcff; } .kc-drift.c2 { --btn: #ff9a3a; } .kc-drift small { display: block; font-size: 13px; font-weight: 600; }
+.kc-brake { position: absolute !important; left: 0; bottom: 6px; width: 29%; height: 54%; --btn: var(--ink); --btn-ink: var(--cream); font-size: 17px; }
+.kc-info { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; font-weight: 800; line-height: 1; } .kc-info b { font-size: 40px; font-weight: 800; } .kc-info i { width: 18px; height: 18px; border-radius: 50%; background: var(--me); border: 3px solid var(--cream); }
+.pad-glass .kc-info b, .pad-glass .kc-info span { display: none; }
+.kc-mode { position: absolute; left: 0; top: 0; padding: 4px 12px; font-size: 14px; }
+.kc-msg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 800; pointer-events: none; text-shadow: 0 3px 0 var(--ink); }
+.pad-glass .kc .pad-btn { opacity: .42; } .pad-glass .kc .pad-btn.is-down, .pad-glass .kc .kc-item:not(.is-off) { opacity: .92; }
+.pad-glass .kc-touch { inset: 52% 14% 6px 0; } .pad-glass .kc-touch svg { width: 34%; }
+.pad-glass .kc-drift { width: 48%; height: 42%; font-size: 22px; } .pad-glass .kc-brake { left: auto; right: 52%; width: 24%; height: 30%; font-size: 14px; } .pad-glass .kc-item { width: 32%; height: 34%; }
+.pad-glass .kc-wheel { display: none; }
+.pad-glass .kc-info { display: none; }

@@ -1,0 +1,197 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"io/fs"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/coder/websocket"
+)
+
+const maxMessage = 1 << 20
+
+type Server struct {
+	hub       *Hub
+	static    fs.FS
+	ip        string
+	httpPort  int
+	httpsPort int
+
+	sseMu sync.Mutex
+	sse   map[string]*sseSession
+}
+
+type sseSession struct {
+	*Session
+	seen time.Time
+}
+
+func (sv *Server) routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{
+			"version": version, "ips": lanIPs(sv.ip), "httpPort": sv.httpPort, "httpsPort": sv.httpsPort,
+		})
+	})
+	mux.HandleFunc("GET /api/rooms", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, sv.hub.list()) })
+	mux.HandleFunc("GET /ws", sv.ws)
+	mux.HandleFunc("POST /api/sse/open", sv.sseOpen)
+	mux.HandleFunc("GET /api/sse/stream", sv.sseStream)
+	mux.HandleFunc("POST /api/sse/send", sv.sseSend)
+	mux.HandleFunc("/", sv.files)
+	return mux
+}
+
+func writeJSON(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func (sv *Server) files(w http.ResponseWriter, r *http.Request) {
+	p := strings.TrimPrefix(r.URL.Path, "/")
+	if p == "" {
+		p = "index.html"
+	}
+	if st, err := fs.Stat(sv.static, p); err != nil || st.IsDir() {
+		if strings.HasPrefix(p, "assets/") || strings.HasPrefix(p, "api/") {
+			http.NotFound(w, r)
+			return
+		}
+		p = "index.html"
+	}
+	if strings.HasPrefix(p, "assets/") {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	} else {
+		w.Header().Set("Cache-Control", "no-cache")
+	}
+	http.ServeFileFS(w, r, sv.static, p)
+}
+
+func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
+	c, err := websocket.Accept(w, r, nil) // mặc định chỉ nhận cùng origin
+	if err != nil {
+		return
+	}
+	c.SetReadLimit(maxMessage)
+	s := newSession()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	defer sv.hub.drop(s)
+
+	go func() {
+		defer c.CloseNow()
+		tick := time.NewTicker(4 * time.Second)
+		defer tick.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-s.done:
+				return
+			case b := <-s.out:
+				wctx, stop := context.WithTimeout(ctx, 8*time.Second)
+				err := c.Write(wctx, websocket.MessageText, b)
+				stop()
+				if err != nil {
+					return
+				}
+			case <-tick.C:
+				// Chạy riêng để đợi pong mà không chặn việc gửi dữ liệu game.
+				go func() {
+					pctx, stop := context.WithTimeout(ctx, 8*time.Second)
+					defer stop()
+					if c.Ping(pctx) != nil {
+						s.Close()
+					}
+				}()
+			}
+		}
+	}()
+	for {
+		_, b, err := c.Read(ctx)
+		if err != nil {
+			return
+		}
+		sv.hub.handle(s, b)
+	}
+}
+
+// SSE + POST là đường dự phòng: một số iPhone từ chối wss:// với chứng chỉ tự ký.
+
+func (sv *Server) sseOpen(w http.ResponseWriter, r *http.Request) {
+	id := randHex(16)
+	sv.sseMu.Lock()
+	sv.sse[id] = &sseSession{Session: newSession(), seen: time.Now()}
+	sv.sseMu.Unlock()
+	writeJSON(w, map[string]string{"sid": id})
+}
+
+func (sv *Server) sseGet(r *http.Request) *sseSession {
+	sv.sseMu.Lock()
+	defer sv.sseMu.Unlock()
+	s := sv.sse[r.URL.Query().Get("sid")]
+	if s != nil {
+		s.seen = time.Now()
+	}
+	return s
+}
+
+func (sv *Server) sseStream(w http.ResponseWriter, r *http.Request) {
+	s := sv.sseGet(r)
+	fl, ok := w.(http.Flusher)
+	if s == nil || !ok {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-store")
+	fl.Flush()
+	defer sv.hub.drop(s.Session)
+	for {
+		select {
+		case <-r.Context().Done():
+			return
+		case <-s.done:
+			return
+		case b := <-s.out:
+			if _, err := io.WriteString(w, "data: "+string(b)+"\n\n"); err != nil {
+				return
+			}
+			fl.Flush()
+		}
+	}
+}
+
+func (sv *Server) sseSend(w http.ResponseWriter, r *http.Request) {
+	s := sv.sseGet(r)
+	if s == nil {
+		http.NotFound(w, r)
+		return
+	}
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxMessage))
+	if err != nil {
+		return
+	}
+	sv.hub.handle(s.Session, b)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (sv *Server) janitor() {
+	for range time.Tick(2 * time.Second) {
+		sv.hub.sweep()
+		sv.sseMu.Lock()
+		for id, s := range sv.sse {
+			if time.Since(s.seen) > 12*time.Second {
+				delete(sv.sse, id)
+				go sv.hub.drop(s.Session)
+			}
+		}
+		sv.sseMu.Unlock()
+	}
+}

@@ -1,0 +1,98 @@
+package vn.arcadelan.host;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.util.Log;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.util.Collections;
+
+/** Giữ server Go chạy nền kể cả khi tắt màn hình. */
+public class HostService extends Service {
+    static final String STOP = "stop";
+    static volatile boolean running;
+    private Process process;
+    private PowerManager.WakeLock wake;
+    private WifiManager.WifiLock wifi;
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public int onStartCommand(Intent intent, int flags, int id) {
+        if (intent != null && STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
+        Context t = Lang.wrap(this);
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("host", t.getString(R.string.channel), NotificationManager.IMPORTANCE_LOW));
+            b = new Notification.Builder(this, "host");
+        } else b = new Notification.Builder(this);
+        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        Notification n = b.setSmallIcon(android.R.drawable.stat_sys_upload_done).setContentTitle(t.getString(R.string.running)).setContentText(t.getString(R.string.tap)).setContentIntent(open).setOngoing(true).build();
+        if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(1, n);
+        if (process == null) launch();
+        return START_STICKY;
+    }
+
+    private void launch() {
+        wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "arcade:host");
+        wake.acquire();
+        wifi = ((WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE)).createWifiLock(Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "arcade:wifi");
+        wifi.acquire();
+        try {
+            String exe = new File(getApplicationInfo().nativeLibraryDir, "libarcade.so").getPath();
+            final Process p = new ProcessBuilder(exe, "--no-open", "--data", getFilesDir().getPath(), "--ip", lanIp()).redirectErrorStream(true).start();
+            process = p;
+            running = true;
+            new Thread(() -> {
+                try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                    for (String l; (l = r.readLine()) != null; ) Log.i("ArcadeLAN", l);
+                } catch (Exception ignored) { }
+                // Server tự thoát thì dừng dịch vụ để giao diện báo đúng trạng thái.
+                if (process == p) stopSelf();
+            }).start();
+        } catch (Exception e) {
+            Log.e("ArcadeLAN", "không khởi động được server", e);
+            stopSelf();
+        }
+    }
+
+    @Override public void onDestroy() {
+        running = false;
+        Process p = process;
+        process = null;
+        if (p != null) p.destroy();
+        if (wifi != null && wifi.isHeld()) wifi.release();
+        if (wake != null && wake.isHeld()) wake.release();
+        super.onDestroy();
+    }
+
+    /** Ưu tiên Wi-Fi, cáp mạng hoặc điểm phát sóng; bỏ qua mạng di động và VPN. */
+    static String lanIp() {
+        String best = "";
+        int score = 0;
+        try {
+            for (NetworkInterface i : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!i.isUp() || i.isLoopback()) continue;
+                String n = i.getName();
+                int s = n.startsWith("wlan") || n.startsWith("eth") ? 3 : n.startsWith("ap") || n.startsWith("swlan") || n.startsWith("softap") ? 2 : 0;
+                if (s <= score) continue;
+                for (InetAddress a : Collections.list(i.getInetAddresses())) if (a instanceof Inet4Address && a.isSiteLocalAddress()) { best = a.getHostAddress(); score = s; }
+            }
+        } catch (Exception ignored) { }
+        return best;
+    }
+}

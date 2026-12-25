@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_button">Tiếng Việt</string>
+    <string name="channel">Game host</string>
+    <string name="running">Arcade LAN is running</string>
+    <string name="tap">Tap to see the address</string>
+    <string name="use_screen">Use this device as the screen</string>
+    <string name="open_browser">Open in browser</string>
+    <string name="off">The host is off</string>
+    <string name="no_wifi">No Wi-Fi. Connect to Wi-Fi or turn on a hotspot.</string>
+    <string name="open_addr">On a TV or laptop on the same network, open:</string>
+    <string name="stop">Turn host off</string>
+    <string name="start">Turn host on</string>
+    <string name="fgs_use">Local network game host, started by the user</string>
+</resources>

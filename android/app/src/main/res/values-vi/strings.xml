@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_button">English</string>
+    <string name="channel">Máy chủ game</string>
+    <string name="running">Arcade LAN đang chạy</string>
+    <string name="tap">Chạm để xem địa chỉ</string>
+    <string name="use_screen">Dùng máy này làm màn hình</string>
+    <string name="open_browser">Mở bằng trình duyệt</string>
+    <string name="off">Máy chủ đang tắt</string>
+    <string name="no_wifi">Chưa có Wi-Fi. Hãy nối Wi-Fi hoặc bật điểm phát sóng.</string>
+    <string name="open_addr">Trên TV hoặc laptop cùng mạng, mở địa chỉ:</string>
+    <string name="stop">Tắt máy chủ</string>
+    <string name="start">Bật máy chủ</string>
+    <string name="fgs_use">Máy chủ game trong mạng nội bộ, chạy khi người dùng bật</string>
+</resources>

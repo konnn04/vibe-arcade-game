@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+def ver = (findProperty('appVersion') ?: file('../../VERSION').text.trim()) as String
+def nums = (ver =~ /^(\d+)\.(\d+)\.(\d+)/)[0]
+def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
+def store = System.getenv('ANDROID_KEYSTORE')
+
+android {
+    namespace 'vn.arcadelan.host'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'vn.arcadelan.host'
+        minSdk 24
+        targetSdk 36
+        versionName ver
+        // Chừa 10000 lượt build cho mỗi bản vá để số phiên bản luôn tăng.
+        versionCode((nums[1] as int) * 10000000 + (nums[2] as int) * 1000000 + (nums[3] as int) * 10000 + (build % 10000))
+    }
+    signingConfigs {
+        if (store) release {
+            storeFile file(store)
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS')
+            keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig store ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    // Server phải được giải nén ra đĩa thì mới chạy được.
+    packaging { jniLibs { useLegacyPackaging true; keepDebugSymbols += '**/*.so' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}

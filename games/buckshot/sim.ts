@@ -1,0 +1,263 @@
+import { EventLog, msg, pick, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
+
+export type Item = 'glass' | 'patch' | 'soda' | 'saw' | 'cuffs' | 'flip' | 'phone'
+export const ITEMS: Record<Item, { name: string; use: string }> = {
+  glass: { name: 'Kính lúp', use: 'Xem viên đạn đang nằm trong nòng' },
+  patch: { name: 'Băng cá nhân', use: 'Hồi 1 mạng' },
+  soda: { name: 'Nước ngọt', use: 'Lên nòng, bỏ viên hiện tại' },
+  saw: { name: 'Cưa', use: 'Phát tới gây gấp đôi sát thương' },
+  cuffs: { name: 'Còng tay', use: 'Một người bị mất lượt kế tiếp' },
+  flip: { name: 'Máy đảo', use: 'Đổi viên hiện tại từ thật thành giả và ngược lại' },
+  phone: { name: 'Điện thoại lạ', use: 'Báo cho bạn một viên phía sau' },
+}
+/** load: khoe đạn; deal: phát đồ; turn: chờ chọn; use: diễn đồ; aim: chĩa súng; shot: kết quả; over: hết ván. */
+export type Phase = 'load' | 'deal' | 'turn' | 'use' | 'aim' | 'shot' | 'over'
+export interface Seat { id: string; hp: number; items: Item[]; cuffed: boolean; alive: boolean }
+export interface BuckGame {
+  phase: Phase; t: number; turn: number; seats: Seat[]
+  /** Chỉ có ở lúc nạp đạn. Thứ tự hiển thị đã xáo, không phải thứ tự trong nòng. */
+  show: boolean[]; live: number; blank: number; left: number
+  target: number; saw: boolean; result: 'live' | 'blank' | null; item: Item | null; time: number; round: number; maxHp: number
+  ev: GameEvent[]
+}
+interface Mind { known: Map<number, boolean>; note: Text; think: number; bot: boolean; auto: boolean }
+type Act = { a: 'shoot'; to: number } | { a: 'item'; i: number; to?: number }
+
+const ALL = Object.keys(ITEMS) as Item[]
+const MAX_ITEMS = 6
+
+export class BuckSim implements GameHost<BuckGame> {
+  state: BuckGame
+  private shells: boolean[] = []
+  /** Số thứ tự tuyệt đối của viên trong nòng, để điều đã biết không bị lệch khi bỏ đạn. */
+  private pos = 0
+  /** Viên trong nòng đã bị Máy đảo đổi loại. Số đạn đếm được luôn tính theo lúc nạp, vì cả bàn chỉ biết tới đó. */
+  private flipped = false
+  private m = new Map<string, Mind>()
+  private ev = new EventLog()
+  private r: Rng
+  private seen = new Map<string, number>()
+  private endT = 0
+  private out: string[] = []
+  private stats = new Map<string, { hit: number; self: number }>()
+  private limit: number
+
+  constructor(private ctx: HostCtx) {
+    this.r = rng(ctx.seed)
+    const hp = Number(ctx.options.hp) || 4
+    this.limit = Number(ctx.options.time) || 30
+    this.state = {
+      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p) => ({ id: p.id, hp, items: [], cuffed: false, alive: true })),
+      show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, time: 0, round: 0, maxHp: hp, ev: this.ev.list,
+    }
+    for (const p of ctx.players) { this.m.set(p.id, { known: new Map(), note: '', think: 0, bot: p.bot, auto: false }); this.stats.set(p.id, { hit: 0, self: 0 }) }
+    this.load()
+  }
+
+  private go(p: Phase) { this.state.phase = p; this.state.t = 0 }
+  private load() {
+    const s = this.state
+    s.round++
+    const n = 2 + Math.floor(this.r() * 7)
+    const live = Math.max(1, Math.min(n - 1, Math.round(n * (0.35 + this.r() * 0.25))))
+    this.shells = shuffle(this.r, Array.from({ length: n }, (_, i) => i < live))
+    this.pos = 0
+    this.flipped = false
+    s.show = shuffle(this.r, [...this.shells])
+    s.live = live; s.blank = n - live; s.left = n
+    s.saw = false; s.target = -1; s.result = null; s.item = null
+    for (const m of this.m.values()) { m.known.clear(); m.note = '' }
+    this.ev.push('load', { a: live, b: n - live })
+    this.go('load')
+  }
+  private deal() {
+    const s = this.state
+    this.go('deal')
+    if (this.ctx.options.items === 'off') return
+    const n = s.round === 1 ? 2 : 3
+    for (const q of s.seats) if (q.alive) for (let i = 0; i < n && q.items.length < MAX_ITEMS; i++) q.items.push(pick(this.r, ALL))
+    this.ev.push('deal')
+  }
+  private beginTurn(i: number) {
+    const s = this.state
+    s.turn = i; s.target = -1; s.result = null; s.item = null; s.saw = false
+    s.time = this.limit
+    this.go('turn')
+    const m = this.m.get(s.seats[i].id)!
+    m.think = 1.3 + this.r() * 1.3
+    if (!m.bot) { this.ctx.vibrate(s.seats[i].id, [60, 60, 120]); this.ctx.sound(s.seats[i].id, 'item') }
+  }
+  private next(from: number) {
+    const s = this.state
+    if (!this.shells.length) return this.load()
+    for (let k = 1; k <= s.seats.length * 2; k++) {
+      const i = (from + k) % s.seats.length
+      const q = s.seats[i]
+      if (!q.alive) continue
+      if (q.cuffed) { q.cuffed = false; this.ev.push('skip', { a: q.id }); continue }
+      return this.beginTurn(i)
+    }
+  }
+  private get cur() { return this.state.seats[this.state.turn] }
+
+  input(id: string, d: any) {
+    // Tay cầm nhắc lại lệnh cuối liên tục; n tăng mới là lệnh mới.
+    const n = Number(d?.n) || 0
+    if (n <= (this.seen.get(id) ?? 0)) { if (n < (this.seen.get(id) ?? 0)) this.seen.set(id, n); return }
+    this.seen.set(id, n)
+    if (this.state.phase !== 'turn' || this.cur.id !== id || d.r !== this.state.round * 1000 + this.pos) return
+    const to = d.to === undefined ? undefined : this.state.seats.findIndex((q) => q.id === d.to)
+    if (d.a === 'shoot') this.act({ a: 'shoot', to: to ?? -1 })
+    else if (d.a === 'item') this.act({ a: 'item', i: this.cur.items.indexOf(d.i), to })
+  }
+  setOnline(id: string, on: boolean) { const m = this.m.get(id); if (m) { m.auto = !on; m.think = 2; this.seen.delete(id) } }
+
+  private act(x: Act) {
+    const s = this.state, me = this.cur
+    const m = this.m.get(me.id)!
+    if (x.a === 'shoot') {
+      if (!s.seats[x.to]?.alive) return
+      s.target = x.to
+      this.ev.push('aim', { a: me.id, b: s.seats[x.to].id })
+      return this.go('aim')
+    }
+    const it = me.items[x.i]
+    if (!it) return
+    const say = (t: Text) => { m.note = t }
+    const word = (l: boolean) => msg(l ? 'ĐẠN THẬT' : 'đạn giả')
+    if (it === 'saw' && s.saw) return
+    if (it === 'patch' && me.hp >= s.maxHp) return
+    if (it === 'cuffs') {
+      const q = s.seats[x.to ?? -1]
+      if (!q?.alive || q === me || q.cuffed) return
+      q.cuffed = true
+      s.target = x.to!
+      if (!this.m.get(q.id)!.bot) this.ctx.vibrate(q.id, 200)
+    } else s.target = -1
+    me.items.splice(x.i, 1)
+    s.item = it
+    s.result = null
+    if (it === 'patch') me.hp++
+    if (it === 'saw') s.saw = true
+    if (it === 'glass') { m.known.set(this.pos, this.shells[0]); say(msg('Trong nòng là {0}', word(this.shells[0]))) }
+    if (it === 'flip') {
+      this.shells[0] = !this.shells[0]
+      this.flipped = !this.flipped
+      for (const o of this.m.values()) if (o.known.has(this.pos)) o.known.set(this.pos, !o.known.get(this.pos))
+      m.note = m.known.has(this.pos) ? msg('Trong nòng giờ là {0}', word(m.known.get(this.pos)!)) : msg('Đã đảo viên trong nòng')
+    }
+    if (it === 'phone') {
+      if (this.shells.length < 2) say(msg('Đầu dây im lặng…'))
+      else { const k = 1 + Math.floor(this.r() * (this.shells.length - 1)); m.known.set(this.pos + k, this.shells[k]); say(msg('Viên thứ {0} là {1}', k + 1, word(this.shells[k]))) }
+    }
+    if (it === 'soda') { const l = this.pop(); s.result = l ? 'live' : 'blank'; say('') }
+    this.ev.push('item', { a: me.id, b: it })
+    this.go('use')
+  }
+  private pop() {
+    const l = this.shells.shift()!
+    this.pos++
+    this.state.left--
+    if (l !== this.flipped) this.state.live--; else this.state.blank--
+    this.flipped = false
+    return l
+  }
+
+  private fire() {
+    const s = this.state, me = this.cur, q = s.seats[s.target]
+    const live = this.pop()
+    s.result = live ? 'live' : 'blank'
+    const self = q === me
+    const st = this.stats.get(me.id)!
+    this.m.get(me.id)!.note = ''
+    if (live) {
+      const d = s.saw ? 2 : 1
+      q.hp = Math.max(0, q.hp - d)
+      if (!self) st.hit += d
+      if (!q.hp) { q.alive = false; q.cuffed = false; q.items = []; this.out.push(q.id) }
+      if (!this.m.get(q.id)!.bot) { this.ctx.vibrate(q.id, q.hp ? [350, 80, 200] : [600, 100, 600]); this.ctx.sound(q.id, 'hurt') }
+      if (!self && !this.m.get(me.id)!.bot) this.ctx.vibrate(me.id, 120)
+    } else { if (self) st.self++; for (const o of [me, q]) if (!this.m.get(o.id)!.bot) this.ctx.vibrate(o.id, 25) }
+    this.ev.push(live ? 'bang' : 'click', { a: me.id, b: q.id })
+    this.go('shot')
+  }
+
+  step(dt: number) {
+    const s = this.state
+    s.t += dt
+    switch (s.phase) {
+      case 'load': if (s.t > 4.6 + s.show.length * 0.18) this.deal(); break
+      case 'deal': if (s.t > (this.ctx.options.items === 'off' ? 0.4 : 1.8)) { s.show = []; const i = s.turn; s.seats[i].alive && !s.seats[i].cuffed ? this.beginTurn(i) : this.next(i) } break
+      case 'turn': {
+        const m = this.m.get(this.cur.id)!
+        s.time = Math.max(0, s.time - dt)
+        if (m.bot || m.auto) { if ((m.think -= dt) <= 0) this.act(this.brain()) } else if (s.time <= 0) this.act({ a: 'shoot', to: this.randomFoe() })
+        break
+      }
+      case 'use': if (s.t > (s.item === 'soda' ? 2.1 : 1.7)) {
+        s.item = null
+        if (!this.shells.length) { s.turn = this.after(s.turn); this.load() }
+        else { this.go('turn'); s.result = null; s.target = -1; this.m.get(this.cur.id)!.think = 0.9 + this.r() * 0.8 }
+      } break
+      case 'aim': if (s.t > (s.target === s.turn ? 2.1 : 1.7)) this.fire(); break
+      case 'shot': if (s.t > (s.result === 'live' ? 2.9 : 1.9)) {
+        const again = s.result === 'blank' && s.target === s.turn
+        if (s.seats.filter((q) => q.alive).length < 2) { this.ev.push('win', { a: s.seats.find((q) => q.alive)?.id }); s.target = -1; this.go('over'); break }
+        if (!this.shells.length) { if (!again) s.turn = this.after(s.turn); this.load() } else if (again) this.beginTurn(s.turn)
+        else this.next(s.turn)
+      } break
+      case 'over': if (s.t > 4 && !this.endT) { this.endT = 1; this.finish() }
+    }
+  }
+  private after(i: number) { const s = this.state.seats; for (let k = 1; k <= s.length; k++) { const j = (i + k) % s.length; if (s[j].alive) return j } return i }
+  private randomFoe() { const s = this.state; return pick(this.r, s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.i !== s.turn)).i }
+
+  /** Máy chỉ dùng thông tin mà một người chơi ở ghế đó cũng có. */
+  private brain(): Act {
+    const s = this.state, me = this.cur, m = this.m.get(me.id)!
+    let live = s.live, blank = s.blank
+    const k0 = m.known.get(this.pos)
+    if (k0 === undefined) for (const [p, l] of m.known) if (p > this.pos) l ? live-- : blank--
+    const p = k0 !== undefined ? Number(k0) : live + blank > 0 ? (this.flipped ? blank : live) / (live + blank) : 0.5
+    const has = (i: Item) => me.items.indexOf(i)
+    const foes = s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.i !== s.turn)
+    const weak = [...foes].sort((a, b) => a.q.hp - b.q.hp || this.r() - 0.5)[0]
+    if (has('patch') >= 0 && me.hp < s.maxHp) return { a: 'item', i: has('patch') }
+    if (p > 0 && p < 1) {
+      if (has('glass') >= 0) return { a: 'item', i: has('glass') }
+      if (has('phone') >= 0 && s.left > 2) return { a: 'item', i: has('phone') }
+      if (has('soda') >= 0 && p > 0.35 && p < 0.65 && s.left > 1) return { a: 'item', i: has('soda') }
+    }
+    if (p === 0 && has('flip') >= 0) return { a: 'item', i: has('flip') }
+    if (p >= 0.5) {
+      const free = foes.find((o) => !o.q.cuffed)
+      if (has('cuffs') >= 0 && s.left > 1 && free && this.r() < 0.8) return { a: 'item', i: has('cuffs'), to: free.i }
+      if (has('saw') >= 0 && !s.saw && p > 0.7) return { a: 'item', i: has('saw') }
+      return { a: 'shoot', to: weak.i }
+    }
+    return { a: 'shoot', to: s.saw && p > 0 ? weak.i : s.turn }
+  }
+
+  hud(id: string) {
+    const s = this.state
+    const i = s.seats.findIndex((q) => q.id === id)
+    if (i < 0) return null
+    const q = s.seats[i]
+    return {
+      mine: s.phase === 'turn' && s.turn === i, phase: s.phase, turn: s.seats[s.turn].id, hp: q.hp, max: s.maxHp, items: q.items, alive: q.alive, cuffed: q.cuffed,
+      note: this.m.get(id)!.note, live: s.phase === 'load' || s.phase === 'deal' ? s.live : null, blank: s.phase === 'load' || s.phase === 'deal' ? s.blank : null, left: s.left, saw: s.saw, time: Math.ceil(s.time),
+      key: s.round * 1000 + this.pos, seats: s.seats.map((o) => ({ id: o.id, hp: o.hp, alive: o.alive, cuffed: o.cuffed })),
+    }
+  }
+  /** Sau khi nạp xong, số đạn còn lại từng loại là thứ người chơi phải tự nhớ nên không gửi đi. */
+  snapshot(): BuckGame { const early = this.state.phase === 'load'; return { ...this.state, live: early ? this.state.live : -1, blank: early ? this.state.blank : -1, t: round(this.state.t), time: Math.ceil(this.state.time), ev: this.ev.list.slice(-10) } }
+
+  private finish() {
+    const order = [...this.state.seats.filter((q) => q.alive).map((q) => q.id), ...[...this.out].reverse()]
+    const p = (id: string) => this.ctx.players.find((x) => x.id === id)!
+    this.ctx.end({
+      title: msg('{0} sống sót cuối cùng!', p(order[0]).name),
+      rows: order.map((id, i) => ({ id, name: p(id).name, color: p(id).color, rank: i + 1, detail: msg('gây {0} sát thương, liều {1} lần', this.stats.get(id)!.hit, this.stats.get(id)!.self) })),
+    })
+  }
+}

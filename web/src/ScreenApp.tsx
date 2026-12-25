@@ -1,0 +1,173 @@
+import QRCode from 'qrcode'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { getLang, setLang, tr } from '@arcade/sdk'
+import { audioReady, playMusic, setMuted, sfx, unlockAudio } from '@arcade/sdk/audio'
+import { HostSession } from './host'
+import { COLORS, getInfo, getRooms, Net, type Info } from './net'
+import { gameById } from './registry'
+import { RemoteStage } from './RemoteStage'
+import { ERRORS, GamePicker, OptionRows, Ranking } from './ui'
+
+const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
+
+export function ScreenApp({ back }: { back(): void }) {
+  const [code, setCode] = useState<string | null>(store('room') || null)
+  const [rooms, setRooms] = useState<{ code: string; players: number; screens: number }[]>([])
+  useEffect(() => {
+    if (code !== null) return
+    const f = () => getRooms().then(setRooms).catch(() => {})
+    f()
+    const t = setInterval(f, 2000)
+    return () => clearInterval(t)
+  }, [code])
+  const quit = () => { store('room', ''); store('token', ''); setCode(null) }
+  if (code !== null) return <ScreenRoom key={code} code={code} quit={quit} />
+  return (
+    <main className="landing">
+      <button className="back" onClick={back}>{tr('← Quay lại')}</button>
+      <h1>{tr('Màn hình')}</h1>
+      <button className="big" onClick={() => { unlockAudio(); setCode('') }}>{tr('Mở phòng mới')}</button>
+      {rooms.length > 0 && <>
+        <p className="lead">{tr('Hoặc làm màn hình thứ hai cho phòng đang mở')}</p>
+        <div className="roomlist">
+          {rooms.map((r) => <button key={r.code} disabled={r.screens >= 2} onClick={() => { unlockAudio(); setCode(r.code) }}><b>{r.code}</b><span>{tr('{0} người chơi', r.players)}{r.screens >= 2 ? ', ' + tr('đủ 2 màn hình') : ''}</span></button>)}
+        </div>
+      </>}
+    </main>
+  )
+}
+
+function ScreenRoom({ code, quit }: { code: string; quit(): void }) {
+  const [net, setNet] = useState<Net | null>(null)
+  useEffect(() => {
+    const n = new Net({ role: 'screen', room: code }, store('token'))
+    setNet(n)
+    return () => n.stop()
+  }, [])
+  return net && <ScreenLive net={net} quit={quit} />
+}
+
+function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
+  const s = useSyncExternalStore(net.subscribe, net.get)
+  const isHost = !!s.members.find((m) => m.id === s.me?.id)?.host
+  const [host, setHost] = useState<HostSession | null>(null)
+  const [muted, mute] = useState(false)
+  const [sound, setSound] = useState(audioReady())
+  const box = useRef<HTMLDivElement>(null)
+
+  useEffect(() => { if (s.me) { store('room', s.room); store('token', net.token) } }, [s.me, s.room])
+  useEffect(() => {
+    if (!isHost) return
+    const h = new HostSession(net)
+    setHost(h)
+    if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) (window as any).__host = h
+    return () => { h.dispose(); setHost(null) }
+  }, [isHost])
+  useEffect(() => { if (host && box.current) box.current.replaceChildren(host.stage) }, [host])
+  useEffect(() => {
+    let lock: any
+    const get = () => { if (!document.hidden) (navigator as any).wakeLock?.request('screen').then((l: any) => { lock = l }).catch(() => {}) }
+    get()
+    document.addEventListener('visibilitychange', get)
+    const un = () => { unlockAudio(); setTimeout(() => setSound(audioReady()), 100) }
+    addEventListener('pointerdown', un)
+    addEventListener('keydown', un)
+    return () => { lock?.release?.(); document.removeEventListener('visibilitychange', get); removeEventListener('pointerdown', un); removeEventListener('keydown', un) }
+  }, [])
+
+  const st = s.state
+  const phase = st?.phase ?? 'lobby'
+  useEffect(() => {
+    if (phase === 'lobby') playMusic('lobby')
+    if (phase === 'results') { playMusic(null); sfx('win') }
+    if (phase === 'paused' || phase === 'loading') playMusic(null)
+  }, [phase])
+  useEffect(() => () => playMusic(null), [])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && host) host.nav(host.st.phase === 'paused' ? 'resume' : 'pause')
+      if (e.key === 'f') toggleFull()
+    }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [host])
+
+  if (s.status === 'failed') return <main className="landing"><h1>{tr('Không mở được phòng')}</h1><p className="lead">{tr(ERRORS[s.error ?? ''] ?? 'Có lỗi xảy ra.')}</p><button className="big" onClick={quit}>{tr('Quay lại')}</button></main>
+  const nav = (a: string, v?: unknown) => { unlockAudio(); sfx('click'); host?.nav(a, v) }
+  const g = gameById(st?.game ?? null)
+  const inGame = !!st && phase !== 'lobby' && phase !== 'loading'
+
+  return (
+    <div className="screen">
+      {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
+      {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
+      {phase === 'loading' && st && g && (
+        <div className="loading" style={{ background: g.accent }}>
+          <h1>{tr(g.title)}</h1>
+          <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
+          <div className="chips">{st.players.filter((p) => !p.bot).map((p) => <span key={p.id} className={st.ready.includes(p.id) ? 'ok' : ''}><em style={{ background: p.color }} />{p.name} {st.ready.includes(p.id) ? tr('sẵn sàng') : tr('đang tải…')}</span>)}</div>
+        </div>
+      )}
+      {phase === 'paused' && st && <Veil><h1>{tr('Tạm dừng')}</h1>{st.note && <p className="lead">{tr(st.note)}</p>}
+        {isHost && <div className="row"><button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button><button onClick={() => nav('restart')}>{tr('Chơi lại từ đầu')}</button><button onClick={() => nav('lobby')}>{tr('Về sảnh')}</button></div>}</Veil>}
+      {phase === 'results' && st && <Veil><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} />
+        {isHost && <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Chơi lại')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button></div>}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
+      {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
+      {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ Arcade LAN còn đang mở không.')}</p></Veil>}
+      <div className="corner">
+        <button onClick={() => setLang(getLang() === 'vi' ? 'en' : 'vi')}>{getLang() === 'vi' ? 'English' : 'Tiếng Việt'}</button>
+        {!sound && <button onClick={unlockAudio}>{tr('Bật tiếng')}</button>}
+        {sound && <button onClick={() => { setMuted(!muted); mute(!muted) }}>{tr(muted ? 'Mở tiếng' : 'Tắt tiếng')}</button>}
+        <button onClick={toggleFull}>{tr('Toàn màn hình')}</button>
+      </div>
+    </div>
+  )
+}
+const Veil = ({ children }: { children: React.ReactNode }) => <div className="veil"><div className="veil-in">{children}</div></div>
+function toggleFull() { if (document.fullscreenElement) void document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}) }
+
+function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a: string, v?: unknown): void; quit(): void }) {
+  const s = useSyncExternalStore(net.subscribe, net.get)
+  const st = s.state!
+  const [info, setInfo] = useState<Info | null>(null)
+  const [ipIx, setIp] = useState(0)
+  useEffect(() => { const f = () => getInfo().then(setInfo).catch(() => {}); f(); const t = setInterval(f, 10_000); return () => clearInterval(t) }, [])
+  const ip = info?.ips[ipIx % Math.max(info.ips.length, 1)]
+  const base = ip ? `${ip}:${info!.httpPort}` : location.host
+  const url = `http://${base}/?room=${s.room}`
+  const [qr, setQr] = useState('')
+  useEffect(() => { QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1b1530', light: '#fff4dc' } }).then(setQr) }, [url])
+  const players = useMemo(() => s.members.filter((m) => m.role === 'player'), [s.members])
+  const leader = players.find((p) => p.id === st.leader)
+  return (
+    <div className="lobby">
+      <aside className="join">
+        <h2>{tr('Quét để vào chơi')}</h2>
+        <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
+        <p className="addr">{base}</p>
+        <p className="code" aria-label={tr('Mã phòng')}>{s.room}</p>
+        <p className="hint">{tr('Điện thoại phải dùng chung mạng Wi-Fi với máy này.')}</p>
+        {info && info.ips.length > 1 && <button onClick={() => setIp(ipIx + 1)}>{tr('Không vào được? Thử địa chỉ khác')}</button>}
+      </aside>
+      <section className="choose">
+        <GamePicker st={st} nav={canEdit ? nav : () => {}} />
+        <OptionRows st={st} nav={canEdit ? nav : () => {}} />
+        <div className="startrow">
+          <button className="big" disabled={!canEdit || !players.some((p) => p.online)} onClick={() => nav('start')}>{tr('Bắt đầu')}</button>
+          <p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : leader ? tr('{0} có thể chọn game bằng điện thoại', leader.name || `P${leader.slot + 1}`) : tr('Đang chờ điện thoại đầu tiên')}</p>
+          <button className="quiet" onClick={quit}>{tr('Đóng phòng')}</button>
+        </div>
+      </section>
+      <ul className="slots">
+        {COLORS.map((c, i) => {
+          const p = players.find((m) => m.slot === i)
+          return <li key={i} className={p ? (p.online ? 'in' : 'off') : ''} style={{ ['--c' as any]: c }}>
+            <i>{i + 1}</i><b>{p ? p.name || `P${i + 1}` : tr('Trống')}</b>
+            {p && <small>{tr(!p.online ? 'mất kết nối' : p.caps?.gyro ? 'có nghiêng' : 'cảm ứng')}</small>}
+            {p && canEdit && <button aria-label={tr('Mời {0} ra', p.name || `P${i + 1}`)} onClick={() => net.kickPlayer(p.id)}>×</button>}
+          </li>
+        })}
+      </ul>
+    </div>
+  )
+}

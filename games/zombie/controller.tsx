@@ -1,0 +1,32 @@
+import { useRef, useState } from 'react'
+import { tr, type ControllerProps } from '@arcade/sdk'
+import { PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/controls'
+import './controller.css'
+
+const GUN = { pistol: 'Súng lục', smg: 'Tiểu liên', shotgun: 'Súng săn', rocket: 'Phóng lựu' }
+interface Hud { hp: number; st: 'up' | 'down' | 'dead'; wep: keyof typeof GUN; ammo: number; nades: number; kills: number; wave: number; waves: number; phase: string; rev: number; bleed: number }
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+export default function ZombiePad({ send, hud, options, caps }: ControllerProps<Hud>) {
+  const tps = options.cam !== 'shared'
+  const glass = options.cam === 'phone'
+  const [gyro, setGyro] = useState(false)
+  const inp = useInput({ mx: 0, my: 0, ax: 0, ay: 0, f: 0, n: 0, gy: 0, gp: 0 }, send)
+  const acc = useRef({ y: 0, p: 0 })
+  useGyroAim(gyro && tps, (y, p) => { acc.current.y += y * 1.5; acc.current.p += p * 1.3; inp.set({ gy: Math.round(acc.current.y * 1e4) / 1e4, gp: Math.round(acc.current.p * 1e4) / 1e4 }) })
+  return (
+    <div className={`pad zc ${glass ? 'glass' : ''}`}>
+      <div className="zc-info">
+        <div className={`zc-hp ${(hud?.hp ?? 100) < 35 ? 'low' : ''}`}><i style={{ width: `${hud?.hp ?? 100}%` }} /></div>
+        {tr(GUN[hud?.wep ?? 'pistol'])} {!hud || hud.wep === 'pistol' ? '∞' : hud.ammo} · {tr('{0} hạ', hud?.kills ?? 0)}
+      </div>
+      <Stick className="zc-move" label={tr('Di chuyển')} onMove={(x, y) => inp.set({ mx: r2(x), my: r2(y) }, !x && !y)}>{tr('Chạy')}</Stick>
+      <Stick className="zc-aim" label={tr('Ngắm')} onMove={(x, y) => inp.set({ ax: r2(x), ay: r2(y) }, !x && !y)}>{tr(tps ? 'Xoay tâm ngắm, trúng tầm là tự bắn' : 'Kéo về phía zombie để bắn')}</Stick>
+      <PadButton className="zc-nade" label={tr('Lựu đạn')} disabled={!hud?.nades} onChange={(d) => d && inp.set({ n: inp.cur.n + 1 }, true)}>{tr('Lựu đạn')}<br />×{hud?.nades ?? 0}</PadButton>
+      {tps && <PadButton className="zc-fire round" label={tr('Bắn')} onChange={(d) => inp.set({ f: d ? 1 : 0 }, true)}>{tr('Bắn')}</PadButton>}
+      {tps && caps.gyro && <button className="zc-gyro" aria-pressed={gyro} onClick={() => setGyro(!gyro)}>{tr(gyro ? 'Tắt ngắm nghiêng' : 'Ngắm bằng nghiêng')}</button>}
+      {hud?.st === 'down' && <div className="zc-down"><b>{tr('Bạn đã gục!')}</b>{hud.rev > 0 ? tr('Đang được cứu…') : tr('Gọi đồng đội tới cứu, còn {0} giây', hud.bleed)}</div>}
+      {hud?.st === 'dead' && <div className="zc-down"><b>{tr('Chờ đợt sau')}</b>{tr('Đồng đội qua đợt này là bạn hồi sinh.')}</div>}
+    </div>
+  )
+}

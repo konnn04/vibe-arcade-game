@@ -1,0 +1,14 @@
+.pad { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+.pad * { touch-action: none; }
+.pad-btn { display: grid; place-items: center; text-align: center; border: 3px solid var(--ink); border-radius: 22px; background: var(--btn, var(--cream)); color: var(--btn-ink, var(--ink));
+  font-weight: 800; line-height: 1.05; box-shadow: 0 6px 0 var(--ink); transition: transform .04s, box-shadow .04s; cursor: pointer; }
+.pad-btn.is-down { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); filter: brightness(1.12); }
+.pad-btn.is-off { opacity: .45; }
+.pad-btn.round { border-radius: 50%; aspect-ratio: 1; }
+.pad-stick { position: relative; border-radius: 26px; }
+.pad-stick-base { position: absolute; left: 50%; top: 50%; width: 136px; height: 136px; margin: -68px 0 0 -68px; border-radius: 50%; border: 3px solid rgba(255,244,220,.55); background: rgba(27,21,48,.35); pointer-events: none; display: grid; place-items: center; }
+.pad-stick-knob { width: 72px; height: 72px; border-radius: 50%; background: var(--cream); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.pad-stick-hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; font-weight: 600; opacity: .8; pointer-events: none; }
+.pad-glass .pad-btn { opacity: .82; }
+.pad-glass .pad-btn.is-down { opacity: 1; }

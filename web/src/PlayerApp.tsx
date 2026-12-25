@@ -1,0 +1,202 @@
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
+import { getLang, setLang, tr, type Caps, type ControllerProps } from '@arcade/sdk'
+import { sfx, unlockAudio } from '@arcade/sdk/audio'
+import { buzz, LangButton } from '@arcade/sdk/controls'
+import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
+import { gameById, loadPad } from './registry'
+import { RemoteStage } from './RemoteStage'
+import { ERRORS, GamePicker, OptionRows, Ranking } from './ui'
+
+const q = new URLSearchParams(location.search)
+export const isPhone = () => q.has('dev') || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches)
+const load = (k: string) => { try { return localStorage.getItem('pad-' + k) ?? '' } catch { return '' } }
+const save = (k: string, v: string) => { try { localStorage.setItem('pad-' + k, v) } catch { /* chế độ ẩn danh */ } }
+
+// Chuyển từ http sang https là đổi origin, nên mang danh tính theo phần # (không gửi lên mạng).
+if (location.hash.length > 1) {
+  const h = new URLSearchParams(location.hash.slice(1))
+  if (h.get('n')) save('name', h.get('n')!)
+  if (h.get('t')) save('token-' + q.get('room'), h.get('t')!)
+  if (h.get('l') === 'vi' || h.get('l') === 'en') setLang(h.get('l') as 'vi' | 'en')
+  history.replaceState(null, '', location.pathname + location.search)
+}
+
+/** Chờ một mẫu cảm biến thật, vì nhiều máy có API nhưng không có con quay. */
+function probeGyro(ms = 900): Promise<boolean> {
+  return new Promise((res) => {
+    const done = (v: boolean) => { removeEventListener('deviceorientation', h); clearTimeout(t); res(v) }
+    const h = (e: DeviceOrientationEvent) => { if (e.beta !== null && e.gamma !== null) done(true) }
+    const t = setTimeout(() => done(false), ms)
+    addEventListener('deviceorientation', h)
+  })
+}
+async function askGyro(): Promise<boolean> {
+  if (!window.isSecureContext || typeof DeviceOrientationEvent === 'undefined') return false
+  const D = DeviceOrientationEvent as any
+  if (D.requestPermission) { try { if ((await D.requestPermission()) !== 'granted') return false } catch { return false } }
+  return probeGyro()
+}
+
+export function PlayerApp({ back }: { back(): void }) {
+  const [room, setRoom] = useState((q.get('room') ?? '').toUpperCase())
+  const [net, setNet] = useState<Net | null>(null)
+  const [caps, setCaps] = useState<Caps | null>(null)
+  if (!isPhone()) return (
+    <main className="landing"><h1>{tr('Cần điện thoại')}</h1><p className="lead">{tr('Tay cầm chỉ chạy trên điện thoại cảm ứng. Hãy dùng máy này làm màn hình rồi quét mã QR bằng điện thoại.')}</p><button className="big" onClick={back}>{tr('Chọn lại')}</button></main>
+  )
+  if (!room) return <PickRoom back={back} pick={setRoom} />
+  if (!net || !caps) return <Join room={room} back={() => { setRoom(''); if (q.has('room')) back() }} go={(n, c) => { setCaps(c); setNet(n) }} />
+  return <Pad net={net} caps={caps} exit={(all) => { net.stop(); setNet(null); if (all) setRoom('') }} />
+}
+
+function PickRoom({ back, pick }: { back(): void; pick(c: string): void }) {
+  const [rooms, setRooms] = useState<{ code: string; players: number }[]>([])
+  const [code, setCode] = useState('')
+  useEffect(() => { const f = () => getRooms().then(setRooms).catch(() => {}); f(); const t = setInterval(f, 2000); return () => clearInterval(t) }, [])
+  return (
+    <main className="landing">
+      <button className="back" onClick={back}>{tr('← Quay lại')}</button>
+      <h1>{tr('Vào phòng')}</h1>
+      <form onSubmit={(e) => { e.preventDefault(); if (code.length === 4) pick(code) }}>
+        <label htmlFor="code">{tr('Mã 4 chữ trên màn hình')}</label>
+        <input id="code" className="codebox" value={code} maxLength={4} autoCapitalize="characters" autoComplete="off" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} />
+        <button className="big" disabled={code.length !== 4}>{tr('Vào')}</button>
+      </form>
+      {rooms.length > 0 && <div className="roomlist">{rooms.map((r) => <button key={r.code} onClick={() => pick(r.code)}><b>{r.code}</b><span>{tr('{0} người chơi', r.players)}</span></button>)}</div>}
+    </main>
+  )
+}
+
+function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Caps): void }) {
+  const [name, setName] = useState(load('name'))
+  const [busy, setBusy] = useState(false)
+  const [https, setHttps] = useState('')
+  const secure = window.isSecureContext
+  const touch = navigator.maxTouchPoints > 0
+  const vib = 'vibrate' in navigator
+  useEffect(() => { if (!secure) getInfo().then((i) => i.httpsPort && setHttps(`https://${location.hostname}:${i.httpsPort}/?room=${room}`)).catch(() => {}) }, [])
+  const join = async () => {
+    setBusy(true)
+    const nm = name.trim()
+    save('name', nm)
+    unlockAudio()
+    sfx('pickup')
+    buzz(60)
+    // Xin quyền cảm biến trước: iOS đòi phải nằm ngay trong cú chạm.
+    const gyro = await askGyro()
+    if (!q.has('dev')) await document.documentElement.requestFullscreen?.().catch(() => {})
+    ;(navigator as any).wakeLock?.request('screen').catch(() => {})
+    const caps = { touch, gyro, vibrate: vib, audio: true }
+    go(new Net({ role: 'player', room, name: nm, caps }, load('token-' + room)), caps)
+  }
+  const Row = ({ ok, label, text }: { ok: boolean | null; label: string; text: string }) => <li className={ok === null ? 'ask' : ok ? 'ok' : 'no'}><b>{tr(label)}</b><span>{tr(text)}</span></li>
+  return (
+    <main className="landing join-form">
+      <button className="back" onClick={back}>{tr('← Quay lại')}</button>
+      <h1>{tr('Phòng {0}', room)}</h1>
+      <form onSubmit={(e) => { e.preventDefault(); void join() }}>
+        <label htmlFor="nm">{tr('Tên của bạn')}</label>
+        <input id="nm" value={name} maxLength={14} placeholder={tr('Ví dụ: Tí')} autoComplete="off" onChange={(e) => setName(e.target.value)} />
+        <ul className="caps" aria-label={tr('Kiểm tra thiết bị')}>
+          <Row ok={touch} label="Cảm ứng" text={touch ? 'Dùng được' : 'Không có'} />
+          <Row ok={vib} label="Rung" text={vib ? 'Dùng được' : 'Trình duyệt này không hỗ trợ'} />
+          <Row ok label="Loa tay cầm" text="Bật khi vào phòng" />
+          <Row ok={secure ? null : false} label="Nghiêng máy" text={secure ? 'Kiểm tra khi vào phòng' : 'Cần mở bằng kết nối bảo mật'} />
+        </ul>
+        <button className="big" disabled={busy}>{tr(busy ? 'Đang kiểm tra…' : 'Vào chơi')}</button>
+      </form>
+      <LangButton />
+      {https && <details className="tilt"><summary>{tr('Tôi muốn lái bằng cách nghiêng máy')}</summary>
+        <p>{tr('Trình duyệt sẽ báo kết nối không riêng tư, vì chứng chỉ do chính máy chủ trong nhà bạn tạo ra. Chọn “Nâng cao”, rồi “Tiếp tục truy cập”.')}</p>
+        <a className="button" href={`${https}${q.has('dev') ? '&dev=1' : ''}#${new URLSearchParams({ l: getLang(), n: name, t: load('token-' + room) })}`}>{tr('Mở kết nối bảo mật')}</a></details>}
+    </main>
+  )
+}
+
+function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): void }) {
+  const s = useSyncExternalStore(net.subscribe, net.get)
+  const st = s.state
+  const [hud, setHud] = useState<any>(null)
+  const [menu, setMenu] = useState(false)
+  useEffect(() => { if (s.me) save('token-' + s.room, net.token) }, [s.me])
+  useEffect(() => {
+    net.onMsg = (_f, d) => {
+      if (d?.k === 'hud') setHud(d.d)
+      if (d?.k === 'fx') { if (d.v) buzz(d.v); if (d.s) sfx(d.s, 0.8) }
+    }
+  }, [net])
+  useEffect(() => { setHud(null) }, [st?.round])
+  useEffect(() => { setMenu(false) }, [st?.phase])
+  useEffect(() => { const h = (e: Event) => e.preventDefault(); addEventListener('contextmenu', h); return () => removeEventListener('contextmenu', h) }, [])
+
+  if (s.status === 'failed') return <main className="landing"><h1>{tr('Đã ngắt kết nối')}</h1><p className="lead">{tr(ERRORS[s.error ?? ''] ?? 'Có lỗi xảy ra.')}</p><button className="big" onClick={() => exit(s.error === 'no_room')}>{tr(s.error === 'no_room' ? 'Nhập mã khác' : 'Vào lại')}</button></main>
+
+  const nav = (a: string, v?: unknown) => { buzz(10); net.send('host', { k: 'nav', a, v }) }
+  const meIn = st?.players.find((p) => p.id === s.me?.id)
+  const leader = !!s.me && st?.leader === s.me.id
+  const hostOn = s.members.some((m) => m.host && m.online)
+  const g = gameById(st?.game ?? null)
+  const color = COLORS[s.me?.slot ?? 0]
+  const active = !!st && !!meIn && ['loading', 'playing', 'paused'].includes(st.phase)
+  let body
+  if (!st || !s.me || !g) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
+  else if (active) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
+  else if (st.phase === 'results' && meIn) body = (
+    <main className="landing"><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} me={s.me.id} />
+      {leader ? <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Chơi lại')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button></div> : <p className="lead">{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}
+      {leader && st.note && <p className="note">{tr(st.note)}</p>}</main>
+  )
+  else body = (
+    <main className="landing padlobby">
+      <header style={{ background: color }}><b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{tr('Phòng {0}', s.room)} · {s.ping} ms · {tr(caps.gyro ? 'có nghiêng' : 'cảm ứng')}</span></header>
+      {st.phase !== 'lobby' ? <p className="lead">{tr('Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>
+        : leader ? <><GamePicker st={st} nav={nav} /><OptionRows st={st} nav={nav} />{st.note && <p className="note">{tr(st.note)}</p>}<button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button></>
+        : <><p className="lead">{tr('Trưởng phòng đang chọn game.')}</p><h2>{tr(g.title)}</h2><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></>}
+      <button className="quiet" onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button>
+      <LangButton />
+    </main>
+  )
+  return (
+    <div className="padroot" style={{ ['--me' as any]: color }}>
+      {body}
+      {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
+      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="row"><button className="big" onClick={() => setMenu(false)}>{tr('Chơi tiếp')}</button><button onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button></div></div></div>}
+      {active && st!.phase === 'paused' && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1>{st!.note && <p className="lead">{tr(st!.note)}</p>}
+        {leader ? <div className="row"><button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button><button onClick={() => nav('restart')}>{tr('Chơi lại')}</button><button onClick={() => nav('lobby')}>{tr('Về sảnh')}</button></div> : <p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>}</div></div>}
+      {(s.status !== 'online' || (st && !hostOn)) && <div className="veil"><div className="veil-in"><div className="spin" /><h1>{tr(s.status !== 'online' ? 'Đang kết nối lại' : 'Chờ màn hình')}</h1><p className="lead">{tr(s.status !== 'online' ? 'Giữ nguyên trang này, bạn vẫn còn chỗ trong trận.' : 'Màn hình chính vừa mất kết nối.')}</p></div></div>}
+    </div>
+  )
+}
+
+function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: any; caps: Caps; me: RoomState['players'][number] }) {
+  const g = gameById(st.game)!
+  const [C, setC] = useState<ComponentType<ControllerProps> | null>(null)
+  const [err, setErr] = useState(false)
+  const phoneView = g.phoneView(st.options)
+  const [viewOk, setViewOk] = useState(!phoneView)
+  const status = useSyncExternalStore(net.subscribe, net.get).status
+  const wrongWay = useWrongWay(g.orientation)
+  useEffect(() => {
+    let dead = false
+    loadPad(g.id).then((m) => { if (!dead) setC(() => m.default) }).catch((e) => { console.error(e); setErr(true) })
+    ;(screen.orientation as any)?.lock?.(g.orientation).catch(() => {})
+    return () => { dead = true }
+  }, [g.id])
+  // Gửi lại sau mỗi lần nối mạng để màn hình chính gửi lại trạng thái tay cầm.
+  useEffect(() => { if (C && viewOk && status === 'online') net.send('host', { k: 'ready', round: st.round }) }, [C, viewOk, st.round, status])
+  const send = useRef((d: unknown) => net.send('host', { k: 'in', d }, false)).current
+  return (
+    <div className={`controller ${phoneView ? 'pad-glass' : ''}`}>
+      {phoneView && <RemoteStage net={net} st={st} mode="phone" focus={me.id} onReady={() => setViewOk(true)} />}
+      {C && <C send={send} hud={hud} me={me} players={st.players} options={st.options} caps={caps} />}
+      {(st.phase === 'loading' || !C) && <div className="veil solid" style={{ background: g.accent }}><div className="veil-in"><h1>{tr(g.title)}</h1>{err ? <><p className="lead">{tr('Tải tay cầm thất bại.')}</p><button className="big" onClick={() => location.reload()}>{tr('Tải lại')}</button></> : <><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul><p className="lead">{tr(C && viewOk ? 'Đang chờ người khác…' : 'Đang tải tay cầm…')}</p></>}</div></div>}
+      {wrongWay && <div className="veil solid"><div className="veil-in"><div className={`turn ${g.orientation}`} /><h1>{tr(g.orientation === 'landscape' ? 'Xoay ngang điện thoại' : 'Dựng dọc điện thoại')}</h1></div></div>}
+    </div>
+  )
+}
+function useWrongWay(o: 'landscape' | 'portrait') {
+  const calc = () => (o === 'landscape' ? innerHeight > innerWidth : innerWidth > innerHeight * 1.1)
+  const [w, set] = useState(calc)
+  useEffect(() => { const f = () => set(calc()); f(); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [o])
+  return w
+}

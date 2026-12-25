@@ -1,0 +1,111 @@
+// Chơi thử toàn trình. Chạy hết: node scripts/e2e.mjs   Chạy riêng: node scripts/e2e.mjs flow tilt
+import { spawn } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { run, sleep } from './lab.mjs'
+
+/** Tua nhanh luật chơi trên màn hình chính tới khi hết trận. */
+const finish = (l, max = 900) => l.tv.evaluate((m) => { const h = window.__host; for (const p of h.st.players) if (!p.bot) h.game.setOnline(p.id, false); for (let t = 0; t < m && h.st.phase === 'playing'; t += 1 / 60) h.game.step(1 / 60); return h.st.phase }, max)
+const has = (p, text) => p.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 15000 }, text)
+
+/** Đợi trạng thái đạt điều kiện. Máy không có GPU chạy chậm hơn nhiều nên không đếm giây cố định. */
+const reach = async (l, ok, why, ms = 25000) => { let v; for (const t = Date.now(); Date.now() - t < ms; await sleep(60)) { v = (await l.st()).state; if (v && ok(v)) return v } assert.fail(`${why}: ${JSON.stringify(v)?.slice(0, 300)}`) }
+
+const S = {
+  // Trưởng phòng điều khiển mọi thứ từ điện thoại
+  flow: [18700, 2, async (l) => {
+    const [a, b] = l.pads
+    await l.click(a, 'Đua Kart'); await l.click(a, 'Phố Đêm'); await l.click(a, 'Bắt đầu')
+    await l.until('playing'); await a.waitForSelector('.kc')
+    const x0 = (await reach(l, (v) => v.karts[0].sp > 3, 'xe phải tự chạy sau khi đếm ngược')).karts[0]
+    await l.press(a, 'Rẽ trái', true)
+    await reach(l, (v) => v.karts[0].st < -0.5 && v.karts[0].h !== x0.h, 'giữ rẽ trái phải bẻ lái sang trái')
+    await l.press(a, 'Rẽ trái', false)
+    await reach(l, (v) => Math.abs(v.karts[0].st) < 0.1, 'nhả nút phải thẳng lái')
+    await a.click('.menu-btn'); await l.until('paused'); await has(b, 'Chờ trưởng phòng')
+    const t0 = (await l.st()).state.t; await sleep(500); assert.equal((await l.st()).state.t, t0, 'tạm dừng thì đồng hồ phải đứng')
+    await l.click(a, 'Chơi tiếp'); await l.until('playing')
+    assert.equal(await finish(l), 'results'); await has(b, 'về nhất'); await l.shot(l.tv, 'e2e-ketqua')
+    await l.click(a, 'Chơi lại'); await l.until('playing')
+    // Người thứ 5 vào chế độ TV thì phải được báo rõ
+    for (const i of [2, 3, 4]) l.pads.push(await l.addPhone(i))
+    await has(l.pads[4], 'Trận đang diễn ra')
+    await l.nav('lobby'); await l.nav('start'); assert.deepEqual((await l.st()).note.a, [4], 'phải báo giới hạn 4 người')
+    await l.nav('option', { id: 'display', value: 'phone' }); await l.nav('start'); await l.until('playing')
+    await l.pads[4].waitForSelector('.k-vp.pad', { timeout: 60000 })
+  }],
+  reconnect: [18720, 2, async (l) => {
+    const [a, b] = l.pads
+    await l.play('zombie', { cam: 'shared' }, 0)
+    const id = await l.tv.evaluate(() => window.__host.st.players[0].id)
+    // Tải lại trang giữa trận: vẫn là người đó
+    await a.reload(); await has(l.tv, 'mất kết nối')
+    await a.waitForSelector('#nm'); await l.click(a, 'Vào chơi'); await a.waitForSelector('.zc'); await a.waitForSelector('.zc-hp')
+    assert.equal(await l.tv.evaluate(() => window.__host.st.players.find((p) => p.name === 'Tí').id), id)
+    await l.stick(a, 'Di chuyển', 1, 0); await reach(l, (v) => v.heroes[0].mv > 2, 'vào lại phải điều khiển được ngay'); await l.stick(a, 'Di chuyển', null)
+    // Màn hình thứ hai xem được cùng trận
+    const tv2 = await l.ctxOf('tv2', 960, 540, false)
+    await tv2.goto(l.base); await l.click(tv2, 'Màn hình'); await tv2.waitForSelector('.roomlist button'); await l.click(tv2, l.code); await tv2.waitForSelector('.z-card'); await l.shot(tv2, 'e2e-tv2')
+    // Tắt hẳn server rồi bật lại: mọi máy tự quay về đúng phòng
+    l.killHost(); await has(b, 'Đang kết nối lại'); await l.startHost()
+    await l.until('lobby', 20000); await l.tv.waitForFunction(() => document.querySelectorAll('.slots .in').length === 2, { timeout: 20000 })
+    assert.equal(await l.tv.$eval('.code', (e) => e.textContent), l.code)
+    await l.play('buckshot', {}, 0); await b.waitForSelector('.bc')
+  }],
+  // Cảm biến nghiêng qua HTTPS tự ký, và đường dự phòng khi wss bị chặn
+  tilt: [18740, 1, async (l) => {
+    const [a] = l.pads
+    for (const block of [false, true]) {
+      const p = await l.ctxOf('tilt' + block, 844, 390, true)
+      if (block) await p.evaluateOnNewDocument(() => { window.WebSocket = class { constructor() { setTimeout(() => this.onclose?.(), 5) } send() {} close() {} } })
+      const cdp = await p.createCDPSession()
+      // Cầm ngang, đầu máy bên trái: beta dương là hạ cạnh phải xuống, tức rẽ phải
+      const hold = (deg) => cdp.send('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: deg, gamma: -80 })
+      await hold(0)
+      await p.goto(`https://localhost:${l.port + 400}/?room=${l.code}&dev=1`); await p.waitForSelector('#nm'); await p.type('#nm', block ? 'SSE' : 'Gyro')
+      const pump = setInterval(() => hold(cur + Math.random() * 0.01).catch(() => {}), 60); let cur = 0
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true, screenOrientation: { type: 'landscapePrimary', angle: 90 } })
+      await l.click(p, 'Vào chơi'); await has(p, 'có nghiêng')
+      await l.play('kart', {}, 0); await p.waitForSelector('.kc-wheel'); await sleep(300)
+      for (const [deg, sign] of [[30, 1], [-30, -1]]) { cur = deg; const v = (await reach(l, (x) => x.karts.at(-1).st * sign > 0.4, 'sai chiều lái')).karts.at(-1).st; console.log(block ? 'SSE' : 'WSS', 'nghiêng', deg, '→ lái', v) }
+      clearInterval(pump); await l.nav('lobby'); await p.close()
+    }
+  }],
+  // Máy đặt tiếng Anh: không được sót chữ Việt nào, kể cả nhãn cho trình đọc màn hình
+  english: [18780, 2, async (l) => {
+    const left = new Set()
+    const scan = async (where) => {
+      const names = await l.tv.evaluate(() => window.__host.st.players.map((p) => p.name).sort((a, b) => b.length - a.length))
+      for (const [n, p] of [['tv', l.tv], ['phone1', l.pads[0]], ['phone2', l.pads[1]]]) {
+        const all = await p.evaluate(() => [...document.body.innerText.split('\n'), ...[...document.querySelectorAll('[aria-label],[placeholder]')].flatMap((e) => [e.getAttribute('aria-label') ?? '', e.getAttribute('placeholder') ?? ''])])
+        for (let t of all) { for (const x of names) t = t.split(x).join(''); t = t.replace('Tiếng Việt', ''); if (/[à-ỹđ]/i.test(t)) left.add(`${where} ${n}: ${t.trim()}`) }
+      }
+    }
+    await scan('lobby'); await l.shot(l.tv, 'en-lobby'); await l.shot(l.pads[0], 'en-phone')
+    for (const g of ['kart', 'zombie', 'buckshot']) {
+      // Vòng Quay Đạn cầm dọc, cầm ngang chỉ thấy lời nhắc xoay máy
+      if (g === 'buckshot') for (const p of l.pads) await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+      await l.nav('game', g); await sleep(300); await scan(g + ' chọn')
+      await l.play(g, g === 'zombie' ? { waves: '3' } : {}, 2)
+      for (let i = 0; i < (g === 'buckshot' ? 14 : 6); i++) { await sleep(900); await scan(g) }
+      await l.shot(l.tv, 'en-' + g); await l.shot(l.pads[0], 'en-' + g + '-phone')
+      await l.nav('pause'); await sleep(300); await scan(g + ' dừng'); await l.nav('resume')
+      await finish(l); await sleep(500); await scan(g + ' kết quả')
+    }
+    // Hai máy hai ngôn ngữ trong cùng phòng
+    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Rời phòng'); await has(l.pads[0], 'Leave room')
+    assert.deepEqual([...left], [])
+  }, 'en'],
+  full: [18760, 2, async (l) => {
+    for (const [g, o] of [['kart', { track: 'canyon', laps: '2' }], ['zombie', { waves: '3' }], ['buckshot', { hp: '2' }]]) { await l.play(g, o, 2); await sleep(600); assert.equal(await finish(l), 'results', g); const { m, a } = (await l.st()).result.title; const title = m.replace(/\{(\d)\}/g, (_, i) => a[i]); await has(l.pads[1], title); console.log(g, '→', title) }
+  }],
+}
+const names = process.argv.slice(2).filter((n) => S[n])
+if (names.length === 1) { const [port, phones, fn, lang = 'vi'] = S[names[0]]; await run({ port, phones, lang }, fn); console.log(process.exitCode ? '✗' : '✓', names[0]) }
+else {
+  // Mỗi kịch bản một tiến trình, cổng riêng, chạy song song.
+  const list = names.length ? names : Object.keys(S)
+  const one = (n) => new Promise((r) => { let o = ''; const c = spawn(process.execPath, [import.meta.filename, n]); c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => (o += d)); c.on('close', (x) => { console.log(`--- ${n}\n${o.trim()}`); r(x) }) })
+  const res = process.env.CI ? [] : await Promise.all(list.map(one))
+  if (process.env.CI) for (const n of list) res.push(await one(n)) // máy CI không có GPU, chạy lần lượt
+  process.exit(res.some(Boolean) ? 1 : 0)
+}

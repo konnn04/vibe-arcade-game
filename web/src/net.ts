@@ -1,0 +1,161 @@
+import type { Caps, GamePlayer, GameResult, Options, Text } from '@arcade/sdk'
+
+export interface Member { id: string; role: 'screen' | 'player'; slot: number; name: string; caps?: Caps; online: boolean; host: boolean }
+export type Phase = 'lobby' | 'loading' | 'playing' | 'paused' | 'results'
+export interface RoomState {
+  phase: Phase
+  game: string | null
+  options: Options
+  bots: number
+  leader: string | null
+  ready: string[]
+  players: GamePlayer[]
+  result: GameResult | null
+  round: number
+  note: Text
+}
+export type NetStatus = 'connecting' | 'online' | 'reconnecting' | 'failed'
+export interface NetSnap {
+  status: NetStatus
+  error: string | null
+  me: { id: string; slot: number } | null
+  room: string
+  members: Member[]
+  state: RoomState | null
+  ping: number
+}
+export interface Hello { role: 'screen' | 'player'; room: string; name?: string; caps?: Caps }
+
+export const COLORS = ['#ff4b3e', '#2f8cff', '#ffb61e', '#22c36b', '#c25bff', '#ff7fb8', '#19c8d6', '#f4f0e6']
+
+interface Wire { send(s: string): void; close(): void; buffered(): number }
+
+function openWs(onMsg: (s: string) => void, onOpen: () => void, onClose: () => void): Wire {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
+  ws.onopen = onOpen
+  ws.onmessage = (e) => onMsg(e.data)
+  ws.onclose = onClose
+  return { send: (s) => ws.readyState === 1 && ws.send(s), close: () => { ws.onclose = null; ws.close() }, buffered: () => ws.bufferedAmount }
+}
+/** Dự phòng khi wss:// bị trình duyệt chặn vì chứng chỉ tự ký. */
+function openSse(onMsg: (s: string) => void, onOpen: () => void, onClose: () => void): Wire {
+  let es: EventSource | null = null
+  let sid = ''
+  let dead = false
+  let pending = 0
+  let chain: Promise<unknown> = Promise.resolve()
+  const die = () => { if (!dead) { dead = true; es?.close(); onClose() } }
+  fetch('/api/sse/open', { method: 'POST' }).then((r) => r.json()).then((j) => {
+    if (dead) return
+    sid = j.sid
+    es = new EventSource('/api/sse/stream?sid=' + sid)
+    es.onopen = onOpen
+    es.onmessage = (e) => onMsg(e.data)
+    es.onerror = die
+  }).catch(die)
+  return {
+    send(s) {
+      pending += s.length
+      chain = chain.then(() => fetch('/api/sse/send?sid=' + sid, { method: 'POST', body: s })).then((r) => { if (!r.ok) die() }, die).finally(() => { pending -= s.length })
+    },
+    close() { dead = true; es?.close() },
+    buffered: () => pending,
+  }
+}
+
+const FATAL = new Set(['replaced', 'kicked', 'left', 'full_player', 'full_screen', 'too_many_rooms', 'bad_role'])
+
+export class Net {
+  snap: NetSnap = { status: 'connecting', error: null, me: null, room: '', members: [], state: null, ping: 0 }
+  onMsg: (from: string, d: any) => void = () => {}
+  private subs = new Set<() => void>()
+  private wire: Wire | null = null
+  private tries = 0
+  private wsFails = 0
+  private everOpen = false
+  private stopped = false
+  private timer = 0
+  private pinger = 0
+  private lastRx = 0
+  token = ''
+
+  constructor(public hello: Hello, token = '') {
+    this.token = token
+    this.snap.room = hello.room
+    this.pinger = window.setInterval(() => {
+      if (this.snap.status !== 'online') return
+      if (performance.now() - this.lastRx > 9000 && !document.hidden) return this.lost()
+      this.raw({ t: 'ping', ts: performance.now() })
+    }, 2000)
+    window.addEventListener('online', this.kick)
+    document.addEventListener('visibilitychange', this.kick)
+    this.open()
+  }
+  subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f) } }
+  get = () => this.snap
+  private set(p: Partial<NetSnap>) { this.snap = { ...this.snap, ...p }; this.subs.forEach((f) => f()) }
+  private kick = () => { if (!this.stopped && !document.hidden && this.snap.status === 'reconnecting') { clearTimeout(this.timer); this.open() } }
+
+  private open() {
+    this.wire?.close()
+    let opened = false
+    const useSse = location.protocol === 'https:' && this.wsFails >= 2
+    this.wire = (useSse ? openSse : openWs)(
+      (s) => this.recv(JSON.parse(s)),
+      () => {
+        opened = true
+        this.everOpen = true
+        this.lastRx = performance.now()
+        this.raw({ t: 'hello', ...this.hello, room: this.snap.room, token: this.token })
+      },
+      () => { if (!opened) this.wsFails++; this.lost() },
+    )
+  }
+  private lost() {
+    this.wire?.close()
+    if (this.stopped) return
+    this.set({ status: this.everOpen ? 'reconnecting' : 'connecting' })
+    clearTimeout(this.timer)
+    this.timer = window.setTimeout(() => this.open(), Math.min(400 * 1.5 ** this.tries++, 3000))
+  }
+  private recv(m: any) {
+    this.lastRx = performance.now()
+    switch (m.t) {
+      case 'welcome':
+        this.tries = 0
+        this.token = m.token
+        this.set({ status: 'online', error: null, me: { id: m.id, slot: m.slot }, room: m.room })
+        break
+      case 'room': this.set({ members: m.members }); break
+      case 'state': this.set({ state: m.d }); break
+      case 'msg': this.onMsg(m.from, m.d); break
+      case 'pong': this.set({ ping: Math.round(performance.now() - m.ts) }); break
+      case 'error':
+        // Đang chơi mà mất phòng: server vừa khởi động lại, đợi màn hình mở lại phòng.
+        if (m.code === 'no_room' && this.snap.me) { this.lost(); break }
+        if (FATAL.has(m.code) || m.code === 'no_room') { this.set({ status: 'failed', error: m.code }); this.stop() }
+    }
+  }
+  private raw(m: unknown) { this.wire?.send(JSON.stringify(m)) }
+  send(to: string, d: unknown, volatile = false) {
+    if (this.snap.status !== 'online') return
+    if (volatile && (this.wire?.buffered() ?? 0) > 60_000) return
+    this.raw({ t: 'to', to, d, v: volatile ? 1 : 0 })
+  }
+  pushState(d: RoomState) { this.set({ state: d }); this.raw({ t: 'state', d }) }
+  kickPlayer(id: string) { this.raw({ t: 'kick', id }) }
+  leave() { this.raw({ t: 'leave' }); this.stop() }
+  stop() {
+    this.stopped = true
+    clearTimeout(this.timer)
+    clearInterval(this.pinger)
+    window.removeEventListener('online', this.kick)
+    document.removeEventListener('visibilitychange', this.kick)
+    const w = this.wire
+    setTimeout(() => w?.close(), 200)
+  }
+}
+
+export interface Info { version: string; ips: string[]; httpPort: number; httpsPort: number }
+export const getInfo = (): Promise<Info> => fetch('/api/info').then((r) => r.json())
+export const getRooms = (): Promise<{ code: string; players: number; screens: number }[]> => fetch('/api/rooms').then((r) => r.json())
