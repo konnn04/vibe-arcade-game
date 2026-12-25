@@ -71,6 +71,13 @@ const recipes: Record<string, (v: number) => void> = {
   pistol: (v) => { hiss('lowpass', 5200, 400, 0.12, 0.6 * v); tone('square', 260, 60, 0.07, 0.25 * v) },
   smg: (v) => { hiss('lowpass', 6500, 700, 0.08, 0.45 * v); tone('square', 320, 90, 0.05, 0.18 * v) },
   shotgun: (v) => { hiss('lowpass', 4600, 120, 0.5, 1 * v); tone('sine', 150, 35, 0.35, 0.8 * v) },
+  flame: (v) => hiss('bandpass', 700, 320, 0.16, 0.5 * v, 0, 0.7),
+  ball: (v) => { tone('sine', 2900, 2500, 0.035, 0.5 * v); tone('triangle', 1450, 1200, 0.05, 0.3 * v); hiss('highpass', 5200, 4200, 0.018, 0.3 * v) },
+  rail: (v) => { tone('sine', 190, 110, 0.12, 0.5 * v); hiss('lowpass', 700, 260, 0.08, 0.3 * v) },
+  cue: (v) => { tone('triangle', 900, 620, 0.05, 0.5 * v); hiss('bandpass', 2300, 1500, 0.04, 0.5 * v, 0, 2) },
+  pot: (v) => { tone('sine', 240, 90, 0.2, 0.6 * v); [0.12, 0.22, 0.29].forEach((d, i) => tone('sine', 420 - i * 60, 260, 0.07, (0.4 - i * 0.1) * v, d)) },
+  jump: (v) => tone('sine', 340, 720, 0.13, 0.3 * v),
+  boing: (v) => { tone('sine', 220, 900, 0.22, 0.4 * v); tone('triangle', 440, 1300, 0.18, 0.15 * v, 0.03) },
   empty: (v) => { tone('square', 1500, 900, 0.03, 0.25 * v); hiss('highpass', 3000, 2000, 0.04, 0.2 * v) },
   rack: (v) => { hiss('bandpass', 1900, 1300, 0.07, 0.6 * v, 0, 3); hiss('bandpass', 1200, 2300, 0.08, 0.7 * v, 0.16, 3) },
   shell: (v) => { tone('triangle', 1900, 1500, 0.07, 0.2 * v); hiss('bandpass', 2400, 1700, 0.05, 0.3 * v, 0.02, 4) },
@@ -86,9 +93,12 @@ const recipes: Record<string, (v: number) => void> = {
   lose: (v) => [392, 370, 330, 247].forEach((f, i) => tone('triangle', f, f, 0.3, 0.3 * v, i * 0.2)),
 }
 
+let sfxOn = true
+/** Cảnh nền sau menu chạy câm, chỉ còn nhạc. */
+export const setSfx = (on: boolean) => { sfxOn = on }
 const lastPlay: Record<string, number> = {}
 export function sfx(name: string, vol = 1) {
-  if (!ac || ac.state !== 'running' || vol < 0.02) return
+  if (!ac || ac.state !== 'running' || vol < 0.02 || (!sfxOn && name !== 'click')) return
   const now = ac.currentTime
   if (now - (lastPlay[name] ?? -1) < 0.03) return
   lastPlay[name] = now
@@ -131,6 +141,10 @@ interface Song { bpm: number; bass: number[]; lead: number[]; drums: string; wav
 const songs: Record<string, Song> = {
   lobby: { bpm: 104, bass: [36, 0, 0, 36, 0, 0, 43, 0, 41, 0, 0, 41, 0, 0, 43, 0], lead: [60, 0, 64, 0, 67, 0, 64, 0, 65, 0, 69, 0, 67, 0, 62, 0], drums: 'k...h...k..kh...', wave: 'triangle', vol: 0.5 },
   race: { bpm: 152, bass: [40, 0, 40, 40, 0, 40, 47, 0, 45, 0, 45, 45, 0, 43, 0, 42], lead: [64, 0, 67, 71, 0, 71, 69, 0, 67, 0, 69, 64, 0, 62, 64, 0, 76, 0, 74, 71, 0, 69, 71, 0, 67, 69, 0, 64, 0, 0, 62, 0], drums: 'k.h.s.h.k.k.s.hh', wave: 'square', vol: 0.45 },
+  lounge: { bpm: 92, bass: [38, 0, 0, 41, 0, 0, 45, 0, 43, 0, 0, 47, 0, 0, 50, 0, 36, 0, 0, 40, 0, 0, 43, 0, 45, 0, 0, 43, 0, 41, 0, 40], lead: [0, 0, 69, 0, 72, 0, 0, 76, 0, 0, 74, 0, 0, 71, 0, 0, 0, 0, 67, 0, 71, 0, 0, 74, 0, 72, 0, 0, 69, 0, 0, 0], drums: '..h.h..h..h.h.hh', wave: 'sine', vol: 0.55 },
+  garden: { bpm: 112, bass: [36, 0, 43, 0, 40, 0, 43, 0, 41, 0, 48, 0, 43, 0, 47, 0], lead: [72, 0, 76, 79, 0, 76, 0, 74, 0, 77, 0, 81, 79, 0, 0, 0, 76, 0, 72, 0, 74, 0, 71, 0, 72, 0, 67, 0, 0, 0, 0, 0], drums: 'k...h.k.s...h...', wave: 'triangle', vol: 0.45 },
+  works: { bpm: 124, bass: [33, 33, 0, 33, 0, 36, 0, 38, 33, 33, 0, 33, 0, 40, 38, 36], lead: [57, 0, 0, 60, 0, 0, 64, 0, 62, 0, 60, 0, 0, 0, 0, 0, 57, 0, 0, 60, 0, 0, 65, 0, 64, 0, 62, 0, 60, 0, 0, 0], drums: 'k.h.s.hhk.h.s.h.', wave: 'square', vol: 0.38 },
+  night: { bpm: 88, bass: [38, 0, 0, 0, 45, 0, 0, 0, 34, 0, 0, 0, 41, 0, 0, 0], lead: [69, 0, 0, 74, 0, 77, 0, 0, 76, 0, 0, 72, 0, 0, 0, 0, 70, 0, 0, 74, 0, 81, 0, 0, 79, 0, 77, 0, 76, 0, 0, 0], drums: '....h.......h...', wave: 'sine', vol: 0.6 },
   horror: { bpm: 84, bass: [33, 0, 0, 0, 0, 0, 0, 33, 32, 0, 0, 0, 0, 0, 0, 0], lead: [0, 0, 0, 0, 57, 0, 0, 0, 0, 0, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 0, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0], drums: 'k.......k.k.....', wave: 'sine', vol: 0.8 },
   tense: { bpm: 72, bass: [31, 0, 0, 31, 0, 0, 0, 0, 30, 0, 0, 30, 0, 0, 0, 0], lead: [0, 0, 55, 0, 0, 0, 58, 0, 0, 0, 0, 0, 54, 0, 0, 0], drums: 'k..h..h.k..h..h.', wave: 'triangle', vol: 0.6 },
 }

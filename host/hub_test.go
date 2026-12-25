@@ -145,3 +145,20 @@ func TestSlowClientDropsVolatileOnly(t *testing.T) {
 		t.Fatal("máy quá chậm phải bị ngắt")
 	}
 }
+
+func TestSecondScreenWaitsForMainAfterRestart(t *testing.T) {
+	h := newHub()
+	c := tc{newSession(), h}
+	c.send(`{"t":"hello","role":"screen","room":"ABCD","token":"old2","wait":true}`)
+	if e := c.last("error"); e == nil || e["code"] != "no_room" {
+		t.Fatalf("màn hình phụ không được giành phòng: %v", e)
+	}
+	_, w := join(h, "screen", "ABCD", "old1")
+	c.send(`{"t":"hello","role":"screen","room":"ABCD","token":"old2","wait":true}`)
+	if w2 := c.last("welcome"); w2 == nil {
+		t.Fatal("màn hình phụ phải vào được khi phòng đã mở lại")
+	}
+	if r := h.rooms["ABCD"]; r == nil || r.hostID != w["id"] {
+		t.Fatal("màn hình chính phải giữ quyền")
+	}
+}

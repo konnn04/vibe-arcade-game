@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
-import { tr, type ControllerProps } from '@arcade/sdk'
+import { tr, type ControllerProps, type Text } from '@arcade/sdk'
 import { PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/controls'
 import './controller.css'
 
-const GUN = { pistol: 'Súng lục', smg: 'Tiểu liên', shotgun: 'Súng săn', rocket: 'Phóng lựu' }
-interface Hud { hp: number; st: 'up' | 'down' | 'dead'; wep: keyof typeof GUN; ammo: number; nades: number; kills: number; wave: number; waves: number; phase: string; rev: number; bleed: number }
+const GUN = { pistol: 'Súng lục', smg: 'Tiểu liên', shotgun: 'Súng săn', rocket: 'Phóng lựu', rifle: 'Súng trường', flame: 'Súng phun lửa' }
+interface Hud { goal: Text | null; hp: number; st: 'up' | 'down' | 'dead'; wep: keyof typeof GUN; ammo: number; nades: number; kills: number; wave: number; waves: number; phase: string; rev: number; bleed: number }
 const r2 = (v: number) => Math.round(v * 100) / 100
 
 export default function ZombiePad({ send, hud, options, caps }: ControllerProps<Hud>) {
@@ -19,6 +19,7 @@ export default function ZombiePad({ send, hud, options, caps }: ControllerProps<
       <div className="zc-info">
         <div className={`zc-hp ${(hud?.hp ?? 100) < 35 ? 'low' : ''}`}><i style={{ width: `${hud?.hp ?? 100}%` }} /></div>
         {tr(GUN[hud?.wep ?? 'pistol'])} {!hud || hud.wep === 'pistol' ? '∞' : hud.ammo} · {tr('{0} hạ', hud?.kills ?? 0)}
+        {hud?.goal && !glass && <p className="zc-goal">{tr(hud.goal)}</p>}
       </div>
       <Stick className="zc-move" label={tr('Di chuyển')} onMove={(x, y) => inp.set({ mx: r2(x), my: r2(y) }, !x && !y)}>{tr('Chạy')}</Stick>
       <Stick className="zc-aim" label={tr('Ngắm')} onMove={(x, y) => inp.set({ ax: r2(x), ay: r2(y) }, !x && !y)}>{tr(tps ? 'Xoay tâm ngắm, trúng tầm là tự bắn' : 'Kéo về phía zombie để bắn')}</Stick>

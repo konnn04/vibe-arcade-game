@@ -5,7 +5,7 @@ import { BuckSim } from './sim'
 const mk = (humans: number, bots: number): GamePlayer[] => Array.from({ length: humans + bots }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= humans, online: true }))
 const make = (humans: number, bots: number, seed = 1, o: Record<string, string> = {}) => {
   const out: { r: GameResult | null } = { r: null }
-  const s = new BuckSim({ players: mk(humans, bots), options: { hp: '4', items: 'on', time: '30', ...o }, seed, vibrate() {}, sound() {}, end: (r) => { out.r = r } })
+  const s = new BuckSim({ players: mk(humans, bots), options: { hp: '4', items: 'on', time: '30', ...o }, seed, vibrate() {}, sound() {}, setSave() {}, end: (r) => { out.r = r } })
   return { s, out }
 }
 const until = (s: BuckSim, f: () => boolean, max = 200) => { for (let t = 0; t < max && !f(); t += 1 / 60) s.step(1 / 60) }
@@ -66,4 +66,44 @@ test('cưa gây 2 sát thương, còng làm mất lượt', () => {
   expect(b.hp).toBe(2)
   until(s, () => s.state.phase === 'turn')
   expect(s.state.seats[s.state.turn]).toBe(b)
+})
+test('chia đội: máy không bắn đồng đội, còn một đội thì hết ván', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const { s, out } = make(0, 4, seed, { mode: 'team' })
+    for (let t = 0; t < 3000 && !out.r; t += 1 / 30) {
+      s.step(1 / 30)
+      if (s.state.phase === 'aim' && s.state.target !== s.state.turn) expect(s.state.seats[s.state.target].team).not.toBe(s.state.seats[s.state.turn].team)
+    }
+    expect(out.r!.rows.filter((r) => r.rank === 1)).toHaveLength(2)
+  }
+})
+test('giải ba ván: mạng tăng dần, điểm cộng dồn', () => {
+  const { s, out } = make(0, 3, 4, { set: '3', leg: '1' })
+  expect(s.state.maxHp).toBe(4)
+  until(s, () => !!out.r, 3000)
+  expect(out.r!.next).toEqual({ leg: '2' })
+  expect(out.r!.carry).toContain('p0=')
+})
+test('uống thuốc lạ ở mạng cuối có thể chết, ván vẫn đi tiếp', () => {
+  let died = 0
+  for (let seed = 1; seed < 30; seed++) {
+    const { s } = make(3, 0, seed)
+    until(s, () => s.state.phase === 'turn')
+    const me = s.state.seats[s.state.turn]
+    me.hp = 1; me.items = ['pill']
+    s.input(me.id, { n: 1, a: 'item', i: 'pill', r: (s.hud(me.id) as any).key })
+    until(s, () => s.state.phase === 'turn', 20)
+    if (me.alive) expect(me.hp).toBe(3)
+    else { died++; expect(s.state.seats[s.state.turn]).not.toBe(me) }
+  }
+  expect(died).toBeGreaterThan(5)
+})
+test('găng tay chuyển một món đồ sang người dùng', () => {
+  const { s } = make(2, 0, 3)
+  until(s, () => s.state.phase === 'turn')
+  const me = s.state.seats[s.state.turn], foe = s.state.seats[1 - s.state.turn]
+  me.items = ['steal']; foe.items = ['saw']
+  s.input(me.id, { n: 1, a: 'item', i: 'steal', to: foe.id, r: (s.hud(me.id) as any).key })
+  expect(me.items).toEqual(['saw'])
+  expect(foe.items).toEqual([])
 })

@@ -17,9 +17,20 @@ export interface GamePlayer {
   online: boolean
 }
 
-export interface OptionChoice { value: string; label: string }
-export interface GameOption { id: string; label: string; choices: OptionChoice[]; default: string }
 export type Options = Record<string, string>
+/** Tiến trình lưu trên máy đang làm màn hình chính, riêng từng game. */
+export type Save = Record<string, number>
+export interface OptionChoice { value: string; label: string; locked?(s: Save): boolean }
+export interface GameOption {
+  id: string
+  label: string
+  choices: OptionChoice[]
+  default: string
+  /** Chỉ hiện khi hợp với các lựa chọn khác. */
+  when?(o: Options): boolean
+  /** Đổi mục này thì cảnh nền của menu phải dựng lại. */
+  scene?: boolean
+}
 
 /** Phần nhẹ, luôn được nạp để vẽ sảnh. Không import three hay code game ở đây. */
 export interface GameManifest {
@@ -36,17 +47,21 @@ export interface GameManifest {
   /** Tổng số chỗ gồm cả máy. */
   maxSeats(o: Options): number
   options: GameOption[]
+  /** Lựa chọn khi mở lại game, ví dụ tới màn chưa chơi. */
+  resume?(s: Save): Options
   /** true: hình 3D hiện trên điện thoại từng người. */
   phoneView(o: Options): boolean
 }
 
 export interface ResultRow { id: string; name: string; color: string; rank: number; detail: Text }
-export interface GameResult { title: Text; rows: ResultRow[] }
+export interface GameResult { title: Text; rows: ResultRow[]; /** Có thì hiện nút chơi tiếp với lựa chọn này. */ next?: Options; /** Chữ trên nút chơi tiếp. */ nextText?: Text; /** Dữ liệu đưa sang trận kế của giải, trả lại ở HostCtx.carry. Bỏ khi về menu. */ carry?: string }
 
 export interface HostCtx {
   players: GamePlayer[]
   options: Options
   seed: number
+  carry?: string
+  setSave(k: string, v: number): void
   vibrate(id: string, pattern: number | number[]): void
   /** Phát tiếng ở loa điện thoại của người chơi. */
   sound(id: string, name: string): void

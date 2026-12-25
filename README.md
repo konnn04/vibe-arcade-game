@@ -8,15 +8,18 @@ Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn h
 
 1. Chạy file `arcade-lan` trên một máy (Windows, Linux hoặc Android). Windows hỏi tường lửa thì chọn **Cho phép** ở mạng riêng.
 2. Trên TV hoặc laptop, mở địa chỉ hiện trong cửa sổ, chọn **Màn hình**, rồi **Mở phòng mới**.
-3. Dùng điện thoại quét QR. Người vào đầu tiên là trưởng phòng, chọn game ngay trên điện thoại.
+3. Dùng điện thoại quét QR. Người vào đầu tiên là trưởng phòng, chọn game ngay trên điện thoại. Mỗi game có menu riêng để chỉnh trước khi chơi.
 
 Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
 | Đua Kart | 1 đến 4 trên TV, tới 8 trên điện thoại, thêm máy cho đủ 8 | TV chia màn hình, hoặc từng điện thoại |
-| Đêm Zombie | 1 đến 8 | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
-| Vòng Quay Đạn | 2 đến 8 | TV, đồ nghề nằm trên điện thoại |
+| Đêm Zombie | 1 đến 8, chiến dịch 12 nhiệm vụ hoặc sinh tồn | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
+| Hai Đứa | đúng 2, phiêu lưu 9 màn | TV, tự chia đôi khi hai người đi xa nhau |
+| Bắn Tăng | 1 đến 8, đấu tự do, chia đội hoặc cùng nhau qua 12 màn | TV |
+| Bida 3D | 2 đến 8, thiếu thì máy vào thay: 8 bi, 9 bi, phăng, ba băng | TV, ngắm và lấy lực trên điện thoại |
+| Vòng Quay Đạn | 2 đến 8, tự do hoặc chia đội | TV, đồ nghề nằm trên điện thoại |
 
 Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
 

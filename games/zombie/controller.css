@@ -7,3 +7,4 @@
 .zc-down { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(120,10,30,.72); font-size: 20px; pointer-events: none; } .zc-down b { font-size: 40px; font-weight: 800; line-height: 1; } .pad-glass .zc-down { background: rgba(120,10,30,.35); }
 .pad-glass .zc .pad-stick-base { opacity: .6; } .pad-glass .zc-info { display: none; }
 .pad-glass .zc-fire { width: 11%; font-size: 15px; bottom: 16px; } .pad-glass .zc-nade { width: 14%; height: 20%; font-size: 13px; opacity: .7; } .pad-glass .zc .pad-stick-hint { display: none; }
+.zc-goal { margin-top: 3px; font-size: 14px; color: var(--gold); }

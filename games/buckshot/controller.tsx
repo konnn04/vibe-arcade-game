@@ -5,7 +5,7 @@ import './controller.css'
 import { ICON } from './icons'
 import { ITEMS, type Item, type Phase } from './sim'
 
-interface Hud { mine: boolean; phase: Phase; turn: string; hp: number; max: number; items: Item[]; alive: boolean; cuffed: boolean; note: Text; live: number | null; blank: number | null; left: number; saw: boolean; time: number; key: number; seats: { id: string; hp: number; alive: boolean; cuffed: boolean }[] }
+interface Hud { mine: boolean; phase: Phase; turn: string; hp: number; max: number; items: Item[]; alive: boolean; cuffed: boolean; note: Text; live: number | null; blank: number | null; left: number; saw: boolean; time: number; key: number; seats: { id: string; hp: number; alive: boolean; cuffed: boolean; n: number; mate: boolean }[] }
 interface Cmd { n: number; a: string; r: number; to?: string; i?: Item }
 
 export default function BuckPad({ send, hud: h, me, players }: ControllerProps<Hud>) {
@@ -26,12 +26,13 @@ export default function BuckPad({ send, hud: h, me, players }: ControllerProps<H
       {h.live !== null && <div className="load"><span className="r"><b>{h.live}</b>{tr('đạn thật')}</span><span className="b"><b>{h.blank}</b>{tr('đạn giả (số)').replace(' (số)', '')}</span></div>}
       {h.note && h.alive && <div className="note">{tr(h.note)}<small>{tr('Chỉ bạn thấy dòng này')}</small></div>}
       {h.mine && !pick && <div className="foes">
-        {foes.map((s) => <button key={s.id} className={foes.length > 4 ? 'many' : ''} style={{ ['--c' as any]: P(s.id).color }} onClick={() => go({ a: 'shoot', to: s.id })}>{tr('Bắn {0}', P(s.id).name)}<small>{tr('{0} mạng', s.hp)}{s.cuffed ? ', ' + tr('bị còng') : ''}</small></button>)}
+        {foes.map((s) => <button key={s.id} className={foes.length > 4 ? 'many' : ''} style={{ ['--c' as any]: P(s.id).color }} onClick={() => go({ a: 'shoot', to: s.id })}>{tr('Bắn {0}', P(s.id).name)}<small>{tr('{0} mạng', s.hp)}{s.cuffed ? ', ' + tr('bị còng') : ''}{s.mate ? ', ' + tr('đồng đội') : ''}</small></button>)}
         <button className="me" onClick={() => go({ a: 'shoot', to: me.id })}>{tr('Tự bắn mình')}<small>{tr('Đạn giả thì được đi tiếp')}</small></button>
       </div>}
       {h.mine && pick && <div className="ask">
         <h2 style={{ marginTop: 0 }}>{tr(ITEMS[pick].name)}</h2><p>{tr(ITEMS[pick].use)}</p>
-        {pick === 'cuffs' ? <div className="foes">{foes.filter((s) => !s.cuffed).map((s) => <button key={s.id} style={{ ['--c' as any]: P(s.id).color }} onClick={() => go({ a: 'item', i: pick, to: s.id })}>{tr('Còng {0}', P(s.id).name)}</button>)}</div>
+        {pick === 'steal' ? (foes.some((s) => s.n) ? <div className="foes">{foes.filter((s) => s.n).map((s) => <button key={s.id} style={{ ['--c' as any]: P(s.id).color }} onClick={() => go({ a: 'item', i: pick, to: s.id })}>{P(s.id).name}<small>{tr('{0} món', s.n)}</small></button>)}</div> : <p><b>{tr('Chưa ai có đồ để lấy')}</b></p>)
+          : pick === 'cuffs' ? <div className="foes">{foes.filter((s) => !s.cuffed).map((s) => <button key={s.id} style={{ ['--c' as any]: P(s.id).color }} onClick={() => go({ a: 'item', i: pick, to: s.id })}>{tr('Còng {0}', P(s.id).name)}</button>)}</div>
           : (pick === 'patch' && h.hp >= h.max) || (pick === 'saw' && h.saw) ? <p><b>{tr(pick === 'saw' ? 'Súng đã cưa rồi' : 'Bạn đang đầy mạng')}</b></p>
           : <button className="big" onClick={() => go({ a: 'item', i: pick })}>{tr('Dùng')}</button>}
         <button onClick={() => setPick(null)}>{tr('Thôi')}</button>

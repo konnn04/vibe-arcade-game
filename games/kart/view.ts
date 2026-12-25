@@ -6,7 +6,7 @@ import './hud.css'
 import { ICON } from './icons'
 import { buildWorld } from './scenery'
 import { BOX_LATS, type KartGame, type KartState } from './sim'
-import { buildTrack } from './track'
+import { buildTrack, CUPS, trackOf, TRACK_NAME } from './track'
 
 interface KartObj { root: THREE.Group; body: THREE.Group; head: THREE.Mesh; wheels: THREE.Object3D[]; shield: THREE.Mesh; tag: THREE.Sprite; roll: number; scale: number }
 interface Cam { cam: THREE.PerspectiveCamera; h: number; y: number; init: boolean; shake: number; el: HTMLElement; key: string; q: Record<string, HTMLElement> }
@@ -32,11 +32,12 @@ function kartGeo(color: string) {
 const wheelGeo = () => new Builder().cyl(0.36, 0.36, 0.34, '#26203a', [0, 0, 0], [0, 0, Math.PI / 2], 18).cyl(0.2, 0.2, 0.36, '#fff4dc', [0, 0, 0], [0, 0, Math.PI / 2], 10).box(0.37, 0.09, 0.3, '#1b1530').build()
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
-  const T = buildTrack(ctx.options.track)
+  const T = buildTrack(trackOf(ctx.options))
   const phone = ctx.mode === 'phone'
   const stage = new Stage(el, { maxDpr: phone ? 1.4 : 1.6 })
   const { scene } = stage
   buildWorld(scene, T)
+  stage.ambient(...T.theme.sky, T.theme.ground, T.theme.night ? 0.8 : 0.5)
   // Cảnh vật đứng yên nên bóng đổ chỉ cần tính một lần.
   stage.renderer.shadowMap.autoUpdate = false
   stage.renderer.shadowMap.needsUpdate = true
@@ -142,6 +143,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
   let flash = 0
   let mapT = 0
   playMusic(null)
+  const weather = T.theme.props === 'snow' || T.theme.props === 'lava' ? T.theme.props : null
+  const cup = ctx.options.mode === 'cup' ? `${tr('Chặng {0}/{1}', (Number(ctx.options.leg) || 0) + 1, CUPS[ctx.options.cup].length)}: ` : ''
 
   const camera = (c: Cam, k: KartState, dt: number, s: KartGame) => {
     if (!c.init) { c.h = k.h; c.y = k.y; c.init = true }
@@ -176,7 +179,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
         o.body.position.y = Math.sin(clamp(k.hop, 0, 1) * Math.PI) * 0.45 + (k.off ? Math.abs(Math.sin(time * 34 + k.x)) * 0.07 : Math.sin(time * 41 + k.z) * 0.008)
         o.head.rotation.set(0, -k.st * 0.5, k.st * 0.14)
         o.wheels.forEach((w, i) => { if (i < 2) w.rotation.y = -k.st * 0.42; w.children[0].rotation.x += (k.sp * dt) / 0.36 })
-        o.shield.visible = k.sh > 0 && (k.sh > 2 || Math.sin(time * 18) > 0)
+        const lit = Math.max(k.sh, k.star)
+        o.shield.visible = lit > 0 && (lit > 1.5 || Math.sin(time * 18) > 0)
+        ;(o.shield.material as THREE.MeshBasicMaterial).color.setHSL(k.star > 0 ? (time * 1.4) % 1 : 0.52, 1, 0.65)
+        if (k.star > 0 && dt) fx.emit({ x: k.x, y: k.y + 0.9, z: k.z, n: 2, spread: 3, color: ['#ffd83a', '#ff7fb8', '#5ff0ff'][Math.floor(Math.random() * 3)], size: 0.34, life: 0.5, glow: 1 })
+        if (k.tow > 0.15 && dt) for (const sd of [-1, 1]) fx.emit({ x: k.x + Math.cos(k.h) * sd * 1.3 + Math.sin(k.h) * 3, y: k.y + 0.5 + Math.random(), z: k.z - Math.sin(k.h) * sd * 1.3 + Math.cos(k.h) * 3, vx: Math.sin(k.h) * (k.sp - 26), vz: Math.cos(k.h) * (k.sp - 26), color: '#ffffff', size: 0.12 + k.tow * 0.14, life: 0.25, glow: 0.8 })
         o.shield.rotation.y = time * 2
         if (!dt) continue
         const fx0 = Math.sin(k.h), fz = Math.cos(k.h)
@@ -220,6 +227,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
           case 'mini': if (mine) sfx('boost', 0.6); break
           case 'shield': sfx('shield', v); break
           case 'drop': sfx('splat', v); break
+          case 'star': sfx('heal', v); sfx('shield', v); break
+          case 'steal': sfx('item', mine || watch.includes(e.b) ? 1 : v * 0.5); fx.emit({ x: e.x!, y: e.y! + 1.4, z: e.z!, n: 14, spread: 4, vy: 3, color: '#b08aff', size: 0.3, life: 0.6, glow: 0.8 }); break
           case 'launch': sfx('launch', v); break
           case 'box': sfx('pickup', v * 0.7); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 16, spread: 6, vy: 2, color: '#ffb61e', size: 0.36, life: 0.5, gravity: 9 }); break
           case 'slip': sfx('spin', v); shake(3, 0.3); break
@@ -231,6 +240,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
         }
       })
       fx.update(dt)
+      if (dt && weather) cams.forEach(({ cam: c }) => { for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28, r = 4 + Math.random() * 26; fx.emit({ x: c.position.x + Math.cos(a) * r, y: c.position.y + (weather === 'snow' ? 8 : -3) * Math.random() + 1, z: c.position.z + Math.sin(a) * r, vy: weather === 'snow' ? -3.5 : 3, vx: 1, spread: 1, color: weather === 'snow' ? '#ffffff' : '#ff9a3a', size: weather === 'snow' ? 0.13 : 0.1, life: 1.6, glow: weather === 'snow' ? 0.2 : 1, drag: 0.1 }) } })
       flash = Math.max(0, flash - dt)
       stage.renderer.toneMappingExposure = 1 + flash * 3
 
@@ -242,7 +252,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
         camera(c, k, dt, s)
         const p = meta.get(id)!
         const cd = Math.ceil(s.count)
-        const midTxt = s.count > 0 ? (cd <= 3 ? String(cd) : '') : s.t < 0.9 ? tr('CHẠY!') : k.fin ? tr('Hạng {0}', k.rank) : k.back ? tr('Ngược chiều!') : ''
+        const midTxt = s.count > 0 ? (cd <= 3 ? String(cd) : cup + tr(TRACK_NAME[T.id])) : s.t < 0.9 ? tr('CHẠY!') : k.fin ? tr('Hạng {0}', k.rank) : k.back ? tr('Ngược chiều!') : ''
         const key = [id, k.rank, k.lap, k.item, k.n, k.roll && Math.floor(time * 12), midTxt, getLang()].join()
         if (key === c.key) return
         c.key = key
@@ -255,7 +265,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
         c.q.item.classList.toggle('none', !ic)
         c.q.ic.innerHTML = ic
         c.q.n.textContent = k.n > 1 && !k.roll ? '×' + k.n : ''
-        if (c.q.mid.textContent !== midTxt) { c.q.mid.className = 'k-mid ' + (k.fin ? 'end' : k.back ? 'warn' : ''); c.q.mid.innerHTML = midTxt ? `<b>${midTxt}</b>` : '' }
+        if (c.q.mid.textContent !== midTxt) { c.q.mid.className = 'k-mid ' + (k.fin ? 'end' : k.back || midTxt.length > 6 ? 'warn' : ''); c.q.mid.innerHTML = midTxt ? `<b>${midTxt}</b>` : '' }
       })
       watch.forEach((id, i) => { const k = s.karts.find((x) => x.id === id); if (k && engines[i]) engines[i].set(dt ? clamp(Math.abs(k.sp) / 41, 0, 1) + (k.bo > 0 ? 0.15 : 0) : 0, dt ? 0.075 / Math.sqrt(watch.length) : 0) })
       if (!phone && (mapT -= dt) <= 0) { mapT = 0.05; drawMap(s) }

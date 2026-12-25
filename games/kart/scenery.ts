@@ -59,7 +59,7 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
     const n = near(x, z)
     const far = smooth(T.wall + 3, T.wall + 45, n.d)
     const rim = smooth(140, 230, Math.hypot(x, z))
-    const wild = th.props === 'palm' ? wave(x, z) - rim * 14 + 1 : th.props === 'desert' ? wave(x, z) * 1.2 + rim * 26 : -0.6
+    const wild = th.props === 'palm' ? wave(x, z) - rim * 14 + 1 : th.props === 'desert' || th.props === 'snow' ? wave(x, z) * 1.2 + rim * 26 : th.props === 'lava' ? wave(x, z) * 1.9 - 3.4 + rim * 34 : -0.6
     return { d: n.d, y: (n.y - 0.7) * (1 - far) + wild * far }
   }
 
@@ -192,6 +192,10 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
     scene.add(scatter(new THREE.BoxGeometry(0.5, 0.16, 1.5).translate(0, 6.88, 2.6), new THREE.MeshBasicMaterial({ color: '#ffe9b0', toneMapped: false }), lamps, false))
     const pool = canvasTex(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,140,.42)'); q.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) })
     scene.add(scatter(new THREE.PlaneGeometry(17, 17).rotateX(-Math.PI / 2).translate(0, 0.09, 6.5), new THREE.MeshBasicMaterial({ map: pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2 }), lamps, false))
+  } else if (th.props === 'snow') {
+    snowWorld(scene, T, spots, R)
+  } else if (th.props === 'lava') {
+    lavaWorld(scene, spots, R)
   } else {
     const mesa = (s: number) => { const b = new Builder(); const cs = ['#a84e30', '#c8693d', '#e08a52', '#b85a36', '#d97b48']; for (let i = 0; i < 5; i++) b.cyl(7 - i * 0.7 + Math.sin(i * 3 + s) * 0.8, 7.8 - i * 0.7, 3.4, cs[(i + s) % 5], [0, i * 3.4 + 1, 0], [0, i * 0.5, 0], 9); return b.build() }
     for (let k = 0; k < 2; k++) scene.add(scatter(mesa(k), paint({ flatShading: true, roughness: 0.95 }), spots(26, 32, 150).map((p) => ({ ...p, s: p.s! * clamp(p.d / 45, 0.7, 1.9) }))))
@@ -210,4 +214,45 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
       scene.add(m)
     }
   }
+}
+
+type Spots = (n: number, min: number, max: number, spread?: number) => (P & { d: number })[]
+function snowWorld(scene: THREE.Scene, T: Track, spots: Spots, R: () => number) {
+  const pine = new Builder().cyl(0.3, 0.42, 1.8, '#6a4630', [0, 0.8, 0], undefined, 8)
+  for (let i = 0; i < 4; i++) { const r = 2.5 - i * 0.52, y = 2.2 + i * 1.35; pine.cone(r, 2.1, i % 2 ? '#2f7a5c' : '#27694f', [0, y, 0], [0, i * 0.4, 0], 9).cone(r * 0.8, 1.25, '#f6faff', [0, y + 0.56, 0], [0, i * 0.4 + 0.2, 0], 9) }
+  scene.add(scatter(pine.build(), paint({ flatShading: true }), spots(230, 16, 110).map((p) => ({ ...p, s: p.s! * 1.25 }))))
+  const man = new Builder().ball(1, '#ffffff', [0, 0.8, 0]).ball(0.74, '#ffffff', [0, 2, 0]).ball(0.52, '#ffffff', [0, 2.95, 0]).cone(0.1, 0.6, '#ff8a2a', [0, 2.95, 0.72], [Math.PI / 2, 0, 0], 8).cyl(0.4, 0.4, 0.55, '#2a2440', [0, 3.6, 0]).cyl(0.66, 0.66, 0.08, '#2a2440', [0, 3.34, 0]).torus(0.55, 0.13, '#e8352a', [0, 2.55, 0], [Math.PI / 2, 0, 0])
+  for (const s of [-1, 1]) man.ball(0.07, '#1b1530', [s * 0.18, 3.08, 0.46], undefined, 8).cyl(0.05, 0.07, 1.3, '#6a4630', [s * 1.1, 2.25, 0], [0, 0, s * -1.1], 6)
+  scene.add(scatter(man.build(), paint(), spots(26, 15, 30)))
+  const hut = new Builder().bevel(6, 3.6, 5, 0.12, '#9a5a3a', [0, 1.8, 0]).cone(5.2, 3, '#f6faff', [0, 5, 0], [0, Math.PI / 4, 0], 4).box(1.3, 2.3, 0.2, '#5a3426', [0, 1.2, 2.55]).bevel(0.9, 2.4, 0.9, 0.08, '#8a8f9c', [1.7, 5.2, 0])
+  for (let i = 0; i < 5; i++) hut.box(6.1, 0.08, 5.1, '#7a4430', [0, 0.6 + i * 0.7, 0])
+  const huts = spots(15, 21, 44)
+  scene.add(scatter(hut.build(), paint(), huts), scatter(new Builder().box(1, 0.9, 0.12, '#ffd88a', [-1.9, 2, 2.56]).box(1, 0.9, 0.12, '#ffd88a', [1.9, 2, 2.56]).build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), huts, false))
+  const ice = new Builder(); for (let i = 0; i < 6; i++) ice.cone(0.5 + (i % 3) * 0.2, 2.4 + (i % 4) * 1.1, i % 2 ? '#9ad8ff' : '#c8ecff', [Math.cos(i * 1.9) * 1.1, 1.2, Math.sin(i * 1.9) * 1.1], [Math.sin(i) * 0.4, i, Math.cos(i) * 0.4], 5)
+  scene.add(scatter(ice.build(), paint({ flatShading: true, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.86 }), spots(70, 15, 60)))
+  const peak = new Builder().cone(62, 78, '#8a9cc0', [0, 26, 0], undefined, 8).cone(34, 43, '#ffffff', [0, 45, 0], [0, 0.2, 0], 8)
+  scene.add(scatter(peak.build(), paint({ flatShading: true, fog: true }), Array.from({ length: 13 }, (_, i) => { const a = (i / 13) * 6.283; return { x: Math.cos(a) * 265, y: 0, z: Math.sin(a) * 265, r: a * 3, s: 0.8 + R() * 0.5 } }), false))
+  // Đèn dây hai bên khán đài xuất phát
+  const st = T.pts, l: P[] = []; for (let i = -14; i < 22; i += 3) for (const s of [-1, 1]) { const p = st[(i + st.length) % st.length]; l.push({ x: p.x + p.nx * s * (T.wall + 1.4), y: p.y, z: p.z + p.nz * s * (T.wall + 1.4), r: i }) }
+  scene.add(scatter(new Builder().cyl(0.1, 0.14, 4, '#e8352a', [0, 2, 0], undefined, 8).ball(0.42, '#ffd88a', [0, 4.2, 0]).build(), paint({ emissive: '#ffb04a', emissiveIntensity: 0.25 }), l, false))
+}
+function lavaWorld(scene: THREE.Scene, spots: Spots, R: () => number) {
+  const tex = canvasTex(512, 512, (g) => {
+    g.fillStyle = '#ff7a1a'; g.fillRect(0, 0, 512, 512)
+    for (let i = 0; i < 130; i++) { const x = R() * 512, y = R() * 512, r = 14 + R() * 34; for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) { g.beginPath(); for (let k = 0; k < 7; k++) { const a = (k / 7) * 6.283 + i; g.lineTo(x + ox + Math.cos(a) * r * (0.7 + ((k * 7 + i) % 5) * 0.1), y + oy + Math.sin(a) * r) } g.closePath(); g.fillStyle = i % 3 ? '#7a1e10' : '#b8360f'; g.fill() } }
+  }, true)
+  tex.repeat.set(22, 22)
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#ffd8c0' }))
+  lake.position.y = -2.2
+  scene.add(lake)
+  const fang = (k: number) => { const b = new Builder(); for (let i = 0; i < 5; i++) b.cone(1.6 - i * 0.18, 6 + ((i * 3 + k) % 4) * 2.4, ['#453a48', '#5a4a54', '#3a2f3e'][(i + k) % 3], [Math.cos(i * 1.7 + k) * 1.8, 2.4, Math.sin(i * 1.7 + k) * 1.8], [Math.sin(i + k) * 0.28, i, Math.cos(i * 2 + k) * 0.28], 6); return b.build() }
+  for (const k of [0, 1, 2]) scene.add(scatter(fang(k), paint({ flatShading: true, roughness: 0.7 }), spots(48, 16, 120)))
+  scene.add(scatter(new THREE.DodecahedronGeometry(1.2, 0), new THREE.MeshStandardMaterial({ color: '#52434c', flatShading: true }), spots(150, 15, 80)))
+  const cr = new Builder(); for (let i = 0; i < 5; i++) cr.add(new THREE.OctahedronGeometry(0.7 + (i % 3) * 0.3), i % 2 ? '#ff9a3a' : '#ff5a2a', { at: [Math.cos(i * 2) * 0.9, 1 + (i % 2) * 0.5, Math.sin(i * 2) * 0.9], scale: [0.6, 1.9, 0.6], rot: [Math.sin(i) * 0.5, i, Math.cos(i) * 0.5] })
+  scene.add(scatter(cr.build(), new THREE.MeshStandardMaterial({ vertexColors: true, emissive: '#ff4a10', emissiveIntensity: 0.9, flatShading: true, roughness: 0.2 }), spots(60, 15, 50)))
+  const v = new Builder(); for (let i = 0; i < 6; i++) v.cyl(92 - i * 14, 106 - i * 14, 17, i % 2 ? '#3e323c' : '#4a3a42', [0, i * 17, 0], [0, i * 0.5, 0], 11)
+  const vm = mesh(v.build(), paint({ flatShading: true }), false); vm.position.set(60, -8, 330); scene.add(vm)
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(23, 25, 5, 20), new THREE.MeshBasicMaterial({ color: '#ff8a2a', toneMapped: false, fog: false })); top.position.set(60, 87, 330); scene.add(top)
+  const flow = new Builder(); for (let i = 0; i < 6; i++) flow.box(7 - i * 0.4, 21, 2, '#ff7a1a', [Math.sin(i * 1.4) * 7, 84 - i * 17 - 8, -26 - i * 14], [0.72, 0, Math.sin(i * 2) * 0.2])
+  const fm = new THREE.Mesh(flow.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); fm.position.set(60, 0, 330); scene.add(fm)
 }

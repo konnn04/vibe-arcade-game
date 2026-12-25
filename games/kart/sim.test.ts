@@ -6,13 +6,13 @@ import { buildTrack, WALL } from './track'
 const mk = (humans: number, bots: number): GamePlayer[] => Array.from({ length: humans + bots }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= humans, online: true }))
 const run = (track: string, humans: number, bots: number, drive?: (s: KartSim) => void, max = 400) => {
   let res: GameResult | null = null
-  const s = new KartSim({ players: mk(humans, bots), options: { track, laps: '2', level: 'mid' }, seed: 7, vibrate() {}, sound() {}, end: (r) => { res = r } })
+  const s = new KartSim({ players: mk(humans, bots), options: { track, laps: '2', level: 'mid' }, seed: 7, vibrate() {}, sound() {}, setSave() {}, end: (r) => { res = r } })
   let t = 0
   for (; t < max && !res; t += 1 / 60) { drive?.(s); s.step(1 / 60) }
   return { s, res: res as GameResult | null, t }
 }
 
-test.each(['bay', 'city', 'canyon'])('đường %s không tự cắt và đủ dài', (id) => {
+test.each(['bay', 'city', 'canyon', 'snow', 'lava'])('đường %s không tự cắt và đủ dài', (id) => {
   const t = buildTrack(id)
   const N = t.pts.length
   expect(t.len).toBeGreaterThan(700)
@@ -23,7 +23,7 @@ test.each(['bay', 'city', 'canyon'])('đường %s không tự cắt và đủ d
   }
   expect(min).toBeGreaterThan(WALL * 2)
 })
-test.each(['bay', 'city', 'canyon'])('máy chạy hết đường %s', (id) => {
+test.each(['bay', 'city', 'canyon', 'snow', 'lava'])('máy chạy hết đường %s', (id) => {
   const { s, t } = run(id, 0, 8)
   expect(s.state.karts.every((k) => k.fin > 0)).toBe(true)
   console.log(id, 'dài', Math.round(s.track.len), 'm, giây/vòng', (s.state.karts.find((k) => k.rank === 1)!.fin / 2).toFixed(1), 'tổng', t.toFixed(0))
@@ -38,4 +38,33 @@ test('giữ thẳng lái không thoát khỏi tường, chạy lùi không đư�
   const k = s.state.karts[0]
   expect(k.lap).toBe(1)
   expect(Math.min(...s.track.pts.map((p) => Math.hypot(p.x - k.x, p.z - k.z)))).toBeLessThan(WALL)
+})
+test('giải đấu cộng điểm qua từng chặng và chỉ có nút tiếp khi còn chặng', () => {
+  const leg = (n: string, carry: string) => {
+    let res: GameResult | null = null
+    const s = new KartSim({ players: mk(0, 4), options: { mode: 'cup', cup: 'sun', leg: n, laps: '2', level: 'mid' }, carry, seed: 3, vibrate() {}, sound() {}, setSave() {}, end: (r) => { res = r } })
+    for (let t = 0; t < 400 && !res; t += 1 / 60) s.step(1 / 60)
+    return { id: s.track.id, res: res as unknown as GameResult }
+  }
+  const a = leg('0', '')
+  expect(a.id).toBe('bay')
+  expect(a.res.next).toEqual({ leg: '1' })
+  const b = leg('2', 'p0=100,p1=1')
+  expect(b.id).toBe('snow')
+  expect(b.res.next).toBeUndefined()
+  expect(b.res.rows[0].id).toBe('p0')
+})
+test('bấm Trượt ở giây cuối thì xuất phát nhanh, giữ từ đầu thì không', () => {
+  const go = (from: number) => { const { s } = run('bay', 1, 0, (g) => g.input('p0', { s: 0, d: g.state.count > 0 && g.state.count < from }), 4.2); return s.state.karts[0].prog }
+  expect(go(0.8)).toBeGreaterThan(go(9) + 2)
+})
+test('sao bất tử không bị trúng, móc túi lấy đồ của người khác', () => {
+  const { s } = run('bay', 2, 0, undefined, 5)
+  const [a, b] = s.state.karts
+  a.star = 5
+  expect((s as any).hit(a)).toBe(false)
+  expect((s as any).hit(b)).toBe(true)
+  a.item = 'thief'; a.n = 1; b.item = 'rocket'; b.n = 1
+  ;(s as any).useItem(a, (s as any).p.get(a.id))
+  expect([a.item, b.item]).toEqual(['rocket', null])
 })

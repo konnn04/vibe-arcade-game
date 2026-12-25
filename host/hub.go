@@ -91,6 +91,7 @@ type inMsg struct {
 	V     int             `json:"v"`
 	ID    string          `json:"id"`
 	TS    float64         `json:"ts"`
+	Wait  bool            `json:"wait"` // màn hình phụ: chờ màn hình chính mở lại phòng
 	D     json.RawMessage `json:"d"`
 }
 
@@ -228,7 +229,7 @@ func (h *Hub) hello(s *Session, m *inMsg) {
 			fail(s, "no_room")
 			return
 		}
-		if code != "" && m.Token == "" {
+		if code != "" && (m.Token == "" || m.Wait) {
 			fail(s, "no_room")
 			return
 		}

@@ -1,20 +1,21 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
 import { ZombieSim } from './sim'
-import { MAPS, Nav, push, R, SPAWNS } from './world'
+import { MISSIONS } from './campaign'
+import { blocksOf, MAPS, Nav, push, R, spawnsOf } from './world'
 
 const mk = (humans: number, bots: number): GamePlayer[] => Array.from({ length: humans + bots }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= humans, online: true }))
 const make = (humans: number, bots: number, o: Record<string, string> = {}) => {
   const out: { r: GameResult | null } = { r: null }
-  const s = new ZombieSim({ players: mk(humans, bots), options: { map: 'town', cam: 'shared', waves: '3', level: 'mid', ...o }, seed: 3, vibrate() {}, sound() {}, end: (r) => { out.r = r } })
+  const s = new ZombieSim({ players: mk(humans, bots), options: { map: 'town', cam: 'shared', waves: '3', level: 'mid', ...o }, seed: 3, vibrate() {}, sound() {}, setSave() {}, end: (r) => { out.r = r } })
   return { s, out }
 }
-test.each(['town', 'grave'])('bản đồ %s: mọi cửa ra zombie đều tới được giữa bản đồ', (m) => {
+test.each(Object.keys(MAPS))('bản đồ %s: mọi cửa ra zombie đều tới được giữa bản đồ', (m) => {
   const n = new Nav(MAPS[m])
   const start = { x: 0, z: 6 }
   push(MAPS[m], start, 0.45)
   const f = n.field([start], new Int16Array(R * 2 * R * 2))
-  for (const [x, z] of SPAWNS) expect(f[n.cell(x, z)]).toBeLessThan(200)
+  for (const [x, z] of spawnsOf(m)) expect(f[n.cell(x, z)]).toBeLessThan(200)
 })
 test.each([['town', 'mid'], ['grave', 'hard'], ['town', 'easy']])('bốn máy đánh hết trận ở %s (%s)', (map, level) => {
   const { s, out } = make(0, 4, { map, level })
@@ -47,4 +48,21 @@ test('cứu đồng đội gục', () => {
   for (let i = 0; i < 200; i++) s.step(1 / 60)
   expect(a.st).toBe('up')
   expect(b.saves).toBe(1)
+})
+
+const missions = MISSIONS.map((m, i) => [i + 1, m.name] as const)
+test.each(missions)('màn %i (%s): mọi mục tiêu đều đi tới được', (n) => {
+  const m = MISSIONS[n - 1], blocks = blocksOf({ mode: 'camp', mission: String(n) }), nav = new Nav(blocks)
+  const f = nav.field([{ x: m.start[0], z: m.start[1] }], new Int16Array(R * 2 * R * 2))
+  const reach = (x: number, z: number) => { const o = { x, z }; push(blocks, o, 0.6); return Math.hypot(o.x - x, o.z - z) < 1.5 && f[nav.cell(o.x, o.z)] < 300 }
+  expect(reach(...m.start)).toBe(true)
+  for (const st of m.stages) if (st.k === 'fetch') for (const [x, z] of st.items) expect(reach(x, z), `${st.t} ${x},${z}`).toBe(true)
+  for (const p of m.props) expect(blocks.filter((q) => q.k !== 'prop' && Math.abs(q.x - p.x) < q.w / 2 + 1.4 && Math.abs(q.z - p.z) < q.d / 2 + 1.4), 'đồ nhiệm vụ đè lên ' + p.k).toEqual([])
+})
+test.each(missions)('màn %i (%s): bốn máy qua được', (n) => {
+  const { s, out } = make(0, 4, { mode: 'camp', mission: String(n), level: 'easy' })
+  let t = 0
+  for (; t < 1500 && !out.r; t += 1 / 60) s.step(1 / 60)
+  console.log(n, s.state.phase, 'mục tiêu', s.state.wave + '/' + s.state.waves, 'còn lượt', s.state.lives, t.toFixed(0) + 's')
+  expect(out.r).not.toBeNull()
 })

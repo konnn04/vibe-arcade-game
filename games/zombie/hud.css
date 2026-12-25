@@ -10,7 +10,13 @@
 .z-top { position: absolute; top: .7em; left: 50%; translate: -50%; text-align: center; font: 800 calc(var(--u) * 1px)/1.1 'Baloo 2', sans-serif; color: #fff4dc; text-shadow: 0 .06em 0 #1b1530, 0 0 .25em #1b1530; } .z-top b { font-size: 1.5em; display: block; }
 .z-boss { width: 22em; }
 .z-big { position: absolute; inset: 0 0 30%; display: grid; place-items: center; text-align: center; font: 800 calc(var(--u) * 4.6px)/1 'Baloo 2', sans-serif; color: #ffb61e; text-shadow: 0 .05em 0 #1b1530, 0 0 .2em #1b1530; } .z-big span { animation: z-in .4s cubic-bezier(.2,1.6,.4,1); }
+
+.z-big .long { font-size: .55em; padding: 0 1em; }
 @keyframes z-in { from { scale: 1.8; opacity: 0; } }
 .z-vp.pad .z-me { left: 50%; translate: -50%; bottom: .5em; width: 12em; }
 .z-vp.pad .z-me { left: 1em; translate: 0; bottom: auto; top: .7em; width: 13em; }
 .z-top.pad { left: 61%; } .z-top.pad .z-boss { width: 11em; }
+.z-goal { font-size: 1.15em; } .z-goal small { display: block; font-size: .72em; opacity: .85; } .z-top .z-bar { width: 17em; margin: .35em auto 0; } .z-bar.gold i { background: #ffb61e; }
+.z-mark { position: absolute; left: 0; top: 0; translate: -50% -50%; text-align: center; font-size: .85em; color: #ffd23f; will-change: transform; } .z-mark::before { content: ''; display: block; width: 1em; height: 1em; margin: 0 auto .15em; background: #ffd23f; border: .16em solid #1b1530; rotate: 45deg; }
+.z-brief { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5em; padding: 0 12%; text-align: center; background: rgba(18,12,32,.72); color: #fff4dc; font: 600 calc(var(--u) * 1.25px)/1.35 'Baloo 2', sans-serif; transition: opacity .6s; } .z-brief small { color: #ffb61e; font-weight: 800; } .z-brief b { font-size: 3em; line-height: 1; font-weight: 800; } .z-brief p { margin: 0; max-width: 32em; font-size: 1.1em; } .z-brief.off { opacity: 0; }
+.z-lives { font-size: .85em; opacity: .9; }

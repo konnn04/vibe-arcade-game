@@ -18,6 +18,8 @@ function itemGeo(k: Item) {
     case 'saw': { b.box(0.3, 0.012, 0.07, '#cfd6e2', [-0.06, 0.02, 0]).bevel(0.12, 0.04, 0.11, 0.015, '#a8733f', [0.14, 0.02, 0]); for (let i = 0; i < 9; i++) b.cone(0.014, 0.03, '#cfd6e2', [-0.2 + i * 0.032, 0.02, 0.045], [Math.PI / 2, 0, 0], 4); return b.build() }
     case 'cuffs': return b.torus(0.075, 0.018, '#cfd6e2', [-0.1, 0.02, 0], [Math.PI / 2, 0, 0]).torus(0.075, 0.018, '#cfd6e2', [0.1, 0.02, 0.02], [Math.PI / 2, 0, 0]).box(0.07, 0.02, 0.02, '#8d8aa0', [0, 0.02, 0]).build()
     case 'flip': return b.bevel(0.2, 0.08, 0.15, 0.02, '#12b5a6', [0, 0.05, 0]).box(0.02, 0.09, 0.02, '#fff4dc', [0, 0.12, 0], [0, 0, 0.5]).ball(0.022, '#ff4b3e', [-0.022, 0.165, 0], undefined, 8).box(0.05, 0.01, 0.03, '#ffb61e', [0.06, 0.092, 0.04]).build()
+    case 'pill': return b.cyl(0.05, 0.05, 0.12, '#ff4b3e', [-0.05, 0.055, 0], [0, 0, Math.PI / 2]).cyl(0.05, 0.05, 0.12, '#fff4dc', [0.06, 0.055, 0], [0, 0, Math.PI / 2]).ball(0.05, '#ff4b3e', [-0.11, 0.055, 0]).ball(0.05, '#fff4dc', [0.12, 0.055, 0]).build()
+    case 'steal': { b.bevel(0.15, 0.06, 0.14, 0.02, '#5a4a7a', [0, 0.035, 0.02]).bevel(0.16, 0.07, 0.07, 0.02, '#ffb61e', [0, 0.037, 0.12]).cyl(0.022, 0.024, 0.09, '#5a4a7a', [0.095, 0.035, 0.0], [0, 0, 1.1], 8); for (let i = 0; i < 4; i++) b.cyl(0.018, 0.02, 0.11, '#5a4a7a', [-0.056 + i * 0.037, 0.035, -0.09], [Math.PI / 2, 0, 0], 8); return b.build() }
     case 'phone': return b.bevel(0.11, 0.035, 0.24, 0.014, '#3a3654', [0, 0.025, 0]).box(0.08, 0.01, 0.07, '#b9f27c', [0, 0.045, -0.055]).box(0.075, 0.008, 0.08, '#8d8aa0', [0, 0.045, 0.045]).cyl(0.01, 0.01, 0.06, '#26203a', [0.035, 0.03, -0.14], [Math.PI / 2, 0, 0], 6).build()
   }
 }
@@ -28,6 +30,7 @@ interface Person { root: THREE.Group; tilt: THREE.Group; head: THREE.Mesh; arms:
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
   const stage = new Stage(el, { maxDpr: 1.75 })
   const { scene, renderer } = stage
+  stage.ambient('#1a1420', '#5a3a2a', '#c88a4a', '#2a1c20', 0.45)
   const n = ctx.players.length
   scene.background = new THREE.Color('#0d0812')
   scene.fog = new THREE.Fog('#0d0812', 9, 20)
@@ -176,11 +179,12 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
           case 'win': sfx('win'); playMusic(null); break
           case 'item': {
             const it = e.b as Item
-            sfx(({ glass: 'item', patch: 'heal', soda: 'rack', saw: 'saw', cuffs: 'shell', flip: 'zap', phone: 'tick' } as const)[it])
+            sfx(({ glass: 'item', patch: 'heal', soda: 'rack', saw: 'saw', cuffs: 'shell', flip: 'zap', phone: 'tick', pill: s.luck ? 'heal' : 'down', steal: 'item' } as const)[it])
             prop.clear()
             const m = mesh(itemG[it], vc)
             m.scale.setScalar(2.4)
             prop.add(m)
+            if (it === 'pill') { const h = headOf(s.turn, 1.5); fx.emit({ x: h.x, y: h.y, z: h.z, n: 24, spread: 2, vy: 2, color: s.luck ? '#7af08a' : '#9a7ad0', size: 0.2, life: 1, glow: 0.7 }); if (!s.luck) seats[s.turn].jolt = 0.7 }
             if (it === 'soda') setTimeout(() => eject(s.result === 'live', gun.position), 600)
           }
         }
@@ -295,7 +299,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       const T = nm(ctx.players[s.turn].id), G = s.target >= 0 ? nm(ctx.players[s.target].id) : ''
       const self = s.target === s.turn
       const parts2: [string, string] = s.phase === 'load' ? [tr('Nạp đạn'), tr('Nhớ kỹ, thứ tự trong súng đã xáo')] : s.phase === 'deal' ? [tr('Nhận đồ nghề'), tr('Xem trên điện thoại')] : s.phase === 'turn' ? [tr('Lượt của {0}', T), tr('Còn {0} viên', s.left)]
-        : s.phase === 'use' ? [tr('{0} dùng {1}', T, s.item ? tr(ITEMS[s.item].name) : ''), s.item === 'cuffs' ? tr('{0} mất lượt kế tiếp', G) : s.item === 'soda' ? tr(s.result === 'live' ? 'Bỏ ra một viên đạn thật' : 'Bỏ ra một viên đạn giả') : s.item ? tr(ITEMS[s.item].use) : '']
+        : s.phase === 'use' ? [tr('{0} dùng {1}', T, s.item ? tr(ITEMS[s.item].name) : ''), s.item === 'cuffs' ? tr('{0} mất lượt kế tiếp', G) : s.item === 'pill' ? tr(s.luck ? 'May quá, hồi 2 mạng' : 'Xui rồi, mất 1 mạng') : s.item === 'steal' ? tr('{0} mất một món đồ', G) : s.item === 'soda' ? tr(s.result === 'live' ? 'Bỏ ra một viên đạn thật' : 'Bỏ ra một viên đạn giả') : s.item ? tr(ITEMS[s.item].use) : '']
         : s.phase === 'aim' ? [self ? tr('{0} chĩa vào chính mình', T) : tr('{0} nhắm {1}', T, G), s.saw ? tr('Súng đã cưa, sát thương gấp đôi') : ''] : s.phase === 'shot' ? (s.result === 'live' ? [tr('ĐẠN THẬT!'), tr('{0} mất {1} mạng', G, s.saw ? 2 : 1)] : [tr('Cạch… đạn giả'), self ? tr('{0} được đi tiếp', T) : '']) : [tr('{0} thắng!', nm(s.seats.find((x) => x.alive)?.id ?? '')), '']
       const key = parts2.join('|')
       if (key !== lastMain) { lastMain = key; main.textContent = parts2[0]; const sm2 = document.createElement('small'); sm2.textContent = parts2[1]; main.append(sm2) }
@@ -305,6 +309,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       if (shellsEl.innerHTML.length !== sk.length || !sk) shellsEl.innerHTML = sk
       seats.forEach((o, i) => {
         const st = s.seats[i]
+        if (ctx.options.mode === 'team') o.el.style.setProperty('--team', st.team ? '#2f8cff' : '#ff4b3e')
         const kk = [st.hp, st.cuffed, st.alive, s.turn === i, getLang()].join()
         if (kk !== o.key) { o.key = kk; o.el.className = `b-seat ${s.turn === i ? 'on' : ''} ${st.alive ? '' : 'dead'}`; o.el.innerHTML = `<b></b><span class="hp">${Array.from({ length: s.maxHp }, (_, j) => `<i class="${j < st.hp ? '' : 'off'}"></i>`).join('')}</span>${st.cuffed ? `<em>${tr('bị còng')}</em>` : ''}`; o.el.querySelector('b')!.textContent = ctx.players[i].name }
         V.copy(o.root.position).setY(2.72 - o.fall * 0.4).project(cam)

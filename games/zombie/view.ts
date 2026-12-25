@@ -3,17 +3,20 @@ import { playMusic, sfx } from '@arcade/sdk/audio'
 import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, splitRects, Stage, torsoGeo, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
-import { parts } from './models'
+import { CHAPTERS, goalText, missionOf } from './campaign'
+import { itemGeo, parts } from './models'
 import { buildWorld } from './scenery'
 import { GUNS, ZED, type Hero, type Loot, type Weapon, type ZKind, type ZombieGame } from './sim'
-import { camPose, MAPS } from './world'
+import { blocksOf, camPose } from './world'
 
 const KINDS: { tag: string; kinds: ZKind[]; arm: number; hip: number }[] = [
-  { tag: 'walk', kinds: ['walk'], arm: 0.36, hip: 0.13 }, { tag: 'run', kinds: ['run'], arm: 0.33, hip: 0.12 },
-  { tag: 'spit', kinds: ['spit'], arm: 0.42, hip: 0.17 }, { tag: 'brute', kinds: ['brute', 'boss'], arm: 0.5, hip: 0.18 },
+  { tag: 'walk', kinds: ['walk', 'armor'], arm: 0.36, hip: 0.13 }, { tag: 'run', kinds: ['run'], arm: 0.33, hip: 0.12 },
+  { tag: 'spit', kinds: ['spit', 'bomb'], arm: 0.42, hip: 0.17 }, { tag: 'brute', kinds: ['brute', 'boss'], arm: 0.5, hip: 0.18 },
 ]
-const SCALE: Record<ZKind, number> = { walk: 0.95, run: 0.9, spit: 1, brute: 1.5, boss: 2.35 }
-const GOO: Record<ZKind, string> = { walk: '#7ed957', run: '#b9e04a', spit: '#e2ff5a', brute: '#b06cf0', boss: '#b06cf0' }
+const SCALE: Record<ZKind, number> = { walk: 0.95, run: 0.9, spit: 1, brute: 1.5, boss: 2.35, bomb: 1.05, armor: 1.02 }
+const GOO: Record<ZKind, string> = { walk: '#7ed957', run: '#b9e04a', spit: '#e2ff5a', brute: '#b06cf0', boss: '#b06cf0', bomb: '#ff8a2a', armor: '#7ed957' }
+/** Cùng dáng nhưng khác màu da, để nhìn là biết loại nguy hiểm. */
+const TINT: Record<ZKind, THREE.Color> = { walk: new THREE.Color('#ffffff'), run: new THREE.Color('#ffffff'), spit: new THREE.Color('#ffffff'), brute: new THREE.Color('#ffffff'), boss: new THREE.Color('#ffffff'), bomb: new THREE.Color('#ff7a3a'), armor: new THREE.Color('#7f9fd8') }
 const CAP = 80
 interface Corpse { k: ZKind; x: number; z: number; h: number; t: number; dir: number }
 interface HeroObj { root: THREE.Group; body: THREE.Group; legs: THREE.Object3D[]; guns: Record<Weapon, THREE.Mesh>; gun: THREE.Group; tag: THREE.Sprite; laser: THREE.Mesh; kick: number; ring: THREE.Mesh; phase: number }
@@ -22,10 +25,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   const phone = ctx.mode === 'phone'
   const humans = ctx.players.filter((p) => !p.bot).slice(0, 4)
   const tps = phone || (ctx.mode === 'tv' && ctx.options.cam === 'split' && humans.length > 0)
-  const blocks = MAPS[ctx.options.map] ?? MAPS.town
+  const blocks = blocksOf(ctx.options)
+  const mission = missionOf(ctx.options)
   const stage = new Stage(el, { maxDpr: phone ? 1.4 : 1.6 })
   const { scene } = stage
-  const env = buildWorld(scene, ctx.options.map, !tps)
+  const env = buildWorld(scene, ctx.options, !tps)
   stage.renderer.shadowMap.autoUpdate = false
   stage.renderer.shadowMap.needsUpdate = true
   stage.renderer.toneMappingExposure = 1.15
@@ -55,6 +59,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
     A.compose(V.set(x, Math.abs(Math.cos(walk)) * 0.05 * sc - fall * fall * 0.1, z), Q.setFromEuler(E.set(fall * -1.5 + 0.1 * (1 - fall), h, sw * 0.09, 'YXZ')), S.set(sc, sc, sc))
     E.order = 'XYZ'
     s.body.setMatrixAt(i, A)
+    s.body.setColorAt(i, TINT[k]); s.armM.setColorAt(i * 2, TINT[k]); s.armM.setColorAt(i * 2 + 1, TINT[k])
     const reach = k === 'run' ? -0.9 : -1.35
     const swing = atk > 0 ? Math.sin(clamp(atk, 0, 1) * Math.PI) * 1.3 : 0
     put(s.armM, i * 2, A, -s.arm, 1.2, 0, reach + sw * 0.22 - swing + fall * 1.2, -0.12)
@@ -103,7 +108,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
 
   // Vật nhặt
   const lootG: Record<Loot, THREE.BufferGeometry> = {
-    smg: parts.smg, shotgun: parts.shotgun, rocket: parts.rocket,
+    smg: parts.smg, shotgun: parts.shotgun, rocket: parts.rocket, rifle: parts.rifle, flame: parts.flame,
     med: new Builder().bevel(0.7, 0.5, 0.5, 0.08, '#fff4dc').box(0.34, 0.1, 0.52, '#ff4b3e').box(0.1, 0.34, 0.52, '#ff4b3e').build(),
     nade: new Builder().ball(0.22, '#5a7a45', [0, 0, 0], [1, 1.2, 1], 12).cyl(0.07, 0.07, 0.12, '#aab2c0', [0, 0.3, 0]).build(),
   }
@@ -115,6 +120,20 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   const acidM = new THREE.MeshBasicMaterial({ color: '#d4ff3a' })
   const acidG = new THREE.IcosahedronGeometry(0.22, 1)
   const projs = new Map<number, THREE.Mesh>()
+
+  // Mục tiêu nhiệm vụ: cột sáng, vòng trên đất, đồ cần nhặt
+  const goalC = new THREE.Color('#ffd23f')
+  const beamM = new THREE.MeshBasicMaterial({ color: goalC, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  const zone = new THREE.Group()
+  const ringM = new THREE.MeshBasicMaterial({ color: goalC, transparent: true, opacity: 0.85, depthWrite: false })
+  const zoneRing = new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 64).rotateX(-Math.PI / 2), ringM)
+  const zoneFill = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: goalC, transparent: true, opacity: 0.16, depthWrite: false }))
+  zoneRing.position.y = 0.07; zoneFill.position.y = 0.05; zoneRing.renderOrder = zoneFill.renderOrder = 2
+  zone.add(zoneRing, zoneFill, new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 22, 20, 1, true).translate(0, 11, 0), beamM))
+  zone.visible = false
+  scene.add(zone)
+  const items = new Map<number, THREE.Group>()
+  const goalPos = (s: ZombieGame, x: number, z: number) => { const g = s.goal; if (!g || g.k === 'waves') return null; if (g.k !== 'fetch') return g.k === 'boss' && !s.zeds.some((q) => q.k === 'boss') ? null : g; return g.items.reduce<{ x: number; z: number } | null>((b, i) => (!b || Math.hypot(i.x - x, i.z - z) < Math.hypot(b.x - x, b.z - z) ? i : b), null) }
 
   // Vệt đạn
   const TR = 90
@@ -129,7 +148,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
 
   // Đèn pin, chỉ cho góc nhìn thứ ba
   const watch = phone ? [ctx.focus!] : tps ? humans.map((p) => p.id) : []
-  const torches = watch.map(() => { const l = new THREE.SpotLight('#fff1d0', 70, 32, 0.5, 0.65, 1.35); scene.add(l, l.target); return l })
+  const torches = watch.map(() => { const l = new THREE.SpotLight('#fff1d0', 46, 32, 0.5, 0.65, 1.35); scene.add(l, l.target); return l })
 
   const nView = tps ? (watch.length === 3 ? 4 : watch.length) : 1
   let rects: Rect[] = []
@@ -139,6 +158,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
     e.className = `z-vp ${nView > 1 ? 'split' : ''} ${phone ? 'pad' : ''}`
     e.innerHTML = tps ? '<div class="z-hurt"></div><div class="z-cross"></div><div class="z-me"><div class="z-row"><span class="nm"></span><small class="am"></small></div><div class="z-bar"><i></i></div></div>' : '<div class="z-cards"></div>'
     if (tps && !watch[i]) e.querySelector<HTMLElement>('.z-cross')!.style.display = 'none'
+    e.insertAdjacentHTML('beforeend', '<div class="z-mark"></div>')
     stage.hud.append(e)
     const q = (s: string) => e.querySelector<HTMLElement>(s)!
     return { e, hurt: 0, hit: 0, key: '', q }
@@ -147,12 +167,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   top.className = `z-top ${phone ? 'pad' : ''}`
   const big = document.createElement('div')
   big.className = 'z-big'
-  stage.hud.append(top, big)
+  const brief = document.createElement('div')
+  brief.className = 'z-brief off'
+  stage.hud.append(top, big, brief)
+  let briefKey = ''
   const layout = () => {
     rects = splitRects(nView, stage.W, stage.H)
     const u = (r: Rect) => String(clamp(Math.min(r.w / 46, r.h / 25), 8, 30))
     rects.forEach((r, i) => { Object.assign(huds[i].e.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); huds[i].e.style.setProperty('--u', u(r)) })
-    for (const t of [top, big]) t.style.setProperty('--u', u({ x: 0, y: 0, w: stage.W, h: stage.H }))
+    for (const t of [top, big, brief]) t.style.setProperty('--u', u({ x: 0, y: 0, w: stage.W, h: stage.H }))
   }
   layout()
 
@@ -160,10 +183,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   const corpses: Corpse[] = []
   const names = new Map(ctx.players.map((p) => [p.id, p]))
   const look = new THREE.Vector3(0, 0, 4)
-  let dist = 26, time = 0, shake = 0, bigT = 0, groan = 2, lastTop = '', ready = false
+  let dist = 26, time = 0, shake = 0, bigT = 0, groan = 2, bossMax = 1, lastTop = '', ready = false
   // Tên do người chơi tự nhập nên phải thoát ký tự trước khi đưa vào HTML.
   const esc = (id: string) => (names.get(id)?.name ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-  const say = (t: string, s = 2.2) => { big.innerHTML = `<span>${t}</span>`; bigT = s }
+  const say = (t: string, s = 2.2) => { big.innerHTML = `<span class="${t.length > 16 ? 'long' : ''}">${t}</span>`; bigT = s }
   playMusic('horror')
 
   return {
@@ -178,12 +201,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
           case 'shot': {
             const [w, ...p] = e.b as [Weapon, ...number[]]
             const a = new THREE.Vector3(x, 1.02, z)
+            if (w === 'flame') { for (let i = 0; i < p.length; i += 3) { const d = new THREE.Vector3(p[i] - x, p[i + 1] - 1.02, p[i + 2] - z); fx.emit({ x, y: 1.02, z, vx: d.x * 2.6, vy: d.y * 2.6, vz: d.z * 2.6, n: 2, spread: 0.7, color: Math.random() > 0.5 ? '#ff7a1a' : '#ffc83a', size: 0.35, grow: 0.9, life: 0.4, glow: 0.8 }) } flash.position.set(x, 1.4, z); flash.intensity = 26; sfx('flame', near(x, z, 30) * 0.5); break }
             for (let i = 0; i < p.length; i += 3) { shotLines.push({ a, b: new THREE.Vector3(p[i], p[i + 1], p[i + 2]), t: 0.07 }); if (w !== 'shotgun' || i < 9) fx.emit({ x: p[i], y: p[i + 1], z: p[i + 2], n: 2, spread: 2, color: '#ffe0a0', size: 0.1, life: 0.2, glow: 1 }) }
             while (shotLines.length > TR) shotLines.shift()
             fx.emit({ x, y: 1.02, z, n: w === 'shotgun' ? 7 : 3, spread: 1.6, color: '#ffc34a', size: w === 'shotgun' ? 0.5 : 0.32, life: 0.09, glow: 1 })
             flash.position.set(x, 1.5, z); flash.intensity = w === 'shotgun' ? 60 : 24
             const o = heroes.get(e.a); if (o) o.kick = w === 'shotgun' ? 1 : 0.45
-            sfx(w, near(x, z, 45) * 0.7)
+            sfx(w === 'rifle' ? 'shotgun' : w, near(x, z, 45) * (w === 'rifle' ? 0.5 : 0.7))
             if (w === 'shotgun' && watch.includes(e.a)) shake = Math.max(shake, 0.12)
             break
           }
@@ -209,9 +233,16 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
           case 'loot': sfx(e.a === 'med' ? 'heal' : 'pickup', near(x, z, 25)); break
           case 'wave': say(e.a === s.waves ? tr('Đợt cuối!') : tr('Đợt {0}', e.a)); sfx('wave'); break
           case 'clear': say(tr('Xong đợt {0}', e.a), 2); sfx('win', 0.6); break
+          case 'goal': if (mission) say(tr(mission.stages[(e.a as number) - 1].t), 2.8); sfx('wave', 0.7); break
+          case 'more': say(tr('Đợt nữa tới!'), 1.6); sfx('wave'); break
+          case 'got': sfx('item'); fx.emit({ x, y: 1, z, n: 18, spread: 2.4, vy: 2, color: '#ffd23f', size: 0.24, life: 0.7, glow: 1 }); break
+          case 'done': say(tr('Xong! Đã lưu điểm'), 2.2); sfx('win', 0.6); break
+          case 'retry': say(tr('Làm lại từ điểm lưu, còn {0} lượt', e.a), 3.4); sfx('lose', 0.7); break
+          case 'bang': sfx('hit', near(x, z, 30) * 0.4); fx.emit({ x, y: 1.1, z, n: 5, spread: 2, vy: 1, color: '#ffce7a', size: 0.16, life: 0.35, glow: 0.8, gravity: 8 }); break
+          case 'roar': shake = Math.max(shake, 0.35); sfx('groan', 1.2); sfx('down', 0.5); fx.emit({ x, y: 2.4, z, n: 26, spread: 6, color: '#ff4b3e', size: 0.4, life: 0.5, glow: 0.8 }); break
           case 'won': say(tr('Sống sót!'), 9); playMusic(null); sfx('win'); break
           case 'lost': say(tr('Thất thủ…'), 9); playMusic(null); sfx('lose'); break
-          case 'spawn': if (e.a === 'boss') { say(tr('Trùm tới!'), 2.4); sfx('groan', 1.2) } else fx.emit({ x, y: 0.4, z, n: 8, spread: 1.6, vy: 1.4, color: '#5a4f48', size: 0.6, grow: 0.8, life: 0.8 }); break
+          case 'spawn': if (e.a === 'boss') { bossMax = e.b || 1; say(tr('Trùm tới!'), 2.4); sfx('groan', 1.2) } else fx.emit({ x, y: 0.4, z, n: 8, spread: 1.6, vy: 1.4, color: '#5a4f48', size: 0.6, grow: 0.8, life: 0.8 }); break
         }
       })
       if (dt && (groan -= dt) <= 0) { groan = 1.4 + Math.random() * 3; if (s.zeds.length) sfx('groan', 0.35 + Math.min(0.4, s.zeds.length * 0.02)) }
@@ -230,7 +261,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
         const st = setOf[c.k]
         if (c.t > 4 && st.n) { A.makeTranslation(0, -(c.t - 4) * 0.8, 0); for (const [im, a, b] of [[st.body, st.n - 1, st.n], [st.armM, st.n * 2 - 2, st.n * 2], [st.leg, st.n * 2 - 2, st.n * 2]] as const) for (let j = a; j < b; j++) { im.getMatrixAt(j, B); im.setMatrixAt(j, B.premultiply(A)) } }
       }
-      for (const q of sets) { q.body.count = q.n; q.armM.count = q.leg.count = q.n * 2; for (const im of [q.body, q.armM, q.leg]) im.instanceMatrix.needsUpdate = true }
+      for (const q of sets) { q.body.count = q.n; q.armM.count = q.leg.count = q.n * 2; for (const im of [q.body, q.armM, q.leg]) im.instanceMatrix.needsUpdate = true; for (const im of [q.body, q.armM]) if (im.instanceColor) im.instanceColor.needsUpdate = true }
       blobs.count = nb
       blobs.instanceMatrix.needsUpdate = true
 
@@ -275,6 +306,19 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
       }
       for (const [id, m] of projs) if (!s.projs.some((p) => p.id === id)) { scene.remove(m); projs.delete(id) }
 
+      // Mục tiêu
+      const g = s.goal
+      zone.visible = !!g && (g.k === 'hold' || g.k === 'reach' || g.k === 'defend')
+      if (g && zone.visible) { zone.position.set(g.x, 0, g.z); zoneRing.scale.setScalar(g.r + Math.sin(time * 3) * 0.08); zoneFill.scale.setScalar(Math.max(0.01, g.r * Math.sqrt(g.k === 'defend' ? g.hp : g.v))); ringM.color.set(g.k === 'defend' && g.hp < 0.35 ? '#ff4b3e' : '#ffd23f') }
+      const list = g?.k === 'fetch' && mission ? g.items : []
+      for (const it of list) {
+        let o = items.get(it.id)
+        if (!o) { const st = mission!.stages[s.wave - 1]; o = new THREE.Group(); const m = mesh(itemGeo(st?.k === 'fetch' ? st.item : 'can'), vc, false); m.position.y = 0.9; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 22, 14, 1, true).translate(0, 11, 0), beamM); o.add(m, b); o.position.set(it.x, 0, it.z); scene.add(o); items.set(it.id, o) }
+        o.children[0].rotation.y = time * 1.5; o.children[0].position.y = 1 + Math.sin(time * 2.2 + it.id) * 0.12
+      }
+      for (const [id, o] of items) if (!list.some((q) => q.id === id)) { scene.remove(o); items.delete(id) }
+      env.tick(time, dt)
+
       let n = 0
       for (let i = shotLines.length - 1; i >= 0; i--) { const t = shotLines[i]; t.t -= dt; if (t.t <= 0) { shotLines.splice(i, 1); continue } O.position.copy(t.a); O.lookAt(t.b); O.scale.set(1, 1, t.a.distanceTo(t.b)); O.updateMatrix(); tracers.setMatrixAt(n++, O.matrix) }
       tracers.count = n
@@ -310,7 +354,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
 
       // HUD
       const boss = s.zeds.find((z) => z.k === 'boss')
-      const tt = `<b>${tr('Đợt {0}/{1}', Math.max(1, s.wave), s.waves)}</b>` + (s.phase === 'rest' ? tr('Zombie tới sau {0} giây', Math.ceil(s.timer)) : boss ? `<div class="z-bar low z-boss"><i style="width:${clamp((boss.hp / (ZED.boss.hp * (0.6 + 0.4 * ctx.players.length))) * 100, 2, 100)}%"></i></div>` : s.phase === 'wave' ? tr('Còn {0}', s.left) : '')
+      const bar = (v: number, c: string) => `<div class="z-bar ${c}"><i style="width:${clamp(v * 100, 0, 100)}%"></i></div>`
+      const bossBar = boss ? bar(boss.hp / Math.max(bossMax, boss.hp), 'low z-boss') : ''
+      if (mission) { const k = `${s.mission}${getLang()}`; if (k !== briefKey) { briefKey = k; brief.innerHTML = `<small>${tr('Chương {0}', mission.ch + 1)} · ${tr(CHAPTERS[mission.ch])}</small><b>${tr(mission.name)}</b><p>${tr(mission.story)}</p>` } brief.classList.toggle('off', s.phase !== 'intro' || s.timer < 0.6) }
+      const tt = mission ? (s.phase === 'wave' && g ? `<div class="z-goal"><small>${tr('Mục tiêu {0}/{1}', s.wave, s.waves)} · ${tr('Còn {0} lượt', s.lives)}</small>${tr(goalText(mission, s.wave - 1, g))}</div>${boss ? bossBar : g.k === 'defend' ? bar(g.hp, g.hp < 0.35 ? 'low' : '') + bar(g.v, 'gold') : g.k === 'hold' || g.k === 'reach' ? bar(g.v, 'gold') : g.k === 'waves' ? tr('Còn {0}', s.left) : ''}` : s.phase === 'rest' ? tr('Mục tiêu mới sau {0} giây', Math.ceil(s.timer)) : '') : `<b>${tr('Đợt {0}/{1}', Math.max(1, s.wave), s.waves)}</b>` + (s.phase === 'rest' ? tr('Zombie tới sau {0} giây', Math.ceil(s.timer)) : boss ? bossBar : s.phase === 'wave' ? tr('Còn {0}', s.left) : '')
       if (tt !== lastTop) { lastTop = tt; top.innerHTML = tt }
       if (bigT > 0 && (bigT -= dt) <= 0) big.innerHTML = ''
       if (tps) huds.forEach((h, i) => {
@@ -337,6 +384,25 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
           huds[0].e.querySelectorAll('.z-row span').forEach((e, i) => { e.textContent = names.get(s.heroes[i].id)!.name })
         }
       }
+      // Mũi chỉ mục tiêu: nằm trong khung thì bám theo, ra ngoài thì ép vào mép.
+      cams.forEach((c, i) => {
+        const el = huds[i].q('.z-mark'), me = tps ? at(watch[i]) : undefined
+        const from = me ?? look, p = goalPos(s, from.x, from.z)
+        const on = !!p && s.phase === 'wave' && (tps ? !!me && Math.hypot(p.x - from.x, p.z - from.z) > 3.5 : true)
+        el.style.display = on ? '' : 'none'
+        if (!on || !p) return
+        c.updateMatrixWorld()
+        V.set(p.x, tps ? 2.6 : 1.2, p.z).applyMatrix4(c.matrixWorldInverse)
+        const back = V.z > -0.1
+        V.set(p.x, tps ? 2.6 : 1.2, p.z).project(c)
+        let sx = back ? -V.x : V.x, sy = back ? -0.9 : V.y
+        const inside = !back && Math.abs(sx) < 0.93 && Math.abs(sy) < 0.8
+        if (!tps && inside) { el.style.display = 'none'; return }
+        if (!inside) { const m = Math.max(Math.abs(sx) / 0.93, Math.abs(sy) / 0.72, 1e-3); if (m > 1 || back) { sx /= m; sy /= m } }
+        const r = rects[i]
+        el.style.transform = `translate(${((sx + 1) / 2) * r.w}px, ${((1 - sy) / 2) * r.h}px)`
+        el.textContent = Math.round(Math.hypot(p.x - from.x, p.z - from.z)) + ' m'
+      })
       stage.render(cams, rects, dt, (i) => { for (const [id, o] of heroes) o.tag.visible = id !== watch[i] && o.root.position.distanceTo(cams[i].position) > 4.5 })
     },
     resize() { stage.resize(); layout() },

@@ -3,7 +3,7 @@ import { clamp } from '@arcade/sdk'
 export interface Pt { x: number; y: number; z: number; tx: number; tz: number; nx: number; nz: number; curve: number }
 export interface Theme {
   sky: [string, string, string]; fog: string; fogFar: number; sun: string; sunI: number; hemi: [string, string, number]
-  ground: string; ground2: string; road: string; curb: [string, string]; wall: [string, string]; night: boolean; props: 'palm' | 'city' | 'desert'
+  ground: string; ground2: string; road: string; curb: [string, string]; wall: [string, string]; night: boolean; props: 'palm' | 'city' | 'desert' | 'snow' | 'lava'
 }
 export interface Track { id: string; pts: Pt[]; len: number; half: number; wall: number; boxes: number[]; pads: { i: number; lat: number }[]; theme: Theme }
 
@@ -28,7 +28,21 @@ const defs: Record<string, Def> = {
     boxes: [0.09, 0.3, 0.52, 0.74, 0.9], pads: [[0.22, 0], [0.46, 3], [0.66, 0], [0.84, -3]],
     theme: { sky: ['#f08a4a', '#ffc27a', '#ffe6b8'], fog: '#ffd29a', fogFar: 440, sun: '#ffd9a0', sunI: 3.2, hemi: ['#ffe3bd', '#b8603a', 1.4], ground: '#d9814a', ground2: '#b95734', road: '#6b4a48', curb: ['#fff4dc', '#b93a2a'], wall: ['#8a4a34', '#fff4dc'], night: false, props: 'desert' },
   },
+  snow: {
+    p: [[0, -105, 0], [60, -112, 1], [118, -100, 4], [146, -54, 8], [112, -18, 11], [66, -34, 12], [22, -50, 11], [-8, -18, 10], [26, 16, 9], [82, 22, 10], [130, 50, 9], [118, 106, 6], [62, 122, 4], [14, 86, 5], [-30, 60, 7], [-74, 92, 9], [-126, 84, 8], [-144, 34, 5], [-104, 2, 3], [-66, -28, 3], [-100, -66, 1], [-62, -104, 0]],
+    boxes: [0.1, 0.32, 0.55, 0.78], pads: [[0.18, 0], [0.42, -3], [0.64, 3], [0.88, 0]],
+    theme: { sky: ['#3a74c0', '#a8cdee', '#ffe4d0'], fog: '#cfe0f0', fogFar: 380, sun: '#ffe6c4', sunI: 2.7, hemi: ['#d8e8ff', '#8fa4c8', 1.4], ground: '#eef4fb', ground2: '#c4d8ee', road: '#5c6a84', curb: ['#3a7ae0', '#ffffff'], wall: ['#7ac4f0', '#ffffff'], night: false, props: 'snow' },
+  },
+  lava: {
+    p: [[0, -100, 2], [56, -94, 3], [98, -118, 5], [144, -98, 6], [152, -44, 4], [112, -14, 2], [134, 34, 3], [110, 84, 6], [58, 76, 9], [44, 28, 10], [6, 6, 10], [-28, 38, 9], [-20, 94, 7], [-66, 122, 5], [-120, 108, 3], [-138, 58, 2], [-104, 20, 3], [-72, -20, 4], [-120, -44, 3], [-132, -94, 2], [-66, -108, 2]],
+    boxes: [0.11, 0.34, 0.56, 0.8], pads: [[0.2, -3], [0.44, 0], [0.68, 3], [0.9, 0]],
+    theme: { sky: ['#1a0c18', '#4e1a22', '#d8521e'], fog: '#46222c', fogFar: 400, sun: '#ffb48a', sunI: 2.6, hemi: ['#d8b8c8', '#a84a28', 1.9], ground: '#54485a', ground2: '#352c3c', road: '#3e3844', curb: ['#ff8a1a', '#2a222a'], wall: ['#ff5a1a', '#3a3038'], night: true, props: 'lava' },
+  },
 }
+export const TRACK_NAME: Record<string, string> = { bay: 'Vịnh Dừa', city: 'Phố Đêm', canyon: 'Hẻm Núi Đỏ', snow: 'Đỉnh Tuyết', lava: 'Lòng Núi Lửa' }
+export const CUPS: Record<string, string[]> = { sun: ['bay', 'canyon', 'snow'], night: ['city', 'snow', 'lava'], all: ['bay', 'city', 'canyon', 'snow', 'lava'] }
+/** Đường của trận này: chọn thẳng, hoặc theo chặng của giải. */
+export const trackOf = (o: Record<string, string>) => (o.mode === 'cup' ? (CUPS[o.cup] ?? CUPS.sun)[Number(o.leg) || 0] : o.track) ?? 'bay'
 
 const cr = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)

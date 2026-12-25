@@ -22,6 +22,14 @@ Ngôn ngữ: câu tiếng Việt chính là khoá.
 - `sim.ts` không gọi `tr`, vì mỗi máy có thể dùng ngôn ngữ khác. Trả `msg('{0} thắng!', tên)` để máy nhận tự dịch.
 - `pnpm test` báo ngay câu nào thiếu bản tiếng Anh.
 
+Menu và tiến trình:
+
+- Sảnh chỉ chọn game. Mọi tuỳ chọn hiện ở menu của game, phía sau là một trận do máy chơi, nên `sim` phải chạy được khi không có người.
+- `options[].when(o)`: ẩn mục không hợp. `scene: true`: đổi mục này thì dựng lại cảnh nền. `choices[].locked(save)`: khoá màn chưa mở.
+- `ctx.setSave('m3', 1)` lưu tiến trình trên máy làm màn hình; `resume(save)` chọn sẵn màn kế tiếp.
+- `ctx.end({ ..., next: { mission: '4' } })` hiện nút chơi tiếp với lựa chọn đó.
+- Giải nhiều trận: thêm `carry` (chuỗi bất kỳ, thường là `packPoints(điểm)`), trận sau nhận lại ở `ctx.carry`. Về menu thì giải bị bỏ.
+
 Nên nhớ:
 
 - Gửi trạng thái, không gửi sự kiện. Nút bấm một lần thì dùng bộ đếm tăng dần (xem `use` trong kart).

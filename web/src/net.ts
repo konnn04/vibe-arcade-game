@@ -1,11 +1,13 @@
-import type { Caps, GamePlayer, GameResult, Options, Text } from '@arcade/sdk'
+import type { Caps, GamePlayer, GameResult, Options, Save, Text } from '@arcade/sdk'
 
 export interface Member { id: string; role: 'screen' | 'player'; slot: number; name: string; caps?: Caps; online: boolean; host: boolean }
-export type Phase = 'lobby' | 'loading' | 'playing' | 'paused' | 'results'
+/** lobby: danh sách game. opening: đang nạp game. menu: thiết lập trong game. */
+export type Phase = 'lobby' | 'opening' | 'menu' | 'loading' | 'playing' | 'paused' | 'results'
 export interface RoomState {
   phase: Phase
   game: string | null
   options: Options
+  save: Save
   bots: number
   leader: string | null
   ready: string[]
@@ -71,8 +73,11 @@ export class Net {
   private subs = new Set<() => void>()
   private wire: Wire | null = null
   private tries = 0
+  /** Số lần máy chủ báo chưa có phòng. Màn hình phụ nhường màn hình chính mở lại phòng trước, quá vài lần thì tự mở. */
+  private refused = 0
   private wsFails = 0
   private everOpen = false
+  private viewer = false
   private stopped = false
   private timer = 0
   private pinger = 0
@@ -106,7 +111,7 @@ export class Net {
         opened = true
         this.everOpen = true
         this.lastRx = performance.now()
-        this.raw({ t: 'hello', ...this.hello, room: this.snap.room, token: this.token })
+        this.raw({ t: 'hello', ...this.hello, room: this.snap.room, token: this.token, wait: this.viewer && this.refused < 6 })
       },
       () => { if (!opened) this.wsFails++; this.lost() },
     )
@@ -122,17 +127,17 @@ export class Net {
     this.lastRx = performance.now()
     switch (m.t) {
       case 'welcome':
-        this.tries = 0
+        this.tries = this.refused = 0
         this.token = m.token
         this.set({ status: 'online', error: null, me: { id: m.id, slot: m.slot }, room: m.room })
         break
-      case 'room': this.set({ members: m.members }); break
+      case 'room': this.viewer = this.hello.role === 'screen' && !m.members.find((q: Member) => q.id === this.snap.me?.id)?.host; this.set({ members: m.members }); break
       case 'state': this.set({ state: m.d }); break
       case 'msg': this.onMsg(m.from, m.d); break
       case 'pong': this.set({ ping: Math.round(performance.now() - m.ts) }); break
       case 'error':
         // Đang chơi mà mất phòng: server vừa khởi động lại, đợi màn hình mở lại phòng.
-        if (m.code === 'no_room' && this.snap.me) { this.lost(); break }
+        if (m.code === 'no_room' && this.snap.me) { this.refused++; this.lost(); break }
         if (FATAL.has(m.code) || m.code === 'no_room') { this.set({ status: 'failed', error: m.code }); this.stop() }
     }
   }

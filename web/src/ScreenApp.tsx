@@ -3,10 +3,10 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { getLang, setLang, tr } from '@arcade/sdk'
 import { audioReady, playMusic, setMuted, sfx, unlockAudio } from '@arcade/sdk/audio'
 import { HostSession } from './host'
-import { COLORS, getInfo, getRooms, Net, type Info } from './net'
+import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
-import { ERRORS, GamePicker, OptionRows, Ranking } from './ui'
+import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
 
 const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
 
@@ -80,12 +80,12 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
   useEffect(() => {
     if (phase === 'lobby') playMusic('lobby')
     if (phase === 'results') { playMusic(null); sfx('win') }
-    if (phase === 'paused' || phase === 'loading') playMusic(null)
+    if (phase === 'paused' || phase === 'loading' || phase === 'opening') playMusic(null)
   }, [phase])
   useEffect(() => () => playMusic(null), [])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && host) host.nav(host.st.phase === 'paused' ? 'resume' : 'pause')
+      if (e.key === 'Escape' && host) host.nav({ paused: 'resume', playing: 'pause', menu: 'lobby' }[host.st.phase as string] ?? '')
       if (e.key === 'f') toggleFull()
     }
     addEventListener('keydown', k)
@@ -95,12 +95,14 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
   if (s.status === 'failed') return <main className="landing"><h1>{tr('Không mở được phòng')}</h1><p className="lead">{tr(ERRORS[s.error ?? ''] ?? 'Có lỗi xảy ra.')}</p><button className="big" onClick={quit}>{tr('Quay lại')}</button></main>
   const nav = (a: string, v?: unknown) => { unlockAudio(); sfx('click'); host?.nav(a, v) }
   const g = gameById(st?.game ?? null)
-  const inGame = !!st && phase !== 'lobby' && phase !== 'loading'
+  const inGame = !!st && ['playing', 'paused', 'results'].includes(phase)
 
   return (
     <div className="screen">
       {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
       {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
+      {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} />}
+      {phase === 'opening' && g && <div className="loading" style={{ background: g.accent }}><h1>{tr(g.title)}</h1><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></div>}
       {phase === 'loading' && st && g && (
         <div className="loading" style={{ background: g.accent }}>
           <h1>{tr(g.title)}</h1>
@@ -109,9 +111,9 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
         </div>
       )}
       {phase === 'paused' && st && <Veil><h1>{tr('Tạm dừng')}</h1>{st.note && <p className="lead">{tr(st.note)}</p>}
-        {isHost && <div className="row"><button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button><button onClick={() => nav('restart')}>{tr('Chơi lại từ đầu')}</button><button onClick={() => nav('lobby')}>{tr('Về sảnh')}</button></div>}</Veil>}
+        {isHost && <PauseMenu nav={nav} />}</Veil>}
       {phase === 'results' && st && <Veil><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} />
-        {isHost && <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Chơi lại')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button></div>}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
+        {isHost && <AfterMatch st={st} nav={nav} />}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
       {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
       {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ Arcade LAN còn đang mở không.')}</p></Veil>}
       <div className="corner">
@@ -150,14 +152,38 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
         {info && info.ips.length > 1 && <button onClick={() => setIp(ipIx + 1)}>{tr('Không vào được? Thử địa chỉ khác')}</button>}
       </aside>
       <section className="choose">
-        <GamePicker st={st} nav={canEdit ? nav : () => {}} />
-        <OptionRows st={st} nav={canEdit ? nav : () => {}} />
+        <GameList nav={nav} disabled={!canEdit} />
         <div className="startrow">
-          <button className="big" disabled={!canEdit || !players.some((p) => p.online)} onClick={() => nav('start')}>{tr('Bắt đầu')}</button>
           <p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : leader ? tr('{0} có thể chọn game bằng điện thoại', leader.name || `P${leader.slot + 1}`) : tr('Đang chờ điện thoại đầu tiên')}</p>
           <button className="quiet" onClick={quit}>{tr('Đóng phòng')}</button>
         </div>
       </section>
+      <Slots net={net} canEdit={canEdit} />
+    </div>
+  )
+}
+/** Menu riêng của game, phủ lên cảnh máy tự chơi. */
+function GameMenu({ net, st, canEdit, nav }: { net: Net; st: RoomState; canEdit: boolean; nav(a: string, v?: unknown): void }) {
+  const s = useSyncExternalStore(net.subscribe, net.get)
+  const g = gameById(st.game)!
+  const any = s.members.some((m) => m.role === 'player' && m.online)
+  return (
+    <div className={canEdit ? 'gmenu' : 'gmenu flat'} style={{ ['--accent' as any]: g.accent }}>
+      <section>
+        <button className="quiet" disabled={!canEdit} onClick={() => nav('lobby')}>{tr('← Đổi game')}</button>
+        <h1>{tr(g.title)}</h1>
+        <OptionRows st={st} nav={canEdit ? nav : undefined} />
+        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}>{tr('Bắt đầu')}</button><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
+      </section>
+      <p className="gm-room">{tr('Mã phòng')} <b>{s.room}</b></p>
+      <Slots net={net} canEdit={canEdit} />
+    </div>
+  )
+}
+function Slots({ net, canEdit }: { net: Net; canEdit: boolean }) {
+  const s = useSyncExternalStore(net.subscribe, net.get)
+  const players = s.members.filter((m) => m.role === 'player')
+  return (
       <ul className="slots">
         {COLORS.map((c, i) => {
           const p = players.find((m) => m.slot === i)
@@ -168,6 +194,5 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
           </li>
         })}
       </ul>
-    </div>
   )
 }

@@ -1,12 +1,15 @@
-import type { GameHost, GamePlayer, GameView, ScreenModule } from '@arcade/sdk'
+import type { GameHost, GameManifest, GamePlayer, GameView, Options, Save, ScreenModule } from '@arcade/sdk'
 import { clamp, msg } from '@arcade/sdk'
+import { setSfx } from '@arcade/sdk/audio'
 import { COLORS, type Member, type Net, type RoomState } from './net'
-import { defaults, gameById, games, loadScreen } from './registry'
+import { defaults, gameById, loadScreen } from './registry'
 
 const STEP = 1 / 60
 const SNAP_MS = 33
 const LOAD_TIMEOUT = 12_000
 const BOT_NAMES = ['Tèo', 'Bông', 'Cà Pháo', 'Mít Ướt', 'Sấm Sét', 'Ốc Tiêu', 'Ba Khía', 'Lì Xì']
+
+const readSave = (id: string): Save => { try { return JSON.parse(localStorage.getItem('save-' + id) ?? '{}') } catch { return {} } }
 
 /** Điều khiển phòng và chạy luật chơi. Chỉ tồn tại trên màn hình chính. */
 export class HostSession {
@@ -24,11 +27,19 @@ export class HostSession {
   private loadTimer = 0
   private off: () => void
   private onlineKey = ''
+  /** Cảnh nền sau menu: máy tự chơi với nhau. */
+  private demo = false
+  private demoTimer = 0
+  private demoSlow = 0
+  private opening = 0
+  private picked = new Map<string, Options>()
+  /** Điểm của giải đang đánh dở và lựa chọn trước khi vào giải. */
+  private carry = ''
+  private before: Options | null = null
 
   constructor(private net: Net) {
     this.stage.className = 'stage'
-    const g = games[0]
-    this.st = { phase: 'lobby', game: g.id, options: defaults(g), bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '' }
+    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '' }
     net.onMsg = (from, d) => this.recv(from, d)
     this.off = net.subscribe(() => this.membersChanged())
     document.addEventListener('visibilitychange', this.hidden)
@@ -89,23 +100,76 @@ export class HostSession {
   /** Lệnh từ chuột/bàn phím ở màn hình hoặc từ điện thoại của trưởng phòng. */
   nav(a: string, v?: any) {
     const s = this.st
-    const g = gameById(s.game)!
-    const lobby = s.phase === 'lobby' || s.phase === 'results'
-    if (a === 'game' && lobby) { const n = gameById(v); if (n) this.patch({ game: n.id, options: defaults(n), phase: 'lobby', note: '', result: null }) }
-    else if (a === 'option' && lobby) {
-      const o = g.options.find((x) => x.id === v?.id)
-      if (o?.choices.some((c) => c.value === v.value)) this.patch({ options: { ...s.options, [o.id]: v.value }, note: '' })
-    } else if (a === 'bots' && lobby) this.patch({ bots: clamp(Number(v) | 0, 0, 7), note: '' })
-    else if (a === 'start' && lobby) void this.start()
+    const g = gameById(s.game)
+    if (a === 'game' && s.phase === 'lobby') { const n = gameById(v); if (n) void this.open(n) }
+    else if (a === 'option' && s.phase === 'menu') {
+      const o = g!.options.find((x) => x.id === v?.id)
+      const c = o?.choices.find((x) => x.value === v.value)
+      if (!o || !c || c.locked?.(s.save) || s.options[o.id] === c.value) return
+      this.patch({ options: { ...s.options, [o.id]: c.value }, note: '' })
+      this.picked.set(g!.id, this.st.options)
+      if (o.scene) this.playDemo(350)
+    } else if (a === 'bots' && s.phase === 'menu') this.patch({ bots: clamp(Number(v) | 0, 0, 7), note: '' })
+    else if (a === 'start' && (s.phase === 'menu' || s.phase === 'results')) void this.start()
+    else if (a === 'next' && s.phase === 'results' && s.result?.next) {
+      this.carry = s.result.carry ?? ''
+      if (this.carry) this.before ??= s.options
+      this.patch({ options: { ...s.options, ...s.result.next } })
+      if (!this.carry) this.picked.set(g!.id, this.st.options)
+      void this.start()
+    }
+    else if (a === 'menu' && ['playing', 'paused', 'results'].includes(s.phase)) this.toMenu()
     else if (a === 'pause' && s.phase === 'playing') this.patch({ phase: 'paused', note: '' })
     else if (a === 'resume' && s.phase === 'paused') { this.last = 0; this.patch({ phase: 'playing', note: '' }) }
     else if (a === 'restart' && s.phase === 'paused') void this.start()
-    else if (a === 'lobby' && s.phase !== 'lobby') { this.teardown(); this.patch({ phase: 'lobby', result: null, players: [], note: '' }) }
+    else if (a === 'lobby' && s.phase !== 'lobby') { this.teardown(); this.opening++; this.carry = ''; this.before = null; this.patch({ phase: 'lobby', game: null, result: null, players: [], note: '' }) }
+  }
+
+  private async open(g: GameManifest) {
+    const id = ++this.opening
+    const save = readSave(g.id)
+    this.patch({ phase: 'opening', game: g.id, options: { ...(this.picked.get(g.id) ?? defaults(g)), ...g.resume?.(save) }, save, note: '', result: null })
+    try {
+      // Giữ màn hình chờ đủ lâu để đọc được, kể cả khi game đã có sẵn trong bộ nhớ.
+      await Promise.all([loadScreen(g.id), new Promise((r) => setTimeout(r, 900))])
+      if (id === this.opening && this.st.phase === 'opening') this.toMenu()
+    } catch (e) {
+      console.error(e)
+      if (id === this.opening) this.patch({ phase: 'lobby', game: null, note: msg('Không tải được game. Kiểm tra máy chủ rồi thử lại.') })
+    }
+  }
+  private toMenu(note: RoomState['note'] = '') {
+    this.teardown()
+    this.patch({ phase: 'menu', result: null, players: [], note, ...(this.before && { options: this.before }) })
+    this.carry = ''; this.before = null
+    this.playDemo(0)
+  }
+  private playDemo(wait: number) {
+    clearTimeout(this.demoTimer)
+    this.demoTimer = window.setTimeout(async () => {
+      const g = gameById(this.st.game)
+      if (this.st.phase !== 'menu' || !g || this.demoSlow > 3) return
+      const mod = await loadScreen(g.id).catch(() => null)
+      if (!mod || this.st.phase !== 'menu' || this.st.game !== g.id) return
+      this.teardown()
+      const { options } = this.st
+      const players = Array.from({ length: Math.min(4, g.maxSeats(options)) }, (_, i): GamePlayer => ({ id: 'bot' + i, slot: i, name: BOT_NAMES[i], color: COLORS[i], bot: true, online: true }))
+      try {
+        this.demo = true
+        setSfx(false)
+        this.game = mod.createHost({ players, options, seed: (Math.random() * 2 ** 31) | 0, vibrate() {}, sound() {}, setSave() {}, end: () => this.playDemo(2500) })
+        this.view = mod.createView(this.stage, { players, options, mode: 'spectate' })
+        this.stage.classList.add('demo')
+        this.last = 0
+        this.raf = requestAnimationFrame(this.frame)
+      } catch (e) { console.warn('menu backdrop off', e); this.demoSlow = 9; this.teardown() }
+    }, wait)
   }
 
   private async start() {
     const g = gameById(this.st.game)!
     const o = this.st.options
+    clearTimeout(this.demoTimer)
     const hs = this.humans()
     if (!hs.length) return this.patch({ note: msg('Cần ít nhất một điện thoại để bắt đầu') })
     if (hs.length > g.maxPlayers(o)) return this.patch({ note: msg('Chế độ này tối đa {0} người. Hãy đổi tuỳ chọn hiển thị.', g.maxPlayers(o)) })
@@ -124,7 +188,7 @@ export class HostSession {
       this.tryBegin()
     } catch (e) {
       console.error(e)
-      if (this.st.round === round) { this.teardown(); this.patch({ phase: 'lobby', note: msg('Không tải được game. Kiểm tra máy chủ rồi thử lại.') }) }
+      if (this.st.round === round) { this.teardown(); this.toMenu(msg('Không tải được game. Kiểm tra máy chủ rồi thử lại.')) }
     }
   }
 
@@ -137,16 +201,17 @@ export class HostSession {
     const phoneView = gameById(this.st.game)!.phoneView(options)
     try {
       this.game = this.mod.createHost({
-        players, options, seed: (Math.random() * 2 ** 31) | 0,
+        players, options, carry: this.carry, seed: (Math.random() * 2 ** 31) | 0,
         vibrate: (id, p) => this.net.send(id, { k: 'fx', v: p }),
         sound: (id, s) => this.net.send(id, { k: 'fx', s }),
+        setSave: (k, v) => { const save = { ...this.st.save, [k]: v }; localStorage.setItem('save-' + this.st.game, JSON.stringify(save)); this.patch({ save }) },
         end: (result) => { if (this.st.phase === 'playing') this.patch({ phase: 'results', result }) },
       })
       this.view = this.mod.createView(this.stage, { players, options, mode: phoneView ? 'spectate' : 'tv' })
     } catch (e) {
       console.error(e)
-      this.teardown()
-      this.patch({ phase: 'lobby', note: msg('Màn hình này không chạy được đồ hoạ 3D (WebGL).') })
+      this.demoSlow = 9
+      this.toMenu(msg('Màn hình này không chạy được đồ hoạ 3D (WebGL).'))
       return
     }
     this.last = 0
@@ -160,7 +225,9 @@ export class HostSession {
     if (!g || !this.view) return
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 0
     this.last = now
-    if (this.st.phase === 'playing') {
+    // Máy yếu thì bỏ cảnh nền để menu vẫn mượt.
+    if (this.demo && dt) { this.demoSlow = Math.max(0, this.demoSlow + (dt > 0.05 ? dt : -dt)); if (this.demoSlow > 3) return this.teardown() }
+    if (this.st.phase === 'playing' || this.demo) {
       this.acc += dt
       while (this.acc >= STEP) { this.acc -= STEP; g.step(STEP) }
     }
@@ -186,10 +253,14 @@ export class HostSession {
   private teardown() {
     cancelAnimationFrame(this.raf)
     clearTimeout(this.loadTimer)
+    clearTimeout(this.demoTimer)
     this.view?.dispose()
     this.view = null
     this.game = null
     this.mod = null
+    this.demo = false
+    setSfx(true)
+    this.stage.classList.remove('demo')
     this.acc = 0
     this.hudCache.clear()
     this.stage.replaceChildren()

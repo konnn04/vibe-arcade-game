@@ -1,6 +1,6 @@
 import { tr } from '@arcade/sdk'
 import type { RoomState } from './net'
-import { coverOf, gameById, games } from './registry'
+import { coverOf, defaults, gameById, games } from './registry'
 
 export const ERRORS: Record<string, string> = {
   no_room: 'Không tìm thấy phòng này. Kiểm tra lại mã trên màn hình.',
@@ -13,36 +13,39 @@ export const ERRORS: Record<string, string> = {
 }
 type Nav = (a: string, v?: unknown) => void
 
-/** Bảng chọn game dùng chung cho TV và điện thoại trưởng phòng. */
-export function GamePicker({ st, nav }: { st: RoomState; nav: Nav }) {
+/** Danh sách game. Bấm là vào game luôn, thiết lập nằm trong menu của game đó. */
+export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
   return (
-    <div className="picker" role="radiogroup" aria-label={tr('Chọn game')}>
-      {games.map((g) => (
-        <button key={g.id} role="radio" aria-checked={st.game === g.id} className="cover" style={{ ['--accent' as any]: g.accent }} onClick={() => nav('game', g.id)}>
-          <img src={coverOf(g.id)} alt="" />
-          <b>{tr(g.title)}</b><span>{tr(g.tagline)}</span>
-        </button>
-      ))}
+    <div className="picker" aria-label={tr('Chọn game')}>
+      {games.map((g) => {
+        const most = Math.max(g.maxPlayers(defaults(g)), ...g.options.flatMap((o) => o.choices.map((c) => g.maxPlayers({ ...defaults(g), [o.id]: c.value }))))
+        return (
+          <button key={g.id} className="cover" disabled={disabled} style={{ ['--accent' as any]: g.accent }} onClick={() => nav('game', g.id)}>
+            <img src={coverOf(g.id)} alt="" />
+            <b>{tr(g.title)}</b><span>{tr(g.tagline)}</span><small>{tr('Tối đa {0} người', most)}</small>
+          </button>
+        )
+      })}
     </div>
   )
 }
-export function OptionRows({ st, nav }: { st: RoomState; nav: Nav }) {
+export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   const g = gameById(st.game)!
   return (
     <div className="opts">
-      {g.options.map((o) => (
-        <div className="opt" key={o.id}>
+      {g.options.filter((o) => !o.when || o.when(st.options)).map((o) => (
+        <div className={o.choices.length > 6 ? 'opt long' : 'opt'} key={o.id}>
           <span>{tr(o.label)}</span>
-          <div className="seg">
-            {o.choices.map((c) => <button key={c.value} aria-pressed={st.options[o.id] === c.value} onClick={() => nav('option', { id: o.id, value: c.value })}>{tr(c.label)}</button>)}
-          </div>
+          {nav ? <div className={o.choices.length > 6 ? 'levels' : 'seg'}>
+            {o.choices.map((c, i) => { const off = c.locked?.(st.save); return <button key={c.value} disabled={off} aria-pressed={st.options[o.id] === c.value} onClick={() => nav('option', { id: o.id, value: c.value })}>{o.choices.length > 6 && <i>{off ? '×' : i + 1}</i>}{tr(c.label)}</button> })}
+          </div> : <b>{tr(o.choices.find((c) => c.value === st.options[o.id])?.label ?? '')}</b>}
         </div>
       ))}
       <div className="opt">
         <span>{tr('Thêm máy chơi cùng')}</span>
-        <div className="seg stepper">
+        {nav ? <div className="seg stepper">
           <button aria-label={tr('Bớt máy')} onClick={() => nav('bots', st.bots - 1)}>−</button><output>{st.bots}</output><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button>
-        </div>
+        </div> : <b>{st.bots}</b>}
       </div>
     </div>
   )
@@ -54,5 +57,27 @@ export function Ranking({ st, me }: { st: RoomState; me?: string }) {
         <li key={r.id} className={r.id === me ? 'mine' : ''}><i>{r.rank}</i><em style={{ background: r.color }} /><b>{r.name}</b><span>{tr(r.detail)}</span></li>
       ))}
     </ol>
+  )
+}
+/** Nút sau trận, giống nhau trên TV và điện thoại trưởng phòng. */
+export function AfterMatch({ st, nav }: { st: RoomState; nav: Nav }) {
+  const next = st.result?.next
+  return (
+    <div className="row">
+      {next && <button className="big" onClick={() => nav('next')}>{tr(st.result?.nextText ?? 'Màn tiếp theo')}</button>}
+      <button className={next ? '' : 'big'} onClick={() => nav('start')}>{tr('Chơi lại')}</button>
+      <button onClick={() => nav('menu')}>{tr('Menu game')}</button>
+      <button onClick={() => nav('lobby')}>{tr('Đổi game')}</button>
+    </div>
+  )
+}
+export function PauseMenu({ nav }: { nav: Nav }) {
+  return (
+    <div className="row">
+      <button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button>
+      <button onClick={() => nav('restart')}>{tr('Chơi lại từ đầu')}</button>
+      <button onClick={() => nav('menu')}>{tr('Menu game')}</button>
+      <button onClick={() => nav('lobby')}>{tr('Đổi game')}</button>
+    </div>
   )
 }

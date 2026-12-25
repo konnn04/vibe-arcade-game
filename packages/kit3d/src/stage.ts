@@ -62,7 +62,24 @@ export class Stage {
       r.render(this.scene, c)
     })
   }
+  private env: THREE.WebGLRenderTarget | null = null
+  /** Phản chiếu bầu trời lên mọi chất liệu, nhờ vậy sơn, kính, kim loại có khối hơn. */
+  ambient(top: string, mid: string, low: string, ground: string, k = 0.5) {
+    const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(this.renderer), dome = sky(top, mid, low)
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(800, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ground }))
+    floor.position.y = -40
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(70, 16, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.6, 5), toneMapped: false }))
+    lamp.position.set(-260, 420, 220)
+    s.add(dome, floor, lamp)
+    this.env?.dispose()
+    this.env = pm.fromScene(s, 0.02, 1, 1000)
+    this.scene.environment = this.env.texture
+    this.scene.environmentIntensity = k
+    pm.dispose()
+    for (const m of [dome, floor, lamp]) { m.geometry.dispose(); const q = m.material as THREE.MeshBasicMaterial; q.map?.dispose(); q.dispose() }
+  }
   dispose() {
+    this.env?.dispose()
     this.scene.traverse((o: any) => {
       o.geometry?.dispose()
       for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {

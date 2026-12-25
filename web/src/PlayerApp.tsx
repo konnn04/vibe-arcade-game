@@ -3,9 +3,9 @@ import { getLang, setLang, tr, type Caps, type ControllerProps } from '@arcade/s
 import { sfx, unlockAudio } from '@arcade/sdk/audio'
 import { buzz, LangButton } from '@arcade/sdk/controls'
 import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
-import { gameById, loadPad } from './registry'
+import { gameById, loadPad, loadScreen } from './registry'
 import { RemoteStage } from './RemoteStage'
-import { ERRORS, GamePicker, OptionRows, Ranking } from './ui'
+import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
 
 const q = new URLSearchParams(location.search)
 export const isPhone = () => q.has('dev') || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches)
@@ -127,6 +127,8 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   }, [net])
   useEffect(() => { setHud(null) }, [st?.round])
   useEffect(() => { setMenu(false) }, [st?.phase])
+  // Nạp trước tay cầm ngay khi phòng mở game, để bấm Bắt đầu là vào nhanh.
+  useEffect(() => { if (st?.game && (st.phase === 'opening' || st.phase === 'menu')) { loadPad(st.game).catch(() => {}); if (gameById(st.game)?.phoneView(st.options)) loadScreen(st.game).catch(() => {}) } }, [st?.game, st?.phase, st?.options])
   useEffect(() => { const h = (e: Event) => e.preventDefault(); addEventListener('contextmenu', h); return () => removeEventListener('contextmenu', h) }, [])
 
   if (s.status === 'failed') return <main className="landing"><h1>{tr('Đã ngắt kết nối')}</h1><p className="lead">{tr(ERRORS[s.error ?? ''] ?? 'Có lỗi xảy ra.')}</p><button className="big" onClick={() => exit(s.error === 'no_room')}>{tr(s.error === 'no_room' ? 'Nhập mã khác' : 'Vào lại')}</button></main>
@@ -139,19 +141,22 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   const color = COLORS[s.me?.slot ?? 0]
   const active = !!st && !!meIn && ['loading', 'playing', 'paused'].includes(st.phase)
   let body
-  if (!st || !s.me || !g) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
-  else if (active) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
+  if (!st || !s.me) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
+  else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
   else if (st.phase === 'results' && meIn) body = (
     <main className="landing"><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} me={s.me.id} />
-      {leader ? <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Chơi lại')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button></div> : <p className="lead">{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}
+      {leader ? <AfterMatch st={st} nav={nav} /> : <p className="lead">{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}
       {leader && st.note && <p className="note">{tr(st.note)}</p>}</main>
   )
   else body = (
     <main className="landing padlobby">
       <header style={{ background: color }}><b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{tr('Phòng {0}', s.room)} · {s.ping} ms · {tr(caps.gyro ? 'có nghiêng' : 'cảm ứng')}</span></header>
-      {st.phase !== 'lobby' ? <p className="lead">{tr('Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>
-        : leader ? <><GamePicker st={st} nav={nav} /><OptionRows st={st} nav={nav} />{st.note && <p className="note">{tr(st.note)}</p>}<button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button></>
-        : <><p className="lead">{tr('Trưởng phòng đang chọn game.')}</p><h2>{tr(g.title)}</h2><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></>}
+      {st.phase === 'lobby' || !g ? (leader ? <><h2>{tr('Chọn game')}</h2>{st.note && <p className="note">{tr(st.note)}</p>}<GameList nav={nav} /></> : <p className="lead">{tr('Trưởng phòng đang chọn game.')}</p>)
+        : st.phase === 'opening' ? <><h1>{tr(g.title)}</h1><div className="spin" /><p className="lead">{tr('Đang mở game…')}</p></>
+        : st.phase === 'menu' ? <><h1>{tr(g.title)}</h1>
+          {leader ? <><button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button>{st.note && <p className="note">{tr(st.note)}</p>}<OptionRows st={st} nav={nav} /><button onClick={() => nav('lobby')}>{tr('← Đổi game')}</button></>
+            : <><p className="lead">{tr('Trưởng phòng đang thiết lập trận.')}</p><OptionRows st={st} /><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></>}</>
+        : <p className="lead">{tr('Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}
       <button className="quiet" onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button>
       <LangButton />
     </main>
@@ -162,7 +167,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
       {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="row"><button className="big" onClick={() => setMenu(false)}>{tr('Chơi tiếp')}</button><button onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button></div></div></div>}
       {active && st!.phase === 'paused' && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1>{st!.note && <p className="lead">{tr(st!.note)}</p>}
-        {leader ? <div className="row"><button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button><button onClick={() => nav('restart')}>{tr('Chơi lại')}</button><button onClick={() => nav('lobby')}>{tr('Về sảnh')}</button></div> : <p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>}</div></div>}
+        {leader ? <PauseMenu nav={nav} /> : <p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>}</div></div>}
       {(s.status !== 'online' || (st && !hostOn)) && <div className="veil"><div className="veil-in"><div className="spin" /><h1>{tr(s.status !== 'online' ? 'Đang kết nối lại' : 'Chờ màn hình')}</h1><p className="lead">{tr(s.status !== 'online' ? 'Giữ nguyên trang này, bạn vẫn còn chỗ trong trận.' : 'Màn hình chính vừa mất kết nối.')}</p></div></div>}
     </div>
   )

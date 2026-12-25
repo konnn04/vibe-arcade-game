@@ -1,6 +1,6 @@
-import { EventLog, msg, pick, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
+import { EventLog, msg, packPoints, pick, readPoints, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
 
-export type Item = 'glass' | 'patch' | 'soda' | 'saw' | 'cuffs' | 'flip' | 'phone'
+export type Item = 'glass' | 'patch' | 'soda' | 'saw' | 'cuffs' | 'flip' | 'phone' | 'pill' | 'steal'
 export const ITEMS: Record<Item, { name: string; use: string }> = {
   glass: { name: 'Kính lúp', use: 'Xem viên đạn đang nằm trong nòng' },
   patch: { name: 'Băng cá nhân', use: 'Hồi 1 mạng' },
@@ -9,15 +9,17 @@ export const ITEMS: Record<Item, { name: string; use: string }> = {
   cuffs: { name: 'Còng tay', use: 'Một người bị mất lượt kế tiếp' },
   flip: { name: 'Máy đảo', use: 'Đổi viên hiện tại từ thật thành giả và ngược lại' },
   phone: { name: 'Điện thoại lạ', use: 'Báo cho bạn một viên phía sau' },
+  pill: { name: 'Viên thuốc lạ', use: 'Một nửa cơ may hồi 2 mạng, một nửa mất 1 mạng' },
+  steal: { name: 'Găng tay', use: 'Lấy một món bất kỳ của người khác' },
 }
 /** load: khoe đạn; deal: phát đồ; turn: chờ chọn; use: diễn đồ; aim: chĩa súng; shot: kết quả; over: hết ván. */
 export type Phase = 'load' | 'deal' | 'turn' | 'use' | 'aim' | 'shot' | 'over'
-export interface Seat { id: string; hp: number; items: Item[]; cuffed: boolean; alive: boolean }
+export interface Seat { id: string; hp: number; items: Item[]; cuffed: boolean; alive: boolean; team: number }
 export interface BuckGame {
   phase: Phase; t: number; turn: number; seats: Seat[]
   /** Chỉ có ở lúc nạp đạn. Thứ tự hiển thị đã xáo, không phải thứ tự trong nòng. */
   show: boolean[]; live: number; blank: number; left: number
-  target: number; saw: boolean; result: 'live' | 'blank' | null; item: Item | null; time: number; round: number; maxHp: number
+  target: number; saw: boolean; result: 'live' | 'blank' | null; item: Item | null; /** Viên thuốc lạ vừa uống là tốt hay xấu. */ luck: boolean | null; time: number; round: number; maxHp: number
   ev: GameEvent[]
 }
 interface Mind { known: Map<number, boolean>; note: Text; think: number; bot: boolean; auto: boolean }
@@ -25,6 +27,8 @@ type Act = { a: 'shoot'; to: number } | { a: 'item'; i: number; to?: number }
 
 const ALL = Object.keys(ITEMS) as Item[]
 const MAX_ITEMS = 6
+/** Giải ba ván: mạng và đồ nghề tăng dần, điểm cũng vậy. */
+export const LEGS = [{ hp: 2, items: 0 }, { hp: 4, items: 2 }, { hp: 5, items: 4 }]
 
 export class BuckSim implements GameHost<BuckGame> {
   state: BuckGame
@@ -41,14 +45,20 @@ export class BuckSim implements GameHost<BuckGame> {
   private out: string[] = []
   private stats = new Map<string, { hit: number; self: number }>()
   private limit: number
+  private leg: number
+  private team: boolean
+  private gift: number
 
   constructor(private ctx: HostCtx) {
     this.r = rng(ctx.seed)
-    const hp = Number(ctx.options.hp) || 4
+    this.leg = ctx.options.set === '3' ? Math.min(2, Number(ctx.options.leg) || 0) : -1
+    const hp = this.leg >= 0 ? LEGS[this.leg].hp : Number(ctx.options.hp) || 4
+    this.team = ctx.options.mode === 'team'
+    this.gift = this.leg >= 0 ? LEGS[this.leg].items : ctx.options.items === 'off' ? 0 : 3
     this.limit = Number(ctx.options.time) || 30
     this.state = {
-      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p) => ({ id: p.id, hp, items: [], cuffed: false, alive: true })),
-      show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, time: 0, round: 0, maxHp: hp, ev: this.ev.list,
+      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp, items: [], cuffed: false, alive: true, team: this.team ? i % 2 : i })),
+      show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, luck: null, time: 0, round: 0, maxHp: hp, ev: this.ev.list,
     }
     for (const p of ctx.players) { this.m.set(p.id, { known: new Map(), note: '', think: 0, bot: p.bot, auto: false }); this.stats.set(p.id, { hit: 0, self: 0 }) }
     this.load()
@@ -73,8 +83,8 @@ export class BuckSim implements GameHost<BuckGame> {
   private deal() {
     const s = this.state
     this.go('deal')
-    if (this.ctx.options.items === 'off') return
-    const n = s.round === 1 ? 2 : 3
+    if (!this.gift) return
+    const n = s.round === 1 ? Math.min(2, this.gift) : this.gift
     for (const q of s.seats) if (q.alive) for (let i = 0; i < n && q.items.length < MAX_ITEMS; i++) q.items.push(pick(this.r, ALL))
     this.ev.push('deal')
   }
@@ -127,7 +137,11 @@ export class BuckSim implements GameHost<BuckGame> {
     const word = (l: boolean) => msg(l ? 'ĐẠN THẬT' : 'đạn giả')
     if (it === 'saw' && s.saw) return
     if (it === 'patch' && me.hp >= s.maxHp) return
-    if (it === 'cuffs') {
+    if (it === 'steal') {
+      const q = s.seats[x.to ?? -1]
+      if (!q?.alive || q === me || !q.items.length) return
+      s.target = x.to!
+    } else if (it === 'cuffs') {
       const q = s.seats[x.to ?? -1]
       if (!q?.alive || q === me || q.cuffed) return
       q.cuffed = true
@@ -137,7 +151,19 @@ export class BuckSim implements GameHost<BuckGame> {
     me.items.splice(x.i, 1)
     s.item = it
     s.result = null
+    s.luck = null
     if (it === 'patch') me.hp++
+    if (it === 'steal') {
+      const q = s.seats[s.target], g = q.items.splice(Math.floor(this.r() * q.items.length), 1)[0]
+      me.items.push(g)
+      say(msg('Lấy được {0}', msg(ITEMS[g].name)))
+      if (!this.m.get(q.id)!.bot) this.ctx.vibrate(q.id, 150)
+    }
+    if (it === 'pill') {
+      s.luck = this.r() < 0.5
+      if (s.luck) me.hp = Math.min(s.maxHp, me.hp + 2)
+      else { me.hp--; if (!me.hp) this.kill(me); if (!m.bot) this.ctx.vibrate(me.id, [200, 80, 200]) }
+    }
     if (it === 'saw') s.saw = true
     if (it === 'glass') { m.known.set(this.pos, this.shells[0]); say(msg('Trong nòng là {0}', word(this.shells[0]))) }
     if (it === 'flip') {
@@ -163,6 +189,14 @@ export class BuckSim implements GameHost<BuckGame> {
     return l
   }
 
+  private kill(q: Seat) { q.alive = false; q.cuffed = false; q.items = []; this.out.push(q.id) }
+  /** Chỉ còn một người, hoặc một đội, thì hết ván. */
+  private won() {
+    const s = this.state, a = s.seats.filter((q) => q.alive)
+    if (new Set(a.map((q) => q.team)).size > 1) return false
+    this.ev.push('win', { a: a[0]?.id }); s.target = -1; s.item = null; this.go('over')
+    return true
+  }
   private fire() {
     const s = this.state, me = this.cur, q = s.seats[s.target]
     const live = this.pop()
@@ -174,7 +208,7 @@ export class BuckSim implements GameHost<BuckGame> {
       const d = s.saw ? 2 : 1
       q.hp = Math.max(0, q.hp - d)
       if (!self) st.hit += d
-      if (!q.hp) { q.alive = false; q.cuffed = false; q.items = []; this.out.push(q.id) }
+      if (!q.hp) this.kill(q)
       if (!this.m.get(q.id)!.bot) { this.ctx.vibrate(q.id, q.hp ? [350, 80, 200] : [600, 100, 600]); this.ctx.sound(q.id, 'hurt') }
       if (!self && !this.m.get(me.id)!.bot) this.ctx.vibrate(me.id, 120)
     } else { if (self) st.self++; for (const o of [me, q]) if (!this.m.get(o.id)!.bot) this.ctx.vibrate(o.id, 25) }
@@ -187,7 +221,7 @@ export class BuckSim implements GameHost<BuckGame> {
     s.t += dt
     switch (s.phase) {
       case 'load': if (s.t > 4.6 + s.show.length * 0.18) this.deal(); break
-      case 'deal': if (s.t > (this.ctx.options.items === 'off' ? 0.4 : 1.8)) { s.show = []; const i = s.turn; s.seats[i].alive && !s.seats[i].cuffed ? this.beginTurn(i) : this.next(i) } break
+      case 'deal': if (s.t > (this.gift ? 1.8 : 0.4)) { s.show = []; const i = s.turn; s.seats[i].alive && !s.seats[i].cuffed ? this.beginTurn(i) : this.next(i) } break
       case 'turn': {
         const m = this.m.get(this.cur.id)!
         s.time = Math.max(0, s.time - dt)
@@ -196,13 +230,15 @@ export class BuckSim implements GameHost<BuckGame> {
       }
       case 'use': if (s.t > (s.item === 'soda' ? 2.1 : 1.7)) {
         s.item = null
+        if (this.won()) break
+        if (!this.cur.alive) { this.next(s.turn); break }
         if (!this.shells.length) { s.turn = this.after(s.turn); this.load() }
         else { this.go('turn'); s.result = null; s.target = -1; this.m.get(this.cur.id)!.think = 0.9 + this.r() * 0.8 }
       } break
       case 'aim': if (s.t > (s.target === s.turn ? 2.1 : 1.7)) this.fire(); break
       case 'shot': if (s.t > (s.result === 'live' ? 2.9 : 1.9)) {
         const again = s.result === 'blank' && s.target === s.turn
-        if (s.seats.filter((q) => q.alive).length < 2) { this.ev.push('win', { a: s.seats.find((q) => q.alive)?.id }); s.target = -1; this.go('over'); break }
+        if (this.won()) break
         if (!this.shells.length) { if (!again) s.turn = this.after(s.turn); this.load() } else if (again) this.beginTurn(s.turn)
         else this.next(s.turn)
       } break
@@ -210,7 +246,7 @@ export class BuckSim implements GameHost<BuckGame> {
     }
   }
   private after(i: number) { const s = this.state.seats; for (let k = 1; k <= s.length; k++) { const j = (i + k) % s.length; if (s[j].alive) return j } return i }
-  private randomFoe() { const s = this.state; return pick(this.r, s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.i !== s.turn)).i }
+  private randomFoe() { const s = this.state; return pick(this.r, s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.q.team !== this.cur.team)).i }
 
   /** Máy chỉ dùng thông tin mà một người chơi ở ghế đó cũng có. */
   private brain(): Act {
@@ -220,9 +256,12 @@ export class BuckSim implements GameHost<BuckGame> {
     if (k0 === undefined) for (const [p, l] of m.known) if (p > this.pos) l ? live-- : blank--
     const p = k0 !== undefined ? Number(k0) : live + blank > 0 ? (this.flipped ? blank : live) / (live + blank) : 0.5
     const has = (i: Item) => me.items.indexOf(i)
-    const foes = s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.i !== s.turn)
+    const foes = s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.q.team !== me.team)
     const weak = [...foes].sort((a, b) => a.q.hp - b.q.hp || this.r() - 0.5)[0]
     if (has('patch') >= 0 && me.hp < s.maxHp) return { a: 'item', i: has('patch') }
+    if (has('pill') >= 0 && me.hp > 1 && me.hp <= s.maxHp - 2) return { a: 'item', i: has('pill') }
+    const rich = [...foes].sort((a, b) => b.q.items.length - a.q.items.length)[0]
+    if (has('steal') >= 0 && rich?.q.items.length) return { a: 'item', i: has('steal'), to: rich.i }
     if (p > 0 && p < 1) {
       if (has('glass') >= 0) return { a: 'item', i: has('glass') }
       if (has('phone') >= 0 && s.left > 2) return { a: 'item', i: has('phone') }
@@ -246,7 +285,7 @@ export class BuckSim implements GameHost<BuckGame> {
     return {
       mine: s.phase === 'turn' && s.turn === i, phase: s.phase, turn: s.seats[s.turn].id, hp: q.hp, max: s.maxHp, items: q.items, alive: q.alive, cuffed: q.cuffed,
       note: this.m.get(id)!.note, live: s.phase === 'load' || s.phase === 'deal' ? s.live : null, blank: s.phase === 'load' || s.phase === 'deal' ? s.blank : null, left: s.left, saw: s.saw, time: Math.ceil(s.time),
-      key: s.round * 1000 + this.pos, seats: s.seats.map((o) => ({ id: o.id, hp: o.hp, alive: o.alive, cuffed: o.cuffed })),
+      key: s.round * 1000 + this.pos, seats: s.seats.map((o) => ({ id: o.id, hp: o.hp, alive: o.alive, cuffed: o.cuffed, n: o.items.length, mate: this.team && o.id !== id && o.team === q.team })),
     }
   }
   /** Sau khi nạp xong, số đạn còn lại từng loại là thứ người chơi phải tự nhớ nên không gửi đi. */
@@ -255,6 +294,24 @@ export class BuckSim implements GameHost<BuckGame> {
   private finish() {
     const order = [...this.state.seats.filter((q) => q.alive).map((q) => q.id), ...[...this.out].reverse()]
     const p = (id: string) => this.ctx.players.find((x) => x.id === id)!
+    const row = (id: string, i: number, detail: Text) => ({ id, name: p(id).name, color: p(id).color, rank: i + 1, detail })
+    const tm = (id: string) => this.state.seats.find((q) => q.id === id)!.team
+    const win = tm(order[0])
+    if (this.team) order.sort((a, b) => Number(tm(b) === win) - Number(tm(a) === win))
+    const duo = (t: number) => this.ctx.players.filter((x) => tm(x.id) === t).map((x) => x.name).join(', ')
+    if (this.leg >= 0) {
+      // Ván sau đáng giá hơn, nên thua ván đầu vẫn còn cửa.
+      const old = readPoints(this.ctx.carry), n = order.length, last = this.leg === 2
+      const got = new Map(order.map((id, i) => [id, (this.leg + 1) * (this.team ? (tm(id) === win ? 2 : 0) : n - 1 - i)]))
+      const sum = new Map(order.map((id) => [id, (old.get(id) ?? 0) + got.get(id)!]))
+      const top = [...order].sort((a, b) => sum.get(b)! - sum.get(a)!)
+      return this.ctx.end({
+        title: last ? msg('{0} thắng chung cuộc!', this.team ? duo(tm(top[0])) : p(top[0]).name) : msg('Ván {0}/3: {1} thắng', this.leg + 1, this.team ? duo(win) : p(order[0]).name),
+        rows: top.map((id, i) => row(id, i, msg('{0} điểm (+{1})', sum.get(id)!, got.get(id)!))),
+        ...(!last && { next: { leg: String(this.leg + 1) }, nextText: 'Ván tiếp theo', carry: packPoints(sum) }),
+      })
+    }
+    if (this.team) return this.ctx.end({ title: msg('{0} thắng!', duo(win)), rows: order.map((id, i) => ({ ...row(id, i, msg('gây {0} sát thương, liều {1} lần', this.stats.get(id)!.hit, this.stats.get(id)!.self)), rank: tm(id) === win ? 1 : 2 })) })
     this.ctx.end({
       title: msg('{0} sống sót cuối cùng!', p(order[0]).name),
       rows: order.map((id, i) => ({ id, name: p(id).name, color: p(id).color, rank: i + 1, detail: msg('gây {0} sát thương, liều {1} lần', this.stats.get(id)!.hit, this.stats.get(id)!.self) })),

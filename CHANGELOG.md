@@ -1,5 +1,17 @@
 # Nhật ký thay đổi
 
+## 0.2.0
+
+- Sảnh chỉ chọn game; mỗi game có màn hình tải và menu riêng, phía sau là trận do máy chơi.
+- Đêm Zombie: chiến dịch 12 nhiệm vụ trên 6 bản đồ, có trùm, thời tiết và vũ khí mới. Chế độ sinh tồn vẫn còn.
+- Game mới Hai Đứa: phiêu lưu cho đúng hai người, 3 chương, 9 màn, mỗi chương một cặp khả năng.
+- Game mới Bida 3D: 8 bi, 9 bi, phăng, ba băng; có xoáy, máy biết đánh.
+- Game mới Bắn Tăng: 4 bản đồ, đấu tự do, chia đội, 12 màn cùng nhau.
+- Đua Kart: giải đấu 3 hoặc 5 chặng, thêm Đỉnh Tuyết và Lòng Núi Lửa, núp gió, xuất phát nhanh, 2 vật phẩm mới, thời gian vòng nhanh nhất.
+- Vòng Quay Đạn: chia hai đội, trận ba ván khó dần, 2 món đồ nghề mới.
+- Sửa: khi máy chủ khởi động lại, màn hình phụ không còn giành quyền của màn hình chính.
+- Bầu trời phản chiếu lên vật liệu trong Đua Kart, Hai Đứa và Vòng Quay Đạn.
+
 ## 0.1.0
 
 - Máy chủ một file cho Windows, Linux và Android; chơi hoàn toàn trong mạng LAN.

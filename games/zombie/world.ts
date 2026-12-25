@@ -1,6 +1,9 @@
+import type { Options } from '@arcade/sdk'
+import { missionOf, PROP } from './campaign'
+
 export const R = 32 // nửa cạnh bản đồ, mét
 export const GRID = R * 2
-export type Kind = 'house' | 'car' | 'crate' | 'wall' | 'tomb' | 'crypt' | 'tree' | 'barrel'
+export type Kind = 'house' | 'car' | 'crate' | 'wall' | 'tomb' | 'crypt' | 'tree' | 'barrel' | 'barn' | 'hay' | 'box' | 'conc' | 'silo' | 'tube' | 'prop'
 export interface Block { x: number; z: number; w: number; d: number; h: number; k: Kind }
 const b = (k: Kind, x: number, z: number, w: number, d: number, h: number): Block => ({ k, x, z, w, d, h })
 
@@ -16,7 +19,42 @@ const grave: Block[] = [b('crypt', 0, 0, 7, 7, 5), b('crypt', -21, -20, 7, 6, 4)
 for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if ((Math.abs(i) > 0 && Math.abs(j) > 0) && !(i === -2 && j === -2) && !(i === 2 && j === 2)) for (const o of [-1.9, 1.9]) grave.push(b('tomb', i * 10.5 + o, j * 10 + (i % 2), 1.3, 0.6, 1.5))
 for (const [x, z] of [[-13, 1], [13, -2], [2, 14], [-2, -15], [25, -4], [-26, 4], [7, 27], [-9, -27], [26, -26], [-26, 27]]) grave.push(b('tree', x, z, 1, 1, 6))
 
-export const MAPS: Record<string, Block[]> = { town, grave }
+const farm: Block[] = [
+  b('barn', 0, -16, 13, 9, 6.5), b('silo', 9.5, -17, 4, 4, 9), b('silo', -9.5, -18, 4, 4, 8), b('house', -23, 16, 9, 9, 5), b('house', 23, -4, 7, 9, 4.5),
+  b('car', -9, 10, 2.2, 4.6, 1.5), b('car', 10, 16, 4.6, 2.2, 1.5), b('barrel', 4, 12, 0.9, 0.9, 1.2), b('barrel', -6, -8, 0.9, 0.9, 1.2), b('barrel', 16, -10, 0.9, 0.9, 1.2), b('barrel', -17, 4, 0.9, 0.9, 1.2),
+  b('wall', -16, -14, 7, 0.6, 1.1), b('wall', 18, 11, 0.6, 7, 1.1), b('wall', -14, 19, 0.6, 6, 1.1), b('wall', 8, 25, 6, 0.6, 1.1),
+]
+for (const [x, z] of [[-13, -2], [-10.5, -1.5], [7, 1], [6, -6], [20, 24], [-24, -20], [-20, -4], [25, -20], [-4, 24], [14, -24], [-25, 28], [18, 3]]) farm.push(b('hay', x, z, 1.9, 1.7, 1.7))
+for (const [x, z] of [[27, 10], [-28, 4], [-5, -27], [28, 28]]) farm.push(b('tree', x, z, 1, 1, 6))
+
+const harbor: Block[] = [b('silo', -26, -24, 6, 6, 7), b('silo', 26, -24, 6, 6, 7), b('barrel', 5, 5, 0.9, 0.9, 1.2), b('barrel', -5, -9, 0.9, 0.9, 1.2), b('barrel', 21, -8, 0.9, 0.9, 1.2), b('barrel', -21, 20, 0.9, 0.9, 1.2), b('crate', 3, -5, 1.8, 1.8, 1.7), b('crate', -7, 4, 1.8, 1.8, 1.7), b('crate', 8, -17, 1.8, 1.8, 1.7), b('crate', -8, -16, 1.8, 1.8, 1.7)]
+for (const x of [-17, -9.5, 9.5, 17]) for (const z of [-7, 9, 19.5]) if (!(Math.abs(x) < 10 && z === -7)) harbor.push(b('box', x + (z === 9 ? 1.4 : 0), z, 2.6, 7.2, z === 19.5 ? 5.4 : 2.8))
+harbor.push(b('box', 0, 8.5, 7.2, 2.6, 2.8), b('box', 0, 20.5, 7.2, 2.6, 2.8), b('box', 24.5, 8, 2.6, 7.2, 2.8), b('box', -24.5, 8, 2.6, 7.2, 2.8))
+
+const bridge: Block[] = [b('conc', -14, 0, 0.8, 62, 1.1), b('conc', 14, 0, 0.8, 62, 1.1), b('conc', -5, 14, 5, 0.8, 1.1), b('conc', 6, 6, 5, 0.8, 1.1), b('conc', -7, -8, 5, 0.8, 1.1), b('conc', 5, -16, 5, 0.8, 1.1), b('barrel', 9, 20, 0.9, 0.9, 1.2), b('barrel', -9, 6, 0.9, 0.9, 1.2), b('barrel', 9, -6, 0.9, 0.9, 1.2), b('barrel', -4, -20, 0.9, 0.9, 1.2)]
+for (const [x, z, s] of [[-8, 21, 0], [5, 17, 1], [9, 11, 0], [-10, -1, 0], [-5, 8, 1], [6, -3, 0], [10, -12, 0], [-9, -14, 1], [2, -22, 0], [-10, -25, 0], [9, -24, 1]]) bridge.push(s ? b('car', x, z, 4.6, 2.2, 1.5) : b('car', x, z, 2.2, 4.6, 1.5))
+
+const lab: Block[] = []
+// Tường phòng: mỗi đoạn chừa cửa rộng để cả đội đi lọt
+for (const s of [-1, 1]) {
+  lab.push(b('conc', s * 14, 21, 0.8, 9, 3), b('conc', s * 14, 7, 0.8, 9, 3), b('conc', s * 14, -9, 0.8, 11, 3), b('conc', s * 14, -26.5, 0.8, 8, 3))
+  lab.push(b('conc', s * 8.5, 14, 9, 0.8, 3), b('conc', s * 22, 10, 7, 0.8, 3), b('conc', s * 21, -14, 7, 0.8, 3), b('conc', s * 8, -16, 9, 0.8, 3))
+  lab.push(b('tube', s * 6, 5, 1.4, 1.4, 2.8), b('tube', s * 6, -5, 1.4, 1.4, 2.8), b('tube', s * 26, 17, 1.4, 1.4, 2.8), b('tube', s * 19, 3, 1.4, 1.4, 2.8), b('tube', s * 26, -8, 1.4, 1.4, 2.8), b('crate', s * 9, 21, 1.8, 1.8, 1.7), b('crate', s * 18, -25, 1.8, 1.8, 1.7))
+}
+lab.push(b('barrel', 3, 19, 0.9, 0.9, 1.2), b('barrel', -3, -12, 0.9, 0.9, 1.2))
+
+export const MAPS: Record<string, Block[]> = { town, grave, farm, harbor, bridge, lab }
+/** Vật cản của trận: bản đồ cộng với đồ nhiệm vụ. Luật chơi, camera và hình vẽ đều dùng chung. */
+export function blocksOf(o: Options): Block[] {
+  const m = missionOf(o)
+  if (!m) return MAPS[o.map] ?? MAPS.town
+  return [...MAPS[m.map], ...m.props.map((p) => b('prop', p.x, p.z, ...PROP[p.k]))]
+}
+export const mapOf = (o: Options) => missionOf(o)?.map ?? (MAPS[o.map] ? o.map : 'town')
+export const spawnsOf = (map: string) => (map === 'bridge' ? [[-9, -30.5], [0, -30.5], [9, -30.5], [-9, 30.5], [0, 30.5], [9, 30.5]] : SPAWNS)
+/** Khoảng cách từ một điểm tới mép vật cản. */
+export const gap = (q: Block, x: number, z: number) => Math.hypot(Math.max(0, Math.abs(x - q.x) - q.w / 2), Math.max(0, Math.abs(z - q.z) - q.d / 2))
+export const ringOf = (x: number, z: number, r: number, n = 8) => Array.from({ length: n }, (_, i) => ({ x: x + Math.sin((i / n) * 6.283) * r, z: z + Math.cos((i / n) * 6.283) * r }))
 export const SPAWNS = [[0, -R + 1.5], [0, R - 1.5], [-R + 1.5, -11], [R - 1.5, 12], [-R + 1.5, 12], [R - 1.5, -12], [-11, -R + 1.5], [11, R - 1.5]]
 
 /** Khoảng cách tới vật cản đầu tiên trên tia, hoặc max. */

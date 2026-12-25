@@ -8,5 +8,7 @@ export const ICON: Record<Item, string> = {
   rocket: w('<path d="M46 10c8-2 10 0 8 8L34 42 22 30z" fill="#ff4b3e"/><path d="M22 30l-12 4 8-12 12-2zM34 42l-4 12 12-8 2-12z" fill="#fff4dc"/><path d="M20 38l-10 16 16-10z" fill="#ffb61e"/>'),
   shield: w('<path d="M32 6l22 8c0 22-6 34-22 44C16 48 10 36 10 14z" fill="#19c8d6"/><path d="M32 16v30" stroke="#fff4dc"/>'),
   bolt: w('<path d="M38 4L12 36h16l-4 24 28-34H36z" fill="#ffd83a"/>'),
+  star: w('<path d="M32 5l8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z" fill="#ffd83a"/><path d="M26 28v6M38 28v6"/>'),
+  thief: w('<path d="M16 56V30q0-6 5-6V14q0-5 5-5t5 5v-3q0-5 5-5t5 5v5q0-4 5-4t5 5v20q0 17-17 17z" fill="#fff4dc"/><path d="M14 44h36v14H14z" fill="#8a5ae0"/>'),
 }
-export const ITEM_NAME: Record<Item, string> = { boost: 'Tăng tốc', triple: 'Ba lần tăng tốc', oil: 'Vũng dầu', rocket: 'Tên lửa', shield: 'Khiên', bolt: 'Sấm sét' }
+export const ITEM_NAME: Record<Item, string> = { boost: 'Tăng tốc', triple: 'Ba lần tăng tốc', oil: 'Vũng dầu', rocket: 'Tên lửa', shield: 'Khiên', bolt: 'Sấm sét', star: 'Ngôi sao bất tử', thief: 'Móc túi' }
