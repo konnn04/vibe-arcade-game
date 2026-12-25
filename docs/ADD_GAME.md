@@ -37,4 +37,9 @@ Nên nhớ:
 - Thông tin bí mật chỉ trả qua `hud(id)`, đừng để trong `snapshot()`.
 - `setOnline(id, false)`: để máy chơi thay cho tới khi người đó quay lại.
 
-Mẫu Blender: `games/zombie/assets/build_models.py` dựng và xuất `.glb`, màu nằm ở đỉnh nên không cần texture.
+Mẫu Blender: mỗi game có file dựng `assets/build.py` xuất ra `.glb`, dùng chung bộ công cụ `tools/blender/kit.py`. Màu và bóng khe nằm ở đỉnh nên không cần texture.
+
+- Xuất lại: `BLENDER=<đường dẫn blender> node tools/blender/build.mjs [mascot kart tank duo zombie]` (không cần mở Blender). Game mới thì thêm một dòng vào `files` trong file đó.
+- Màu `"#rrggbb"` là cố định; `"@"`, `"@d"`, `"@l"` là màu người chơi, sẫm và nhạt.
+- Trong game: `const parts = await loadParts(url)` rồi `tint(parts.ten, mauNguoiChoi)`; `merge([...])` ghép nhiều phần thành một lần vẽ.
+- Vật lặp nhiều (cây, cỏ) nên dưới 1.500 tam giác.

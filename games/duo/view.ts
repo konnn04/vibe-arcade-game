@@ -1,21 +1,16 @@
 import { clamp, damp, EventReader, getLang, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, Stage, torsoGeo, type Rect } from '@arcade/kit3d'
+import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, Stage, tint, torsoGeo, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { buildLevel, CHAPTERS, type Solid } from './levels'
+import { parts } from './parts'
 import { build, LOOKS, solidGeo } from './scenery'
 import { isDyn, type DuoGame } from './sim'
 
 const X: [number, number, number] = [Math.PI / 2, 0, 0]
 /** Đồ nghề cầm tay của từng vai theo chương. */
-function tool(ch: number, role: number) {
-  const b = new Builder()
-  if (ch === 0 && role === 0) b.cyl(0.1, 0.34, 0.5, '#5ad0e0', [0, 0, 0.42], X, 16).cyl(0.13, 0.13, 0.4, '#fff4dc', [0, 0, 0], X, 14).box(0.09, 0.28, 0.12, '#2a7a8a', [0, -0.18, -0.02]).torus(0.34, 0.035, '#fff4dc', [0, 0, 0.67])
-  if (ch === 1) { const c = role ? '#2f6fe0' : '#e8352a'; b.add(new THREE.TorusGeometry(0.24, 0.09, 10, 20, Math.PI), c, { at: [0, 0, 0.16], rot: [-Math.PI / 2, 0, Math.PI] }); for (const s of [-1, 1]) b.cyl(0.09, 0.09, 0.26, c, [s * 0.24, 0, 0.28], X).cyl(0.092, 0.092, 0.14, '#f4f0e8', [s * 0.24, 0, 0.46], X); b.cyl(0.05, 0.05, 0.3, '#2a2636', [0, 0, -0.16], X) }
-  if (ch === 2 && role === 0) b.cyl(0.17, 0.2, 0.08, '#c89a3a', [0, -0.42, 0.1]).cyl(0.2, 0.05, 0.14, '#c89a3a', [0, 0, 0.1]).ball(0.15, '#ffe9a0', [0, -0.22, 0.1]).torus(0.08, 0.02, '#c89a3a', [0, 0.12, 0.1]); if (ch === 2 && role === 0) for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + 0.7; b.cyl(0.018, 0.018, 0.36, '#c89a3a', [Math.cos(a) * 0.17, -0.22, 0.1 + Math.sin(a) * 0.17]) }
-  return b
-}
+const TOOL = [['blower', ''], ['magnet_0', 'magnet_1'], ['lantern', '']]
 interface HV { g: THREE.Group; rig: THREE.Group; head: THREE.Mesh; legs: THREE.Mesh[]; arms: THREE.Group[]; mats: THREE.MeshStandardMaterial; stone: THREE.Mesh; lamp?: THREE.PointLight; tag: THREE.Object3D; sq: number; vy: number; ly: number; run: number; em: HTMLElement }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
@@ -64,9 +59,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const sg = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283 + Math.PI / 2, r = i % 2 ? 0.2 : 0.44; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r) } return new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }).translate(0, 0, -0.05) })()
   const starM = new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#c07a00', emissiveIntensity: 0.7, roughness: 0.25, metalness: 0.3 })
   const stars = L.stars.map((q) => { const m = mesh(sg, starM); m.position.set(q.x, q.y, q.z); scene.add(m); return m })
-  const gG = new Builder().add(new THREE.SphereGeometry(0.62, 20, 12, 0, 6.3, 0, 1.6), '#d8d0ff', { at: [0, 1.05, 0] }).cyl(0.62, 0.78, 0.8, '#c8c0ff', [0, 0.65, 0], undefined, 20)
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; gG.ball(0.24, '#b8b0f8', [Math.cos(a) * 0.58, 0.26, Math.sin(a) * 0.58], undefined, 8) } for (const s of [-1, 1]) gG.ball(0.13, '#1b1530', [s * 0.22, 1.15, 0.54], [1, 1.5, 0.5], 10).ball(0.09, '#ff9ad8', [s * 0.38, 0.92, 0.52], [1, 0.6, 0.4], 8)
-  const gg = gG.ball(0.12, '#1b1530', [0, 0.85, 0.6], [1, 1.2, 0.5], 10).build()
+  const gg = tint(parts.ghost)
   const ghosts = L.ghosts.map(() => { const mt = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.85, emissive: '#5a4ac0', emissiveIntensity: 0.5 }), m = mesh(gg, mt); scene.add(m); return { m, mt, on: 1 } })
 
   const heroes = new Map<string, HV>()
@@ -77,8 +70,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     body.position.y = 0.98; body.scale.setScalar(1.05); head.position.y = 0.92; head.scale.setScalar(0.92)
     const legs = [-1, 1].map((s) => { const m = mesh(new Builder().cyl(0.1, 0.1, 0.3, '#3a3050', [0, -0.13, 0]).ball(0.15, role ? '#3a5a9a' : '#c8453a', [0, -0.3, 0.05], [1, 0.62, 1.45], 12).build(), mats); m.position.set(s * 0.16, 0.42, 0); return m })
     const arms = [-1, 1].map((s) => { const a = new THREE.Group(); a.position.set(s * 0.33, 0.88, 0); a.add(mesh(new Builder().cyl(0.08, 0.075, 0.32, p.color, [0, -0.14, 0]).ball(0.11, '#fff4dc', [0, -0.33, 0], undefined, 10).build(), mats)); return a })
-    const tb = tool(ch, role)
-    if (!(ch === 0 && role === 1) && !(ch === 2 && role === 1)) { const t = mesh(tb.build(), mats); t.position.y = -0.36; t.rotation.x = Math.PI / 2; if (ch === 2) t.rotation.x = 0; arms[1].add(t) }
+    if (TOOL[ch][role]) { const t = mesh(tint(parts[TOOL[ch][role]]), mats); t.position.y = -0.36; t.rotation.x = Math.PI / 2; if (ch === 2) t.rotation.x = 0; arms[1].add(t) }
     if (ch === 2 && role === 1) { const c = mesh(new Builder().add(new THREE.ConeGeometry(0.52, 0.95, 16, 1, true), '#4a3a9a', { at: [0, 0.62, -0.08] }).torus(0.24, 0.07, '#6a58c8', [0, 0.98, 0], X).build(), paint({ side: THREE.DoubleSide })); rig.add(c) }
     if (ch === 0 && role === 1) body.add(mesh(new Builder().torus(0.31, 0.07, '#8a8a98', [0, -0.42, 0], X).ball(0.11, '#aab2c0', [0, -0.42, 0.33], [1.3, 1, 0.5]).build(), mats))
     const rock = new Builder().add(new THREE.DodecahedronGeometry(0.66, 0), '#9a98a8', { at: [0, 0.55, 0], scale: [0.95, 1, 0.9] }).add(new THREE.DodecahedronGeometry(0.42, 0), '#8a8898', { at: [0, 0.98, 0], scale: [1.15, 0.7, 1.05], rot: [0, 0.6, 0] }).ball(0.2, '#7ab05a', [0.2, 1.2, 0.05], [1.3, 0.4, 1], 8).box(0.15, 0.05, 0.1, '#3a3448', [-0.17, 0.86, 0.56]).box(0.15, 0.05, 0.1, '#3a3448', [0.17, 0.86, 0.56]).box(0.24, 0.05, 0.1, '#3a3448', [0, 0.66, 0.58])

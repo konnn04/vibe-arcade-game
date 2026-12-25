@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.3.0
+
+- Mẫu 3D dựng bằng Blender cho tám linh vật (dùng ở mọi game), xe kart, xe tăng, đồ nghề và cảnh vật của Đua Kart và Hai Đứa. Màu từng người chơi được tô lúc vào trận.
+- Bộ dựng mẫu chung ở `tools/blender`, chạy một lệnh là xuất lại toàn bộ.
+
 ## 0.2.0
 
 - Sảnh chỉ chọn game; mỗi game có màn hình tải và menu riêng, phía sau là trận do máy chơi.

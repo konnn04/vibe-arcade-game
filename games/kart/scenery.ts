@@ -1,6 +1,7 @@
 import { clamp, rng } from '@arcade/sdk'
-import { Builder, canvasTex, mesh, paint, scatter, sky } from '@arcade/kit3d'
+import { Builder, canvasTex, mesh, paint, scatter, sky, tint } from '@arcade/kit3d'
 import * as THREE from 'three'
+import { parts } from './parts'
 import type { Track } from './track'
 
 type P = { x: number; y: number; z: number; s?: number; r?: number }
@@ -159,20 +160,14 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
     return o
   }
   if (th.props === 'palm') {
-    const b = new Builder()
-    for (let i = 0; i < 6; i++) b.cyl(0.24 - i * 0.015, 0.3 - i * 0.015, 1.15, i % 2 ? '#a8733f' : '#8f5f33', [Math.sin(i * 0.22) * i * 0.17, 0.5 + i * 1.05, 0], [0, 0, -i * 0.055], 8)
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.28; for (let k = 0; k < 3; k++) b.box(1.15, 0.07, 0.75 - k * 0.2, k % 2 ? '#2f9e47' : '#3cb553', [0.95 + Math.cos(a) * (0.6 + k * 0.95), 6.75 - k * k * 0.26, Math.sin(a) * (0.6 + k * 0.95)], [0, -a, -0.12 - k * 0.32]) }
-    for (const a of [0, 2, 4]) b.ball(0.24, '#6b4423', [0.95 + Math.cos(a) * 0.35, 6.4, Math.sin(a) * 0.35], undefined, 8)
-    scene.add(scatter(b.build(), paint({ side: THREE.DoubleSide }), spots(150, 16, 80)))
-    scene.add(scatter(new Builder().ball(1.3, '#36a046', [0, 0.5, 0], [1.2, 0.8, 1], 9).ball(0.9, '#4fc05a', [1, 0.4, 0.3], undefined, 8).ball(0.16, '#ff7fb8', [0.3, 1.4, 0.8], undefined, 6).ball(0.16, '#ffb61e', [-0.7, 1.1, 0.8], undefined, 6).build(), paint(), spots(170, 15, 60)))
+    scene.add(scatter(tint(parts.palm), paint({ side: THREE.DoubleSide }), spots(150, 16, 80)))
+    scene.add(scatter(tint(parts.bush), paint(), spots(170, 15, 60)))
     // Lều bãi biển hai bên đường
-    const hut = new Builder().bevel(4, 2.4, 3.4, 0.1, '#fff4dc', [0, 1.2, 0]).box(4.4, 0.2, 1.2, '#19c8d6', [0, 2.2, 2.1], [0.35, 0, 0]).cone(3.6, 2, '#d99a3f', [0, 3.4, 0], [0, Math.PI / 4, 0], 4).box(3, 0.2, 0.5, '#a8733f', [0, 1.1, 1.9])
-    scene.add(scatter(hut.build(), paint(), spots(12, 18, 34)))
+    scene.add(scatter(tint(parts.hut), paint(), spots(12, 18, 34)))
     const sea = new THREE.Mesh(new THREE.CircleGeometry(880, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#17aecb', roughness: 0.18, metalness: 0.25 }))
     sea.position.y = -2.4
     scene.add(sea)
-    const boat = new Builder().bevel(2.4, 1, 6, 0.3, '#ff4b3e', [0, 0.3, 0]).cyl(0.1, 0.1, 6, '#fff4dc', [0, 3.4, 0]).add(new THREE.ConeGeometry(2.3, 5, 3), '#ffffff', { at: [0, 4, 1], scale: [0.08, 1, 1] })
-    scene.add(scatter(boat.build(), paint(), Array.from({ length: 9 }, (_, i) => { const a = i * 0.7; return { x: Math.cos(a) * 285, y: -2.3, z: Math.sin(a) * 285, r: a, s: 2 } }), false))
+    scene.add(scatter(tint(parts.boat), paint(), Array.from({ length: 9 }, (_, i) => { const a = i * 0.7; return { x: Math.cos(a) * 285, y: -2.3, z: Math.sin(a) * 285, r: a, s: 2 } }), false))
   } else if (th.props === 'city') {
     const win = (hue: string) => canvasTex(128, 256, (g) => { g.fillStyle = '#191534'; g.fillRect(0, 0, 128, 256); for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { g.fillStyle = R() > 0.45 ? (R() > 0.7 ? hue : '#ffdf9a') : '#26204a'; g.fillRect(8 + x * 20, 8 + y * 15.5, 13, 9) } }, true)
     const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
@@ -197,11 +192,8 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
   } else if (th.props === 'lava') {
     lavaWorld(scene, spots, R)
   } else {
-    const mesa = (s: number) => { const b = new Builder(); const cs = ['#a84e30', '#c8693d', '#e08a52', '#b85a36', '#d97b48']; for (let i = 0; i < 5; i++) b.cyl(7 - i * 0.7 + Math.sin(i * 3 + s) * 0.8, 7.8 - i * 0.7, 3.4, cs[(i + s) % 5], [0, i * 3.4 + 1, 0], [0, i * 0.5, 0], 9); return b.build() }
-    for (let k = 0; k < 2; k++) scene.add(scatter(mesa(k), paint({ flatShading: true, roughness: 0.95 }), spots(26, 32, 150).map((p) => ({ ...p, s: p.s! * clamp(p.d / 45, 0.7, 1.9) }))))
-    const cac = new Builder().cyl(0.4, 0.45, 3.6, '#4d8f4b', [0, 1.8, 0], undefined, 9).ball(0.4, '#4d8f4b', [0, 3.6, 0], undefined, 9)
-    for (const s of [-1, 1]) cac.cyl(0.24, 0.24, 1, '#5aa356', [s * 0.8, 1.7 + s * 0.3, 0], [0, 0, Math.PI / 2], 8).cyl(0.24, 0.24, 1.2, '#5aa356', [s * 1.25, 2.3 + s * 0.3, 0], undefined, 8).ball(0.24, '#ff7fb8', [s * 1.25, 2.95 + s * 0.3, 0], undefined, 8)
-    scene.add(scatter(cac.build(), paint(), spots(110, 16, 75)))
+    for (let k = 0; k < 2; k++) scene.add(scatter(tint(parts['mesa_' + k]), paint({ flatShading: true, roughness: 0.95 }), spots(26, 32, 150).map((p) => ({ ...p, s: p.s! * clamp(p.d / 45, 0.7, 1.9) }))))
+    scene.add(scatter(tint(parts.cactus), paint(), spots(110, 16, 75)))
     scene.add(scatter(new THREE.DodecahedronGeometry(1.1, 0), new THREE.MeshStandardMaterial({ color: '#b9643f', flatShading: true, roughness: 1 }), spots(130, 16, 90)))
     // Cổng đá vắt ngang đường
     for (const f of [0.4, 0.78]) {
@@ -218,12 +210,8 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
 
 type Spots = (n: number, min: number, max: number, spread?: number) => (P & { d: number })[]
 function snowWorld(scene: THREE.Scene, T: Track, spots: Spots, R: () => number) {
-  const pine = new Builder().cyl(0.3, 0.42, 1.8, '#6a4630', [0, 0.8, 0], undefined, 8)
-  for (let i = 0; i < 4; i++) { const r = 2.5 - i * 0.52, y = 2.2 + i * 1.35; pine.cone(r, 2.1, i % 2 ? '#2f7a5c' : '#27694f', [0, y, 0], [0, i * 0.4, 0], 9).cone(r * 0.8, 1.25, '#f6faff', [0, y + 0.56, 0], [0, i * 0.4 + 0.2, 0], 9) }
-  scene.add(scatter(pine.build(), paint({ flatShading: true }), spots(230, 16, 110).map((p) => ({ ...p, s: p.s! * 1.25 }))))
-  const man = new Builder().ball(1, '#ffffff', [0, 0.8, 0]).ball(0.74, '#ffffff', [0, 2, 0]).ball(0.52, '#ffffff', [0, 2.95, 0]).cone(0.1, 0.6, '#ff8a2a', [0, 2.95, 0.72], [Math.PI / 2, 0, 0], 8).cyl(0.4, 0.4, 0.55, '#2a2440', [0, 3.6, 0]).cyl(0.66, 0.66, 0.08, '#2a2440', [0, 3.34, 0]).torus(0.55, 0.13, '#e8352a', [0, 2.55, 0], [Math.PI / 2, 0, 0])
-  for (const s of [-1, 1]) man.ball(0.07, '#1b1530', [s * 0.18, 3.08, 0.46], undefined, 8).cyl(0.05, 0.07, 1.3, '#6a4630', [s * 1.1, 2.25, 0], [0, 0, s * -1.1], 6)
-  scene.add(scatter(man.build(), paint(), spots(26, 15, 30)))
+  scene.add(scatter(tint(parts.pine), paint(), spots(230, 16, 110).map((p) => ({ ...p, s: p.s! * 1.25 }))))
+  scene.add(scatter(tint(parts.snowman), paint(), spots(26, 15, 30)))
   const hut = new Builder().bevel(6, 3.6, 5, 0.12, '#9a5a3a', [0, 1.8, 0]).cone(5.2, 3, '#f6faff', [0, 5, 0], [0, Math.PI / 4, 0], 4).box(1.3, 2.3, 0.2, '#5a3426', [0, 1.2, 2.55]).bevel(0.9, 2.4, 0.9, 0.08, '#8a8f9c', [1.7, 5.2, 0])
   for (let i = 0; i < 5; i++) hut.box(6.1, 0.08, 5.1, '#7a4430', [0, 0.6 + i * 0.7, 0])
   const huts = spots(15, 21, 44)

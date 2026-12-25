@@ -1,6 +1,7 @@
 import { rng } from '@arcade/sdk'
-import { Builder, canvasTex, mesh, paint, scatter, sky } from '@arcade/kit3d'
+import { Builder, canvasTex, mesh, paint, scatter, sky, tint } from '@arcade/kit3d'
 import * as THREE from 'three'
+import { parts } from './parts'
 import type { Level, Solid } from './levels'
 
 type V3 = [number, number, number]
@@ -78,33 +79,26 @@ export function build(L: Level) {
   if (L.ch === 0) {
     const water = new THREE.Mesh(new THREE.PlaneGeometry(260, 460).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4ab0c8', roughness: 0.12, metalness: 0.2 }))
     water.position.set(0, -6, zEnd / 2); g.add(water)
-    const flower = (c: string, m: string) => { const f = new Builder().cyl(0.22, 0.3, 11, '#5aa048', [0, -4, 0], undefined, 8).ball(0.85, m, [0, 1.6, 0.25], [1, 1, 0.55], 14); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; f.ball(0.85, c, [Math.cos(a) * 1.5, 1.6 + Math.sin(a) * 1.5, 0], [Math.abs(Math.cos(a)) * 0.55 + 0.6, Math.abs(Math.sin(a)) * 0.55 + 0.6, 0.25], 10) } f.ball(1, '#4f9a44', [1.1, -2.5, 0], [1.3, 0.3, 0.6], 10); return f.build() }
-    for (const [c, m] of [['#ff7aa0', '#ffd23f'], ['#fff4f0', '#ffb61e'], ['#a87af0', '#ffe27a']]) g.add(scatter(flower(c, m), vc, spots(9, 9.5, 20, 0).map((q) => ({ ...q, r: (r() - 0.5) * 0.9 }))))
-    const mush = new Builder().cyl(0.55, 0.8, 9, '#f4e8d0', [0, -3.4, 0], undefined, 12).add(new THREE.SphereGeometry(2, 20, 10, 0, 6.3, 0, 1.65), '#e8453a', { at: [0, 0.9, 0], scale: [1, 0.75, 1] }); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.3 + (i / 9) * 0.95; mush.ball(0.3, '#fff4dc', [Math.sin(q) * Math.cos(a) * 1.95, 0.9 + Math.cos(q) * 1.47, Math.sin(q) * Math.sin(a) * 1.95], [1, 0.6, 1], 8) }
-    g.add(scatter(mush.build(), vc, spots(12, 10, 22, -1.5)))
-    const blade = new Builder(); for (let i = 0; i < 6; i++) blade.cone(0.42, 9 + i, ['#5fae48', '#4c9a40', '#78c050'][i % 3], [(i - 2.5) * 0.7, -2, (i % 2) * 0.8], [0.06 * i, i, (i - 2.5) * 0.12], 5)
-    g.add(scatter(blade.build(), vc, spots(46, 9, 30, -1)))
-    const pad = new Builder().cyl(2.6, 2.6, 0.2, '#58b060', [0, 0, 0], undefined, 20).ball(0.6, '#ffc0d8', [0.6, 0.4, 0.3], [1, 0.8, 1])
-    g.add(scatter(pad.build(), vc, spots(26, 5, 26, 0).map((q) => ({ ...q, y: -5.85 }))))
+    for (const c of ['#ff7aa0', '#fff4f0', '#a87af0']) g.add(scatter(tint(parts.flower, c), vc, spots(9, 9.5, 20, 0).map((q) => ({ ...q, r: (r() - 0.5) * 0.9 }))))
+    g.add(scatter(tint(parts.mushroom), vc, spots(12, 10, 22, -1.5)))
+    g.add(scatter(tint(parts.grass), vc, spots(46, 9, 30, -1)))
+    g.add(scatter(tint(parts.lily), vc, spots(26, 5, 26, 0).map((q) => ({ ...q, y: -5.85 }))))
     for (let i = 0; i < 22; i++) { const x = (i - 10.5) * 7; side.bevel(6.2, 30, 0.8, 0.3, i % 2 ? '#f0e4c8' : '#e4d6b6', [x, 4, zEnd - 26]).cone(4.3, 4, i % 2 ? '#f0e4c8' : '#e4d6b6', [x, 21, zEnd - 26], [0, Math.PI / 4, 0], 4) }
     for (let i = 0; i < 12; i++) side.ball(4 + r() * 4, '#ffffff', [(r() - 0.5) * 150, 30 + r() * 16, -r() * 160], [1.7, 0.6, 1], 10)
   } else if (L.ch === 1) {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(260, 460).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2a2036', roughness: 0.7 })); fl.position.set(0, -11, zEnd / 2); g.add(fl)
-    const gear = (n: number, R: number, c: string) => { const q = new Builder().cyl(R, R, 0.8, c, [0, 0, 0], X, 26).cyl(R * 0.35, R * 0.35, 1.1, '#3a3448', [0, 0, 0], X, 16); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283; q.box(R * 0.28, R * 0.28, 0.78, c, [Math.cos(a) * R * 1.08, Math.sin(a) * R * 1.08, 0], [0, 0, a]) } for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283; q.cyl(R * 0.16, R * 0.16, 0.84, '#2a2438', [Math.cos(a) * R * 0.66, Math.sin(a) * R * 0.66, 0], X, 12) } return q.build() }
+    const gearG = ['#d89a3a', '#b8683a', '#8d93a6'].map((c, i) => tint(parts['gear_' + (i % 2)], c))
     const gs: THREE.Object3D[] = []
-    spots(26, 11, 21, 0).forEach((q, i) => { const m = mesh(gear(10 + (i % 3) * 3, 2 + r() * 2.6, ['#d89a3a', '#b8683a', '#8d93a6'][i % 3]), vc); m.position.set(q.x, q.y - 4 + r() * 9, q.z); m.rotation.y = q.x > 0 ? -0.5 : 0.5; gs.push(m); g.add(m) })
+    spots(26, 11, 21, 0).forEach((q, i) => { const m = mesh(gearG[i % 3], vc); m.scale.setScalar(2.2 + r() * 2.6); m.position.set(q.x, q.y - 4 + r() * 9, q.z); m.rotation.y = q.x > 0 ? -0.5 : 0.5; gs.push(m); g.add(m) })
     g.userData.gears = gs
-    const bolt = new Builder().cyl(1.1, 1.1, 0.9, '#aab2c0', [0, 0, 0], undefined, 6).cyl(0.55, 0.55, 8, '#8d93a6', [0, -4, 0], undefined, 12); for (let i = 0; i < 9; i++) bolt.torus(0.56, 0.07, '#6a7084', [0, -1 - i * 0.7, 0], X)
-    g.add(scatter(bolt.build(), vc, spots(24, 9.5, 24, -1)))
+    g.add(scatter(tint(parts.bolt), vc, spots(24, 9.5, 24, -1)))
     for (let i = 0; i < 9; i++) { const z = 6 - i * (Math.abs(zEnd) / 8), y = yAt(z); for (const s of [-1, 1]) { side.cyl(0.7, 0.7, 40, '#5a5468', [s * 15, y, z], undefined, 14).torus(0.75, 0.16, '#d89a3a', [s * 15, y + 3, z], X); glow.ball(0.55, '#ffcf7a', [s * 14, y + 6, z + 1]).cyl(0.05, 0.05, 8, '#ffcf7a', [s * 14, y + 10, z + 1]) } side.cyl(0.5, 0.5, 30, '#6a6078', [0, y + 15, z], Z, 12) }
     for (let i = 0; i < 9; i++) side.box(30, 60, 1, i % 2 ? '#3a2c48' : '#42324e', [(i - 4) * 30, 8, zEnd - 30])
     for (let i = 0; i < 6; i++) glow.box(9, 12, 0.3, '#ff9a4a', [(i - 2.5) * 22, 16, zEnd - 29])
   } else {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(300, 480).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#191544' })); fl.position.set(0, -12, zEnd / 2); g.add(fl)
-    const books = (k: number) => { const q = new Builder(); let y = -7; for (let i = 0; i < 6; i++) { const h = 0.9 + ((i * 7 + k) % 5) * 0.22, c = ['#a83a4a', '#3a6aa8', '#c8963a', '#4a8a6a', '#7a4a9a'][(i + k) % 5]; q.bevel(4.6, h, 3.4, 0.08, c, [(i % 2) * 0.3, y + h / 2, 0], [0, (i - 2) * 0.16, 0]).box(4.4, h - 0.25, 3.45, '#f0e4c8', [(i % 2) * 0.3 + 0.16, y + h / 2, 0], [0, (i - 2) * 0.16, 0]); y += h } return q.build() }
-    for (const k of [0, 1, 2]) g.add(scatter(books(k), vc, spots(8, 10, 22, 0)))
-    const box = new Builder().bevel(4, 4, 4, 0.1, '#a8784a', [0, 0, 0]).box(4.06, 0.5, 4.06, '#d8b078', [0, 0, 0]).box(0.6, 4.06, 4.06, '#c89a60', [0, 0, 0])
-    g.add(scatter(box.build(), vc, spots(14, 11, 24, -4)))
+    for (const k of [0, 1, 2]) g.add(scatter(tint(parts['books_' + k]), vc, spots(8, 10, 22, 0)))
+    g.add(scatter(tint(parts.crate), vc, spots(14, 11, 24, -4)))
     for (let i = 0; i < 46; i++) { const z = 8 + (zEnd - 10) * r(), s = r() > 0.5 ? 1 : -1; glow.add(new THREE.OctahedronGeometry(0.2 + r() * 0.24), ['#ffe27a', '#8ae0ff', '#ff9ad8'][i % 3], { at: [s * (6.5 + r() * 14), yAt(z) + 1 + r() * 9, z] }) }
     for (let i = 0; i < 9; i++) { const z = 4 - i * (Math.abs(zEnd) / 8), y = yAt(z) + 13; for (const s of [-1, 1]) side.box(1.1, 26, 1.1, '#5a3a4a', [s * 11, y - 3, z], [0, 0, s * 0.62]); side.box(24, 1, 1, '#6a4454', [0, y + 0.5, z]) }
     const moon = new THREE.Mesh(new THREE.CircleGeometry(15, 40), new THREE.MeshBasicMaterial({ color: '#fff0c8', fog: false, toneMapped: false })); moon.position.set(20, 40, zEnd - 90); g.add(moon)

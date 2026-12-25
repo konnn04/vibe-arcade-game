@@ -1,9 +1,10 @@
 import { clamp, damp, EventReader, getLang, lerpAngle, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { EngineSound, playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, splitRects, Stage, torsoGeo, type Rect } from '@arcade/kit3d'
+import { blobShadow, headGeo, label, mesh, paint, Particles, splitRects, Stage, tint, torsoGeo, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { ICON } from './icons'
+import { parts } from './parts'
 import { buildWorld } from './scenery'
 import { BOX_LATS, type KartGame, type KartState } from './sim'
 import { buildTrack, CUPS, trackOf, TRACK_NAME } from './track'
@@ -11,25 +12,6 @@ import { buildTrack, CUPS, trackOf, TRACK_NAME } from './track'
 interface KartObj { root: THREE.Group; body: THREE.Group; head: THREE.Mesh; wheels: THREE.Object3D[]; shield: THREE.Mesh; tag: THREE.Sprite; roll: number; scale: number }
 interface Cam { cam: THREE.PerspectiveCamera; h: number; y: number; init: boolean; shake: number; el: HTMLElement; key: string; q: Record<string, HTMLElement> }
 
-function kartGeo(color: string) {
-  const b = new Builder()
-  const deep = new THREE.Color(color).lerp(new THREE.Color('#1b1530'), 0.35)
-  b.bevel(1.25, 0.32, 2.5, 0.12, color, [0, 0.42, 0])
-  b.bevel(0.95, 0.3, 0.9, 0.13, color, [0, 0.5, 1.25], [0.22, 0, 0])
-  b.bevel(1.7, 0.16, 0.34, 0.07, '#fff4dc', [0, 0.32, 1.72])
-  for (const s of [-1, 1]) {
-    b.bevel(0.34, 0.36, 1.15, 0.12, deep, [s * 0.74, 0.44, -0.05])
-    b.cyl(0.1, 0.12, 0.6, '#c9c4d8', [s * 0.36, 0.62, -1.38], [Math.PI / 2 - 0.25, 0, 0], 10)
-    b.ball(0.11, '#fff7c8', [s * 0.32, 0.58, 1.66], undefined, 8)
-    b.box(0.08, 0.5, 0.16, deep, [s * 0.5, 1, -1.2])
-  }
-  b.bevel(1.5, 0.1, 0.46, 0.05, '#ffb61e', [0, 1.26, -1.24], [-0.15, 0, 0])
-  b.bevel(0.8, 0.75, 0.2, 0.08, '#1b1530', [0, 0.85, -0.72], [-0.2, 0, 0])
-  b.torus(0.2, 0.045, '#1b1530', [0, 0.92, 0.42], [-0.9, 0, 0])
-  b.cyl(0.03, 0.03, 0.4, '#1b1530', [0, 0.76, 0.56], [0.7, 0, 0], 6)
-  return b.build()
-}
-const wheelGeo = () => new Builder().cyl(0.36, 0.36, 0.34, '#26203a', [0, 0, 0], [0, 0, Math.PI / 2], 18).cyl(0.2, 0.2, 0.36, '#fff4dc', [0, 0, 0], [0, 0, Math.PI / 2], 10).box(0.37, 0.09, 0.3, '#1b1530').build()
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
   const T = buildTrack(trackOf(ctx.options))
@@ -45,13 +27,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
   scene.add(fx.points)
 
   const body = paint({ roughness: 0.38, metalness: 0.12 })
-  const wg = wheelGeo()
   const karts = new Map<string, KartObj>()
   for (const p of ctx.players) {
+    const wg = tint(parts.wheel, p.color)
     const root = new THREE.Group()
     root.rotation.order = 'YXZ'
     const b = new THREE.Group()
-    b.add(mesh(kartGeo(p.color), body))
+    b.add(mesh(tint(parts.kart, p.color), body))
     const torso = mesh(torsoGeo(p.color), body)
     torso.position.set(0, 1.22, -0.3)
     const head = mesh(headGeo(p.slot, p.color), body)
@@ -77,7 +59,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
   }
 
   // Hộp quà
-  const q = new Builder().bevel(1.5, 1.5, 1.5, 0.16, '#ffb61e').box(1.56, 0.3, 1.56, '#ff4b3e').box(0.3, 1.56, 1.56, '#ff4b3e').ball(0.25, '#ff4b3e', [0.22, 0.9, 0], [1.2, 0.7, 0.6], 8).ball(0.25, '#ff4b3e', [-0.22, 0.9, 0], [1.2, 0.7, 0.6], 8).build()
+  const q = tint(parts.gift)
   const boxM = new THREE.InstancedMesh(q, paint({ emissive: '#ffb61e', emissiveIntensity: 0.22 }), T.boxes.length * BOX_LATS.length)
   boxM.frustumCulled = false
   scene.add(boxM)
@@ -87,7 +69,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
 
   const oilG = new THREE.CircleGeometry(1.7, 18).rotateX(-Math.PI / 2)
   const oilM = new THREE.MeshStandardMaterial({ color: '#2a1f52', roughness: 0.08, metalness: 0.75, polygonOffset: true, polygonOffsetFactor: -5 })
-  const rocG = new Builder().cyl(0.26, 0.26, 1.3, '#fff4dc', [0, 0, 0], [Math.PI / 2, 0, 0], 12).cone(0.27, 0.6, '#ff4b3e', [0, 0, 0.95], [Math.PI / 2, 0, 0], 12).box(1, 0.06, 0.4, '#ff4b3e', [0, 0, -0.55]).box(0.06, 1, 0.4, '#ff4b3e', [0, 0, -0.55]).build()
+  const rocG = tint(parts.rocket)
   const drops = new Map<number, THREE.Mesh>()
 
   // Khung nhìn
