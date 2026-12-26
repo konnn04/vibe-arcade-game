@@ -20,7 +20,7 @@ export interface GamePlayer {
 export type Options = Record<string, string>
 /** Tiến trình lưu trên máy đang làm màn hình chính, riêng từng game. */
 export type Save = Record<string, number>
-export interface OptionChoice { value: string; label: string; locked?(s: Save): boolean }
+export interface OptionChoice { value: string; label: string; locked?(s: Save): boolean; /** Kỷ lục hiện cạnh tên, ví dụ số sao. */ mark?(s: Save): string }
 export interface GameOption {
   id: string
   label: string
@@ -61,7 +61,8 @@ export interface HostCtx {
   options: Options
   seed: number
   carry?: string
-  setSave(k: string, v: number): void
+  /** best: chỉ ghi khi lớn hơn ('max') hoặc nhỏ hơn ('min') kỷ lục cũ. */
+  setSave(k: string, v: number, best?: 'max' | 'min'): void
   vibrate(id: string, pattern: number | number[]): void
   /** Phát tiếng ở loa điện thoại của người chơi. */
   sound(id: string, name: string): void

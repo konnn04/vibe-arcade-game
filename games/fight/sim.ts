@@ -96,7 +96,7 @@ export class FightSim implements GameHost<FightGame> {
     const s = this.state, q = s.queue, w = 1 - this.lose, win = s.f[w].id, los = s.f[this.lose].id
     if (s.mode === 'tower') {
       if (w === 0) {
-        s.wins[win]++; this.best = s.floor; this.ctx.setSave('floor', s.floor)
+        s.wins[win]++; this.best = s.floor; this.ctx.setSave('floor', s.floor, 'max')
         if (s.floor >= FLOORS) return this.over(true)
         s.floor++; q.push(q.shift()!); return this.bout(q[0] === win ? 0 : -1)
       }

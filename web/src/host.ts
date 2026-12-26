@@ -204,7 +204,7 @@ export class HostSession {
         players, options, carry: this.carry, seed: (Math.random() * 2 ** 31) | 0,
         vibrate: (id, p) => this.net.send(id, { k: 'fx', v: p }),
         sound: (id, s) => this.net.send(id, { k: 'fx', s }),
-        setSave: (k, v) => { const save = { ...this.st.save, [k]: v }; localStorage.setItem('save-' + this.st.game, JSON.stringify(save)); this.patch({ save }) },
+        setSave: (k, v, best) => { const old = this.st.save[k]; if (old !== undefined && ((best === 'max' && old >= v) || (best === 'min' && old <= v))) return; const save = { ...this.st.save, [k]: v }; localStorage.setItem('save-' + this.st.game, JSON.stringify(save)); this.patch({ save }) },
         end: (result) => { if (this.st.phase === 'playing') this.patch({ phase: 'results', result }) },
       })
       this.view = this.mod.createView(this.stage, { players, options, mode: phoneView ? 'spectate' : 'tv' })

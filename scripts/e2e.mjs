@@ -135,6 +135,8 @@ const S = {
   'english-1': [18780, 2, english(['kart', 'zombie', 'buckshot']), 'en'],
   'english-2': [18860, 2, english(['pool', 'tank', 'duo']), 'en'],
   'english-3': [18820, 2, english(['uno', 'tienlen', 'xidach']), 'en'],
+  'english-5': [18960, 2, english(['dash', 'snake']), 'en'],
+  'full-5': [18980, 2, full([['dash', { rounds: '3' }], ['snake', { wins: '2' }]])],
   'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],
   'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
   'full-2': [18880, 2, full([['pool', {}], ['tank', {}], ['duo', { mission: '1' }]])],

@@ -337,7 +337,7 @@ export class RaidSim implements GameHost<RaidGame> {
   private finish() {
     if (this.ended) return
     this.ended = true; const s = this.state, won = s.phase === 'clear', P = this.ctx.players, k = (i: number) => s.kills[P[i].id], idx = P.map((_, i) => i).sort((a, b) => k(b) - k(a)), stars = won ? 1 + (s.saved >= s.cages * 0.7 ? 1 : 0) + (this.lost <= 2 ? 1 : 0) : 0
-    s.phase = 'over'; if (won && s.mission) { this.ctx.setSave('m' + s.mission, 1); this.ctx.setSave('s' + s.mission, stars) }
+    s.phase = 'over'; if (won && s.mission) { this.ctx.setSave('m' + s.mission, 1); this.ctx.setSave('s' + s.mission, stars, 'max') }
     s.note = won ? msg('Xong nhiệm vụ, {0}/3 sao', stars) : 'Nhiệm vụ thất bại'; const nx = won && s.mission && s.mission < MISSIONS.length ? s.mission + 1 : 0
     this.ctx.end({ title: s.note, rows: idx.map((i) => ({ id: P[i].id, name: P[i].name, color: P[i].color, rank: 1 + idx.filter((j) => k(j) > k(i)).length, detail: msg('hạ {0}, cả đội cứu {1}/{2} bạn', k(i), s.saved, s.cages) })), ...(nx ? { next: { mission: String(nx) }, nextText: msg('Màn {0}: {1}', nx, msg(MISSIONS[nx - 1].name)) } : {}) })
   }

@@ -225,7 +225,7 @@ export class DuoSim implements GameHost<DuoGame> {
     s.tip = [...L.tips].reverse().find((t) => back < t.z)?.t ?? ''
     const g = L.goal, inG = s.heroes.map((h) => h.out <= 0 && Math.hypot(h.x - g.x, h.z - g.z) < 2.2 && Math.abs(h.y - g.y) < 1.5)
     s.near = clamp(s.near + (inG.every(Boolean) ? dt : -dt * 2), 0, 1)
-    if (s.near >= 1) { s.phase = 'won'; s.t = 0; this.ev.push('win', { x: g.x, y: g.y, z: g.z }); this.ctx.setSave('m' + s.level, Math.max(1, s.stars.length)) }
+    if (s.near >= 1) { s.phase = 'won'; s.t = 0; this.ev.push('win', { x: g.x, y: g.y, z: g.z }); this.ctx.setSave('m' + s.level, Math.max(1, s.stars.length), 'max') }
   }
   /** Lửa phun tới đâu: người đá đứng chắn thì dừng ở đó. */
   reach(f: Level['flames'][number]) {

@@ -7,7 +7,7 @@ export default {
   resume: (s) => ({ mission: String(Math.min(MISSIONS.length, MISSIONS.findIndex((_, i) => !s['m' + (i + 1)]) + 1 || MISSIONS.length)) }),
   options: [
     { id: 'mode', label: 'Chế độ', scene: true, default: 'camp', choices: [{ value: 'camp', label: 'Chiến dịch' }, { value: 'rand', label: 'Màn ngẫu nhiên' }] },
-    { id: 'mission', label: 'Màn chơi', scene: true, default: '1', when: (o) => o.mode !== 'rand', choices: MISSIONS.map((m, i) => ({ value: String(i + 1), label: m.name, locked: (s) => i > 0 && !s['m' + i] })) },
+    { id: 'mission', label: 'Màn chơi', scene: true, default: '1', when: (o) => o.mode !== 'rand', choices: MISSIONS.map((m, i) => ({ value: String(i + 1), label: m.name, locked: (s) => i > 0 && !s['m' + i], mark: (s) => '★'.repeat(s['s' + (i + 1)] ?? 0) })) },
     { id: 'level', label: 'Độ khó', default: 'mid', choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }, { value: 'night', label: 'Ác mộng', locked: (s) => !s.m12 }] },
   ],
 } satisfies GameManifest as GameManifest

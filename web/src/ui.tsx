@@ -39,7 +39,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
         <div className={o.choices.length > 6 ? 'opt long' : 'opt'} key={o.id}>
           <span>{tr(o.label)}</span>
           {nav ? <div className={o.choices.length > 6 ? 'levels' : 'seg'}>
-            {o.choices.map((c, i) => { const off = c.locked?.(st.save); return <button key={c.value} disabled={off} aria-pressed={st.options[o.id] === c.value} ref={o.choices.length > 6 && st.options[o.id] === c.value ? seen : undefined} onClick={() => nav('option', { id: o.id, value: c.value })}>{o.choices.length > 6 && <i>{off ? '×' : i + 1}</i>}{tr(c.label)}</button> })}
+            {o.choices.map((c, i) => { const off = c.locked?.(st.save); return <button key={c.value} disabled={off} aria-pressed={st.options[o.id] === c.value} ref={o.choices.length > 6 && st.options[o.id] === c.value ? seen : undefined} onClick={() => nav('option', { id: o.id, value: c.value })}>{o.choices.length > 6 && <i>{off ? '×' : i + 1}</i>}{tr(c.label)}{c.mark?.(st.save) && <small className="mark">{c.mark(st.save)}</small>}</button> })}
           </div> : <b>{tr(o.choices.find((c) => c.value === st.options[o.id])?.label ?? '')}</b>}
         </div>
       ))}
