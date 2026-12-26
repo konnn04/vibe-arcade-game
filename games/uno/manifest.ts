@@ -4,10 +4,10 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
-  id: 'uno', title: 'Bài Uno', tagline: 'Cùng màu hoặc cùng số, nhớ hô khi còn một lá', accent: '#2b3f78', orientation: 'portrait', usesTilt: false, minPlayers: 2,
+  id: 'uno', title: 'Lá Cuối', tagline: 'Cùng màu hoặc cùng số, nhớ hô khi còn một lá', accent: '#2b3f78', orientation: 'portrait', usesTilt: false, minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 4 : 8), maxSeats: () => 8, phoneView: () => false,
-  howto: ['Đánh lá cùng màu hoặc cùng số với lá giữa bàn', 'Không có thì rút một lá', 'Còn hai lá thì bấm hô UNO, quên là bị bắt phạt 2 lá', 'Lá +2 và +4 chồng được lên nhau, người cuối rút hết'],
+  howto: ['Đánh lá cùng màu hoặc cùng số với lá giữa bàn', 'Không có thì rút một lá', 'Còn hai lá thì bấm hô lá cuối, quên là bị bắt phạt 2 lá', 'Lá +2 và +4 chồng được lên nhau, người cuối rút hết'],
   options: [
     { id: 'mode', label: 'Kiểu chơi', scene: true, default: 'open', choices: [{ value: 'open', label: 'Bàn thường' }, ladderChoice()] }, ladderOption(),
     { id: 'set', when: open, label: 'Độ dài', default: '1', choices: [{ value: '1', label: 'Một ván' }, { value: '3', label: 'Ba ván' }] },

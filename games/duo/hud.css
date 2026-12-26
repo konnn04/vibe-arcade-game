@@ -6,3 +6,5 @@
 .du-brief { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6em; background: rgba(24,16,40,.62); text-align: center; transition: opacity .5s; } .du-brief.off { opacity: 0; } .du-brief small { font-size: 1.1em; color: #ffd98a; } .du-brief b { font-size: 3.2em; line-height: 1; font-weight: 800; }
 .du-brief div { display: flex; gap: 1em; margin-top: .8em; } .du-brief p { width: 17em; margin: 0; padding: .8em 1em; border-radius: 1em; background: #fff4dc; color: #1b1530; font-weight: 600; border-top: .5em solid var(--c); } .du-brief strong { display: block; font-size: .95em; } .du-brief em { display: block; font: 800 1.6em/1.1 'Baloo 2', sans-serif; margin-bottom: .2em; }
 .du-em { position: absolute; left: 0; top: 0; background: #fff4dc; color: #1b1530; border-radius: .8em; padding: .1em .7em; font: 800 calc(var(--u) * 1.05px)/1.5 'Baloo 2', sans-serif; transition: opacity .15s; }
+
+.du-ice { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(90,190,255,.08) 45%, rgba(60,150,255,.5)); }

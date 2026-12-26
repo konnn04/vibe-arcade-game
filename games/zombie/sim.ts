@@ -1,5 +1,6 @@
-import { clamp, damp, EventLog, lerpAngle, msg, pick, rng, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng } from '@arcade/sdk'
+import { clamp, damp, EventLog, lerpAngle, msg, pick, rng, round, shuffle, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng } from '@arcade/sdk'
 import { goalText, missionOf, type Goal, type Mission, type Move } from './campaign'
+import { eventOf, PERK_IDS, PERKS, type Perk } from './perks'
 import { blocksOf, camPose, gap, GRID, mapOf, Nav, push, R, ray, ringOf, spawnsOf, type Block } from './world'
 
 export type Weapon = 'pistol' | 'smg' | 'shotgun' | 'rocket' | 'rifle' | 'flame'
@@ -29,7 +30,7 @@ export const ZED: Record<ZKind, { hp: number; sp: number; dmg: number; r: number
   bomb: { hp: 85, sp: 3.1, dmg: 30, r: 0.5, h: 1.8, reach: 1.7, cd: 1 },
   armor: { hp: 230, sp: 2.2, dmg: 16, r: 0.46, h: 1.9, reach: 1.3, cd: 0.9 },
 }
-interface HP { mx: number; my: number; ax: number; ay: number; fire: boolean; cd: number; nade: number; nadePrev: number; gy: number; gp: number; gInit: boolean; bot: boolean; auto: boolean; field: Int16Array; think: number; goal: { x: number; z: number } | null; hurt: number }
+interface HP { mx: number; my: number; ax: number; ay: number; fire: boolean; cd: number; nade: number; nadePrev: number; gy: number; gp: number; gInit: boolean; bot: boolean; auto: boolean; field: Int16Array; think: number; goal: { x: number; z: number } | null; hurt: number; calm: number }
 interface PP { vx: number; vy: number; vz: number; life: number; owner: string }
 const SPEED = 5.3
 const MAX_ALIVE = 46
@@ -50,6 +51,9 @@ export class ZombieSim implements GameHost<ZombieGame> {
   private spawnT = 0
   private dropT = 9
   private endT = 0
+  private perks = new Map<string, Partial<Record<Perk, number>>>()
+  private offers = new Map<string, Perk[]>()
+  private seq = 0
   private tps: boolean
   private hard: number
   private crew: number
@@ -69,19 +73,20 @@ export class ZombieSim implements GameHost<ZombieGame> {
     this.tps = ctx.options.cam !== 'shared'
     this.hard = { easy: 0.7, mid: 1, hard: 1.4 }[ctx.options.level] ?? 1
     this.crew = ctx.players.length
-    this.state = { mission: this.m ? Number(ctx.options.mission) || 1 : 0, lives: 2, goal: null, phase: this.m ? 'intro' : 'rest', wave: 0, waves: this.m?.stages.length ?? (Number(ctx.options.waves) || 5), timer: this.m ? 10 : 6, left: 0, heroes: [], zeds: [], projs: [], drops: [], ev: this.ev.list }
+    this.state = { mission: this.m ? Number(ctx.options.mission) || 1 : 0, lives: 2, goal: null, phase: this.m ? 'intro' : 'rest', wave: 0, waves: this.m?.stages.length ?? (Number(ctx.options.waves ?? 5) || 0), timer: this.m ? 10 : 6, left: 0, heroes: [], zeds: [], projs: [], drops: [], ev: this.ev.list }
     ctx.players.forEach((pl, i) => {
       const a = (i / ctx.players.length) * 6.28
       const h: Hero = { id: pl.id, x: this.cp[0] + Math.sin(a) * 3, z: this.cp[1] + Math.cos(a) * 2.2, yaw: Math.PI, pitch: 0, hp: 100, wep: this.m?.gun ?? 'pistol', ammo: this.m && this.m.gun !== 'pistol' ? GUNS[this.m.gun].ammo : 0, nades: 2, mv: 0, st: 'up', bleed: 0, rev: 0, kills: 0, saves: 0, inv: 0 }
       push(this.blocks, h, 0.45)
       this.state.heroes.push(h)
-      this.p.set(pl.id, { mx: 0, my: 0, ax: 0, ay: 0, fire: false, cd: 0, nade: 0, nadePrev: 0, gy: 0, gp: 0, gInit: false, bot: pl.bot, auto: false, field: new Int16Array(GRID * GRID), think: this.r(), goal: null, hurt: 0 })
+      this.p.set(pl.id, { mx: 0, my: 0, ax: 0, ay: 0, fire: false, cd: 0, nade: 0, nadePrev: 0, gy: 0, gp: 0, gInit: false, bot: pl.bot, auto: false, field: new Int16Array(GRID * GRID), think: this.r(), goal: null, hurt: 0, calm: 0 })
     })
   }
 
   input(id: string, d: any) {
     const p = this.p.get(id), h = this.state.heroes.find((x) => x.id === id)
     if (!p || !h || p.bot || !d) return
+    if (typeof d.u === 'string') { const [q, k] = d.u.split(':'); if (Number(q) === this.seq && k) this.choose(id, k as Perk) }
     const n = (v: any) => clamp(Number(v) || 0, -1, 1)
     p.mx = n(d.mx); p.my = n(d.my); p.ax = n(d.ax); p.ay = n(d.ay)
     p.fire = !!d.f
@@ -93,12 +98,22 @@ export class ZombieSim implements GameHost<ZombieGame> {
     if (p.gInit && this.tps && h.st === 'up' && Math.abs(gy - p.gy) < 2) { h.yaw = wrapAngle(h.yaw - (gy - p.gy)); h.pitch = clamp(h.pitch + gp - p.gp, -0.7, 0.6) }
     p.gy = gy; p.gp = gp; p.gInit = true
   }
+  private perk(id: string, k: Perk) { return this.perks.get(id)?.[k] ?? 0 }
+  private maxNades(id: string) { return 4 + this.perk(id, 'bomb') }
+  /** Mời mỗi người ba kỹ năng; hết giờ nghỉ mà chưa chọn thì máy bốc hộ. */
+  private offer() { this.seq++; this.offers.clear(); for (const h of this.state.heroes) { const l = PERK_IDS.filter((k) => this.perk(h.id, k) < PERKS[k].max && (k !== 'medic' || this.crew > 1)); if (l.length) this.offers.set(h.id, shuffle(this.r, l).slice(0, 3)) } }
+  private choose(id: string, k: Perk) {
+    if (!this.offers.get(id)?.includes(k)) return
+    this.offers.delete(id)
+    this.perks.set(id, { ...this.perks.get(id), [k]: this.perk(id, k) + 1 })
+    this.tell(id, 40, 'item')
+  }
   setOnline(id: string, on: boolean) { const p = this.p.get(id); if (p) { p.auto = !on; p.gInit = false; p.mx = p.my = p.ax = p.ay = 0; p.fire = false } }
   hud(id: string) {
     const h = this.state.heroes.find((x) => x.id === id)
     if (!h) return null
     const s = this.state
-    return { goal: this.m && s.phase !== 'won' && s.phase !== 'lost' ? goalText(this.m, Math.max(0, s.wave - 1), s.goal) : null, hp: Math.ceil(h.hp), st: h.st, wep: h.wep, ammo: h.ammo, nades: h.nades, kills: h.kills, wave: s.wave, waves: s.waves, phase: s.phase, rev: Math.round(h.rev * 10), bleed: Math.ceil(h.bleed) }
+    return { pick: this.offers.has(id) ? { seq: this.seq, left: Math.ceil(s.timer), offers: this.offers.get(id)!.map((k) => ({ k, n: this.perk(id, k) })) } : null, perks: this.perks.get(id) ?? {}, goal: this.m && s.phase !== 'won' && s.phase !== 'lost' ? goalText(this.m, Math.max(0, s.wave - 1), s.goal) : null, hp: Math.ceil(h.hp), st: h.st, wep: h.wep, ammo: h.ammo, nades: h.nades, kills: h.kills, wave: s.wave, waves: s.waves, phase: s.phase, rev: Math.round(h.rev * 10), bleed: Math.ceil(h.bleed) }
   }
   snapshot(): ZombieGame {
     const s = this.state
@@ -138,7 +153,7 @@ export class ZombieSim implements GameHost<ZombieGame> {
     })
     this.ev.push('retry', { a: s.lives })
   }
-  private arm(h: Hero, w: Weapon) { h.wep = w; h.ammo = w === 'pistol' ? 0 : GUNS[w].ammo }
+  private arm(h: Hero, w: Weapon) { h.wep = w; h.ammo = w === 'pistol' ? 0 : Math.round(GUNS[w].ammo * (1 + this.perk(h.id, 'pack') * 0.4)) }
   /** Vật đang phải bảo vệ, zombie cũng tấn công nó. */
   private target(): Block | null { const g = this.state.goal; return g?.k === 'defend' ? this.blocks.find((q) => q.k === 'prop' && q.x === g.x && q.z === g.z) ?? null : null }
 
@@ -172,7 +187,7 @@ export class ZombieSim implements GameHost<ZombieGame> {
     this.regroup()
     if (st.k !== 'waves' && st.k !== 'boss' && st.k !== 'fetch') { const q = ringOf(g.x, g.z, 3)[0]; this.cp = [q.x, q.z] }
     s.goal = null
-    if (s.wave >= s.waves) { s.phase = 'won'; s.zeds = []; this.ev.push('won'); this.ctx.setSave('m' + s.mission, 1); return }
+    if (s.wave >= s.waves) { s.phase = 'won'; s.zeds = []; this.ev.push('won'); this.ctx.setSave('m' + s.mission, s.lives + 1, 'max'); return }
     s.phase = 'rest'; s.timer = 4.5
     this.ev.push('done', { a: s.wave })
     for (let i = 0; i < 1 + Math.ceil(this.crew / 2); i++) this.spawnLoot(this.lootKind(), up.length ? pick(this.r, up) : undefined)
@@ -190,7 +205,7 @@ export class ZombieSim implements GameHost<ZombieGame> {
     this.ev.push('goal', { a: s.wave })
     for (const pl of this.ctx.players) if (!pl.bot) this.ctx.vibrate(pl.id, [80, 60, 80])
   }
-  private regroup() { for (const h of this.state.heroes) { if (h.st !== 'up') { h.st = 'up'; h.hp = 60; h.rev = 0; h.inv = 2 } else h.hp = Math.min(100, h.hp + 35); h.nades = Math.min(4, h.nades + 1) } }
+  private regroup() { for (const h of this.state.heroes) { if (h.st !== 'up') { h.st = 'up'; h.hp = 60; h.rev = 0; h.inv = 2 } else h.hp = Math.min(100, h.hp + 35); h.nades = Math.min(this.maxNades(h.id), h.nades + 1 + this.perk(h.id, 'bomb')) } }
   private lootKind() { const w = this.m?.lv ?? this.state.wave; return pick(this.r, w < 3 ? (['smg', 'shotgun', 'med', 'nade'] as const) : (['smg', 'shotgun', 'rocket', 'med', 'nade', 'rifle', 'flame'] as const)) }
   private kind(w: number): ZKind {
     const x = this.r()
@@ -225,25 +240,32 @@ export class ZombieSim implements GameHost<ZombieGame> {
     this.birth(this.toSpawn.pop()!, x, z, w)
   }
   private birth(k: ZKind, x: number, z: number, w: number) {
-    const hp = ZED[k].hp * (k === 'boss' ? (0.6 + 0.4 * this.crew) * (this.m ? 0.8 + w * 0.09 : 1) : 1 + (w - 1) * 0.07) * (0.7 + 0.3 * this.hard)
-    this.state.zeds.push({ id: ++this.ids, k, x: x + (this.r() - 0.5) * 3, z: z + (this.r() - 0.5) * 3, h: 0, hp, atk: 0, sp: ZED[k].sp * (0.85 + this.r() * 0.3) * (0.9 + 0.1 * this.hard) })
+    const hp = ZED[k].hp * (k === 'boss' ? (0.6 + 0.4 * this.crew) * (this.m ? 0.8 + w * 0.09 : 1) : 1 + (w - 1) * 0.07) * (0.7 + 0.3 * this.hard) * this.late(0.09)
+    this.state.zeds.push({ id: ++this.ids, k, x: x + (this.r() - 0.5) * 3, z: z + (this.r() - 0.5) * 3, h: 0, hp, atk: 0, sp: ZED[k].sp * (0.85 + this.r() * 0.3) * (0.9 + 0.1 * this.hard) * Math.min(1.35, this.late(0.02)) })
     if (k === 'boss') { this.bossMax = hp; if (this.state.goal) this.state.goal.max = 0 }
     this.ev.push('spawn', { x, z, a: k, b: round(hp) })
   }
   private bossMax = 1
+  /** Sinh tồn: từ đợt 10 zombie khoẻ dần theo cấp số để cuộc nào cũng có hồi kết. */
+  private late(step: number) { return this.m ? 1 : (1 + step) ** Math.max(0, this.state.wave - 9) }
 
   private waves(dt: number) {
     const s = this.state
     if (s.phase === 'rest') {
       s.timer -= dt
+      for (const [id, l] of this.offers) { const p = this.p.get(id)!; if (s.timer <= 0 || ((p.bot || p.auto) && s.timer < 11)) this.choose(id, pick(this.r, l)) }
+      // Mọi người chọn xong thì khỏi chờ hết giờ
+      if (this.seq && !this.offers.size && s.wave) s.timer = Math.min(s.timer, 4)
       if (s.timer > 0) return
       s.wave++
       s.phase = 'wave'
       const w = s.wave
-      const n = Math.round((5 + w * 4) * (0.55 + 0.45 * this.crew) * (0.8 + 0.2 * this.hard))
+      const n = Math.round(Math.min(5 + w * 4, 60 + w) * (0.55 + 0.45 * this.crew) * (0.8 + 0.2 * this.hard))
       this.toSpawn = Array.from({ length: n }, () => this.kind(w))
+      const sp = eventOf(w)
+      if (sp) this.toSpawn = Array.from({ length: Math.max(3, Math.round(n * { run: 1, spit: 0.55, bomb: 0.6, armor: 0.5, brute: 0.16 }[sp.k])) }, () => sp.k)
       if (w === 3) this.toSpawn.splice(n >> 1, 0, 'brute')
-      if (w % 5 === 0 || w === s.waves) this.toSpawn.splice(n >> 1, 0, 'boss')
+      if (w % 5 === 0 || w === s.waves) this.toSpawn.splice(n >> 1, 0, 'boss', ...(w >= 20 ? ['boss' as const] : []))
       s.left = this.toSpawn.length
       this.ev.push('wave', { a: w })
       for (const pl of this.ctx.players) if (!pl.bot) this.ctx.vibrate(pl.id, [80, 60, 80])
@@ -251,9 +273,11 @@ export class ZombieSim implements GameHost<ZombieGame> {
     }
     if (this.pour(dt, s.wave)) return
     this.regroup()
-    if (s.wave >= s.waves) { s.phase = 'won'; this.ev.push('won'); return }
+    if (!this.ctx.players.every((p) => p.bot)) this.ctx.setSave('w_' + (this.ctx.options.map ?? 'town'), s.wave, 'max')
+    if (s.waves && s.wave >= s.waves) { s.phase = 'won'; this.ev.push('won'); return }
     s.phase = 'rest'
-    s.timer = 9
+    s.timer = 15
+    this.offer()
     this.ev.push('clear', { a: s.wave })
     for (let i = 0; i < 1 + Math.ceil(this.crew / 2); i++) this.spawnLoot(pick(this.r, ['smg', 'shotgun', 'rocket', 'med'] as const))
   }
@@ -264,12 +288,15 @@ export class ZombieSim implements GameHost<ZombieGame> {
     p.hurt = Math.max(0, p.hurt - dt)
     p.cd = Math.max(0, p.cd - dt)
     if (h.st === 'dead') return
+    // Vừa bị đánh thì năm giây sau mới bắt đầu tự lành
+    p.calm += dt
+    if (h.st === 'up' && p.calm > 5) h.hp = Math.min(100, h.hp + this.perk(h.id, 'heal') * 2 * dt)
     if (h.st === 'down') {
       h.mv = 0
       const pal = this.state.heroes.find((o) => o.st === 'up' && Math.hypot(o.x - h.x, o.z - h.z) < 2.1)
       if (pal) {
-        h.rev += dt / 2.6
-        if (h.rev >= 1) { h.st = 'up'; h.hp = 45; h.rev = 0; h.inv = 1.8; pal.saves++; this.ev.push('saved', { x: h.x, z: h.z, a: h.id }); this.tell(h.id, 80, 'heal'); this.tell(pal.id, 40, 'heal') }
+        h.rev += (dt / 2.6) * (1 + this.perk(pal.id, 'medic'))
+        if (h.rev >= 1) { h.st = 'up'; h.hp = this.perk(pal.id, 'medic') ? 80 : 45; h.rev = 0; h.inv = 1.8; pal.saves++; this.ev.push('saved', { x: h.x, z: h.z, a: h.id }); this.tell(h.id, 80, 'heal'); this.tell(pal.id, 40, 'heal') }
       } else {
         h.rev = Math.max(0, h.rev - dt * 0.5)
         h.bleed -= dt
@@ -298,8 +325,9 @@ export class ZombieSim implements GameHost<ZombieGame> {
     }
     const l = Math.hypot(vx, vz)
     if (l > 1) { vx /= l; vz /= l }
-    h.x += vx * SPEED * dt
-    h.z += vz * SPEED * dt
+    const run = SPEED * (1 + this.perk(h.id, 'legs') * 0.08)
+    h.x += vx * run * dt
+    h.z += vz * run * dt
     push(this.blocks, h, 0.45)
     h.mv = damp(h.mv, Math.min(l, 1) * SPEED, 12, dt)
     if (p.nade) { p.nade = 0; if (h.nades > 0) { h.nades--; this.throwNade(h) } }
@@ -349,8 +377,8 @@ export class ZombieSim implements GameHost<ZombieGame> {
   private onTarget(h: Hero, a: number) { return !!this.trace(this.aim(h), GUNS[h.wep].range * 0.85, a).hit }
 
   private shoot(h: Hero, p: HP) {
-    const g = GUNS[h.wep]
-    p.cd = g.rate
+    const G = GUNS[h.wep], g = { ...G, dmg: G.dmg * (1 + this.perk(h.id, 'power') * 0.18) }
+    p.cd = g.rate * (1 - this.perk(h.id, 'quick') * 0.12)
     const o = this.aim(h)
     const mx = h.x + Math.sin(h.yaw) * 0.9 - Math.cos(h.yaw) * 0.28, mz = h.z + Math.cos(h.yaw) * 0.9 + Math.sin(h.yaw) * 0.28
     if (!p.bot) this.ctx.vibrate(h.id, h.wep === 'smg' || h.wep === 'flame' ? 12 : h.wep === 'pistol' ? 18 : 55)
@@ -385,7 +413,7 @@ export class ZombieSim implements GameHost<ZombieGame> {
     const t = ZED[z.k]
     this.ev.push('hit', { x: round(z.x), y: head ? t.h * 0.9 : t.h * 0.6, z: round(z.z), a: z.k, b: head })
     if (z.hp > 0) return
-    if (h) h.kills++
+    if (h) { h.kills++; if (h.st === 'up') h.hp = Math.min(100, h.hp + this.perk(h.id, 'drain') * 2) }
     this.ev.push('die', { x: round(z.x), z: round(z.z), a: z.k, b: round(z.h) })
     if (z.k === 'bomb') this.burst(z)
     if (z.k === 'boss') { this.spawnLoot('rocket', z); this.spawnLoot('med', z) } else if (this.r() < 0.07) this.spawnLoot(this.lootKind(), z)
@@ -438,8 +466,9 @@ export class ZombieSim implements GameHost<ZombieGame> {
   }
   private hurtHero(h: Hero, d: number) {
     if (h.st !== 'up' || h.inv > 0 || this.state.phase === 'won') return
-    h.hp -= d * (0.6 + 0.4 * this.hard)
+    h.hp -= d * (0.6 + 0.4 * this.hard) * (1 - this.perk(h.id, 'tough') * 0.15) * this.late(0.07)
     const p = this.p.get(h.id)!
+    p.calm = 0
     this.ev.push('ouch', { x: h.x, z: h.z, a: h.id })
     if (!p.hurt) { p.hurt = 0.25; this.tell(h.id, 90, 'hurt') }
     if (h.hp > 0) return
@@ -517,7 +546,7 @@ export class ZombieSim implements GameHost<ZombieGame> {
         q.y += v.vy * dt
         if (q.y < 0.15) { q.y = 0.15; v.vy = Math.abs(v.vy) * 0.35; v.vx *= 0.6; v.vz *= 0.6 }
         if (v.life > 0) return true
-        this.explode(q.x, 0.3, q.z, 5.2, 170, v.owner)
+        this.explode(q.x, 0.3, q.z, 5.2 * (1 + this.perk(v.owner, 'bomb') * 0.15), 170, v.owner)
       } else {
         q.x += v.vx * dt; q.y += v.vy * dt; q.z += v.vz * dt
         const out = wall || q.y <= 0.1 || v.life <= 0 || Math.abs(q.x) > R || Math.abs(q.z) > R
@@ -545,11 +574,11 @@ export class ZombieSim implements GameHost<ZombieGame> {
     const s = this.state
     if (s.phase === 'wave' && (this.dropT -= dt) <= 0) { this.dropT = 17 - Math.min(8, this.crew); this.spawnLoot(this.lootKind(), this.m ? pick(this.r, s.heroes) : undefined) }
     s.drops = s.drops.filter((d) => {
-      const h = s.heroes.find((o) => o.st === 'up' && Math.hypot(o.x - d.x, o.z - d.z) < 1.3 && !(d.k === 'med' && o.hp >= 100) && !(d.k === 'nade' && o.nades >= 4))
+      const h = s.heroes.find((o) => o.st === 'up' && Math.hypot(o.x - d.x, o.z - d.z) < 1.3 && !(d.k === 'med' && o.hp >= 100) && !(d.k === 'nade' && o.nades >= this.maxNades(o.id)))
       if (!h) return true
       if (d.k === 'med') h.hp = Math.min(100, h.hp + 50)
-      else if (d.k === 'nade') h.nades = Math.min(4, h.nades + 2)
-      else { h.ammo = (h.wep === d.k ? h.ammo : 0) + GUNS[d.k].ammo; h.wep = d.k }
+      else if (d.k === 'nade') h.nades = Math.min(this.maxNades(h.id), h.nades + 2)
+      else { h.ammo = (h.wep === d.k ? h.ammo : 0) + Math.round(GUNS[d.k].ammo * (1 + this.perk(h.id, 'pack') * 0.4)); h.wep = d.k }
       this.ev.push('loot', { x: d.x, y: 0.8, z: d.z, a: d.k })
       this.tell(h.id, 40, d.k === 'med' ? 'heal' : 'pickup')
       return false
@@ -602,7 +631,7 @@ export class ZombieSim implements GameHost<ZombieGame> {
     const rows = [...s.heroes].sort((a, b) => b.kills + b.saves * 5 - a.kills - a.saves * 5)
     this.ctx.end({
       ...(this.m && s.phase === 'won' && missionOf({ mode: 'camp', mission: String(n + 1) }) !== missionOf({ mode: 'camp', mission: '1' }) ? { next: { mission: String(n + 1) } } : {}),
-      title: this.m ? (s.phase === 'won' ? (n === 12 ? msg('Bình minh đã lên. Cả đội thoát rồi!') : msg('Qua màn {0}: {1}', n, msg(this.m.name))) : msg('Gục ngã ở màn {0}: {1}', n, msg(this.m.name))) : s.phase === 'won' ? msg('Cả đội sống sót!') : msg('Thất thủ ở đợt {0}', s.wave),
+      title: this.m ? (s.phase === 'won' ? (n === 12 ? msg('Bình minh đã lên. Cả đội thoát rồi!') : msg('Qua màn {0}: {1}', n, msg(this.m.name))) : msg('Gục ngã ở màn {0}: {1}', n, msg(this.m.name))) : s.phase === 'won' ? msg('Cả đội sống sót!') : s.waves ? msg('Thất thủ ở đợt {0}', s.wave) : msg('Trụ được {0} đợt', Math.max(0, s.wave - 1)),
       rows: rows.map((h, i) => { const p = this.ctx.players.find((x) => x.id === h.id)!; return { id: h.id, name: p.name, color: p.color, rank: i + 1, detail: msg('{0} hạ, {1} cứu', h.kills, h.saves) } }),
     })
   }

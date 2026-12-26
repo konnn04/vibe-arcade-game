@@ -4,7 +4,7 @@ export type Style = 'pad' | 'step' | 'wall' | 'gate' | 'bridge' | 'lift' | 'cart
 export interface Solid {
   id: string; k: Style; x: number; /** Mặt trên. */ y: number; z: number; w: number; h: number; d: number
   /** Trượt tới vị trí lệch khi cờ bật; loop thì chạy đi chạy lại. */
-  mv?: { dx: number; dy: number; dz: number; f: string; sp: number; loop?: boolean }
+  mv?: { dx: number; dy: number; dz: number; f: string; sp: number; loop?: boolean; /** Giây nghỉ ở hai đầu, mặc định 1.6. */ wait?: number; /** Cờ này bật thì khối dừng hẳn ở tỉ lệ p. */ stop?: { f: string; p: number } }
   /** Khối kim loại trên ray, chịu lực hút và đẩy. */
   cart?: { ax: 'x' | 'z'; min: number; max: number; home: number }
 }
@@ -26,8 +26,9 @@ export const CHAPTERS = [
   { name: 'Vườn sau nhà', a: 'Thổi gió', b: 'Hoá đá', ha: 'Giữ nút để thổi: quay chong chóng ở trước mặt', hb: 'Giữ nút để hoá đá: rất nặng, không sợ lửa, bạn nhảy lên đầu sẽ bật thật cao' },
   { name: 'Xưởng nam châm', a: 'Hút', b: 'Đẩy', ha: 'Giữ nút để hút khối kim loại về phía mình', hb: 'Giữ nút để đẩy khối kim loại ra xa mình' },
   { name: 'Gác mái đêm', a: 'Đèn lồng', b: 'Hoá bóng', ha: 'Giữ nút để thắp đèn: cầu sáng hiện ra, ma đứng im', hb: 'Giữ nút để hoá bóng: xuyên màn sương và đập tan con ma đang đứng im' },
+  { name: 'Tháp đồng hồ trên mây', a: 'Ngưng giờ', b: 'Lướt gió', ha: 'Giữ nút để ngưng giờ: bệ chạy, cửa sập và kim quay đứng yên', hb: 'Nhảy rồi giữ nút để bung dù: rơi thật chậm, bay thật xa' },
 ] as const
-const NAMES = ['Bước chân đầu tiên', 'Người nặng, người nhẹ', 'Đường hầm lửa', 'Chuyến xe kim loại', 'Cửa hai chiều', 'Đĩa quay', 'Cây cầu ánh sáng', 'Căn phòng nhiều mắt', 'Về tới mái nhà'] as const
+const NAMES = ['Bước chân đầu tiên', 'Người nặng, người nhẹ', 'Đường hầm lửa', 'Chuyến xe kim loại', 'Cửa hai chiều', 'Đĩa quay', 'Cây cầu ánh sáng', 'Căn phòng nhiều mắt', 'Về tới mái nhà', 'Chiếc đồng hồ lười', 'Gió trên tháp cao', 'Mười hai giờ đêm'] as const
 export const LEVELS = NAMES.length
 export const levelName = (n: number) => NAMES[n - 1]
 
@@ -233,6 +234,77 @@ class Build {
     this.b({ go: [1.2, z - 3] }, { hunt: f }, { go: [0.6, z - d + 2.8] }, { hold: 'at:' + g, act: false }, { go: [0.6, z - d - 1.6] })
     this.z -= d
   }
+  /** Vực rộng chỉ người có dù bay qua được; bên kia có nút nâng cầu cho bạn. */
+  glide(len = 7.2) {
+    const k = this.id('k'), z = this.z, e = z - 4
+    this.tip('Bung dù bay qua vực rồi hạ cầu cho bạn')
+    this.pad(4)
+    const br = this.solid('bridge', 0, this.y - 7, e - len / 2, 3, 0.6, len, { mv: { dx: 0, dy: 7, dz: 0, f: k, sp: 7 } })
+    this.star(0, 1.9, e - len * 0.5)
+    this.z = e - len
+    this.pad(6)
+    this.l.plates.push({ x: 0, y: this.y, z: this.z - 3, need: 'any', f: k, latch: true })
+    this.b({ go: [0, e + 1.6] }, { go: [0, this.z - 1.4], act: true }, { go: [0, this.z - 3] }, { go: [1.6, this.z - 4.4] })
+    this.a({ go: [0, e + 0.9] }, { hold: 'at:' + br, act: false }, { go: [0, this.z - 2] })
+    this.z -= 6
+  }
+  /** Các bệ chạy ngang ngược chiều nhau, chỉ thẳng hàng trong nháy mắt. */
+  clockWalk(n = 3) {
+    const k = this.id('k'), z = this.z, e = z - 4, way: [number, number][] = []
+    this.tip('Ngưng giờ đúng lúc các bệ thẳng hàng')
+    this.pad(4)
+    let id = ''
+    for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, c = e - 2.4 - i * 4; way.push([0, c]); id = this.solid('lift', s * 4.6, this.y, c, 3.4, 0.6, 3, { mv: { dx: -s * 9.2, dy: 0, dz: 0, f: '', sp: 7.5, loop: true, wait: 0.15, stop: { f: k, p: 0.5 } } }) }
+    this.star(0, 1, way[n >> 1][1])
+    this.z = e - n * 4 - 0.8
+    this.pad(6)
+    this.l.plates.push({ x: 0, y: this.y, z: this.z - 3, need: 'any', f: k, latch: true })
+    this.a({ go: [-1.4, e + 1.4] }, { hold: 'mid:' + id, act: false }, { hold: k }, { go: [0, e + 0.8] }, { hold: 'mid:' + id, act: false }, ...way.map((q) => ({ go: q })), { go: [-1.4, this.z - 2] })
+    this.b({ go: [0, e + 0.8] }, { hold: 'lit', act: false }, ...way.map((q) => ({ go: q })), { go: [0, this.z - 3] }, { go: [1.6, this.z - 4.4] })
+    this.z -= 6
+  }
+  /** Cửa sập liên hồi: ngưng giờ lúc cửa đang mở cho bạn chui qua. */
+  clockGate() {
+    const k = this.id('k'), z = this.z
+    this.tip('Cửa sập liên hồi: ngưng giờ lúc cửa đang mở')
+    this.pad(13)
+    this.door(z - 7, '', false)
+    const g = this.solid('gate', 0, this.y + 3, z - 7, 3.4, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f: '', sp: 13, loop: true, wait: 0.12, stop: { f: k, p: 1 } } })
+    this.l.plates.push({ x: 3.2, y: this.y, z: z - 10.5, need: 'any', f: k, latch: true })
+    this.star(-3.8, 1, z - 10.5)
+    this.a({ go: [-2.6, z - 3.4] }, { hold: 'sunk:' + g, act: false }, { hold: k }, { go: [0, z - 4.6] }, { hold: 'sunk:' + g, act: false }, { go: [-0.6, z - 11] })
+    this.b({ go: [0, z - 5.4] }, { hold: 'lit', act: false }, { go: [0, z - 9.4] }, { go: [3.2, z - 10.5] }, { go: [1.4, z - 11.8] })
+    this.z -= 13
+  }
+  /** Kim đồng hồ quay quá nhanh để nhảy né, phải ngưng giờ mới qua được. */
+  clockHand() {
+    const k = this.id('k'), z = this.z, c = z - 6.2
+    this.tip('Kim quay quá nhanh: ngưng giờ rồi hãy đi')
+    this.solid('pad', 0, this.y, c, 12, 1, 12.4)
+    this.l.spins.push({ x: 0, y: this.y, z: c, r: 5.1, sp: 5.2, off: k })
+    this.z -= 12.4
+    this.pad(5)
+    this.l.plates.push({ x: 3, y: this.y, z: this.z - 2.6, need: 'any', f: k, latch: true })
+    this.star(0, 1.9, c)
+    this.a({ go: [-5.2, z - 0.6] }, { hold: 'hand', act: false }, { hold: k }, { go: [-3, c] }, { go: [-1, this.z - 2.6] })
+    this.b({ go: [5.2, z - 0.6] }, { hold: 'lit', act: false }, { go: [4.6, c] }, { go: [3, this.z - 2.6] }, { go: [1.4, this.z - 3.6] })
+    this.z -= 5
+  }
+  /** Vực rất rộng có một bệ chạy giữa chừng: người này ngưng bệ, người kia bay hai chặng. */
+  timeGlide() {
+    const k = this.id('k'), z = this.z, e = z - 4, gap = 6.8, c = e - gap - 1.7
+    this.tip('Ngưng bệ ở giữa vực rồi bay hai chặng')
+    this.pad(4)
+    const m = this.solid('lift', -5.2, this.y, c, 3.8, 0.6, 3.4, { mv: { dx: 10.4, dy: 0, dz: 0, f: '', sp: 5.5, loop: true, wait: 0.15, stop: { f: k, p: 0.5 } } })
+    this.z = e - gap * 2 - 3.4
+    const br = [e - gap / 2, this.z + gap / 2].map((q) => this.solid('bridge', 0, this.y - 7, q, 3, 0.6, gap, { mv: { dx: 0, dy: 7, dz: 0, f: k, sp: 7 } }))
+    this.star(0, 1.9, e - gap / 2)
+    this.pad(6)
+    this.l.plates.push({ x: 0, y: this.y, z: this.z - 3, need: 'any', f: k, latch: true })
+    this.a({ go: [-2, e + 1.4] }, { hold: 'mid:' + m, act: false }, { hold: k }, { go: [0, e + 0.9] }, { hold: 'at:' + br[1], act: false }, { hold: 'mid:' + m, act: false }, { go: [0, this.z - 2] })
+    this.b({ go: [0, e + 1.6] }, { hold: 'lit', act: false }, { go: [0, c], act: true }, { go: [0, this.z - 1.4], act: true }, { go: [0, this.z - 3] }, { go: [1.6, this.z - 4.4] })
+    this.z -= 6
+  }
   end() {
     this.solid('pad', 0, this.y, this.z - 5, 11, 3, 10)
     this.l.goal = { x: 0, y: this.y, z: this.z - 6 }
@@ -251,6 +323,9 @@ const PLAN: ((b: Build) => void)[][] = [
   [(b) => b.hop(4), (b) => b.glow(), (b) => b.veil(), (b) => b.both(), (b) => b.glow(16)],
   [(b) => b.veil(), (b) => b.ghosts(3), (b) => b.glow(14), (b) => b.hop(4, true), (b) => b.ghosts(4)],
   [(b) => b.glow(16), (b) => b.spinner(6, 1.8), (b) => b.ghosts(5), (b) => b.veil(), (b) => b.hop(5, true), (b) => b.glow(20)],
+  [(b) => b.hop(3), (b) => b.glide(6.8), (b) => b.clockWalk(2), (b) => b.both(), (b) => b.clockGate()],
+  [(b) => b.clockWalk(3), (b) => b.glide(7.4), (b) => b.clockHand(), (b) => b.hop(4, true), (b) => b.timeGlide()],
+  [(b) => b.clockGate(), (b) => b.timeGlide(), (b) => b.clockHand(), (b) => b.glide(7.8), (b) => b.clockWalk(4), (b) => b.both()],
 ]
 export function buildLevel(n: number): Level {
   const b = new Build(n)

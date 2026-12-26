@@ -66,3 +66,22 @@ test.each(missions)('màn %i (%s): bốn máy qua được', (n) => {
   console.log(n, s.state.phase, 'mục tiêu', s.state.wave + '/' + s.state.waves, 'còn lượt', s.state.lives, t.toFixed(0) + 's')
   expect(out.r).not.toBeNull()
 })
+
+test('sinh tồn vô tận: càng lâu càng khó nhưng luôn có hồi kết, kỹ năng tăng dần', () => {
+  const { s, out } = make(0, 4, { waves: '0', level: 'mid' })
+  let t = 0
+  for (; t < 2400 && !out.r; t += 1 / 60) s.step(1 / 60)
+  console.log('vô tận: đợt', s.state.wave, t.toFixed(0) + 's', JSON.stringify((s.hud('p0') as any).perks))
+  expect(s.state.wave).toBeGreaterThan(8)
+  expect(out.r).not.toBeNull()
+}, 60000)
+test('kỹ năng: chọn một món được mời, món khác bị từ chối, chọn xong thì vào đợt sớm', () => {
+  const { s } = make(1, 0)
+  const h = () => s.hud('p0') as any
+  s.state.wave = 1; (s as any).offer(); s.state.phase = 'rest'; s.state.timer = 15
+  const [a, b] = h().pick.offers.map((o: any) => o.k), q = h().pick.seq
+  s.input('p0', { u: q + 1 + ':' + a }); expect(h().perks).toEqual({})
+  s.input('p0', { u: q + ':' + a }); s.input('p0', { u: q + ':' + b })
+  expect(h().perks).toEqual({ [a]: 1 }); expect(h().pick).toBeNull()
+  s.step(1 / 60); expect(s.state.timer).toBeLessThanOrEqual(4)
+})

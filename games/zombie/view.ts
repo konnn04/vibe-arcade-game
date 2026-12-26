@@ -4,6 +4,7 @@ import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, splitRects
 import * as THREE from 'three'
 import './hud.css'
 import { CHAPTERS, goalText, missionOf } from './campaign'
+import { eventOf } from './perks'
 import { itemGeo, parts } from './models'
 import { buildWorld } from './scenery'
 import { GUNS, ZED, type Hero, type Loot, type Weapon, type ZKind, type ZombieGame } from './sim'
@@ -231,7 +232,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
           case 'dead': sfx('lose', 0.6); break
           case 'saved': say(tr('{0} đứng dậy!', esc(e.a)), 1.4); sfx('heal'); fx.emit({ x, y: 1, z, n: 20, spread: 2, vy: 2, color: '#22e37b', size: 0.24, life: 0.8, glow: 1 }); break
           case 'loot': sfx(e.a === 'med' ? 'heal' : 'pickup', near(x, z, 25)); break
-          case 'wave': say(e.a === s.waves ? tr('Đợt cuối!') : tr('Đợt {0}', e.a)); sfx('wave'); break
+          case 'wave': { const sp = eventOf(e.a as number); say(e.a === s.waves ? tr('Đợt cuối!') : sp ? tr('Đợt {0}', e.a) + '<br>' + tr(sp.name) : tr('Đợt {0}', e.a)) } sfx('wave'); break
           case 'clear': say(tr('Xong đợt {0}', e.a), 2); sfx('win', 0.6); break
           case 'goal': if (mission) say(tr(mission.stages[(e.a as number) - 1].t), 2.8); sfx('wave', 0.7); break
           case 'more': say(tr('Đợt nữa tới!'), 1.6); sfx('wave'); break
@@ -357,7 +358,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
       const bar = (v: number, c: string) => `<div class="z-bar ${c}"><i style="width:${clamp(v * 100, 0, 100)}%"></i></div>`
       const bossBar = boss ? bar(boss.hp / Math.max(bossMax, boss.hp), 'low z-boss') : ''
       if (mission) { const k = `${s.mission}${getLang()}`; if (k !== briefKey) { briefKey = k; brief.innerHTML = `<small>${tr('Chương {0}', mission.ch + 1)} · ${tr(CHAPTERS[mission.ch])}</small><b>${tr(mission.name)}</b><p>${tr(mission.story)}</p>` } brief.classList.toggle('off', s.phase !== 'intro' || s.timer < 0.6) }
-      const tt = mission ? (s.phase === 'wave' && g ? `<div class="z-goal"><small>${tr('Mục tiêu {0}/{1}', s.wave, s.waves)} · ${tr('Còn {0} lượt', s.lives)}</small>${tr(goalText(mission, s.wave - 1, g))}</div>${boss ? bossBar : g.k === 'defend' ? bar(g.hp, g.hp < 0.35 ? 'low' : '') + bar(g.v, 'gold') : g.k === 'hold' || g.k === 'reach' ? bar(g.v, 'gold') : g.k === 'waves' ? tr('Còn {0}', s.left) : ''}` : s.phase === 'rest' ? tr('Mục tiêu mới sau {0} giây', Math.ceil(s.timer)) : '') : `<b>${tr('Đợt {0}/{1}', Math.max(1, s.wave), s.waves)}</b>` + (s.phase === 'rest' ? tr('Zombie tới sau {0} giây', Math.ceil(s.timer)) : boss ? bossBar : s.phase === 'wave' ? tr('Còn {0}', s.left) : '')
+      const tt = mission ? (s.phase === 'wave' && g ? `<div class="z-goal"><small>${tr('Mục tiêu {0}/{1}', s.wave, s.waves)} · ${tr('Còn {0} lượt', s.lives)}</small>${tr(goalText(mission, s.wave - 1, g))}</div>${boss ? bossBar : g.k === 'defend' ? bar(g.hp, g.hp < 0.35 ? 'low' : '') + bar(g.v, 'gold') : g.k === 'hold' || g.k === 'reach' ? bar(g.v, 'gold') : g.k === 'waves' ? tr('Còn {0}', s.left) : ''}` : s.phase === 'rest' ? tr('Mục tiêu mới sau {0} giây', Math.ceil(s.timer)) : '') : `<b>${s.waves ? tr('Đợt {0}/{1}', Math.max(1, s.wave), s.waves) : tr('Đợt {0}', Math.max(1, s.wave))}</b>` + (s.phase === 'rest' ? tr('Zombie tới sau {0} giây', Math.ceil(s.timer)) : boss ? bossBar : s.phase === 'wave' ? tr('Còn {0}', s.left) : '')
       if (tt !== lastTop) { lastTop = tt; top.innerHTML = tt }
       if (bigT > 0 && (bigT -= dt) <= 0) big.innerHTML = ''
       if (tps) huds.forEach((h, i) => {

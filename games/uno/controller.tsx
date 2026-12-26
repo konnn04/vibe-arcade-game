@@ -24,7 +24,7 @@ export default function UnoPad({ send, hud: h, me, players }: ControllerProps<Hu
       <h2>{title}</h2>
       <p className="sub">{h.mine ? (h.pend ? tr('Chồng thêm lá phạt, hoặc rút {0} lá', h.pend) + ' · ' : '') + tr('{0} giây', h.time) : ''}</p>
       <div className="mid"><CardFace code={h.top} draw={drawUno} /><span className="now" style={{ background: COLORS[h.color] }}>{tr('Màu {0}', tr(COLOR_NAME[h.color]))}</span></div>
-      {h.uno && <button className="shout" onClick={() => cmd({ a: 'uno' })}>{tr('Hô UNO!')}</button>}
+      {h.uno && <button className="shout" onClick={() => cmd({ a: 'uno' })}>{tr('Hô LÁ CUỐI!')}</button>}
       {h.risk && <button className="shout grab" onClick={() => cmd({ a: 'catch' })}>{tr('Bắt {0} quên hô!', nm(h.risk))}</button>}
       {give >= 0 && h.mine ? <div className="pickc"><h2>{tr('Đổi bài với ai?')}</h2><div className="foes">{h.seats.filter((q) => q.id !== me.id).map((q) => <button key={q.id} style={{ ['--c' as any]: players.find((p) => p.id === q.id)?.color }} onClick={() => cmd({ a: 'play', c: give, to: q.id, r: h.r })}>{nm(q.id)}<small>{tr('{0} lá', q.n)}</small></button>)}</div><button className="no" onClick={() => setGive(-1)}>{tr('Thôi')}</button></div> : wild >= 0 && h.mine ? <div className="pickc"><h2>{tr('Chọn màu')}</h2>{COLORS.map((c, i) => <button key={c} style={{ background: c }} onClick={() => cmd({ a: 'play', c: wild, col: i, r: h.r })}>{tr(COLOR_NAME[i])}</button>)}<button className="no" onClick={() => setWild(-1)}>{tr('Thôi')}</button></div>
         : <Hand cards={h.hand} draw={drawUno} name={nameOf} tap={h.mine ? play : undefined} off={h.mine ? (c) => !h.ok.includes(c) : undefined} />}

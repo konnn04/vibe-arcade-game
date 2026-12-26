@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
 import { ci, cj, COLS, cx, cz, MAP_IDS, MAPS, ROWS } from './maps'
-import { STAGES, TankSim } from './sim'
+import { CHAPTERS, PER, STAGES } from './campaign'
+import { TankSim } from './sim'
 
 const mk = (h: number, b: number): GamePlayer[] => Array.from({ length: h + b }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= h, online: true }))
 const make = (h: number, b: number, o: Record<string, string> = {}, seed = 3) => {
@@ -58,8 +59,36 @@ test.each([['ffa', 2], ['ffa', 8], ['team', 6]])('máy đấu %s %i xe tới lú
 test.each([1, 4])('hợp sức: %i máy đi được qua nhiều ải', (n) => {
   const { s, out } = make(0, n, { mode: 'coop', level: 'easy' })
   let t = 0
-  for (; t < 1500 && !out.r; t += 1 / 60) s.step(1 / 60)
+  for (; t < 2600 && !out.r; t += 1 / 60) s.step(1 / 60)
   console.log('KQ coop', n, t.toFixed(0) + 's', 'qua', s.state.wins[0], '/', STAGES.length)
   expect(out.r).not.toBeNull()
   expect(s.state.wins[0]).toBeGreaterThan(n > 1 ? 5 : 1)
+})
+
+test.each(CHAPTERS.map((_, i) => i + 1))('chương %i: vào thẳng được, chọn bù nâng cấp, có đủ loại địch', (c) => {
+  const { s, out } = make(0, 4, { mode: 'coop', chap: String(c), level: 'easy' })
+  let t = 0
+  for (; t < 40 && s.state.phase === 'shop'; t += 1 / 60) s.step(1 / 60)
+  expect(s.state.round).toBe((c - 1) * PER + 1)
+  expect(Object.values(s.state.ups.p0 ?? {}).reduce((a, b) => a + b, 0)).toBe((c - 1) * 3)
+  for (; t < 1500 && !out.r && s.state.wins[0] < c * PER; t += 1 / 60) s.step(1 / 60)
+  console.log('KQ chương', c, t.toFixed(0) + 's', 'tới ải', s.state.wins[0], 'còn', s.state.lives, 'lượt')
+  expect(s.state.wins[0]).toBeGreaterThan((c - 1) * PER)
+})
+test('nâng cấp: chỉ nhận món được mời, mỗi lượt một món', () => {
+  const { s } = make(1, 0, { mode: 'coop', chap: '2' })
+  const h = () => s.hud('p0') as any, [a, b] = h().shop.offers.map((o: any) => o.k), q = h().shop.seq
+  s.input('p0', { u: (q + 5) + ':' + a }); expect(h().ups).toEqual({})
+  s.input('p0', { u: q + ':' + a }); s.input('p0', { u: q + ':' + b }); expect(h().ups).toEqual({ [a]: 1 })
+  go(s, 1.1); s.input('p0', { u: q + ':' + a }); expect(h().shop.offers).toHaveLength(3)
+})
+test('xe tách đôi nổ ra hai xe con, chưa hạ hết thì chưa qua ải', () => {
+  const { s } = make(1, 0, { mode: 'coop' })
+  go(s, 3.1)
+  for (const t of s.state.tanks) if (t.team === 9) t.hp = 0
+  const x = (s as any).add('e99', 'split', 9, cx(18), cz(6), true); x.hp = 1
+  ;(s as any).hurt(x, 1, 'p0')
+  s.step(1 / 60)
+  expect(s.state.tanks.filter((t) => t.k === 'bit' && t.hp > 0)).toHaveLength(2)
+  expect(s.state.phase).toBe('play')
 })

@@ -25,6 +25,17 @@ test.each(all)('màn %i: một mình thì không qua được', (n) => {
   for (let t = 0; t < 120 && !out.r; t += 1 / 60) s.step(1 / 60)
   expect(out.r).toBeNull()
 })
+test('chương 4: vực rộng thì nhảy thường rơi, bung dù mới tới', () => {
+  const jump = (act: number) => {
+    const { s } = make(2, 10, { role: 'same' }), h = s.state.heroes[1], P = s.level.plates.find((p) => p.latch)!
+    for (let i = 0; i < 200; i++) s.step(1 / 60)
+    Object.assign(h, { x: 0, y: s.level.solids[0].y, z: P.z + 3 + 6.8 + 1 })
+    let j = 0
+    for (let i = 0; i < 150; i++) { if (i === 12) j = 1; s.input('p1', { mx: 0, my: h.z > P.z ? -1 : 0, j, a: act }); s.step(1 / 60) }
+    return h.z < P.z + 3.4 && h.y > -1
+  }
+  expect(jump(0)).toBe(false); expect(jump(1)).toBe(true)
+})
 test('mã khối không trùng và sao nào cũng nằm trong màn', () => {
   for (const n of all) { const l = buildLevel(n), ids = l.solids.map((s) => s.id); expect(new Set(ids).size).toBe(ids.length); expect(l.stars.length).toBeGreaterThan(2) }
 })

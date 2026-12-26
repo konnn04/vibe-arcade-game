@@ -7,7 +7,7 @@ import { COLOR_NAME, COLORS, FOUR, TABLES } from './rules'
 import type { UnoGame } from './sim'
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
-  const T = new CardTable(el, ctx, { felt: '#2b3f78', line: '#9ab4ff', back: ['#241c3c', '#ffb61e'], faces: 54, draw: drawUno, deck: [-0.78, 0], title: 'Bài Uno' })
+  const T = new CardTable(el, ctx, { felt: '#2b3f78', line: '#9ab4ff', back: ['#241c3c', '#ffb61e'], faces: 54, draw: drawUno, deck: [-0.78, 0], title: 'Lá Cuối' })
   // Vòng màu đang đánh và các mũi tên chạy theo chiều
   const glow = new THREE.MeshBasicMaterial({ color: '#fff', toneMapped: false })
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.035, 8, 48).rotateX(Math.PI / 2), glow)
@@ -36,7 +36,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
       const sub = g.phase === 'over' ? '' : g.phase === 'deal' && onLadder(ctx.options) ? tr(tableNote(ctx.options, TABLES)) : g.pend ? tr('Đang dồn {0} lá phạt', g.pend) : tr('Đang đánh màu {0}', tr(COLOR_NAME[g.color]))
       T.frame({
         cards, turn: g.phase === 'over' ? -1 : g.turn, main, sub, time: g.phase === 'turn' || g.phase === 'drawn' ? g.time : 0, limit: Number(ctx.options.time) || 20, cheer: g.phase === 'over' ? g.win : undefined,
-        tags: g.seats.map((q, i) => ({ tag: g.risk === i ? tr('Quên hô UNO?') : unoT > 0 && uno === i ? 'UNO!' : tr('{0} lá', q.n), hot: g.risk === i || q.n === 1 })), ev: g.ev,
+        tags: g.seats.map((q, i) => ({ tag: g.risk === i ? tr('Quên hô?') : unoT > 0 && uno === i ? tr('Lá cuối!') : tr('{0} lá', q.n), hot: g.risk === i || q.n === 1 })), ev: g.ev,
         onEvent(e) {
           const i = at(e.a)
           if (e.k === 'play') { sfx('item', 0.5); T.burst(0.5, 0, COLORS[g.color], e.b === FOUR ? 40 : 14); if (e.b === FOUR) { sfx('zap', 0.7); tell(tr('{0} ra lá +4!', nm(e.a))) } }
@@ -45,7 +45,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
           if (e.k === 'spin') { sfx('rack', 0.7); tell(tr('Số 0: mọi người chuyền bài!'), 2.8) }
           if (e.k === 'draw') sfx('shell', 0.6)
           if (e.k === 'punish') { sfx('hurt', 0.8); T.react(i, 'sad'); tell(tr('{0} rút phạt {1} lá', nm(e.a), e.b)) }
-          if (e.k === 'uno') { sfx('go', 0.8); uno = i; unoT = 2.5; T.react(i, 'hop'); tell(tr('{0} hô UNO!', nm(e.a))) }
+          if (e.k === 'uno') { sfx('go', 0.8); uno = i; unoT = 2.5; T.react(i, 'hop'); tell(tr('{0} hô lá cuối!', nm(e.a))) }
           if (e.k === 'caught') { sfx('down', 0.7); T.react(i, 'sad'); tell(tr('{0} bắt {1} quên hô, phạt 2 lá', nm(e.b), nm(e.a)), 2.8) }
           if (e.k === 'mix' || e.k === 'deal') sfx('rack', 0.5)
           if (e.k === 'win') { sfx('win'); T.confetti(i) }

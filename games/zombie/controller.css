@@ -8,3 +8,10 @@
 .pad-glass .zc .pad-stick-base { opacity: .6; } .pad-glass .zc-info { display: none; }
 .pad-glass .zc-fire { width: 11%; font-size: 15px; bottom: 16px; } .pad-glass .zc-nade { width: 14%; height: 20%; font-size: 13px; opacity: .7; } .pad-glass .zc .pad-stick-hint { display: none; }
 .zc-goal { margin-top: 3px; font-size: 14px; color: var(--gold); }
+
+.zc-pick { position: absolute; inset: 0; z-index: 6; background: #1c3a24; color: var(--cream); padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 8px; } .pad-glass .zc-pick { background: rgba(16,40,24,.82); }
+.zc-pick header { display: flex; gap: 14px; align-items: baseline; min-height: 40px; } .zc-pick h2 { font-size: 25px; line-height: 1; } .zc-pick header span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.zc-pick > div { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .zc-pick button { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; padding: 10px; min-width: 0; overflow: hidden; } .zc-pick b { font-size: 22px; line-height: 1.05; } .zc-pick small { font-size: 15px; line-height: 1.25; font-weight: 600; }
+.zc-pick i { display: flex; gap: 5px; } .zc-pick u { width: 18px; height: 10px; border-radius: 4px; border: 2px solid var(--ink); } .zc-pick u.on { background: var(--ink); } .zc-pick u.new { background: var(--gold); }
+.zc-pick footer { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; font-weight: 700; min-height: 18px; max-height: 36px; overflow: hidden; }
+@media (orientation: portrait) { .zc-pick > div { grid-template-columns: 1fr; } }

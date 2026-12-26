@@ -1,14 +1,17 @@
 import { clamp, damp, EventLog, msg, pick, rng, round, shuffle, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
 import { ci, cj, COLS, cx, cz, HX, HZ, MAP_IDS, MAPS, ROWS, T, type MapId } from './maps'
+import { BOSSY, chapterOf, CHAPTERS, PER, STAGES, UP_IDS, UPS, type Up } from './campaign'
 
 export type Mode = 'ffa' | 'team' | 'coop'
-export type Kind = 'hero' | 'gray' | 'sniper' | 'rush' | 'miner' | 'heavy' | 'boss'
+export type Kind = 'hero' | 'gray' | 'sniper' | 'rush' | 'miner' | 'heavy' | 'mortar' | 'split' | 'bit' | 'ghost' | 'medic' | 'boss' | 'siege' | 'hive'
 export type Buff = 'tri' | 'rico' | 'rocket' | 'shield' | 'speed' | 'mine' | 'heal'
-export interface Tank { id: string; k: Kind; team: number; x: number; z: number; h: number; t: number; hp: number; max: number; mv: number; sh: boolean; b: Buff | ''; bt: number; mines: number; inv: boolean }
+export interface Tank { id: string; k: Kind; team: number; x: number; z: number; h: number; t: number; hp: number; max: number; mv: number; sh: boolean; b: Buff | ''; bt: number; mines: number; inv: boolean; /** Xe tàng hình đang ẩn. */ hid?: boolean }
 export interface Shell { id: number; x: number; z: number; h: number; k: 'n' | 'rico' | 'rocket' }
 export interface Mine { id: number; x: number; z: number; t: number; own: string }
+/** Đạn cối đang bay, rơi xuống vòng tròn báo trước. */
+export interface Bomb { id: number; x: number; z: number; t: number; sx: number; sz: number }
 export interface Drop { id: number; k: Buff; x: number; z: number }
-export interface TankGame { mode: Mode; phase: 'ready' | 'play' | 'end' | 'over'; round: number; need: number; map: MapId; t: number; tanks: Tank[]; shells: Shell[]; mines: Mine[]; drops: Drop[]; /** Ô gạch đã vỡ. */ gone: number[]; ring: number; wins: number[]; kills: Record<string, number>; lives: number; left: number; note: Text; ev: GameEvent[] }
+export interface TankGame { mode: Mode; phase: 'ready' | 'play' | 'end' | 'shop' | 'over'; bombs: Bomb[]; /** Nâng cấp của từng người. */ ups: Record<string, Partial<Record<Up, number>>>; /** Số người còn đang chọn nâng cấp. */ wait: number; round: number; need: number; map: MapId; t: number; tanks: Tank[]; shells: Shell[]; mines: Mine[]; drops: Drop[]; /** Ô gạch đã vỡ. */ gone: number[]; ring: number; wins: number[]; kills: Record<string, number>; lives: number; left: number; note: Text; ev: GameEvent[] }
 
 export const KIND: Record<Kind, { hp: number; sp: number; cd: number; shells: number; bounce: number; r: number; v: number }> = {
   hero: { hp: 4, sp: 5.4, cd: 0.55, shells: 4, bounce: 1, r: 0.78, v: 13 },
@@ -17,17 +20,20 @@ export const KIND: Record<Kind, { hp: number; sp: number; cd: number; shells: nu
   rush: { hp: 1, sp: 5.2, cd: 0.9, shells: 2, bounce: 0, r: 0.74, v: 11 },
   miner: { hp: 2, sp: 4.2, cd: 1.6, shells: 1, bounce: 1, r: 0.78, v: 10 },
   heavy: { hp: 4, sp: 2.2, cd: 1.3, shells: 3, bounce: 1, r: 0.9, v: 11 },
+  mortar: { hp: 2, sp: 1.8, cd: 3.4, shells: 1, bounce: 0, r: 0.82, v: 9 },
+  split: { hp: 2, sp: 3, cd: 1.6, shells: 1, bounce: 1, r: 0.88, v: 10 },
+  bit: { hp: 1, sp: 4.8, cd: 1.3, shells: 1, bounce: 0, r: 0.56, v: 10 },
+  ghost: { hp: 1, sp: 3.6, cd: 1.9, shells: 2, bounce: 1, r: 0.78, v: 13 },
+  medic: { hp: 2, sp: 3.4, cd: 3, shells: 1, bounce: 0, r: 0.8, v: 8 },
+  siege: { hp: 26, sp: 1.5, cd: 2.6, shells: 3, bounce: 1, r: 1.5, v: 10 },
+  hive: { hp: 26, sp: 2, cd: 1.6, shells: 6, bounce: 1, r: 1.5, v: 10 },
   boss: { hp: 26, sp: 2.4, cd: 1.5, shells: 14, bounce: 1, r: 1.5, v: 11 },
 }
-/** Mười hai ải hợp sức; số lượng tăng theo số người. */
-export const STAGES: { map: MapId; foes: Partial<Record<Kind, number>> }[] = [
-  { map: 'yard', foes: { gray: 3 } }, { map: 'yard', foes: { gray: 3, rush: 2 } }, { map: 'desert', foes: { gray: 2, sniper: 2 } }, { map: 'desert', foes: { heavy: 2, gray: 2 } },
-  { map: 'toy', foes: { rush: 5 } }, { map: 'toy', foes: { boss: 1, gray: 2 } }, { map: 'snow', foes: { miner: 3, sniper: 2 } }, { map: 'snow', foes: { heavy: 3, rush: 2 } },
-  { map: 'yard', foes: { sniper: 4, miner: 2 } }, { map: 'desert', foes: { heavy: 3, rush: 3, sniper: 1 } }, { map: 'toy', foes: { heavy: 2, miner: 3, sniper: 3 } }, { map: 'snow', foes: { boss: 2, rush: 3 } },
-]
 const RING_AT = 55
+const SHOP = 16
+const FALL = 1.5
 const SR = 0.17
-interface Brain { mx: number; mz: number; aim: number; fire: boolean; mine: boolean; cd: number; mineP: number; think: number; way: number; stuck: number; lx: number; lz: number; foe: string; inv: number; off: boolean; bot: boolean }
+interface Brain { mx: number; mz: number; aim: number; fire: boolean; mine: boolean; cd: number; mineP: number; think: number; way: number; stuck: number; lx: number; lz: number; foe: string; inv: number; off: boolean; bot: boolean; spawn: number; seen: number; heal: number }
 interface SX { v: number; b: number; own: string; team: number; life: number; safe: number }
 
 export class TankSim implements GameHost<TankGame> {
@@ -45,6 +51,11 @@ export class TankSim implements GameHost<TankGame> {
   private order: MapId[]
   private ended = false
   private skill: number
+  private first = 0
+  private offers = new Map<string, Up[]>()
+  private seq = 0
+  private owed = 0
+  private streak = new Map<string, number>()
 
   constructor(private ctx: HostCtx) {
     this.r = rng(ctx.seed)
@@ -52,10 +63,35 @@ export class TankSim implements GameHost<TankGame> {
     this.skill = { easy: 0, mid: 1, hard: 2 }[ctx.options.level ?? 'mid'] ?? 1
     this.order = shuffle(this.r, [...MAP_IDS])
     const teams = mode === 'ffa' ? ctx.players.length : mode === 'team' ? 2 : 1
-    this.state = { mode, phase: 'ready', round: 0, need: mode === 'coop' ? STAGES.length : Number(ctx.options.wins) || 3, map: 'yard', t: 0, tanks: [], shells: [], mines: [], drops: [], gone: [], ring: 0, wins: Array(teams).fill(0), kills: Object.fromEntries(ctx.players.map((p) => [p.id, 0])), lives: 3, left: 0, note: '', ev: this.ev.list }
-    this.start()
+    this.state = { mode, phase: 'ready', round: 0, bombs: [], ups: {}, wait: 0, need: mode === 'coop' ? STAGES.length : Number(ctx.options.wins) || 3, map: 'yard', t: 0, tanks: [], shells: [], mines: [], drops: [], gone: [], ring: 0, wins: Array(teams).fill(0), kills: Object.fromEntries(ctx.players.map((p) => [p.id, 0])), lives: 3, left: 0, note: '', ev: this.ev.list }
+    for (const p of ctx.players) this.brain(p.id, p.bot)
+    if (mode === 'coop') {
+      const c = chapterOf(ctx.options)
+      this.first = (c - 1) * PER
+      this.state.round = this.state.wins[0] = this.first
+      // Vào giữa chừng thì được chọn bù nâng cấp của các chương trước
+      this.owed = (c - 1) * 3
+    }
+    if (this.owed) { this.state.map = STAGES[this.first].map; this.load(this.state.map); this.shop() } else this.start()
   }
-  private brain(id: string, bot: boolean): Brain { const b = { mx: 0, mz: 0, aim: 0, fire: false, mine: false, cd: 0.6, mineP: this.br.get(id)?.mineP ?? 0, think: this.r() * 0.4, way: this.r() * 6, stuck: 0, lx: 0, lz: 0, foe: '', inv: 0, off: this.br.get(id)?.off ?? false, bot }; this.br.set(id, b); return b }
+  private up(id: string, k: Up) { return this.state.ups[id]?.[k] ?? 0 }
+  private shop() {
+    const s = this.state
+    s.phase = 'shop'; s.t = 0; s.note = msg('Chọn nâng cấp trên điện thoại')
+    s.shells = []; s.mines = []; s.drops = []; s.bombs = []
+    this.seq++; this.owed--
+    for (const p of this.ctx.players) this.offers.set(p.id, shuffle(this.r, UP_IDS.filter((k) => this.up(p.id, k) < UPS[k].max)).slice(0, 3))
+    s.wait = this.offers.size
+    this.ev.push('shop')
+  }
+  private choose(id: string, k: Up | undefined) {
+    const o = this.offers.get(id)
+    if (!o || (k && !o.includes(k))) return
+    if (k) { const u = (this.state.ups[id] ??= {}); u[k] = (u[k] ?? 0) + 1; this.ctx.sound(id, 'item') }
+    this.offers.delete(id)
+    this.state.wait = this.offers.size
+  }
+  private brain(id: string, bot: boolean): Brain { const b = { mx: 0, mz: 0, aim: 0, fire: false, mine: false, cd: 0.6, mineP: this.br.get(id)?.mineP ?? 0, think: this.r() * 0.4, way: this.r() * 6, stuck: 0, lx: 0, lz: 0, foe: '', inv: 0, spawn: 5, seen: 0, heal: 0, off: this.br.get(id)?.off ?? false, bot }; this.br.set(id, b); return b }
 
   private start() {
     const s = this.state, co = s.mode === 'coop'
@@ -63,7 +99,7 @@ export class TankSim implements GameHost<TankGame> {
     const st = STAGES[(s.round - 1) % STAGES.length]
     s.map = co ? st.map : ((this.ctx.options.map ?? 'mix') === 'mix' ? this.order[(s.round - 1) % this.order.length] : this.ctx.options.map) as MapId
     this.load(s.map)
-    Object.assign(s, { phase: 'ready', t: 0, tanks: [], shells: [], mines: [], drops: [], gone: [], ring: 0, note: msg(co ? 'Ải {0}' : 'Ván {0}', s.round) })
+    Object.assign(s, { phase: 'ready', t: 0, tanks: [], shells: [], mines: [], drops: [], bombs: [], gone: [], ring: 0, note: msg(co ? 'Ải {0}' : 'Ván {0}', s.round) })
     this.sx.clear(); this.hpw.clear()
     this.dropT = 5; this.ringHurt = 0
     const at = (c: string): [number, number] => { for (let j = 0; j < ROWS; j++) { const i = this.grid[j].indexOf(c); if (i >= 0) return [cx(i), cz(j)] } return [0, 0] }
@@ -74,7 +110,8 @@ export class TankSim implements GameHost<TankGame> {
       let [x, z] = s.mode === 'ffa' ? at(ffa[i]) : at((team ? R4 : L4)[cnt[team] % 4])
       if (s.mode !== 'ffa' && cnt[team] >= 4) x += team ? -T : T
       if (s.mode !== 'ffa') cnt[team]++
-      this.add(p.id, 'hero', team, x, z, p.bot)
+      const t = this.add(p.id, 'hero', team, x, z, p.bot)
+      if (co) { t.hp = t.max += this.up(p.id, 'armor'); t.mines += this.up(p.id, 'mine') * 2; t.sh = !!this.up(p.id, 'guard') }
     })
     if (co) {
       const n = this.ctx.players.length
@@ -82,11 +119,11 @@ export class TankSim implements GameHost<TankGame> {
       for (let j = 0; j < ROWS; j++) for (let i = 13; i < COLS; i++) if (/[.A-D]/.test(this.grid[j][i])) spots.push([cx(i), cz(j)])
       shuffle(this.r, spots)
       const used: [number, number][] = []
-      for (const [k, c] of Object.entries(st.foes) as [Kind, number][]) for (let q = 0; q < (k === 'boss' ? c : Math.round(c * (0.75 + n * 0.25))); q++) {
-        const sp = spots.find(([x, z]) => used.every(([a, b]) => Math.hypot(a - x, b - z) > 3) && (k !== 'boss' || !this.blocked(x, z, 1.6))) ?? spots[0]
+      for (const [k, c] of Object.entries(st.foes) as [Kind, number][]) for (let q = 0; q < (BOSSY.includes(k) ? c : Math.round(c * (0.75 + n * 0.25))); q++) {
+        const sp = spots.find(([x, z]) => used.every(([a, b]) => Math.hypot(a - x, b - z) > 3) && (!BOSSY.includes(k) || !this.blocked(x, z, 1.6))) ?? spots[0]
         used.push(sp)
         const t = this.add('e' + ++this.ids, k, 9, sp[0], sp[1], true)
-        if (k === 'boss') t.hp = t.max = Math.round(16 + n * 6)
+        if (BOSSY.includes(k)) t.hp = t.max = Math.round((16 + n * 6) * (1 + (s.round - 1) * 0.015))
       }
     }
     this.ev.push('round')
@@ -120,6 +157,7 @@ export class TankSim implements GameHost<TankGame> {
   input(id: string, d: any) {
     const b = this.br.get(id)
     if (!b || b.bot || !d) return
+    if (this.state.phase === 'shop' && typeof d.u === 'string') { const [q, k] = d.u.split(':'); if (Number(q) === this.seq && k) this.choose(id, k as Up) }
     const n = (v: any) => clamp(Number(v) || 0, -1, 1)
     b.mx = n(d.mx); b.mz = n(d.my)
     const ax = n(d.ax), az = n(d.ay), l = Math.hypot(ax, az)
@@ -132,25 +170,31 @@ export class TankSim implements GameHost<TankGame> {
   hud(id: string) {
     const s = this.state, t = s.tanks.find((x) => x.id === id)
     const team = t?.team ?? 0
-    return { hp: t?.hp ?? 0, max: KIND.hero.hp, mines: t?.mines ?? 0, b: t?.b ?? '', phase: s.phase, round: s.round, kills: s.kills[id] ?? 0, wins: s.wins[s.mode === 'coop' ? 0 : team] ?? 0, need: s.need, mode: s.mode, lives: s.lives, left: s.left }
+    return { shop: s.phase === 'shop' ? { seq: this.seq, left: Math.ceil(SHOP - s.t), offers: (this.offers.get(id) ?? []).map((k) => ({ k, n: this.up(id, k) })) } : null, ups: s.ups[id] ?? {}, hp: t?.hp ?? 0, max: t?.max ?? KIND.hero.hp, mines: t?.mines ?? 0, b: t?.b ?? '', phase: s.phase, round: s.round, kills: s.kills[id] ?? 0, wins: s.wins[s.mode === 'coop' ? 0 : team] ?? 0, need: s.need, mode: s.mode, lives: s.lives, left: s.left }
   }
   snapshot(): TankGame {
     const s = this.state
-    return { ...s, t: round(s.t), ring: round(s.ring), tanks: s.tanks.map((t) => ({ ...t, x: round(t.x), z: round(t.z), h: round(t.h, 1e3), t: round(t.t, 1e3), mv: round(t.mv), bt: round(t.bt, 10) })), shells: s.shells.map((q) => ({ ...q, x: round(q.x), z: round(q.z), h: round(q.h, 1e3) })), mines: s.mines.map((m) => ({ ...m, t: round(m.t, 10) })), ev: this.ev.list.slice(-26) }
+    return { ...s, t: round(s.t), ring: round(s.ring), tanks: s.tanks.map((t) => ({ ...t, x: round(t.x), z: round(t.z), h: round(t.h, 1e3), t: round(t.t, 1e3), mv: round(t.mv), bt: round(t.bt, 10) })), bombs: s.bombs.map((q) => ({ ...q, x: round(q.x), z: round(q.z), t: round(q.t) })), shells: s.shells.map((q) => ({ ...q, x: round(q.x), z: round(q.z), h: round(q.h, 1e3) })), mines: s.mines.map((m) => ({ ...m, t: round(m.t, 10) })), ev: this.ev.list.slice(-26) }
   }
 
   step(dt: number) {
     const s = this.state
     s.t += dt
     if (s.phase === 'over') { if (s.t > 3.5 && !this.ended) { this.ended = true; this.finish() } return }
+    if (s.phase === 'shop') {
+      for (const p of this.ctx.players) { const b = this.br.get(p.id), o = this.offers.get(p.id); if (o && (s.t > SHOP || ((p.bot || b?.off) && s.t > 1.2))) this.choose(p.id, o.length ? pick(this.r, o) : undefined) }
+      if (!this.offers.size && s.t > 1) { if (this.owed > 0) this.shop(); else this.start() }
+      return
+    }
     if (s.phase === 'ready') { if (s.t > 3) { s.phase = 'play'; s.t = 0; s.note = ''; this.ev.push('go') } return }
     if (s.phase === 'end' && s.t > 3) return this.next()
+    for (const t of s.tanks) if (t.k === 'ghost' || t.k === 'medic' || t.k === 'hive') this.trick(t, dt)
     this.bfs()
     for (const t of s.tanks) {
       const b = this.br.get(t.id)!
       if (t.hp <= 0) continue
       if (s.phase === 'play' && (b.bot || b.off)) this.think(t, b, dt)
-      const K = KIND[t.k], sp = K.sp * (t.b === 'speed' ? 1.5 : 1)
+      const K = KIND[t.k], sp = K.sp * (t.b === 'speed' ? 1.5 : 1) * (1 + this.up(t.id, 'engine') * 0.14)
       const l = Math.min(1, Math.hypot(b.mx, b.mz))
       if (l > 0.12) {
         const want = Math.atan2(b.mx, b.mz)
@@ -185,8 +229,9 @@ export class TankSim implements GameHost<TankGame> {
       const own = s.tanks.find((t) => t.id === m.own)
       const near = m.t < 8 && s.tanks.some((t) => t.hp > 0 && t.id !== m.own && (s.mode === 'ffa' || t.team !== own?.team) && Math.hypot(t.x - m.x, t.z - m.z) < 1.9)
       if (near && m.t > 0.35) m.t = 0.35
-      if (m.t <= 0) { s.mines.splice(i, 1); this.boom(m.x, m.z, 2.9, m.own, 2) }
+      if (m.t <= 0) { s.mines.splice(i, 1); this.boom(m.x, m.z, 2.9 + this.up(m.own, 'mine') * 0.6, m.own, 2) }
     }
+    for (let i = s.bombs.length - 1; i >= 0; i--) { const m = s.bombs[i]; if ((m.t -= dt) <= 0) { s.bombs.splice(i, 1); this.boom(m.x, m.z, 1.9, 'foe', 1) } }
     if (s.phase === 'play') {
       if ((this.dropT -= dt) <= 0) { this.dropT = 7 + this.r() * 4; if (s.drops.length < 3) this.drop() }
       if (s.mode !== 'coop' && s.t > RING_AT) {
@@ -195,6 +240,23 @@ export class TankSim implements GameHost<TankGame> {
         if ((this.ringHurt -= dt) <= 0) { this.ringHurt = 1.4; for (const t of s.tanks) if (t.hp > 0 && (Math.abs(t.x) > rx || Math.abs(t.z) > rz)) this.hurt(t, 1, '', true) }
       }
       this.check()
+    }
+  }
+  /** Tài riêng: xe tàng hình ẩn hiện, xe thợ hồi máu cho bạn, tổ ong đẻ xe con. */
+  private trick(t: Tank, dt: number) {
+    const s = this.state, b = this.br.get(t.id)!
+    if (t.hp <= 0) return
+    if (t.k === 'ghost') { b.seen = Math.max(0, b.seen - dt); t.hid = b.seen <= 0 && !s.tanks.some((o) => o.hp > 0 && o.team === 0 && Math.hypot(o.x - t.x, o.z - t.z) < 4.5) }
+    if (s.phase !== 'play') return
+    if (t.k === 'medic' && (b.heal -= dt) <= 0) {
+      const o = s.tanks.find((q) => q !== t && q.team === 9 && q.hp > 0 && q.hp < q.max && Math.hypot(q.x - t.x, q.z - t.z) < 9)
+      b.heal = o ? 2.4 : 0.4
+      if (o) { o.hp++; this.ev.push('mend', { x: round(o.x), z: round(o.z), a: t.id }) }
+    }
+    if (t.k === 'hive' && (b.spawn -= dt) <= 0) {
+      b.spawn = 6.5
+      if (s.tanks.filter((q) => q.k === 'bit' && q.hp > 0).length < 4 + this.ctx.players.length) for (const a of [-1, 1]) { const q = this.add('e' + ++this.ids, 'bit', 9, t.x + a * 1.9, t.z, true); this.push(q, KIND.bit.r) }
+      this.ev.push('hatch', { x: round(t.x), z: round(t.z) })
     }
   }
   private take(t: Tank, k: Buff) {
@@ -213,17 +275,30 @@ export class TankSim implements GameHost<TankGame> {
     this.state.drops.push({ id: ++this.ids, k: pick(this.r, ['tri', 'rico', 'rocket', 'shield', 'speed', 'mine', 'heal'] as const), x, z })
   }
   private shoot(t: Tank, b: Brain) {
-    const s = this.state, K = KIND[t.k], mine = s.shells.filter((q) => this.sx.get(q.id)!.own === t.id).length
+    const s = this.state, B = KIND[t.k], u = (k: Up) => this.up(t.id, k)
+    const K = { ...B, cd: B.cd * (1 - u('load') * 0.18), shells: B.shells + u('shell'), v: B.v * (1 + u('shell') * 0.12), bounce: B.bounce + u('bounce') }
+    if (t.k === 'mortar' || t.k === 'siege') {
+      // Cối bắn cầu vồng qua tường, vòng đỏ báo trước chỗ rơi
+      const foe = s.tanks.find((o) => o.id === b.foe && o.hp > 0)
+      if (foe) {
+        b.cd = K.cd * [1.3, 1, 0.8][this.skill]
+        for (let i = 0; i < (t.k === 'siege' ? 4 : 1); i++) { const a = this.r() * 6.283, d = i ? 2 + this.r() * 2.5 : 0; s.bombs.push({ id: ++this.ids, x: clamp(foe.x + Math.sin(foe.h) * foe.mv * 0.6 + Math.sin(a) * d, 1 - HX, HX - 1), z: clamp(foe.z + Math.cos(foe.h) * foe.mv * 0.6 + Math.cos(a) * d, 1 - HZ, HZ - 1), t: FALL + i * 0.15, sx: t.x, sz: t.z }) }
+        this.ev.push('lob', { x: round(t.x), z: round(t.z) })
+      }
+      if (t.k === 'mortar') return
+    }
+    const mine = s.shells.filter((q) => this.sx.get(q.id)!.own === t.id).length
     const k: Shell['k'] = t.b === 'rocket' ? 'rocket' : t.b === 'rico' || t.k === 'sniper' ? 'rico' : 'n'
-    const angs = t.k === 'boss' ? [-0.5, -0.25, 0, 0.25, 0.5] : t.b === 'tri' ? [-0.2, 0, 0.2] : [0]
+    const angs = t.k === 'boss' ? [-0.5, -0.25, 0, 0.25, 0.5] : t.k === 'hive' ? [-0.18, 0.18] : t.b === 'tri' ? [-0.2, 0, 0.2] : [0]
     if (mine + (t.b === 'tri' ? 0 : angs.length) > K.shells + (t.b === 'tri' ? 5 : 0)) return
     const m = K.r + 0.35, mx = t.x + Math.sin(t.t) * m, mz = t.z + Math.cos(t.t) * m
     if (this.wall(this.cell(ci(mx), cj(mz)), true) || Math.abs(mx) > HX || Math.abs(mz) > HZ) return
     b.cd = K.cd * (k === 'rocket' ? 2 : 1)
+    b.seen = 1.4
     for (const a of angs) {
       const id = ++this.ids
       s.shells.push({ id, x: mx, z: mz, h: t.t + a, k })
-      this.sx.set(id, { v: k === 'rocket' ? 15 : K.v * (k === 'rico' && t.k === 'hero' ? 1.2 : 1), b: k === 'rocket' ? 0 : k === 'rico' && t.k === 'hero' ? 4 : K.bounce, own: t.id, team: t.team, life: 6, safe: 0.12 })
+      this.sx.set(id, { v: k === 'rocket' ? 15 : K.v * (k === 'rico' && t.k === 'hero' ? 1.2 : 1), b: k === 'rocket' ? 0 : k === 'rico' && t.k === 'hero' ? 4 + u('bounce') : K.bounce, own: t.id, team: t.team, life: 6, safe: 0.12 })
     }
     this.ev.push('fire', { x: round(mx), z: round(mz), a: round(t.t, 1e3), b: k })
     if (!b.bot) this.ctx.vibrate(t.id, 25)
@@ -279,7 +354,7 @@ export class TankSim implements GameHost<TankGame> {
   private boom(x: number, z: number, r: number, own: string, dmg: number) {
     const s = this.state, ot = s.tanks.find((t) => t.id === own)
     this.ev.push('boom', { x: round(x), z: round(z), a: r })
-    for (const t of s.tanks) if (t.hp > 0 && Math.hypot(t.x - x, t.z - z) < r + KIND[t.k].r * 0.5 && (t.id === own || s.mode === 'ffa' || t.team !== ot?.team)) this.hurt(t, dmg, own)
+    for (const t of s.tanks) if (t.hp > 0 && Math.hypot(t.x - x, t.z - z) < r + KIND[t.k].r * 0.5 && (t.id === own || s.mode === 'ffa' || t.team !== (own === 'foe' ? 9 : ot?.team))) this.hurt(t, dmg, own)
     for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) if (this.cell(i, j) === 'o' && Math.hypot(cx(i) - x, cz(j) - z) < r + 0.6) this.crack(j * COLS + i, 3)
     for (const m of s.mines) if (m.t > 0.12 && Math.hypot(m.x - x, m.z - z) < r) m.t = 0.12
   }
@@ -293,14 +368,27 @@ export class TankSim implements GameHost<TankGame> {
     if (t.hp > 0) { this.ev.push('hit', { x: t.x, z: t.z, a: t.id }); return }
     t.hp = 0
     this.ev.push('die', { x: round(t.x), z: round(t.z), a: t.id, b: by })
-    if (by && by !== t.id && by in this.state.kills) this.state.kills[by]++
+    if (by && by !== t.id && by in this.state.kills) {
+      this.state.kills[by]++
+      const f = this.up(by, 'fix'), n = (this.streak.get(by) ?? 0) + 1, o = this.state.tanks.find((q) => q.id === by)
+      this.streak.set(by, n)
+      if (f && n % (4 - f) === 0 && o && o.hp > 0) o.hp = Math.min(o.max, o.hp + 1)
+    }
+    if (t.k === 'split') for (const a of [-1, 1]) { const q = this.add('e' + ++this.ids, 'bit', 9, t.x + Math.cos(t.h) * a * 0.7, t.z - Math.sin(t.h) * a * 0.7, true); this.push(q, KIND.bit.r); this.br.get(q.id)!.inv = 0.4 }
   }
   private check() {
     const s = this.state, live = s.tanks.filter((t) => t.hp > 0)
     s.left = live.filter((t) => t.team === 9).length
     if (s.mode === 'coop') {
+      s.left = s.tanks.filter((t) => t.hp > 0 && t.team === 9).length
       if (!live.some((t) => t.team === 0)) { s.lives--; this.close(msg(s.lives > 0 ? 'Cả đội gục, làm lại ải này' : 'Hết lượt'), false) }
-      else if (!s.left) { s.wins[0]++; this.close(msg('Qua ải {0}!', s.round), true) }
+      else if (!s.left) {
+        s.wins[0]++
+        const c = s.round / PER
+        // Hết chương: lưu sao theo số lượt còn lại, mở chương sau, thêm một lượt
+        if (Number.isInteger(c)) { this.ctx.setSave('c' + c, Math.min(3, s.lives), 'max'); if (c < CHAPTERS.length) s.lives = Math.min(4, s.lives + 1) }
+        this.close(Number.isInteger(c) ? msg('Xong chương {0}!', msg(CHAPTERS[c - 1])) : msg('Qua ải {0}!', s.round), true)
+      }
       return
     }
     const teams = [...new Set(live.map((t) => t.team))]
@@ -315,7 +403,9 @@ export class TankSim implements GameHost<TankGame> {
     const s = this.state
     if (s.mode === 'coop') {
       if (s.lives <= 0 || s.wins[0] >= s.need) { s.phase = 'over'; s.t = 0; return }
+      const won = s.wins[0] === s.round
       s.round = s.wins[0]
+      if (won && s.round % 2 === 0) { this.owed = 1; return this.shop() }
       return this.start()
     }
     if (Math.max(...s.wins) >= s.need) { s.phase = 'over'; s.t = 0; return }
@@ -327,7 +417,9 @@ export class TankSim implements GameHost<TankGame> {
     const best = Math.max(...s.wins), key = (i: number) => s.wins[team(i)] * 1000 + s.kills[P[i].id]
     const ids = P.map((_, i) => i).sort((a, b) => key(b) - key(a))
     const w = P[ids[0]]
+    const at = Math.min(CHAPTERS.length, Math.floor(s.wins[0] / PER) + 1)
     this.ctx.end({
+      ...(s.mode === 'coop' && best < s.need && { next: { chap: String(at) }, nextText: at > chapterOf(this.ctx.options) ? 'Chơi tiếp chương này' : 'Thử lại' }),
       title: s.mode === 'coop' ? (best >= s.need ? msg('Phá đảo cả {0} ải!', s.need) : msg('Dừng ở ải {0}', best + 1)) : s.mode === 'team' ? msg('{0} thắng!', msg(s.wins[1] > s.wins[0] ? 'Đội Xanh' : 'Đội Đỏ')) : msg('{0} thắng!', w.name),
       rows: ids.map((i) => ({ id: P[i].id, name: P[i].name, color: P[i].color, rank: s.mode === 'coop' ? 1 + ids.filter((q) => s.kills[P[q].id] > s.kills[P[i].id]).length : s.mode === 'team' ? (s.wins[team(i)] === best ? 1 : 2) : 1 + ids.filter((q) => key(q) > key(i)).length, detail: s.mode === 'coop' ? msg('hạ {0} xe', s.kills[P[i].id]) : msg('{0} ván, hạ {1} xe', s.wins[team(i)], s.kills[P[i].id]) })),
     })
@@ -381,10 +473,11 @@ export class TankSim implements GameHost<TankGame> {
       else if (foe > 0 || t.k === 'sniper') { let bd = 99; const n = t.k === 'sniper' ? 40 : 18; for (let i = 0; i < n; i++) { const a = this.r() * 6.283, q = ok(a, K.bounce); if (q && q < bd) { bd = q; best = a } } }
       b.fire = false
       if (best !== null) { b.aim = best + (this.r() - 0.5) * 2 * err; b.fire = d < 26 && this.r() < [0.35, 0.65, 0.95][foe] } else b.aim = Math.atan2(near.x - t.x, near.z - t.z)
+      if (t.k === 'mortar' || t.k === 'siege') { b.fire = d < 30; if (t.k === 'mortar') b.aim = Math.atan2(near.x - t.x, near.z - t.z) }
       // Đường đi
       const f = this.maps.get(t.team)!, i = ci(t.x), j = cj(t.z), here = f[j * COLS + i]
       let mx = 0, mz = 0
-      const keep = t.k === 'sniper' ? 9 : t.k === 'rush' ? 0 : t.k === 'boss' ? 3 : 4
+      const keep = t.k === 'sniper' ? 9 : t.k === 'rush' || t.k === 'bit' ? 0 : t.k === 'mortar' || t.k === 'siege' ? 10 : t.k === 'medic' ? 8 : BOSSY.includes(t.k) ? 3 : 4
       const drop = t.team !== 9 ? s.drops.find((q) => Math.hypot(q.x - t.x, q.z - t.z) < 9 && this.clear(t, q)) : undefined
       if (drop) { mx = drop.x - t.x; mz = drop.z - t.z }
       else if (here > keep || best === null) {
@@ -399,6 +492,7 @@ export class TankSim implements GameHost<TankGame> {
         const dx = t.x - q.x, dz = t.z - q.z, al = dx * Math.sin(q.h) + dz * Math.cos(q.h), off = dx * Math.cos(q.h) - dz * Math.sin(q.h)
         if (al > 0 && al < 8 && Math.abs(off) < K.r + 0.5 && this.r() < [0, 0.55, 0.95][foe]) { const sgn = off >= 0 ? 1 : -1; mx = Math.cos(q.h) * sgn; mz = -Math.sin(q.h) * sgn; if (this.blocked(t.x + mx, t.z + mz, K.r)) { mx = -mx; mz = -mz } break }
       }
+      if (t.team === 0) for (const m of s.bombs) if (Math.hypot(m.x - t.x, m.z - t.z) < 2.6 && this.r() < 0.8) { mx = t.x - m.x || 1; mz = t.z - m.z }
       for (const m of s.mines) if (Math.hypot(m.x - t.x, m.z - t.z) < 3.4) { mx = t.x - m.x || 1; mz = t.z - m.z }
       const l = Math.hypot(mx, mz) || 1
       b.mx = mx / l; b.mz = mz / l

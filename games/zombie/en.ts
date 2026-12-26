@@ -91,5 +91,8 @@ addEnglish({
   'Chương {0}': "Chapter {0}",
   'Mục tiêu {0}/{1}': "Objective {0}/{1}",
   'Còn {0} lượt': "Tries left: {0}",
+  'Vô tận': 'Endless', 'Trụ được {0} đợt': 'Held out for {0} waves', 'Sinh tồn: xong mỗi đợt được chọn một kỹ năng trên điện thoại': 'Survival: pick a skill on your phone after every wave', 'Chọn một kỹ năng': 'Pick one skill', '{0} giây': '{0} s',
+  'Da trâu': 'Buffalo hide', 'Chịu đòn ít hơn 15%': 'Take 15% less damage', 'Đạn nặng': 'Heavy rounds', 'Đạn đau hơn 18%': 'Bullets hurt 18% more', 'Ngón tay nhanh': 'Quick finger', 'Bắn nhanh hơn 12%': 'Fire 12% faster', 'Chân gió': 'Wind feet', 'Chạy nhanh hơn 8%': 'Run 8% faster', 'Ba lô đạn': 'Ammo pack', 'Nhặt súng được thêm 40% đạn': 'Guns come with 40% more ammo', 'Thợ pháo': 'Bombardier', 'Lựu đạn nổ rộng hơn, mang thêm một quả': 'Bigger grenade blasts, carry one more', 'Mau lành': 'Quick healer', 'Tự hồi máu khi không bị đánh': 'Heal slowly while unhurt', 'Quân y': 'Medic', 'Cứu đồng đội nhanh gấp đôi, đứng dậy nhiều máu hơn': 'Revive twice as fast, with more health', 'Hút sức': 'Drain', 'Hạ một con thì hồi 2 máu': 'Each kill restores 2 health',
+  'Đêm chạy đua': 'Night of runners', 'Mưa axit': 'Acid rain', 'Đoàn xe bom': 'Bomb parade', 'Hàng khiên sắt': 'Iron wall', 'Bầy khổng lồ': 'Giant pack',
   'Mục tiêu mới sau {0} giây': "New objective in {0} s",
 })

@@ -20,4 +20,16 @@ export function tint(src: BufferGeometry, color: ColorRepresentation = '#ffffff'
   return g
 }
 /** Ghép các phần đã tô thành một mẫu, chỉ tốn một lần vẽ. */
-export const merge = (list: BufferGeometry[]) => { const g = mergeGeometries(list)!; list.forEach((p) => p.dispose()); return g }
+export function merge(list: BufferGeometry[]) {
+  // Mẫu từ Blender có chỉ số đỉnh, mẫu dựng bằng Builder thì không: đưa về cùng một kiểu trước khi ghép.
+  const mixed = list.some((p) => p.index) && list.some((p) => !p.index)
+  const keys = Object.keys(list[0].attributes).filter((k) => list.every((p) => p.attributes[k]))
+  const same = list.map((p) => {
+    const n = mixed && p.index ? p.toNonIndexed() : p
+    for (const k of Object.keys(n.attributes)) if (!keys.includes(k)) n.deleteAttribute(k)
+    return n
+  })
+  const g = mergeGeometries(same)!
+  for (const p of [...list, ...same]) p.dispose()
+  return g
+}

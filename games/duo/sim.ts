@@ -95,11 +95,13 @@ export class DuoSim implements GameHost<DuoGame> {
       s.mills[i] = clamp(s.mills[i] + dt * (blow ? 2.2 : -0.42), 0, 1)
       s.mills[i] > 0.35 ? this.flags.add(m.f) : this.flags.delete(m.f)
     })
+    const ice = this.frozen()
     for (const b of this.bodies) {
       b.ox = b.px; b.oy = b.py; b.oz = b.pz
       if (b.mv) {
         const m = b.mv, len = Math.hypot(m.dx, m.dy, m.dz), on = this.on(m.f)
-        if (m.loop) { if (on) { if (b.hold > 0) b.hold -= dt; else { b.p += (b.dir * m.sp * dt) / len; if (b.p >= 1 || b.p <= 0) { b.p = clamp(b.p, 0, 1); b.dir = b.p >= 1 ? -1 : 1; b.hold = 1.6 } } } }
+        if (m.stop && this.on(m.stop.f)) { const v = (m.sp * dt) / len; b.p += clamp(m.stop.p - b.p, -v, v) }
+        else if (m.loop) { if (on && !ice) { if (b.hold > 0) b.hold -= dt; else { b.p += (b.dir * m.sp * dt) / len; if (b.p >= 1 || b.p <= 0) { b.p = clamp(b.p, 0, 1); b.dir = b.p >= 1 ? -1 : 1; b.hold = m.wait ?? 1.6 } } } }
         else b.p = clamp(b.p + ((on ? 1 : -1) * m.sp * dt) / len, 0, 1)
         b.px = b.x + m.dx * b.p; b.py = b.y + m.dy * b.p; b.pz = b.z + m.dz * b.p
       }
@@ -121,7 +123,7 @@ export class DuoSim implements GameHost<DuoGame> {
       }
       if (b.k === 'glow') b.vis = L.ch === 2 && live(A) && A!.act && Math.hypot(b.px - A!.x, b.pz - A!.z) < LAMP
     }
-    for (const q of L.spins) if (!this.flags.has(q.off)) s.spin = wrapAngle(s.spin + q.sp * dt)
+    for (const q of L.spins) if (!this.flags.has(q.off) && !ice) s.spin = wrapAngle(s.spin + q.sp * dt)
     // Ma
     for (let i = 0; i < s.ghosts.length; i++) {
       const g = s.ghosts[i], d = L.ghosts[i]
@@ -138,6 +140,8 @@ export class DuoSim implements GameHost<DuoGame> {
     void B
   }
 
+  /** Chương 4: người giữ giờ đang bấm thì mọi thứ tự chạy đều đứng yên. */
+  private frozen() { const a = this.hero(0); return this.level.ch === 3 && !!a && a.out <= 0 && a.act }
   private solidFor(b: Body, h: Hero) { return b.vis && !(b.k === 'veil' && this.level.ch === 2 && h.role === 1 && h.act) }
   private over(b: Body, x: number, z: number, r = RAD) { return Math.abs(x - b.px) < b.w / 2 + r && Math.abs(z - b.pz) < b.d / 2 + r }
   /** Mặt đất cao nhất dưới chân tại một điểm. */
@@ -153,13 +157,14 @@ export class DuoSim implements GameHost<DuoGame> {
     if (h.act !== was && h.act) this.ev.push('act', { x: round(h.x), y: round(h.y), z: round(h.z), a: h.role })
     const stone = ch === 0 && h.role === 1 && h.act, lamp = ch === 2 && h.role === 0 && h.act
     const l = Math.hypot(q.mx, q.mz), k = l > 1 ? 1 / l : 1
-    const sp = SPEED * (stone ? 0.34 : lamp ? 0.58 : h.act && ch !== 2 ? 0.45 : 1)
+    const sp = SPEED * (stone ? 0.34 : lamp ? 0.58 : h.act && ch !== 2 && !(ch === 3 && h.role === 1) ? 0.45 : 1)
     v.x = damp(v.x, q.mx * k * sp, h.gr ? 16 : 7, dt); v.z = damp(v.z, q.mz * k * sp, h.gr ? 16 : 7, dt)
     // Khi đang thổi, hút, đẩy thì cần gạt vẫn xoay được hướng nhìn.
     if (l > 0.15) h.h = wrapAngle(h.h + clamp(wrapAngle(Math.atan2(q.mx, q.mz) - h.h), -13 * dt, 13 * dt))
     q.coy = h.gr ? 0.1 : q.coy - dt; q.buf -= dt
     if (q.buf > 0 && q.coy > 0 && !stone) { v.y = JUMP; q.buf = q.coy = 0; h.gr = false; v.on = null; this.ev.push('jump', { x: round(h.x), y: round(h.y), z: round(h.z), a: h.role }) }
     v.y = Math.max(-26, v.y - G * dt * (stone ? 1.8 : 1))
+    if (ch === 3 && h.role === 1 && h.act && v.y < -2.2) v.y = -2.2
     // Đứng trên khối đang chạy thì đi theo khối
     if (v.on && h.gr) { h.x += v.on.px - v.on.ox; h.z += v.on.pz - v.on.oz; h.y = v.on.py }
     const mate = s.heroes[1 - i], rock = ch === 0 && mate && mate.role === 1 && mate.act && mate.out <= 0
@@ -249,6 +254,9 @@ export class DuoSim implements GameHost<DuoGame> {
     switch (k) {
       case 'at': return b().p >= 0.97 && (!b().mv?.loop || b().hold > 0.5)
       case 'low': return b().p <= 0.03 && b().hold > 0.9
+      case 'mid': return Math.abs(b().p - 0.5) < 0.06
+      case 'sunk': return b().p > 0.95
+      case 'hand': return Math.abs(Math.sin(s.spin)) < 0.3
       case 'home': { const q = b(), c = q.cart!; return Math.abs((c.ax === 'x' ? q.px : q.pz) - c.home) < 0.08 }
       case 'end': { const q = b(), c = q.cart!; return Math.abs((c.ax === 'x' ? q.px : q.pz) - (c.home === c.max ? c.min : c.max)) < 0.1 }
       case 'on': { const k = s.heroes.findIndex((x) => x !== h); return k >= 0 && this.vel[k].on?.id === a && Math.hypot(m!.x - b().px, m!.z - b().pz) < 0.7 }
@@ -290,6 +298,7 @@ export class DuoSim implements GameHost<DuoGame> {
     }
   }
   private dodge(h: Hero, q: In) {
+    if (this.frozen()) return
     for (const p of this.level.spins) {
       if (this.flags.has(p.off) || !h.gr) continue
       const dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz)

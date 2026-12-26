@@ -102,6 +102,27 @@ const S = {
       clearInterval(pump); await l.nav('lobby'); await p.close()
     }
   }],
+  // Bắn Tăng hợp sức: qua hai ải thì chọn nâng cấp trên điện thoại
+  garage: [19220, 1, async (l) => {
+    const p = l.pads[0]; await l.play('tank', { mode: 'coop', chap: '1', level: 'easy' }, 3)
+    const st = () => l.tv.evaluate(() => { const q = window.__host.game.state; return { phase: q.phase, round: q.round, ups: q.ups } })
+    for (let i = 0; i < 2; i++) await l.tv.evaluate((i) => { const g = window.__host.game; for (let n = 0; n < 4000 && g.state.wins[0] <= i; n++) { if (g.state.phase === 'play') for (const t of g.state.tanks) if (t.team === 9) t.hp = 0; g.step(1 / 60) } }, i)
+    await l.tv.evaluate(() => { const g = window.__host.game; for (let n = 0; n < 400 && g.state.phase !== 'shop'; n++) g.step(1 / 60) })
+    assert.equal((await st()).phase, 'shop'); await p.waitForSelector('.tc-shop .ups button'); await sleep(300); await l.shot(p, 'tank-chon'); await l.shot(l.tv, 'tank-chon-tv')
+    const id = await l.tv.evaluate(() => window.__host.st.players[0].id)
+    await p.click('.tc-shop .ups button'); await sleep(500); assert.equal(Object.keys((await st()).ups[id] ?? {}).length, 1, 'bấm phải nhận được nâng cấp')
+    await p.waitForSelector('.tc-move', { timeout: 20000 }); assert.equal((await st()).round, 3)
+  }],
+  // Zombie sinh tồn: hết đợt thì chọn kỹ năng trên điện thoại
+  perks: [19240, 1, async (l) => {
+    const p = l.pads[0]; await l.play('zombie', { mode: 'surv', waves: '0', level: 'easy' }, 3)
+    await l.tv.evaluate(() => { const g = window.__host.game; for (let n = 0; n < 9000 && !(g.state.phase === 'rest' && g.state.wave === 1); n++) { if (g.state.phase === 'wave') for (const z of g.state.zeds) z.hp = 0; g.step(1 / 60) } })
+    await p.waitForSelector('.zc-pick button'); await sleep(300); await l.shot(p, 'zb-chon'); await l.shot(l.tv, 'zb-chon-tv')
+    await p.click('.zc-pick button'); await p.waitForFunction(() => !document.querySelector('.zc-pick'), { timeout: 5000 })
+    const id = await l.tv.evaluate(() => window.__host.st.players[0].id)
+    assert.equal(await l.tv.evaluate((id) => Object.keys(window.__host.game.hud(id).perks).length, id), 1)
+    assert.equal(await l.tv.evaluate(() => window.__host.st.save.w_town), 1, 'phải lưu kỷ lục đợt')
+  }],
   // Hành trình Kart: chọn xe trên điện thoại, qua chặng thì có sao và mở chặng sau
   tour: [19200, 1, async (l) => {
     const p = l.pads[0]
@@ -185,8 +206,8 @@ const S = {
   'full-5': [18980, 2, full([['dash', { rounds: '3' }], ['snake', { wins: '2' }]])],
   'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],
   'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['kart', { track: 'aurora', laps: '2', mirror: 'on' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
-  'full-2': [18880, 2, full([['pool', {}], ['pool', { mode: 'quiz', stage: '3' }], ['tank', {}], ['duo', { mission: '1' }]])],
-  'full-3': [18900, 2, full([['uno', {}], ['tienlen', {}], ['xidach', {}]])],
+  'full-2': [18880, 2, full([['pool', {}], ['pool', { mode: 'quiz', stage: '3' }], ['tank', {}], ['duo', { mission: '1' }], ['duo', { mission: '10' }]])],
+  'full-3': [18900, 2, full([['uno', { house: 'all' }], ['tienlen', { law: 'bac' }], ['xidach', {}]])],
   'full-4': [18940, 2, full([['fight', { goal: '2' }], ['brawl', { wins: '3' }], ['raid', { mission: '1' }]])],
 }
 const names = process.argv.slice(2).filter((n) => S[n])

@@ -12,6 +12,8 @@ const TH: Record<MapId, Theme> = {
   yard: { top: '#3f8fd0', mid: '#9fd4ee', low: '#ffe6b8', fog: '#a8cfd8', g1: '#7fae5a', g2: '#8cba64', rim: '#6a4a32', hard: '#8d8f9e', hard2: '#b3b6c4', brick: '#c2583a', brick2: '#e0a07a', sun: '#fff0d0', k: 2.9, hs: '#dff0ff', hg: '#6a7a4a', music: 'race' },
   desert: { top: '#4a7ab8', mid: '#f0b878', low: '#ffdc9a', fog: '#e8b880', g1: '#dfae68', g2: '#e8ba76', rim: '#9a5a34', hard: '#b5794a', hard2: '#d89a62', brick: '#a8562f', brick2: '#e8c48a', sun: '#ffe0b0', k: 3.1, hs: '#ffe8cc', hg: '#a87848', music: 'race' },
   snow: { top: '#28407a', mid: '#8aa8dc', low: '#f0d8e8', fog: '#a8bce0', g1: '#e2ebf6', g2: '#eef4fb', rim: '#5a6a94', hard: '#6a86b8', hard2: '#eef6ff', brick: '#8a5a48', brick2: '#ffffff', sun: '#fff0e4', k: 2.4, hs: '#dce8ff', hg: '#8a96b8', music: 'race' },
+  port: { top: '#0c1a3a', mid: '#2a4a7a', low: '#e88a5a', fog: '#2a3f66', g1: '#4a5468', g2: '#535e74', rim: '#2f3a52', hard: '#2f8c8a', hard2: '#46b0a8', brick: '#c25a2f', brick2: '#ffcf7a', sun: '#ffc89a', k: 2.5, hs: '#a8c4ff', hg: '#4a4a6a', music: 'race' },
+  forge: { top: '#2a1220', mid: '#7a2c2a', low: '#ff9a4a', fog: '#5a2a2a', g1: '#6a5a60', g2: '#75646a', rim: '#3a2428', hard: '#5a5464', hard2: '#ff8a3a', brick: '#8a3a2a', brick2: '#ffb84a', sun: '#ffc08a', k: 2.8, hs: '#ffd0b8', hg: '#8a4a3a', music: 'race' },
   toy: { top: '#5a3a5a', mid: '#a8687a', low: '#ffd0a0', fog: '#8a5a68', g1: '#c98f58', g2: '#d49c64', rim: '#7a4428', hard: '#2f7fc2', hard2: '#5aa6e0', brick: '#e8402f', brick2: '#ffd23f', sun: '#ffeacc', k: 2.8, hs: '#ffe8dc', hg: '#8a5a48', music: 'race' },
 }
 const BUFF: Record<Buff, string> = { tri: 'Ba nòng', rico: 'Đạn dội', rocket: 'Tên lửa', shield: 'Khiên', speed: 'Tăng tốc', mine: 'Thêm mìn', heal: 'Hồi máu' }
@@ -54,12 +56,12 @@ function world(id: MapId) {
     if (q === '~') {
       pits++
       const E = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-      pit.box(2, 0.1, 2, id === 'snow' ? '#4a90c8' : id === 'yard' ? '#3a8ab0' : '#2a1a26', [x, -0.7, z])
+      pit.box(2, 0.1, 2, id === 'snow' ? '#4a90c8' : id === 'yard' || id === 'port' ? '#3a8ab0' : id === 'forge' ? '#ff6a1a' : '#2a1a26', [x, -0.7, z])
       for (const [a, c] of E) if (MAPS[id][j + c]?.[i + a] !== '~') pit.box(a ? 0.1 : 2, 0.8, c ? 0.1 : 2, rim.clone().multiplyScalar(0.8), [x + a, -0.4, z + c])
     }
   }))
   g.add(mesh(b.build(), vc))
-  if (pits) g.add(mesh(pit.build(), paint({ roughness: id === 'snow' || id === 'yard' ? 0.1 : 0.9 })))
+  if (pits) g.add(mesh(pit.build(), paint({ roughness: id === 'snow' || id === 'yard' || id === 'port' ? 0.1 : 0.9 })))
   const bush = new Builder()
   if (id === 'desert') bush.cyl(0.2, 0.24, 1.3, '#4f9a54', [0, 0.65, 0], undefined, 10).ball(0.2, '#4f9a54', [0, 1.3, 0]).cyl(0.11, 0.11, 0.4, '#4f9a54', [0.28, 0.7, 0], Z90).cyl(0.11, 0.11, 0.4, '#5aa85e', [0.46, 0.9, 0]).ball(0.12, '#ff7a9a', [0, 1.52, 0])
   else if (id === 'toy') bush.ball(0.5, '#4fc07a', [0, 0.45, 0], undefined, 12).ball(0.34, '#5fd08a', [0.3, 0.75, 0.1], undefined, 10).ball(0.3, '#3fa868', [-0.3, 0.7, -0.1], undefined, 10)
@@ -130,6 +132,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
   const redM = new THREE.MeshBasicMaterial({ color: '#ff3a4a', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide })
   const zone = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), redM); m.position.y = 0.06; m.renderOrder = 2; scene.add(m); return m })
 
+  // Vòng báo chỗ đạn cối rơi
+  const bombs = new Map<number, THREE.Group>(), bombG = new Builder().ball(0.28, '#2a2636', [0, 0, 0], undefined, 14).torus(0.28, 0.06, '#ff4b3e').build()
+  const aimG = new THREE.RingGeometry(1.7, 1.9, 40).rotateX(-Math.PI / 2), aimD = new THREE.CircleGeometry(1.7, 32).rotateX(-Math.PI / 2), aimM = new THREE.MeshBasicMaterial({ color: '#ff3a2a', transparent: true, opacity: 0.5, depthWrite: false })
+
   const fx = new Particles(1600)
   scene.add(fx.points)
   const flash = new THREE.PointLight('#ffb050', 0, 14, 1.6)
@@ -144,7 +150,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
   const tanks = new Map<string, TV>()
   const colorOf = (t: Tank) => (t.k !== 'hero' ? FOE[t.k] : mode === 'team' ? TEAM[t.team] : P.get(t.id)!.color)
   const make = (t: Tank): TV => {
-    const g = new THREE.Group(), body = new THREE.Group(), tur = new THREE.Group(), c = colorOf(t), p = P.get(t.id), s = t.k === 'boss' ? 1.9 : t.k === 'heavy' ? 1.15 : 1
+    const g = new THREE.Group(), body = new THREE.Group(), tur = new THREE.Group(), c = colorOf(t), p = P.get(t.id), s = KIND[t.k].r > 1.2 ? 1.9 : t.k === 'heavy' || t.k === 'split' ? 1.15 : t.k === 'bit' ? 0.7 : 1
     const hm = mesh(hull(c, t.k), vc), tm = mesh(turret(c, t.k), vc)
     tur.position.y = 0.86; tur.add(tm); body.add(hm, tur); body.scale.setScalar(s)
     let head: THREE.Object3D | undefined
@@ -204,6 +210,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
           case 'die': { fx.boom(x, 0.9, z, 1.2); const t = tanks.get(e.a as string); debris(x, z, '#2a2636', 16, 1); debris(x, z, t ? '#' + new THREE.Color(P.get(e.a as string)?.color ?? '#8a8a9a').getHexString() : '#8a8a9a', 22, 1); shake = Math.max(shake, 0.45); flash.position.set(x, 2, z); flashT = 1; sfx('boom', 0.8); break }
           case 'take': sfx('pickup'); fx.emit({ x, y: 1, z, n: 18, spread: 3, vy: 3, color: '#ffe27a', size: 0.28, life: 0.6, glow: 1 }); break
           case 'lay': sfx('shell', 0.8); break
+          case 'lob': sfx('launch', 0.6); fx.emit({ x, y: 1.8, z, vy: 6, n: 10, spread: 1.4, color: '#d8d0c8', size: 0.5, grow: 1.2, life: 0.6 }); break
+          case 'mend': sfx('heal', 0.4); fx.emit({ x, y: 1.2, z, n: 12, spread: 1.6, vy: 2.4, color: '#5af08a', size: 0.3, life: 0.7, glow: 1 }); break
+          case 'hatch': sfx('spin', 0.6); fx.emit({ x, y: 1, z, n: 18, spread: 4, color: '#ffcf5a', size: 0.4, life: 0.5 }); break
+          case 'shop': sfx('pickup'); break
           case 'win': sfx('win'); break
           case 'fail': sfx('lose'); break
         }
@@ -239,7 +249,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
         v.tur.children[0].position.z = -v.rec * 0.16
         if (v.head) { v.head.rotation.y = lerpAngle(v.head.rotation.y, Math.sin(time * 1.3 + t.x) * 0.2, 0.1); v.head.position.y = 0.32 + Math.abs(Math.sin(time * 9)) * Math.min(0.05, mvd) }
         v.bubble.visible = t.sh; if (t.sh) v.bubble.scale.setScalar(KIND[t.k].r / 0.78 * (1 + Math.sin(time * 5) * 0.03))
-        v.body.visible = !t.inv || Math.sin(time * 34) > -0.3
+        v.body.visible = (!t.inv || Math.sin(time * 34) > -0.3) && !t.hid
+        // Xe tàng hình chỉ lộ bụi và làn hơi mờ
+        v.bar.style.display = t.hid ? 'none' : ''; v.g.children[v.g.children.length - 1].visible = !t.hid
+        if (t.hid && Math.random() < dt * 14) fx.emit({ x: t.x, y: 0.4, z: t.z, n: 1, spread: 0.8, vy: 0.7, color: '#a8b4ff', size: 0.3, grow: 0.8, life: 0.7, glow: 0.6 })
         v.trail += mvd
         if (v.trail > 0.24 && mvd < 2) { v.trail = 0; Q.setFromAxisAngle(V.set(0, 1, 0), t.h); for (const d of [-0.62, 0.62]) { const w = d * (KIND[t.k].r / 0.78); M.compose(V.set(t.x + Math.cos(t.h) * w, 0.02, t.z - Math.sin(t.h) * w), Q, ONE); marks.setMatrixAt(mk = (mk + 1) % NT, M) } markDirty = true; if (Math.random() < 0.35) fx.emit({ x: t.x, y: 0.15, z: t.z, n: 1, spread: 0.7, vy: 0.5, color: th.g2, size: 0.5, grow: 1.6, life: 0.6 }) }
         if (t.b === 'speed') fx.emit({ x: t.x - Math.sin(t.h) * 0.9, y: 0.5, z: t.z - Math.cos(t.h) * 0.9, n: 1, spread: 0.6, color: '#ffb040', size: 0.4, life: 0.3, glow: 1 })
@@ -247,7 +260,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
         v.lx = t.x; v.lz = t.z
         const k = `${t.hp}/${t.max}${t.b}${getLang()}`
         if (k !== v.k) { v.k = k; v.bar.innerHTML = (t.max > 6 ? `<u style="--v:${(t.hp / t.max) * 100}%"></u>` : `<span>${Array.from({ length: t.max }, (_, i) => `<i class="${i < t.hp ? '' : 'off'}"></i>`).join('')}</span>`) + (t.b ? `<em>${tr(BUFF[t.b])}</em>` : '') }
-        V.set(t.x, t.k === 'boss' ? 3 : 0.2, t.z + (t.k === 'boss' ? 0 : 1.35)).project(cam)
+        V.set(t.x, KIND[t.k].r > 1.2 ? 3 : 0.2, t.z + (KIND[t.k].r > 1.2 ? 0 : 1.35)).project(cam)
         v.bar.style.transform = `translate(${((V.x + 1) / 2) * stage.W}px, ${((1 - V.y) / 2) * stage.H}px) translate(-50%, -20%)`
       }
       for (const [id, v] of tanks) if (!s.tanks.some((t) => t.id === id)) { drop1(v); tanks.delete(id) }
@@ -275,6 +288,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
       }
       for (const [id, g] of drops) if (!s.drops.some((d) => d.id === id)) { scene.remove(g); drops.delete(id) }
 
+      for (const b of s.bombs) {
+        let g = bombs.get(b.id)
+        if (!g) { g = new THREE.Group(); const r = new THREE.Mesh(aimG, aimM), d = new THREE.Mesh(aimD, aimM), m = mesh(bombG, vc); r.position.y = d.position.y = 0.07; r.renderOrder = d.renderOrder = 2; g.add(r, d, m); g.position.set(b.x, 0, b.z); g.userData.T = b.t; scene.add(g); bombs.set(b.id, g) }
+        const p = clamp(1 - b.t / g.userData.T, 0, 1), m = g.children[2]
+        g.children[1].scale.setScalar(Math.max(0.01, p))
+        m.position.set((b.sx - b.x) * (1 - p), 1 + Math.sin(p * Math.PI) * 7, (b.sz - b.z) * (1 - p)); m.rotation.x = p * 9
+      }
+      for (const [id, g] of bombs) if (!s.bombs.some((b) => b.id === id)) { scene.remove(g); bombs.delete(id) }
+
       const [rx, rz] = [HX - s.ring * (HX - 4), HZ - s.ring * (HZ - 4)]
       zone.forEach((m) => (m.visible = s.ring > 0))
       if (s.ring > 0) { redM.opacity = 0.26 + Math.sin(time * 5) * 0.08; zone[0].scale.set(HX - rx, 1, HZ * 2); zone[0].position.x = -(HX + rx) / 2; zone[1].scale.copy(zone[0].scale); zone[1].position.x = (HX + rx) / 2; zone[2].scale.set(rx * 2, 1, HZ - rz); zone[2].position.z = -(HZ + rz) / 2; zone[3].scale.copy(zone[2].scale); zone[3].position.z = (HZ + rz) / 2 }
@@ -287,15 +309,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
         const stars = (w: number) => `<s>${Array.from({ length: s.need }, (_, i) => `<i class="${i < w ? 'on' : ''}"></i>`).join('')}</s>`
         const alive = (id: string) => s.tanks.find((t) => t.id === id && t.hp > 0)
         $('.tk-top').innerHTML = s.mode === 'coop'
-          ? `<div class="tk-c"><b>${tr('Ải {0}/{1}', s.round, s.need)}</b><span>${tr('Còn {0} xe địch', s.left)}</span><span>${tr('Còn {0} lượt', s.lives)}</span></div>`
+          ? `<div class="tk-c"><b>${tr('Ải {0}/{1}', Math.max(1, s.round), s.need)}</b><span>${tr('Còn {0} xe địch', s.left)}</span><span>${tr('Còn {0} lượt', s.lives)}</span></div>`
           : s.mode === 'team' ? [0, 1].map((t) => `<div class="tk-c" style="--c:${TEAM[t]}"><b>${tr(t ? 'Đội Xanh' : 'Đội Đỏ')}</b>${stars(s.wins[t])}</div>`).join('')
           : ctx.players.map((p, i) => `<div class="tk-c ${alive(p.id) ? '' : 'out'}" style="--c:${p.color}"><b data-n="${i}"></b>${stars(s.wins[i])}</div>`).join('')
         hud.querySelectorAll<HTMLElement>('[data-n]').forEach((e) => (e.textContent = ctx.players[Number(e.dataset.n)].name))
       }
       const cd = Math.ceil(3 - s.t)
-      const big = s.phase === 'ready' ? tr(s.note) : s.phase === 'end' ? tr(s.note) : s.phase === 'play' && s.t < 0.8 ? tr('Bắn!') : s.ring > 0 && s.ring < 0.06 ? tr('Sân đang thu hẹp!') : ''
-      const sub = s.phase === 'ready' ? String(cd) : ''
-      if (big + sub !== bigKey) { if (sub && bigKey) sfx('tick', 0.7); bigKey = big + sub; $('.tk-big').textContent = big; $('.tk-sub').textContent = sub }
+      const big = s.phase === 'ready' ? tr(s.note) : s.phase === 'end' || s.phase === 'shop' ? tr(s.note) : s.phase === 'play' && s.t < 0.8 ? tr('Bắn!') : s.ring > 0 && s.ring < 0.06 ? tr('Sân đang thu hẹp!') : ''
+      const sub = s.phase === 'ready' ? String(cd) : s.phase === 'shop' ? tr('Còn {0} người đang chọn', s.wait) : ''
+      if (big + sub !== bigKey) { if (sub && bigKey && s.phase === 'ready') sfx('tick', 0.7); bigKey = big + sub; $('.tk-big').textContent = big; $('.tk-sub').textContent = sub; hud.classList.toggle('shop', s.phase === 'shop') }
       stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
     },
     resize: () => stage.resize(),

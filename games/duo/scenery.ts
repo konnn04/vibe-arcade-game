@@ -11,6 +11,7 @@ export const LOOKS: Look[] = [
   { top: '#3a86c8', mid: '#a8dcec', low: '#ffe9b8', fog: '#b4dcdc', hs: '#e4f6ff', hg: '#7a9a5a', hk: 1.7, sun: '#fff0cc', sk: 3, near: 40, far: 120, music: 'garden' },
   { top: '#241c3a', mid: '#5a3a5c', low: '#e0894a', fog: '#4a3048', hs: '#ffe0c8', hg: '#5a4460', hk: 1.5, sun: '#ffd8a8', sk: 2.6, near: 34, far: 95, music: 'works' },
   { top: '#0c1036', mid: '#2c2a6e', low: '#7a4a9a', fog: '#231f56', hs: '#b8b8ff', hg: '#4a3a70', hk: 1.35, sun: '#c8d0ff', sk: 2, near: 28, far: 85, music: 'night' },
+  { top: '#3a4a9a', mid: '#e88aa0', low: '#ffe0a0', fog: '#e8a8a8', hs: '#ffe4e8', hg: '#8a7aa8', hk: 1.55, sun: '#ffdca0', sk: 2.8, near: 42, far: 125, music: 'garden' },
 ]
 const mul = (c: string, k: number) => new THREE.Color(c).multiplyScalar(k)
 
@@ -29,6 +30,12 @@ export function solidGeo(b: Builder, s: Solid, ch: number, at: V3 = [0, 0, 0], r
         b.bevel(w, 0.3, d, 0.05, '#8d93a6', P(0, -0.15, 0)).box(w - 0.2, Math.max(0.2, h - 0.3), d - 0.2, '#4a4458', P(0, -0.3 - Math.max(0.2, h - 0.3) / 2, 0))
         for (const q of [-1, 1]) { b.box(w - 0.3, 0.02, 0.16, '#e8b83a', P(0, 0.006, q * (d / 2 - 0.2))); for (const e of [-1, 1]) b.cyl(0.1, 0.1, 0.06, '#d8dce6', P(e * (w / 2 - 0.28), 0.02, q * (d / 2 - 0.42)), undefined, 8) }
         if (h > 1.5) for (let i = -w / 2 + 0.7; i < w / 2 - 0.3; i += 1.4) b.box(0.18, h - 0.5, 0.12, '#6a6478', P(i, -h / 2 - 0.15, d / 2 - 0.06))
+      } else if (ch === 3) {
+        // Sàn đá kem viền đồng, dưới là thân tháp xanh cổ vịt
+        const nx = Math.max(1, Math.round(w / 1.8)), nz = Math.max(1, Math.round(d / 1.8))
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) b.bevel(w / nx - 0.04, 0.3, d / nz - 0.04, 0.05, (i + j) % 2 ? '#f2e2c4' : '#e6d0ac', P(-w / 2 + (w / nx) * (i + 0.5), -0.15, -d / 2 + (d / nz) * (j + 0.5)))
+        b.box(w + 0.1, 0.16, d + 0.1, '#d8963a', P(0, -0.36, 0)).box(w - 0.3, Math.max(0.2, h - 0.4), d - 0.3, '#2f6a78', P(0, -0.4 - Math.max(0.2, h - 0.4) / 2, 0))
+        if (h > 1.5) for (let i = -w / 2 + 1; i < w / 2 - 0.5; i += 1.8) b.cyl(0.42, 0.42, 0.1, '#ffe6a8', P(i, -h / 2 - 0.3, d / 2 - 0.12), X, 18).torus(0.44, 0.07, '#d8963a', P(i, -h / 2 - 0.3, d / 2 - 0.08))
       } else {
         const n = Math.max(1, Math.round(d / 0.9))
         for (let i = 0; i < n; i++) b.bevel(w, 0.3, d / n - 0.03, 0.04, ['#8a5a3e', '#96643f', '#7e5038'][Math.floor(r() * 3)], P(0, -0.15, -d / 2 + (d / n) * (i + 0.5)))
@@ -43,13 +50,13 @@ export function solidGeo(b: Builder, s: Solid, ch: number, at: V3 = [0, 0, 0], r
       break
     }
     case 'gate': {
-      const c = ['#e0567a', '#e08a2a', '#7a5ac8'][ch], l = ['#ffd0dc', '#ffd98a', '#d8c8ff'][ch]
+      const c = ['#e0567a', '#e08a2a', '#7a5ac8', '#2a8a96'][ch], l = ['#ffd0dc', '#ffd98a', '#d8c8ff', '#ffd98a'][ch]
       b.bevel(w, h, d, 0.1, c, P(0, -h / 2, 0)).bevel(w - 0.7, h - 0.7, d + 0.1, 0.05, mul(c, 0.72), P(0, -h / 2, 0))
       for (const q of [-1, 1]) for (const e of [-1, 1]) b.ball(0.33, l, P(e * 0.21, -h / 2 + 0.16, q * (d / 2 + 0.04)), [1, 1, 0.35], 14).cone(0.44, 0.56, l, P(0, -h / 2 - 0.2, q * (d / 2 + 0.04)), [Math.PI, 0, 0], 16)
       break
     }
     case 'bridge': { const n = Math.round(d / 0.8); for (let i = 0; i < n; i++) b.bevel(w, 0.24, d / n - 0.08, 0.05, i % 2 ? '#d89a58' : '#c88848', P(0, -0.12, -d / 2 + (d / n) * (i + 0.5))); for (const q of [-1, 1]) b.cyl(0.09, 0.09, d, '#a86a34', P(q * (w / 2 - 0.2), -0.32, 0), X, 8); break }
-    case 'lift': { const c = ['#ff9ab8', '#ffb61e', '#8a7aff'][ch]; b.bevel(w, h, d, bev, c, P(0, -h / 2, 0)).bevel(w - 0.5, 0.05, d - 0.5, 0.02, '#fff4dc', P(0, 0.012, 0)); if (ch === 0) b.cyl(0.35, 0.5, 1.2, '#8ac05a', P(0, -h - 0.6, 0)); else b.cyl(0.24, 0.24, 1.4, '#aab2c0', P(0, -h - 0.7, 0)).cyl(0.4, 0.4, 0.14, c, P(0, -h - 0.1, 0)); break }
+    case 'lift': { const c = ['#ff9ab8', '#ffb61e', '#8a7aff', '#e8a83a'][ch]; b.bevel(w, h, d, bev, c, P(0, -h / 2, 0)).bevel(w - 0.5, 0.05, d - 0.5, 0.02, '#fff4dc', P(0, 0.012, 0)); if (ch === 0) b.cyl(0.35, 0.5, 1.2, '#8ac05a', P(0, -h - 0.6, 0)); else b.cyl(0.24, 0.24, 1.4, '#aab2c0', P(0, -h - 0.7, 0)).cyl(0.4, 0.4, 0.14, c, P(0, -h - 0.1, 0)); break }
     case 'cart': {
       b.bevel(w, h, d, 0.1, '#c8ced8', P(0, -h / 2, 0))
       if (s.cart!.ax === 'z') { b.bevel(w - 0.6, 0.06, d - 0.6, 0.02, '#9aa4b4', P(0, 0.02, 0)); for (const q of [-1, 1]) b.box(w / 2, h * 0.5, 0.08, q > 0 ? '#e8352a' : '#2f6fe0', P(-q * (w / 4), -h / 2, d / 2)).box(w / 2, h * 0.5, 0.08, q > 0 ? '#e8352a' : '#2f6fe0', P(-q * (w / 4), -h / 2, -d / 2)) }
@@ -95,6 +102,23 @@ export function build(L: Level) {
     for (let i = 0; i < 9; i++) { const z = 6 - i * (Math.abs(zEnd) / 8), y = yAt(z); for (const s of [-1, 1]) { side.cyl(0.7, 0.7, 40, '#5a5468', [s * 15, y, z], undefined, 14).torus(0.75, 0.16, '#d89a3a', [s * 15, y + 3, z], X); glow.ball(0.55, '#ffcf7a', [s * 14, y + 6, z + 1]).cyl(0.05, 0.05, 8, '#ffcf7a', [s * 14, y + 10, z + 1]) } side.cyl(0.5, 0.5, 30, '#6a6078', [0, y + 15, z], Z, 12) }
     for (let i = 0; i < 9; i++) side.box(30, 60, 1, i % 2 ? '#3a2c48' : '#42324e', [(i - 4) * 30, 8, zEnd - 30])
     for (let i = 0; i < 6; i++) glow.box(9, 12, 0.3, '#ff9a4a', [(i - 2.5) * 22, 16, zEnd - 29])
+  } else if (L.ch === 3) {
+    // Biển mây và những tháp đồng hồ xa
+    const puff = new THREE.IcosahedronGeometry(1, 2), cm = new THREE.MeshStandardMaterial({ color: '#fff0ec', roughness: 1, emissive: '#e8a0a8', emissiveIntensity: 0.25 })
+    const cloud = new THREE.InstancedMesh(puff, cm, 170), M = new THREE.Matrix4()
+    for (let i = 0; i < 170; i++) { const z = 16 + (zEnd - 60) * r(), k = 4 + r() * 7; M.makeScale(k * 1.5, k * 0.6, k).setPosition((r() - 0.5) * 110, yAt(z) - 13 - r() * 5, z); cloud.setMatrixAt(i, M) }
+    cloud.frustumCulled = false; g.add(cloud)
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(400, 560).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#eab4b4' })); base.position.set(0, -19, zEnd / 2); g.add(base)
+    const gs: THREE.Object3D[] = [], gearG = ['#d8963a', '#b8703a', '#e8c06a'].map((c, i) => tint(parts['gear_' + (i % 2)], c))
+    spots(16, 11, 20, 0).forEach((q, i) => { const m = mesh(gearG[i % 3], vc); m.scale.setScalar(1.8 + r() * 2.4); m.position.set(q.x, q.y - 3 + r() * 7, q.z); m.rotation.y = q.x > 0 ? -0.5 : 0.5; gs.push(m); g.add(m) })
+    g.userData.gears = gs
+    const tower = (x: number, y: number, z: number, k: number) => {
+      side.bevel(5 * k, 26 * k, 5 * k, 0.2, '#e6d0ac', [x, y - 9 * k, z]).bevel(5.8 * k, 0.7 * k, 5.8 * k, 0.15, '#d8963a', [x, y + 4 * k, z]).cone(4.2 * k, 5.5 * k, '#2a8a96', [x, y + 7.2 * k, z], [0, Math.PI / 4, 0], 4).ball(0.4 * k, '#ffd23f', [x, y + 10.2 * k, z])
+      glow.cyl(1.8 * k, 1.8 * k, 0.12, '#fff0c0', [x, y + 1.2 * k, z + 2.55 * k], X, 32)
+      side.torus(1.85 * k, 0.2 * k, '#b8703a', [x, y + 1.2 * k, z + 2.6 * k]).box(0.2 * k, 1.4 * k, 0.1, '#2a2040', [x + 0.35 * k, y + 1.7 * k, z + 2.7 * k], [0, 0, -0.7]).box(0.16 * k, 1 * k, 0.1, '#2a2040', [x - 0.3 * k, y + 1.5 * k, z + 2.7 * k], [0, 0, 0.8])
+    }
+    for (let i = 0; i < 9; i++) { const z = -4 - i * (Math.abs(zEnd) / 8); tower((i % 2 ? 1 : -1) * (17 + r() * 6), yAt(z) - 2 + r() * 4, z, 0.7 + r() * 0.5) }
+    tower(0, yAt(zEnd) + 9, zEnd - 30, 3)
   } else {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(300, 480).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#191544' })); fl.position.set(0, -12, zEnd / 2); g.add(fl)
     for (const k of [0, 1, 2]) g.add(scatter(tint(parts['books_' + k]), vc, spots(8, 10, 22, 0)))
@@ -108,7 +132,7 @@ export function build(L: Level) {
   // Vòng đích
   const gt = new Builder().torus(2.3, 0.16, '#ffd23f', [0, 0.1, 0], X)
   for (const s of [-1, 1]) gt.cyl(0.24, 0.3, 4.6, '#fff4dc', [s * 2.7, 2.3, -1.6]).ball(0.42, '#ffd23f', [s * 2.7, 4.8, -1.6])
-  gt.box(5.4, 1, 0.24, ['#e0567a', '#e08a2a', '#7a5ac8'][L.ch], [0, 4.3, -1.6])
+  gt.box(5.4, 1, 0.24, ['#e0567a', '#e08a2a', '#7a5ac8', '#2a8a96'][L.ch], [0, 4.3, -1.6])
   const go = mesh(gt.build(), paint({ roughness: 0.4 })); go.position.set(L.goal.x, L.goal.y, L.goal.z); g.add(go)
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 7, 36, 1, true), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, map: canvasTex(4, 64, (c) => { const q = c.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,220,120,0)'); q.addColorStop(1, 'rgba(255,220,120,.6)'); c.fillStyle = q; c.fillRect(0, 0, 4, 64) }) }))
   beam.position.set(L.goal.x, L.goal.y + 3.5, L.goal.z); g.add(beam)
