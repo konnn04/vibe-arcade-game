@@ -23,7 +23,7 @@ const english = (games) => async (l) => {
     await scan('lobby'); await l.shot(l.tv, 'en-lobby'); await l.shot(l.pads[0], 'en-phone')
     for (const g of games) {
       // Game cầm dọc mà để máy ngang thì chỉ thấy lời nhắc xoay máy
-      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach'].includes(g)
+      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon'].includes(g)
       for (const p of l.pads) await p.setViewport({ ...(tall ? { width: 390, height: 844 } : { width: 844, height: 390 }), isMobile: true, hasTouch: true })
       await l.nav('lobby'); await l.nav('game', g); await sleep(300); await scan(g + ' mở'); await l.until('menu'); await sleep(400); await scan(g + ' menu'); await sleep(1500); await l.shot(l.tv, 'en-' + g + '-menu')
       await l.play(g, g === 'zombie' ? { mode: 'surv', waves: '3' } : {}, g === 'duo' ? 0 : 2)
@@ -135,6 +135,17 @@ const S = {
   'english-1': [18780, 2, english(['kart', 'zombie', 'buckshot']), 'en'],
   'english-2': [18860, 2, english(['pool', 'tank', 'duo']), 'en'],
   'english-3': [18820, 2, english(['uno', 'tienlen', 'xidach']), 'en'],
+  // Hai game bàn cờ: bấm thật trên điện thoại, đổ xúc xắc, mua đất, đổi đất
+  boards: [19040, 2, async (l) => {
+    for (const p of l.pads) await p.setViewport({ width: 375, height: 667, isMobile: true, hasTouch: true })
+    const st = () => l.tv.evaluate(() => JSON.parse(JSON.stringify(window.__host.game.snapshot()))), wait = async (f, why) => { for (const t = Date.now(); Date.now() - t < 30000; await sleep(80)) { const s = await st(); if (f(s)) return s } assert.fail(why) }
+    await l.play('ludo', {}, 0); let s = await wait((s) => s.phase === 'roll', 'chưa tới lượt'); await l.click(l.pads[s.turn], 'Đổ xúc xắc'); const w = s.turn; s = await wait((s) => s.phase === 'pick' || s.turn !== w, 'đổ mà không có số'); if (s.phase === 'pick' && s.can.length) { await l.pads[w].waitForSelector('.lp-h .go'); const h = s.seats[w].h.join(); await l.pads[w].click('.lp-h .go'); await wait((s) => s.seats[w].h.join() !== h, 'chọn ngựa mà không đi') }
+    await l.play('tycoon', { time: '60' }, 0); for (const p of l.pads) { await p.waitForSelector('.ty-roles button'); await p.click('.ty-roles button') } s = await wait((s) => s.phase === 'roll', 'chưa tới lượt'); const a = l.pads[s.turn], b = l.pads[1 - s.turn], i = s.turn
+    await l.tv.evaluate((i) => { const g = window.__host.game, s = g.state; s.pos[i] = 1; s.tile = 1; s.phase = 'buy'; s.r++ }, i); await l.click(a, 'Mua'); s = await wait((s) => s.own[1] === i, 'mua mà chưa có đất')
+    await l.tv.evaluate((i) => { const g = window.__host.game, s = g.state; s.own[2] = 1 - i; s.dbl = 0; s.phase = 'roll'; s.time = 60; s.r++ }, i); await l.click(a, 'Đổi đất'); await a.waitForSelector('.ty-deal .ty-chip'); await a.click('.ty-deal .ty-chip'); await l.click(a, 'Sáo Trúc'); await l.click(a, '+100'); await l.click(a, 'Gửi lời'); await l.click(b, 'Đồng ý'); await wait((s) => s.own[2] === i, 'đồng ý mà chưa đổi')
+  }],
+  'english-6': [19060, 2, english(['ludo', 'tycoon']), 'en'],
+  'full-6': [19080, 2, full([['ludo', { horses: '1' }], ['tycoon', { map: 'lang', rounds: '10' }]])],
   'english-5': [18960, 2, english(['dash', 'snake']), 'en'],
   'full-5': [18980, 2, full([['dash', { rounds: '3' }], ['snake', { wins: '2' }]])],
   'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],
