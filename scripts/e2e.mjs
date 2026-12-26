@@ -159,7 +159,7 @@ const S = {
   'full-5': [18980, 2, full([['dash', { rounds: '3' }], ['snake', { wins: '2' }]])],
   'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],
   'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
-  'full-2': [18880, 2, full([['pool', {}], ['tank', {}], ['duo', { mission: '1' }]])],
+  'full-2': [18880, 2, full([['pool', {}], ['pool', { mode: 'quiz', stage: '3' }], ['tank', {}], ['duo', { mission: '1' }]])],
   'full-3': [18900, 2, full([['uno', {}], ['tienlen', {}], ['xidach', {}]])],
   'full-4': [18940, 2, full([['fight', { goal: '2' }], ['brawl', { wins: '3' }], ['raid', { mission: '1' }]])],
 }

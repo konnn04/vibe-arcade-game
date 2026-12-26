@@ -72,3 +72,23 @@ test('chỉ người tới lượt mới đánh được', () => {
   s.input('p1', { a: 1, n: 1, sp: 0.5 })
   expect(s.state.phase).toBe('aim')
 })
+
+test('thế bi nào cũng giải được, số cú chuẩn không quá khó hay quá dễ', async () => {
+  const { PUZZLES, slack } = await import('./puzzles')
+  const lines: string[] = []
+  PUZZLES.forEach((p, i) => {
+    // Bi không được nằm chồng nhau hay ngoài bàn
+    const all = [p.cue, ...p.balls.map((b) => [b[1], b[2]])]
+    all.forEach((a, j) => { expect(Math.abs(a[0])).toBeLessThanOrEqual(L / 2 - R); expect(Math.abs(a[1])).toBeLessThanOrEqual(W / 2 - R); all.slice(j + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(2 * R)) })
+    const got: number[] = []
+    for (let seed = 1; seed <= (process.env.LOG ? 8 : 3); seed++) {
+      const { s, out } = make(0, 1, { mode: 'quiz', stage: String(i + 1) }, seed)
+      for (let t = 0; t < 400 * 60 && !out.r; t++) s.step(1 / 60)
+      expect(out.r).toBeTruthy()
+      got.push(s.state.quiz!.stars ? s.state.quiz!.used : 99)
+    }
+    lines.push(`${i + 1} ${p.name} par ${p.par}/${p.par + slack(p)}: ${got.join(' ')}`)
+    if (!process.env.LOG) expect(Math.min(...got), p.name).toBeLessThanOrEqual(p.par + 1)
+  })
+  if (process.env.LOG) throw new Error('\n' + lines.join('\n'))
+}, 300000)

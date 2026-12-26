@@ -3,7 +3,7 @@
 .po-team { display: flex; align-items: center; gap: .7em; background: rgba(27,21,48,.78); border-radius: .8em; padding: .35em .8em; opacity: .75; border: .16em solid transparent; }
 .po-team.on { opacity: 1; border-color: #ffb61e; }
 .po-team b { font-size: 1.15em; font-weight: 800; margin-right: .5em; padding-left: .85em; position: relative; } .po-team b::before { content: ''; position: absolute; left: 0; top: .42em; width: .6em; height: .6em; border-radius: 50%; background: var(--c); } .po-team b.now { color: #ffcf5a; }
-.po-team strong { font-size: 1.8em; line-height: 1; font-variant-numeric: tabular-nums; }
+.po-team strong { white-space: nowrap; font-size: 1.8em; line-height: 1; font-variant-numeric: tabular-nums; }
 .po-dots { display: inline-flex; gap: .2em; align-items: center; } .po-dots em { font-style: normal; font-weight: 600; opacity: .8; }
 .po-dots i { width: 1.65em; height: 1.65em; border-radius: 50%; background: var(--c); font: 800 .78em/1.65em 'Baloo 2', sans-serif; text-align: center; color: #fff; text-shadow: 0 0 .25em #1b1530, 0 0 .25em #1b1530; } .po-dots i.st { background: linear-gradient(#fbf6ea 22%, var(--c) 22% 78%, #fbf6ea 78%); } .po-dots i.gone { opacity: .22; }
 .po-low { background: rgba(27,21,48,.78); border-radius: .8em; padding: .5em .8em; }
@@ -12,3 +12,5 @@
 .po-spin { width: 5em; height: 5em; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff, #e6dcc6); display: grid; place-items: center; border: .18em solid #1b1530; } .po-spin i { width: 1.15em; height: 1.15em; border-radius: 50%; background: #e0342b; }
 .po-pow { width: 1.3em; height: 7.5em; border-radius: .7em; background: rgba(27,21,48,.78); border: .18em solid #1b1530; display: flex; align-items: flex-end; overflow: hidden; } .po-pow i { width: 100%; background: linear-gradient(0deg, #22e37b, #ffd23f 55%, #ff4b3e); background-size: 100% 7.2em; background-position: bottom; }
 .po-hud[data-t]:not([data-t=""])::after { content: attr(data-t); position: absolute; right: .7em; bottom: .2em; font-size: 4.4em; font-weight: 800; color: #ff6a5a; text-shadow: 0 .05em 0 #1b1530; }
+
+.po-star { color: #ffcf5a; letter-spacing: .05em; font-size: 1.3em; } .po-rule { font-style: normal; font-weight: 600; }

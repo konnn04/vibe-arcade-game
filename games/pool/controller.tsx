@@ -4,7 +4,7 @@ import { buzz, useInput } from '@arcade/sdk/controls'
 import './controller.css'
 import { groupOf, type Mode, type PoolGame } from './sim'
 
-interface Hud { mine: boolean; phase: PoolGame['phase']; mode: Mode; hand: boolean; group: number; left: number[]; frames: number[]; team: number; turn: string; time: number; need: number; note: Text; score: number[] }
+interface Hud { mine: boolean; phase: PoolGame['phase']; mode: Mode; hand: boolean; group: number; left: number[]; frames: number[]; team: number; turn: string; time: number; need: number; note: Text; score: number[]; quiz: PoolGame['quiz'] }
 interface In { a: number; n: number; sp: number; pw: number; sx: number; sy: number; px: number; pz: number; top: boolean }
 const COL = ['#fbf6ea', '#f2b51d', '#1f5fd6', '#e0342b', '#6a2fa0', '#f07a1c', '#14804a', '#8f2222', '#1b1726']
 
@@ -72,10 +72,10 @@ export default function PoolPad({ send, hud: h, me, players }: ControllerProps<H
   const g = h.group
   return (
     <div className={`pad pp ${can ? 'mine' : ''}`}>
-      <header><b>{me.name}</b><span>{h.mode === 'carom' ? tr('{0}/{1} điểm', h.frames[h.team], h.need) : h.need > 1 ? tr('{0}/{1} ván', h.frames[h.team], h.need) : ''}</span></header>
+      <header><b>{me.name}</b><span>{h.quiz ? tr('Cú {0}/{1}', Math.min(h.quiz.used + 1, h.quiz.max), h.quiz.max) + ' ' + '★'.repeat(h.quiz.stars) : h.mode === 'carom' ? tr('{0}/{1} điểm', h.frames[h.team], h.need) : h.need > 1 ? tr('{0}/{1} ván', h.frames[h.team], h.need) : ''}</span></header>
       <h2>{can ? (placing ? tr('Đặt bi cái') : tr('Tới lượt bạn')) : h.mine ? tr('Xem màn hình…') : h.phase === 'over' ? tr('Hết ván') : tr('Lượt của {0}', turn?.name ?? '')}</h2>
       <p className="sub">{can ? tr('Còn {0} giây', h.time) : h.note ? tr(h.note) : ''}</p>
-      {h.mode !== 'carom' && <div className="mybals">{h.left.length ? h.left.map((n) => <i key={n} className={n > 8 ? 'st' : ''} style={{ ['--c' as any]: COL[n > 8 ? n - 8 : n] }}>{n}</i>) : <span>{tr('Chưa chia bi: ăn bi nào nhận nhóm đó')}</span>}{h.mode === '8' && g > 0 && <span>{groupOf(h.left[0] ?? 8) === 0 ? tr('Chỉ còn bi 8') : g === 1 ? tr('Bi trơn') : tr('Bi khoang')}</span>}</div>}
+      {h.mode !== 'carom' && <div className="mybals">{h.left.length ? h.left.map((n) => <i key={n} className={n > 8 ? 'st' : ''} style={{ ['--c' as any]: COL[n > 8 ? n - 8 : n] }}>{n}</i>) : !h.quiz && <span>{tr('Chưa chia bi: ăn bi nào nhận nhóm đó')}</span>}{h.mode === '8' && g > 0 && <span>{groupOf(h.left[0] ?? 8) === 0 ? tr('Chỉ còn bi 8') : g === 1 ? tr('Bi trơn') : tr('Bi khoang')}</span>}</div>}
       <div className="pp-main">
         <div className={`pp-pad ${placing && can ? 'place' : ''}`} {...h1.current}>
           <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M8 20h104M8 20l12-10M8 20l12 10M112 20l-12-10M112 20l-12 10" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />{placing && can && <path d="M60 2v36M60 2l-8 8M60 2l8 8M60 38l-8-8M60 38l8-8" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />}</svg>

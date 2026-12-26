@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import './hud.css'
 import { ball as mkBall, L as LM, R as RM, Table, W as WM } from './physics'
 import type { PoolGame } from './sim'
+import { PUZZLES } from './puzzles'
 
 /** Mét sang đơn vị cảnh. */
 const S = 10, L = LM * S, W = WM * S, R = RM * S
@@ -42,6 +43,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   const stage = new Stage(el, { maxDpr: 2 })
   const { scene, renderer } = stage
   const carom = ctx.options.mode === 'carom'
+  const quiz = ctx.options.mode === 'quiz' ? PUZZLES[clamp(Number(ctx.options.stage) || 1, 1, PUZZLES.length) - 1] : null
   scene.background = new THREE.Color('#1a1420')
   scene.fog = new THREE.Fog('#1a1420', 48, 90)
   renderer.toneMappingExposure = 1.1
@@ -149,7 +151,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   scene.add(rm)
   const neon = (t: string, c: string, w: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTex(1024, 256, (g) => { g.font = "800 150px 'Baloo 2', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = c; g.shadowBlur = 44; g.strokeStyle = c; g.lineWidth = 9; g.strokeText(t, 512, 134); g.strokeText(t, 512, 134); g.shadowBlur = 0; g.strokeStyle = '#fff6ee'; g.lineWidth = 3; g.strokeText(t, 512, 134) }) })); return m }
   const n1 = neon('ARCADE LAN', '#ff4b7a', 20); n1.position.set(0, FY + 16, -Z0 + 0.6)
-  const n2 = neon(carom ? 'CAROM' : ctx.options.mode === '9' ? '9 BALL' : '8 BALL', '#3fd8ff', 16); n2.position.set(X0 - 0.6, FY + 16, 0); n2.rotation.y = -Math.PI / 2
+  const n2 = neon(quiz ? 'TRICK SHOT' : carom ? 'CAROM' : ctx.options.mode === '9' ? '9 BALL' : '8 BALL', '#3fd8ff', 16); n2.position.set(X0 - 0.6, FY + 16, 0); n2.rotation.y = -Math.PI / 2
   scene.add(n1, n2)
   for (const [x, z, c] of [[0, -26, '#ff4b7a'], [33, 0, '#3fd8ff'], [-31, 0, '#ffb060'], [0, 26, '#ffb060']] as const) { const p = new THREE.PointLight(c, 420, 46, 1.6); p.position.set(x, FY + 14, z); scene.add(p) }
   // Đèn treo ba chụp
@@ -212,12 +214,23 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   const cam = new THREE.PerspectiveCamera(42, 1, 0.3, 200)
   cam.position.set(20, 16, 20)
   const look = new THREE.Vector3(), pos = new THREE.Vector3(), tgt = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), upT = new THREE.Vector3()
+  let ringM: THREE.Mesh | null = null
+  if (quiz?.ring) {
+    const [rx, rz, rr] = quiz.ring
+    ringM = new THREE.Mesh(new THREE.RingGeometry(rr * S - 0.22, rr * S, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7dffb0', transparent: true, depthWrite: false, toneMapped: false }))
+    const inn = new THREE.Mesh(new THREE.CircleGeometry(rr * S - 0.22, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7dffb0', transparent: true, opacity: 0.13, depthWrite: false, toneMapped: false }))
+    ringM.position.set(rx * S, 0.025, rz * S); ringM.add(inn); scene.add(ringM)
+  }
   const reader = new EventReader()
   let time = 0, kick = 0, runT = 0, aimAng = 0, shotAt = { x: 0, z: 0, a: 0 }, first = true
   const probe = new Table([], !carom)
   playMusic('lounge')
 
   const dots = (s: PoolGame, team: number) => {
+    if (quiz && s.quiz) {
+      const q = s.quiz, rule = [quiz.order && tr('Ăn theo số tăng dần'), quiz.bank && tr('Phải chạm băng rồi mới vào lỗ'), quiz.ring && tr('Bi cái dừng trong vòng sáng ở cú cuối'), quiz.balls.some((b) => b[0] >= 8) && tr('Đừng làm rơi bi cản')].filter(Boolean).join(' · ')
+      return `<strong>${tr('Cú {0}/{1}', Math.min(q.used + 1, q.max), q.max)}</strong><span class="po-star">${'★'.repeat(q.stars)}${'☆'.repeat(3 - q.stars)}</span><span class="po-dots">${quiz.balls.filter((b) => b[0] < 8).map(([n]) => `<i class="${s.balls.find((o) => o.n === n)?.on ? '' : 'gone'}" style="--c:${color(n)}">${n}</i>`).join('')}</span>${rule ? `<em class="po-rule">${rule}</em>` : ''}`
+    }
     if (s.mode !== '8') return ''
     const g = s.group[team]
     const ns = g === 1 ? [1, 2, 3, 4, 5, 6, 7] : g === 2 ? [9, 10, 11, 12, 13, 14, 15] : []
@@ -293,6 +306,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
           }
         }
       }
+      if (ringM) (ringM.material as THREE.MeshBasicMaterial).opacity = 0.75 + Math.sin(time * 3) * 0.2
       placeR.visible = aim && s.hand && cue.on
       if (placeR.visible) { placeR.position.set(cx, 0.03, cz); placeR.scale.setScalar(1 + Math.sin(time * 5) * 0.08) }
 
@@ -325,7 +339,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
       fx.update(dt)
 
       // Bảng điểm
-      const tk = JSON.stringify([s.group, s.frames, s.turn, s.seats.map((q) => q.score), s.mode === '8' ? s.balls.map((q) => q.on) : 0, getLang()])
+      const tk = JSON.stringify([s.group, s.frames, s.turn, s.seats.map((q) => q.score), s.mode === '8' || quiz ? s.balls.map((q) => q.on) : 0, s.quiz, getLang()])
       if (tk !== topKey) {
         topKey = tk
         const teams = s.frames.map((_, t) => s.seats.map((q, i) => ({ ...q, i })).filter((q) => q.team === t)).filter((x) => x.length)

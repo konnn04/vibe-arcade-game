@@ -1,7 +1,8 @@
 import { clamp, EventLog, msg, rng, round, shuffle, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
 import { ball, H, L, R, Table, W, type Ball, type Hit } from './physics'
+import { PUZZLES, slack, starsOf, type Puzzle } from './puzzles'
 
-export type Mode = '8' | '9' | 'carom'
+export type Mode = '8' | '9' | 'carom' | 'quiz'
 export interface Seat { id: string; team: number; score: number; pots: number; fouls: number }
 export interface PoolGame {
   mode: Mode
@@ -24,6 +25,8 @@ export interface PoolGame {
   t: number
   note: Text
   cue: number
+  /** Thế bi: số thứ tự, số cú đã đánh và được phép. */
+  quiz: { n: number; used: number; max: number; stars: number } | null
   ev: GameEvent[]
 }
 interface Pad { ang: number; a0: number | null; pow: number; shot: number; sx: number; sy: number; px: number; pz: number; p0: [number, number] | null; bot: boolean; auto: boolean; top: boolean }
@@ -49,6 +52,7 @@ export class PoolSim implements GameHost<PoolGame> {
   private brain: { list: [number, number, number, number][]; i: number; best: [number, number, number, number]; sc: number; wait: number } | null = null
   private limit: number
   private lastBy = [-1, -1]
+  private pz: Puzzle | null = null
 
   constructor(private ctx: HostCtx) {
     this.r = rng(ctx.seed)
@@ -56,8 +60,11 @@ export class PoolSim implements GameHost<PoolGame> {
     this.limit = Number(ctx.options.time) || 60
     const need = mode === 'carom' ? Number(ctx.options.points) || 10 : Number(ctx.options.race) || 1
     // Bi 9 mỗi người một phe; các thể loại khác chia hai đội xen kẽ.
-    const solo = mode === '9'
-    this.state = { mode, phase: 'aim', balls: [], seats: ctx.players.map((p, i) => ({ id: p.id, team: solo ? i : i % 2, score: 0, pots: 0, fouls: 0 })), turn: 0, group: [0, 0], frames: Array(solo ? ctx.players.length : 2).fill(0), need, ang: 0, pow: 0, sx: 0, sy: 0, hand: true, open: true, top: false, time: this.limit, t: 0, note: '', cue: 0, ev: this.ev.list }
+    const solo = mode === '9', qn = clamp(Math.floor(Number(ctx.options.stage)) || 1, 1, PUZZLES.length)
+    if (mode === 'quiz') this.pz = PUZZLES[qn - 1]
+    // Thế bi là cả đội cùng giải; có người thật thì máy đứng xem.
+    const seated = mode === 'quiz' && ctx.players.some((p) => !p.bot) ? ctx.players.filter((p) => !p.bot) : ctx.players
+    this.state = { mode, phase: 'aim', balls: [], seats: seated.map((p, i) => ({ id: p.id, team: this.pz ? 0 : solo ? i : i % 2, score: 0, pots: 0, fouls: 0 })), turn: 0, group: [0, 0], frames: Array(this.pz ? 1 : solo ? ctx.players.length : 2).fill(0), need: this.pz ? 1 : need, ang: 0, pow: 0, sx: 0, sy: 0, hand: true, open: true, top: false, time: this.limit, t: 0, note: '', cue: 0, quiz: this.pz && { n: qn, used: 0, max: this.pz.par + slack(this.pz), stars: 3 }, ev: this.ev.list }
     for (const p of ctx.players) this.pads.set(p.id, { ang: 0, a0: null, pow: 0, shot: 0, sx: 0, sy: 0, px: 0, pz: 0, p0: null, bot: p.bot, auto: false, top: false })
     this.rack(0)
   }
@@ -74,6 +81,9 @@ export class PoolSim implements GameHost<PoolGame> {
     this.lastBy = [-1, -1]
     if (s.mode === 'carom') {
       bs.push(ball(0, HEAD, 0), ball(1, HEAD, 0.18), ball(2, FOOT, 0))
+      s.hand = false
+    } else if (this.pz) {
+      bs.push(ball(0, ...this.pz.cue), ...this.pz.balls.map(([n, x, z]) => ball(n, x, z)))
       s.hand = false
     } else {
       bs.push(ball(0, HEAD, 0))
@@ -95,10 +105,10 @@ export class PoolSim implements GameHost<PoolGame> {
       spots.forEach(([x, z], i) => bs.push(ball(order[i], x + jig(), z + jig())))
       s.hand = true
     }
-    this.onHead = this.breaking = s.mode !== 'carom'
+    this.onHead = this.breaking = s.mode === '8' || s.mode === '9'
     this.tb = new Table(bs, s.mode !== 'carom')
     this.sync()
-    this.begin(msg(s.mode === 'carom' ? 'Khai cuộc' : 'Phá bi'))
+    this.begin(this.pz ? msg(this.pz.name) : msg(s.mode === 'carom' ? 'Khai cuộc' : 'Phá bi'))
     this.ev.push('rack')
   }
   private sync() { this.state.balls = this.tb.balls.map((b) => ({ n: b.n, x: b.x, z: b.z, on: b.on })) }
@@ -120,6 +130,7 @@ export class PoolSim implements GameHost<PoolGame> {
   private legal(): Ball[] {
     const s = this.state, on = this.tb.balls.filter((b) => b.on && b.n !== s.cue)
     if (s.mode === 'carom') return on
+    if (this.pz) { const t = on.filter((b) => b.n < 8); return this.pz.order ? t.sort((a, b) => a.n - b.n).slice(0, 1) : t }
     if (s.mode === '9') { const n = Math.min(...on.map((b) => b.n)); return on.filter((b) => b.n === n) }
     const g = s.group[this.me.team]
     if (!g) return on.filter((b) => b.n !== 8)
@@ -164,13 +175,14 @@ export class PoolSim implements GameHost<PoolGame> {
     const s = this.state, me = s.seats.find((x) => x.id === id)
     if (!me) return null
     const mine = this.me.id === id
-    return { mine, phase: s.phase, mode: s.mode, hand: mine && s.hand, group: s.group[me.team] ?? 0, left: this.left(me.team), frames: s.frames, team: me.team, turn: this.me.id, time: Math.ceil(s.time), need: s.need, note: s.note, score: s.seats.map((x) => x.score) }
+    return { mine, phase: s.phase, mode: s.mode, hand: mine && s.hand, group: s.group[me.team] ?? 0, left: this.left(me.team), frames: s.frames, team: me.team, turn: this.me.id, time: Math.ceil(s.time), need: s.need, note: s.note, quiz: s.quiz, score: s.seats.map((x) => x.score) }
   }
   private left(team: number) {
     const s = this.state
     const on = this.tb.balls.filter((b) => b.on && b.n)
     if (s.mode === '9') return on.map((b) => b.n).sort((a, b) => a - b).slice(0, 1)
     if (s.mode === 'carom') return []
+    if (this.pz) return on.map((b) => b.n).filter((n) => n < 8)
     const g = s.group[team]
     if (!g) return []
     const m = on.filter((b) => groupOf(b.n) === g).map((b) => b.n)
@@ -187,7 +199,7 @@ export class PoolSim implements GameHost<PoolGame> {
     if (s.phase === 'aim') {
       const p = this.pads.get(this.me.id)!
       if (p.bot || p.auto) return this.think(p.bot ? this.ctx.options.level : 'mid')
-      if ((s.time -= dt) <= 0) { this.me.fouls++; this.foul(msg('Hết giờ')) }
+      if ((s.time -= dt) <= 0) { if (this.pz) return this.next(); this.me.fouls++; this.foul(msg('Hết giờ')) }
       return
     }
     if (s.phase === 'run') {
@@ -238,6 +250,7 @@ export class PoolSim implements GameHost<PoolGame> {
       }
       return this.rest(msg(seen.size === 2 ? 'Chưa đủ ba băng' : 'Trượt'), () => this.next())
     }
+    if (this.pz) return this.judgeQuiz(this.pz)
     const pots = hs.filter((h) => h.k === 'pot').map((h) => h.a)
     const first = hs.find((h) => h.k === 'ball' && (h.a === cue || h.b === cue))
     const f = first ? (first.a === cue ? first.b : first.a) : 0
@@ -286,6 +299,37 @@ export class PoolSim implements GameHost<PoolGame> {
     }
     return mineIn ? this.rest(msg('{0} đánh tiếp', this.name(me.id)), () => this.begin('')) : this.rest('', () => this.next())
   }
+  private judgeQuiz(z: Puzzle) {
+    const s = this.state, q = s.quiz!, me = this.me, hs = this.hits, c = this.cueBall
+    const home = (n: number) => { const b = this.tb.balls.find((o) => o.n === n)!, p = z.balls.find((o) => o[0] === n)!; b.on = true; this.free(b, p[1], p[2]) }
+    let note: Text = '', bad = false
+    q.used++
+    if (!c.on) { bad = true; note = msg('Bi cái rơi lỗ, mất thêm một cú'); c.on = true; this.free(c, ...z.cue) }
+    hs.forEach((h, i) => {
+      if (h.k !== 'pot' || !h.a) return
+      if (h.a >= 8) { bad = true; note = msg('Bi cản rơi lỗ, mất thêm một cú'); return home(h.a) }
+      const low = Math.min(...this.tb.balls.filter((b) => b.on && b.n && b.n < 8).map((b) => b.n))
+      if (z.order && low < h.a) { note = msg('Phải ăn bi {0} trước', low); return home(h.a) }
+      if (z.bank && !hs.slice(0, i).some((o) => o.k === 'rail' && (o.a === h.a || o.a === 0))) { note = msg('Phải chạm băng trước khi vào lỗ'); return home(h.a) }
+      me.pots++
+      if (!note) note = msg('Ăn bi {0}!', h.a)
+    })
+    if (bad) { q.used++; me.fouls++; this.ev.push('foul', { a: me.id }) }
+    let left = this.tb.balls.some((b) => b.on && b.n && b.n < 8)
+    if (!left && z.ring && Math.hypot(c.x - z.ring[0], c.z - z.ring[1]) > z.ring[2]) {
+      const last = hs.filter((h) => h.k === 'pot' && h.a && h.a < 8).pop()!
+      home(last.a); left = true; note = msg('Bi cái phải dừng trong vòng sáng')
+    }
+    this.sync()
+    q.stars = q.used > q.max ? 0 : starsOf(z, q.used)
+    if (!left && q.used <= q.max) {
+      s.frames[0] = 1
+      this.ctx.setSave('q' + q.n, q.stars, 'max')
+      return this.over(0, msg('Dọn sạch bàn trong {0} cú!', q.used))
+    }
+    if (q.used >= q.max) { q.stars = 0; return this.over(-1, msg('Hết cú rồi, thử lại nhé')) }
+    this.rest(note || msg('Còn {0} cú', q.max - q.used), () => this.next())
+  }
   private name(id: string) { return this.ctx.players.find((p) => p.id === id)!.name }
   private rest(note: Text, f: () => void) { const s = this.state; s.phase = 'rest'; s.t = note ? 0 : 1.5; s.note = note; this.after = f }
   private foul(why: Text) {
@@ -311,7 +355,7 @@ export class PoolSim implements GameHost<PoolGame> {
   }
   private next() {
     const s = this.state, n = s.seats.length, me = this.me
-    if (s.mode === '9') s.turn = (s.turn + 1) % n
+    if (s.mode === '9' || this.pz) s.turn = (s.turn + 1) % n
     else {
       // Sang đội kia, tới người kế tiếp trong đội đó.
       this.lastBy[me.team] = s.turn
@@ -330,9 +374,17 @@ export class PoolSim implements GameHost<PoolGame> {
     this.state.t = -1.5
   }
   private winner = 0
-  private over(team: number, note: Text) { const s = this.state; s.phase = 'over'; s.t = 0; s.note = note; this.winner = team; this.ev.push('win', { a: team }) }
+  private over(team: number, note: Text) { const s = this.state; s.phase = 'over'; s.t = 0; s.note = note; this.winner = team; this.ev.push(team < 0 ? 'foul' : 'win', { a: team }) }
   private finish() {
     const s = this.state
+    if (this.pz) {
+      const q = s.quiz!, ok = q.stars > 0, more = ok ? q.n < PUZZLES.length : true
+      return this.ctx.end({
+        title: ok ? msg('{0}: {1}', msg(this.pz.name), '★'.repeat(q.stars) + '☆'.repeat(3 - q.stars)) : msg('Hết cú, bàn vẫn còn bi'),
+        rows: [...s.seats].sort((a, b) => b.pots - a.pots).map((x) => { const p = this.ctx.players.find((o) => o.id === x.id)!; return { id: x.id, name: p.name, color: p.color, rank: 1, detail: msg('{0} bi, {1} lỗi', x.pots, x.fouls) } }),
+        ...(more && { next: { stage: String(ok ? q.n + 1 : q.n) }, nextText: ok ? 'Thế tiếp theo' : 'Thử lại' }),
+      })
+    }
     const key = (x: Seat) => s.frames[x.team] * 1000 + (x.team === this.winner ? 1e6 : 0) + x.pots - x.fouls * 0.1
     const rows = [...s.seats].sort((a, b) => key(b) - key(a))
     const lead = s.seats.filter((x) => x.team === this.winner)
@@ -362,6 +414,8 @@ export class PoolSim implements GameHost<PoolGame> {
         for (const q of shots.slice(0, Math.ceil(tries / 3))) for (const sy of [0, -0.6, 0.6]) list.push([q.a, clamp(0.26 + q.d * 0.11 + q.cut * 0.12 + this.r() * 0.08, 0.2, 0.85), 0, sy])
         for (const b of this.legal()) list.push([Math.atan2(b.x - c.x, b.z - c.z), 0.42, 0, 0])
         for (let i = 0; i < 6; i++) list.push([this.r() * 6.28, 0.5, 0, 0])
+        if (this.pz?.bank) for (let i = 0; i < tries * 8; i++) list.push([this.r() * 6.28, 0.35 + this.r() * 0.4, (this.r() - 0.5) * 0.8, 0])
+        if (this.pz?.ring && this.legal().length === 1) for (const q of shots.slice(0, 3)) for (let i = 0; i < tries; i++) list.push([q.a + (this.r() - 0.5) * 0.02, 0.18 + this.r() * 0.6, (this.r() - 0.5) * 1.2, this.r() * 2 - 1])
       }
       this.brain = { list, i: 0, best: list[0], sc: -Infinity, wait: 0 }
     }
@@ -397,6 +451,14 @@ export class PoolSim implements GameHost<PoolGame> {
     let v = 0
     if (pots.includes(s.cue)) v -= 70
     if (!cueHits.length) v -= 60; else if (!legal.includes(cueHits[0])) v -= 50
+    if (this.pz) {
+      const z = this.pz, last = !t.balls.some((b) => b.on && b.n && b.n < 8)
+      hs.forEach((h, i) => { if (h.k === 'pot' && h.a) v += h.a >= 8 ? -120 : z.bank && !hs.slice(0, i).some((o) => o.k === 'rail' && (o.a === h.a || !o.a)) ? 5 : z.order && h.a !== legal[0] ? 5 : 90 })
+      if (last && z.ring) v -= Math.max(0, Math.hypot(c.x - z.ring[0], c.z - z.ring[1]) - z.ring[2] * 0.7) * 150
+      const next = t.balls.filter((b) => b.on && b.n && b.n < 8 && (!z.order || b.n > legal[0]))
+      if (next.length) v -= Math.min(...next.map((b) => Math.hypot(b.x - c.x, b.z - c.z))) * 4
+      return v - pow * 2
+    }
     const g = s.group[this.me.team]
     for (const n of pots) {
       if (n === s.cue) continue
