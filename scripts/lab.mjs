@@ -50,7 +50,7 @@ export async function lab({ phones = 2, port = 18080, bin, soft = !!process.env.
     await p.waitForSelector('#nm')
     await p.type('#nm', [lang === 'vi' ? 'Tí' : 'Sam', 'Na', 'Bin', 'Su', 'Tôm', 'Gấu', 'Mây', 'Rô'][i])
     await click(p, lang === 'vi' ? 'Vào chơi' : 'Play')
-    await p.waitForSelector('.padlobby', { timeout: 15000 })
+    await p.waitForSelector('.ph', { timeout: 15000 })
     return p
   }
   const pads = []

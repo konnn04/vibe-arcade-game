@@ -66,7 +66,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const P = (id: string) => ctx.players.find((p) => p.id === id)!
   const make = (id: string, role: number): HV => {
     const p = P(id), mats = paint({ roughness: 0.6 }), g = new THREE.Group(), rig = new THREE.Group()
-    const body = mesh(torsoGeo(p.color), mats), head = mesh(headGeo(p.slot, p.color), mats)
+    const body = mesh(torsoGeo(p.slot, p.color), mats), head = mesh(headGeo(p.slot, p.color), mats)
     body.position.y = 0.98; body.scale.setScalar(1.05); head.position.y = 0.92; head.scale.setScalar(0.92)
     const legs = [-1, 1].map((s) => { const m = mesh(new Builder().cyl(0.1, 0.1, 0.3, '#3a3050', [0, -0.13, 0]).ball(0.15, role ? '#3a5a9a' : '#c8453a', [0, -0.3, 0.05], [1, 0.62, 1.45], 12).build(), mats); m.position.set(s * 0.16, 0.42, 0); return m })
     const arms = [-1, 1].map((s) => { const a = new THREE.Group(); a.position.set(s * 0.33, 0.88, 0); a.add(mesh(new Builder().cyl(0.08, 0.075, 0.32, p.color, [0, -0.14, 0]).ball(0.11, '#fff4dc', [0, -0.33, 0], undefined, 10).build(), mats)); return a })

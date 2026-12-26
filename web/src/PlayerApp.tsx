@@ -143,24 +143,16 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   let body
   if (!st || !s.me) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
   else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
-  else if (st.phase === 'results' && meIn) body = (
-    <main className="landing"><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} me={s.me.id} />
-      {leader ? <AfterMatch st={st} nav={nav} /> : <p className="lead">{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}
-      {leader && st.note && <p className="note">{tr(st.note)}</p>}</main>
-  )
-  else body = (
-    <main className="landing padlobby">
-      <header style={{ background: color }}><b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{tr('Phòng {0}', s.room)} · {s.ping} ms · {tr(caps.gyro ? 'có nghiêng' : 'cảm ứng')}</span></header>
-      {st.phase === 'lobby' || !g ? (leader ? <><h2>{tr('Chọn game')}</h2>{st.note && <p className="note">{tr(st.note)}</p>}<GameList nav={nav} /></> : <p className="lead">{tr('Trưởng phòng đang chọn game.')}</p>)
-        : st.phase === 'opening' ? <><h1>{tr(g.title)}</h1><div className="spin" /><p className="lead">{tr('Đang mở game…')}</p></>
-        : st.phase === 'menu' ? <><h1>{tr(g.title)}</h1>
-          {leader ? <><button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button>{st.note && <p className="note">{tr(st.note)}</p>}<OptionRows st={st} nav={nav} /><button onClick={() => nav('lobby')}>{tr('← Đổi game')}</button></>
-            : <><p className="lead">{tr('Trưởng phòng đang thiết lập trận.')}</p><OptionRows st={st} /><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></>}</>
-        : <p className="lead">{tr('Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}
-      <button className="quiet" onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button>
-      <LangButton />
-    </main>
-  )
+  else {
+    const quit = () => { net.leave(); exit(true) }
+    const top = <header className="ph-top" style={{ background: color }}><b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room} · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</span><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
+    const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
+    const note = st.note && <p className="note">{tr(st.note)}</p>
+    if (st.phase === 'results' && meIn) body = <main className="ph two">{top}<div className="ph-foot"><h1>{st.result && tr(st.result.title)}</h1>{leader ? <>{note}<AfterMatch st={st} nav={nav} /></> : <p>{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}</div><div className="ph-body"><Ranking st={st} me={s.me.id} /></div></main>
+    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{note}{leader ? <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button></div> : <p>{tr('Trưởng phòng đang thiết lập trận.')}</p>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
+    else if ((st.phase === 'lobby' || !g) && leader) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}<GameList nav={nav} /></div></main>
+    else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><div className="spin" /><p>{tr('Đang mở game…')}</p></> : <p className="lead">{tr(st.phase === 'lobby' || !g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
+  }
   return (
     <div className="padroot" style={{ ['--me' as any]: color }}>
       {body}

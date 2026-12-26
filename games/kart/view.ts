@@ -34,7 +34,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
     root.rotation.order = 'YXZ'
     const b = new THREE.Group()
     b.add(mesh(tint(parts.kart, p.color), body))
-    const torso = mesh(torsoGeo(p.color), body)
+    const torso = mesh(torsoGeo(p.slot, p.color), body)
     torso.position.set(0, 1.22, -0.3)
     const head = mesh(headGeo(p.slot, p.color), body)
     head.position.set(0, 1.2, -0.28)

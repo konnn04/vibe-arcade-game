@@ -29,6 +29,8 @@ export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
     </div>
   )
 }
+/** Màn đang chọn phải nằm trong tầm nhìn khi danh sách dài. */
+const seen = (e: HTMLElement | null) => { if (e && !e.dataset.seen) { e.dataset.seen = '1'; e.scrollIntoView({ block: 'nearest' }) } }
 export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   const g = gameById(st.game)!
   return (
@@ -37,7 +39,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
         <div className={o.choices.length > 6 ? 'opt long' : 'opt'} key={o.id}>
           <span>{tr(o.label)}</span>
           {nav ? <div className={o.choices.length > 6 ? 'levels' : 'seg'}>
-            {o.choices.map((c, i) => { const off = c.locked?.(st.save); return <button key={c.value} disabled={off} aria-pressed={st.options[o.id] === c.value} onClick={() => nav('option', { id: o.id, value: c.value })}>{o.choices.length > 6 && <i>{off ? '×' : i + 1}</i>}{tr(c.label)}</button> })}
+            {o.choices.map((c, i) => { const off = c.locked?.(st.save); return <button key={c.value} disabled={off} aria-pressed={st.options[o.id] === c.value} ref={o.choices.length > 6 && st.options[o.id] === c.value ? seen : undefined} onClick={() => nav('option', { id: o.id, value: c.value })}>{o.choices.length > 6 && <i>{off ? '×' : i + 1}</i>}{tr(c.label)}</button> })}
           </div> : <b>{tr(o.choices.find((c) => c.value === st.options[o.id])?.label ?? '')}</b>}
         </div>
       ))}

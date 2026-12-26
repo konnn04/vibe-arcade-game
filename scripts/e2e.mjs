@@ -33,7 +33,7 @@ const english = (games) => async (l) => {
       await finish(l); await sleep(500); await scan(g + ' kết quả')
     }
     // Hai máy hai ngôn ngữ trong cùng phòng
-    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Rời phòng'); await has(l.pads[0], 'Leave room')
+    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Trưởng phòng đang chọn game.'); await has(l.pads[0], 'Pick a game')
     assert.deepEqual([...left], [])
 }
 /** Mỗi game chơi hết một trận, bảng kết quả hiện đúng trên điện thoại. */

@@ -105,7 +105,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
     const chair = mesh(new Builder().bevel(0.9, 0.14, 0.8, 0.05, '#5a2a2e', [0, 0.62, -0.05]).bevel(0.9, 1.1, 0.14, 0.05, '#6a3236', [0, 1.2, -0.48], [-0.08, 0, 0]).cyl(0.06, 0.06, 0.6, '#2c1a28', [0, 0.3, 0]).cyl(0.4, 0.45, 0.06, '#2c1a28', [0, 0.03, 0]).build(), vc)
     const tilt = new THREE.Group()
     tilt.position.y = 0.68
-    const torso = mesh(torsoGeo(p.color), vc)
+    const torso = mesh(torsoGeo(p.slot, p.color), vc)
     torso.position.y = 0.72
     torso.scale.set(1.2, 1.15, 1.2)
     const head = mesh(headGeo(p.slot, p.color), vc)

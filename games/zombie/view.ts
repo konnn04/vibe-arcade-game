@@ -75,7 +75,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   const handG = new Builder().ball(0.1, '#fff4dc', [0, 0, 0], undefined, 10).build()
   for (const p of ctx.players) {
     const root = new THREE.Group(), body = new THREE.Group(), gun = new THREE.Group()
-    const torso = mesh(torsoGeo(p.color), vc)
+    const torso = mesh(torsoGeo(p.slot, p.color), vc)
     torso.position.y = 1.12
     torso.scale.setScalar(1.06)
     const head = mesh(headGeo(p.slot, p.color), vc)

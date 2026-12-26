@@ -124,7 +124,7 @@ export class CardTable {
     this.seats = ctx.players.map((p, i) => {
       const a = this.angle(i), root = new THREE.Group(), body = new THREE.Group(), [x, z] = this.spot(i, SEAT)
       root.position.set(x, 0, z); root.rotation.y = Math.atan2(-x, -z)
-      const torso = mesh(torsoGeo(p.color), vc); torso.position.y = 0.72; torso.scale.set(1.2, 1.15, 1.2)
+      const torso = mesh(torsoGeo(p.slot, p.color), vc); torso.position.y = 0.72; torso.scale.set(1.2, 1.15, 1.2)
       const head = mesh(headGeo(p.slot, p.color), vc); head.position.y = 0.72
       body.position.y = 0.68; body.add(torso, head)
       const arms = [-1, 1].map((s) => { const g2 = new THREE.Group(); g2.position.set(s * 0.34, 0.5, 0.08); g2.rotation.set(0.22, -s * 0.25, 0); g2.add(mesh(armG(p.color), vc)); body.add(g2); return g2 })

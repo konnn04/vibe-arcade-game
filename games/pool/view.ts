@@ -164,7 +164,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   const spots: [number, number][] = [[-9, 14], [9, 14], [-9, -14], [9, -14], [22, 5], [22, -5], [0, 15.5], [0, -15.5]]
   const people = ctx.players.map((p, i) => {
     const g = new THREE.Group(), up = new THREE.Group(), k = 3.6
-    const bodyM = mesh(torsoGeo(p.color), vc), head = mesh(headGeo(p.slot, p.color), vc)
+    const bodyM = mesh(torsoGeo(p.slot, p.color), vc), head = mesh(headGeo(p.slot, p.color), vc)
     const extra = new Builder().cyl(0.11, 0.1, 0.42, '#2a2440', [-0.13, -0.78, 0]).cyl(0.11, 0.1, 0.42, '#2a2440', [0.13, -0.78, 0]).ball(0.13, '#1b1530', [-0.13, -0.98, 0.05], [1, 0.6, 1.4]).ball(0.13, '#1b1530', [0.13, -0.98, 0.05], [1, 0.6, 1.4]).ball(0.09, p.color, [0.38, -0.32, 0.16], undefined, 10).ball(0.09, p.color, [-0.36, -0.42, 0.05], undefined, 10).cyl(0.018, 0.035, 2.1, '#e0b070', [0.42, 0.02, 0.2], [0.05, 0, -0.04], 8).cyl(0.036, 0.04, 0.6, '#2a1a30', [0.45, -0.72, 0.17], [0.05, 0, -0.04], 8)
     up.add(bodyM, head, mesh(extra.build(), vc)); up.scale.setScalar(k); up.position.y = 1.05 * k
     const nm = label(p.name, p.color, 1.9); nm.position.y = 2.6 * k
