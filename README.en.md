@@ -25,6 +25,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Người Que Ẩu Đả (stickman scrap) | 1 to 8, seconds-long rounds on 16 boards, weapons from the sky, a 20-floor co-op tower | TV |
 | Bom Nước Xóm Nhỏ (water bombs) | 1 to 8, trap rivals in bubbles, teams, 20 co-op stages | TV |
 | Cờ Tướng Sân Đình (Chinese chess) | 1 to 8 players in two camps: open chess, hidden chess, puzzles, a ladder of computer rivals | phone or TV |
+| Caro Sân Trường (gomoku) | 1 to 8: X against O, own marks, real-time flash gomoku, 30 puzzles, a ladder | phone or TV |
 | Mùa Nước Nổi (Mekong fishing) | 1 to 8 boats with net guns: points race, teams, a 16-leg journey with four bosses | TV |
 | Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 14 courses, timed or knockout | TV |
 | Vườn Rắn Ham Ăn (snakes) | 1 to 8, survival, fruit feast or 20 co-op gardens | TV |

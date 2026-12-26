@@ -23,7 +23,7 @@ const english = (games) => async (l) => {
     await scan('lobby'); await l.shot(l.tv, 'en-lobby'); await l.shot(l.pads[0], 'en-phone')
     for (const g of games) {
       // Game cầm dọc mà để máy ngang thì chỉ thấy lời nhắc xoay máy
-      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon', 'tuong'].includes(g)
+      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon', 'tuong', 'caro'].includes(g)
       for (const p of l.pads) await p.setViewport({ ...(tall ? { width: 390, height: 844 } : { width: 844, height: 390 }), isMobile: true, hasTouch: true })
       await l.nav('lobby'); await l.nav('game', g); await sleep(300); await scan(g + ' mở'); await l.until('menu'); await sleep(400); await scan(g + ' menu'); await sleep(1500); await l.shot(l.tv, 'en-' + g + '-menu')
       await l.play(g, g === 'zombie' ? { mode: 'surv', waves: '3' } : {}, g === 'duo' ? 0 : 2)
@@ -212,6 +212,8 @@ const S = {
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
   'english-9': [19240, 2, english(['fish']), 'en'],
+  'english-11': [19320, 2, english(['caro']), 'en'],
+  'full-11': [19340, 2, full([['caro', { games: '1' }], ['caro', { mode: 'flash', time: '60' }], ['caro', { mode: 'free', games: '1' }]])],
   'english-10': [19280, 2, english(['tuong']), 'en'],
   'full-10': [19300, 2, full([['tuong', {}], ['tuong', { kind: 'up' }]])],
   'full-9': [19260, 2, full([['fish', { time: '2' }], ['fish', { mode: 'trip', stage: '1' }]])],

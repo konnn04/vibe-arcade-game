@@ -61,6 +61,8 @@ export const SFX = {
   dice: [0.8, 'casino/dice-throw-1', 'casino/dice-throw-3', 'casino/dice-throw-2'],
   shake: [0.7, 'casino/dice-shake-1+0.8', 'casino/dice-shake-2+0.8'],
   stone: [0.7, 'wm/wood_hammer_02', 'casino/die-throw-4', 'casino/die-throw-1'],
+  pencil: [0.6, 'wm/misc_11', 'rpgq/book_01+0.3', 'cc1/noise_01'],
+  rub: [0.7, 'rpg/cloth1', 'cc1/paper_01', 'cc1/paper_03'],
   // Bếp
   chop: [0.7, 'rpg/chop', 'wm/wood_hit_04', 'wm/wood_slam_01'],
   dish: [0.6, 'cc1/dishes_01', 'cc1/dishes_02', 'cc1/dishes_04'],
