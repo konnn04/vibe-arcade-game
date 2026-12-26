@@ -69,7 +69,13 @@ jobs:
       - name: Khoá ký APK
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.jks"; echo "ANDROID_KEYSTORE=$RUNNER_TEMP/ks.jks" >> "$GITHUB_ENV"; else echo "::warning::Chưa có khoá ký APK, dùng khoá debug. Muốn cập nhật đè bản cũ thì xem docs/RELEASE.md"; fi
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.jks"
+            echo "ANDROID_KEYSTORE=$RUNNER_TEMP/ks.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Chưa có khoá ký APK, dùng khoá debug. Muốn cập nhật đè bản cũ thì xem docs/RELEASE.md"
+          fi
       - name: Đóng gói Windows, Linux, Android
         env:
           APP_VERSION: ${{ steps.v.outputs.version }}
@@ -80,7 +86,7 @@ jobs:
       - run: sha256sum arcade-lan-* > SHA256SUMS.txt
         working-directory: release
       - uses: actions/upload-artifact@v7
-        with: { name: arcade-lan-${{ steps.v.outputs.version }}, path: release/, if-no-files-found: error }
+        with: { name: 'arcade-lan-${{ steps.v.outputs.version }}', path: release/, if-no-files-found: error }
 
   release:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
