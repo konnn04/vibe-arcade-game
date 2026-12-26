@@ -1,0 +1,4 @@
+.fp { background: color-mix(in srgb, var(--c) 30%, #0d4a4c); color: var(--cream); }
+.fp-top { position: absolute; left: 14px; top: 8px; width: 34%; line-height: 1.1; } .fp-top b { font-size: 26px; color: var(--gold); margin-right: .4em; } .fp-top span { font-size: 14px; } .fp-top i { display: block; height: 9px; margin-top: 3px; border-radius: 9px; background: rgba(0,0,0,.35); overflow: hidden; } .fp-top u { display: block; height: 100%; background: #6ae0c8; transition: width .15s; }
+.fp-f { --btn: #ff7a3a; } .fp-n { --btn: var(--cream); } .fp-s { --btn: #9ad8ff; } .fp-m { --btn: #ff9ac0; } .fp-u { --btn: #c8a8ff; } .fp-u.hot { --btn: var(--gold); animation: fp-hot .4s infinite alternate; } @keyframes fp-hot { to { scale: 1.12; } }
+.fp-out { position: absolute; left: 50%; top: 56px; translate: -50%; padding: .4em 1em; border-radius: 12px; background: #d8342a; font-size: 15px; white-space: nowrap; pointer-events: none; }

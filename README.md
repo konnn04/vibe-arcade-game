@@ -22,6 +22,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Loạn Đả Mây | 1 đến 8, đánh văng nhau khỏi đảo, chia đội, cùng chống 10 đợt | TV |
 | Người Que Ẩu Đả | 1 đến 8, ván vài giây trên 16 sàn, súng rơi từ trời, khiên bật đạn, leo tháp 20 tầng cùng nhau | TV |
 | Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
+| Mùa Nước Nổi | 1 đến 8 xuồng bắn cá miền Tây: đua điểm, chia đội, 16 chặng với bốn trùm | TV |
 | Vượt Ải Chợ Nổi | 1 đến 8, 14 bài thi chạy nhảy, tính giờ hoặc loại dần | TV |
 | Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
 | Vũ Hội Ngón Tay | 1 đến 8, hai ngón tay làm hai chân, 8 bài nhạc, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |

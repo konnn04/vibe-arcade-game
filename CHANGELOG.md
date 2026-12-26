@@ -7,6 +7,7 @@
 - Sảnh có tìm kiếm không cần dấu và lọc theo nhóm.
 - Game mới Người Que Ẩu Đả: 16 sàn, 8 vũ khí, khiên bật đạn, tháp 20 tầng.
 - Game mới Bom Nước Xóm Nhỏ: 8 sàn, bong bóng, 20 ải hợp sức với bốn trùm.
+- Game mới Mùa Nước Nổi: bắn cá miền Tây, 14 loài cá tôm, bốn vùng sông nước, bốn trùm, 16 chặng.
 - Biệt Đội Phá Rào: leo tường, nút đá, cứu bạn thì đổi nhân vật, chế độ trúng là gục.
 
 ## 0.5.0

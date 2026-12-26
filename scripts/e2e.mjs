@@ -211,6 +211,8 @@ const S = {
     await l.nav('pause'); await l.until('paused'); await sleep(200); await tap('Chỉnh nút'); await sleep(300); await tap('Đổi tay'); await sleep(150); assert.ok((await at('Đánh')).x < 250, 'chưa đổi tay'); await l.shot(a, 'lay-2'); await tap('Mặc định'); await sleep(150); const j3 = await at('Nhảy'); assert.ok(Math.abs(j3.x - j0.x) < 3 && Math.abs(j3.w - j0.w) < 3, 'chưa về mặc định')
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
+  'english-9': [19240, 2, english(['fish']), 'en'],
+  'full-9': [19260, 2, full([['fish', { time: '2' }], ['fish', { mode: 'trip', stage: '1' }]])],
   'full-8': [19220, 2, full([['stick', { need: '5' }], ['stick', { mode: 'tower' }], ['bomb', { need: '2' }], ['bomb', { mode: 'coop' }]])],
   'english-7': [19140, 2, english(['dance']), 'en'],
   'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'dep' }]])],

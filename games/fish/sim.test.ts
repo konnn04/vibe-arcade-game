@@ -1,0 +1,30 @@
+import { expect, test } from 'vitest'
+import type { GamePlayer, GameResult } from '@arcade/sdk'
+import { BOSSES, FISH, H, REGIONS, seatOf, STAGES, W } from './data'
+import { FishSim } from './sim'
+const make = (n: number, bots: boolean, o: Record<string, string> = {}, seed = 3) => { const out: { r: GameResult | null } = { r: null }, save: Record<string, number> = {}, P: GamePlayer[] = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: bots, online: true })); return { s: new FishSim({ players: P, options: o, seed, setSave: (k, v) => (save[k] = v), vibrate() {}, sound() {}, end: (r) => (out.r = r) }), out, save } }
+const go = (s: FishSim, t: number) => { for (let i = 0; i < t * 60; i++) s.step(1 / 60) }
+const calm = (n = 1, o = {}) => { const g = make(n, false, o), s = g.s.state as any; s.phase = 'play'; s.f = []; s.d = []; (g.s as any).spawnT = 1e9; (g.s as any).waveT = 1e9; (g.s as any).bossAt = -1; return { ...g, x: g.s as any } }
+const I = (d: any = {}) => ({ ax: 0, ay: -1, f: 0, w: 0, s: 0, b: 0, u: 0, ...d })
+
+test('xuồng neo trong sông, không chồng nhau', () => { for (let n = 1; n <= 8; n++) { const L = Array.from({ length: n }, (_, i) => seatOf(i, n)); for (const [i, a] of L.entries()) { expect(a.x > 1 && a.x < W - 1 && a.y > 0 && a.y < H).toBe(true); for (const b of L.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(4) } } })
+test('lưới bung trúng cả đàn, cỡ to hao đạn hơn', () => { const { s, x } = calm(); for (const dx of [-0.7, 0, 0.7]) x.add('linh', W / 2 + dx, 9, 0, 0); s.state.freeze = 9; s.input('p0', I({ f: 1, w: 2 })); go(s, 0.1); expect(s.state.p[0].ammo).toBeLessThan(55.5); s.input('p0', I({ w: 2 })); go(s, 0.8); expect(s.state.p[0].n).toBe(3); expect(s.state.p[0].pts).toBeGreaterThanOrEqual(6) })
+test('điểm chia theo công bắn', () => { const { s, x } = calm(2), f = x.add('tra', 16, 9, 0, 0); x.hurt(f, 17, 0); x.hurt(f, 17, 1); expect(s.state.p.map((p) => p.pts)).toEqual([17, 17]); expect(s.state.f.length).toBe(0) })
+test('đạn dội bờ rồi mới tan, lục bình chắn đạn', () => { const { s } = calm(); s.input('p0', I({ ax: 1, ay: -0.5, f: 1 })); go(s, 0.3); s.input('p0', I({ ax: 1, ay: -0.5 })); go(s, 1); expect(s.state.s.some((b) => Math.cos(b.a) < 0)).toBe(true); go(s, 5); expect(s.state.s.length).toBe(0); s.state.d.push({ id: 9999, k: 'lucbinh', x: 16, y: 9, hp: 2 }); s.input('p0', I({ f: 1 })); go(s, 1.6); expect(s.state.d.some((d) => d.id === 9999)).toBe(false) })
+test('nòng không quay ra ngoài bờ', () => { const { s } = calm(); s.input('p0', I({ ax: 0.3, ay: 1 })); go(s, 1); expect(Math.sin(s.state.p[0].a)).toBeLessThan(0) })
+test('xiên xuyên hàng cá, mồi gom cá lại, sấm chỉ khi đầy', () => {
+  const a = calm(); a.s.state.freeze = 99; for (const y of [12, 9, 6]) a.x.add('ro', 16, y, 0, 0); a.s.input('p0', I({ s: 1 })); go(a.s, 1); expect(a.s.state.p[0].n).toBe(3); expect(a.s.state.p[0].spear).toBeGreaterThan(4)
+  const b = calm(); const f = b.x.add('ro', 20, 9.6, 0, 0); b.s.input('p0', I({ b: 1 })); go(b.s, 2.5); expect(b.s.state.bait.length).toBe(1); expect(Math.hypot(f.x - b.s.state.bait[0].x, f.y - b.s.state.bait[0].y)).toBeLessThan(2.5)
+  const c = calm(); c.x.add('loc', 16, 5, 0, 0); c.s.input('p0', I({ u: 1 })); go(c.s, 0.1); expect(c.s.state.f.length).toBe(1); c.s.state.p[0].ult = 1; c.s.input('p0', I({ u: 2 })); go(c.s, 0.1); expect(c.s.state.f.length).toBe(0)
+})
+test('cá đặc biệt: ốc nổ lan, trê điện giật chuỗi, rùa ngưng nước, chép vàng nhân điểm', () => {
+  const { s, x } = calm(); const o = x.add('oc', 10, 9, 0, 0); x.add('ro', 12, 9, 0, 0); x.hurt(o, 99, 0); expect(s.state.f.length).toBe(0); const d = x.add('dien', 10, 9, 0, 0); for (let i = 0; i < 4; i++) x.add('ro', 14 + i * 4, 9, 0, 0); x.hurt(d, 99, 0); expect(s.state.f.length).toBe(0)
+  x.hurt(x.add('rua', 10, 9, 0, 0), 99, 0); expect(s.state.freeze).toBe(4); x.hurt(x.add('vang', 10, 9, 0, 0), 99, 0); expect(s.state.p[0].gold).toBe(8)
+})
+test('trùm lấy đà: bắn đủ thì chặn được, không thì xuồng choáng', () => {
+  for (const ok of [true, false]) { const { s, x } = calm(2, { mode: 'trip', stage: '4' }), f = x.add('sau', 16, 9, 0, 0); f.t = 6; x.mind.get(f.id).mv = 0; go(s, 0.05); expect(f.st).toBe(1); if (ok) x.hurt(f, f.need + 1, 0); go(s, 3); expect(s.state.p.some((p) => p.stun > 0)).toBe(!ok) }
+})
+test('dữ liệu lạ không làm hỏng ván', () => { const { s } = make(2, false); for (const d of [null, 5, 'x', {}, { ax: NaN, f: 'a', w: 1e9, s: -4, b: 1.5 }, []]) s.input('p0', d); go(s, 5); expect(Number.isFinite(s.state.p[0].a)).toBe(true) })
+test.each([['race', 1], ['race', 4], ['race', 8], ['team', 6]] as const)('máy đua %s %i xuồng', (mode, n) => { const { s, out } = make(n, true, { mode, time: '3' }, n); let t = 0, most = 0; for (; t < 60 * 200 && !out.r; t++) { s.step(1 / 60); most = Math.max(most, s.state.f.length) } expect(out.r).toBeTruthy(); console.log(mode, n, s.state.p.map((p) => p.pts).join(' '), 'cá đông nhất', most); expect(Math.min(...s.state.p.map((p) => p.pts))).toBeGreaterThan(40); expect(most).toBeLessThan(75) })
+test.concurrent.each([1, 2, 4, 8])('máy đi mười sáu chặng, %i xuồng', (n) => { const L = STAGES.map((_, i) => { let w = 0, st = 0, left = 0; for (const seed of n > 4 ? [1] : [1, 2]) { const { s, out } = make(n, true, { mode: 'trip', stage: String(i + 1), level: 'mid' }, seed * 7 + i); for (let t = 0; t < 60 * 170 && !out.r; t++) s.step(1 / 60); expect(out.r).toBeTruthy(); if (s.stars()) { w++; st += s.stars(); left += s.state.mode && s.state.raft ? s.state.raft / 10 : s.state.left / STAGES[i].time } } return `${w}/${st}/${Math.round((left / (n > 4 ? 1 : 2)) * 100)}` }); console.log(n, L.join('  ')); expect(L.filter((q) => q[0] !== '0').length).toBeGreaterThanOrEqual(13) }, 60000)
+test('mọi loài có trong bảng, trùm đủ bốn vùng', () => { for (const r of REGIONS) for (const [k] of r.pool) expect(FISH[k]).toBeTruthy(); expect(new Set(STAGES.flatMap((s) => (s.goal.t === 'boss' ? [s.goal.k] : []))).size).toBe(BOSSES.length) })
