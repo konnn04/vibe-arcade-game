@@ -198,6 +198,20 @@ const S = {
       await l.nav('menu'); await l.until('menu'); assert.equal((await opt()).o.table, '2'); await l.shot(l.tv, 'lad-' + g + '-menu')
     }
   }],
+  // Dời nút trong lúc tạm dừng: kéo, đổi cỡ, đổi tay, nhớ sau khi tải lại, về mặc định; và tìm game ở sảnh
+  layout: [19180, 1, async (l) => {
+    const a = l.pads[0], at = (n) => a.evaluate((n) => { const L = document.querySelectorAll(`[aria-label="${n}"]`), r = L[L.length - 1].getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width) } }, n)
+    const tap = (t) => a.evaluate((t) => { const b = [...document.querySelectorAll('button')].filter((q) => q.textContent.trim() === t || q.getAttribute('aria-label') === t).pop(); if (!b) throw new Error('không thấy ' + t); b.click() }, t)
+    const drag = (n, dx, dy) => a.evaluate((n, dx, dy) => { const L = document.querySelectorAll(`[aria-label="${n}"]`), e = L[L.length - 1], r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, o = (t, X, Y) => e.dispatchEvent(new PointerEvent(t, { pointerId: 5, bubbles: true, clientX: X, clientY: Y })); o('pointerdown', x, y); for (let i = 1; i < 6; i++) o('pointermove', x + dx * i / 5, y + dy * i / 5); o('pointerup', x + dx, y + dy) }, n, dx, dy)
+    await a.evaluate(() => { const e = document.querySelector('.finder input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'nguoi que'); e.dispatchEvent(new Event('input', { bubbles: true })) }); await sleep(200); assert.equal(await a.evaluate(() => document.querySelectorAll('.cover').length), 1, 'tìm không dấu phải ra đúng một game'); await l.shot(a, 'lay-find')
+    await l.play('stick', {}, 3); await sleep(500); const j0 = await at('Nhảy'); await l.nav('pause'); await l.until('paused'); await sleep(200); await tap('Chỉnh nút'); await sleep(500); await l.shot(a, 'lay-0')
+    await drag('Nhảy', -140, -10); await sleep(150); const j1 = await at('Nhảy'); assert.ok(Math.abs(j1.x - (j0.x - 140)) < 4 && Math.abs(j1.y - (j0.y - 10)) < 4, `kéo sai chỗ ${JSON.stringify([j0, j1])}`); await tap('To ra'); await tap('To ra'); await sleep(100); assert.ok((await at('Nhảy')).w > j0.w + 8, 'chưa to ra'); await l.shot(a, 'lay-1')
+    await tap('Xong'); await sleep(200); await l.nav('resume'); await l.until('playing'); await sleep(300); const j2 = await at('Nhảy'); assert.ok(Math.abs(j2.x - j1.x) < 4, 'trong trận chưa theo'); await a.reload(); await a.waitForSelector('#nm'); await l.click(a, 'Vào chơi'); await sleep(600); if ((await l.st()).phase === 'paused') await l.nav('resume'); await a.waitForFunction(() => document.querySelector('[aria-label="Nhảy"]'), { timeout: 15000 }); assert.ok(Math.abs((await at('Nhảy')).x - j1.x) < 4, 'tải lại thì quên')
+    const before = (await l.st()).state?.p?.[0]; await l.press(a, 'Nhảy', true); await sleep(60); await l.press(a, 'Nhảy', false); void before
+    await l.nav('pause'); await l.until('paused'); await sleep(200); await tap('Chỉnh nút'); await sleep(300); await tap('Đổi tay'); await sleep(150); assert.ok((await at('Đánh')).x < 250, 'chưa đổi tay'); await l.shot(a, 'lay-2'); await tap('Mặc định'); await sleep(150); const j3 = await at('Nhảy'); assert.ok(Math.abs(j3.x - j0.x) < 3 && Math.abs(j3.w - j0.w) < 3, 'chưa về mặc định')
+  }],
+  'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
+  'full-8': [19220, 2, full([['stick', { need: '5' }], ['stick', { mode: 'tower' }], ['bomb', { need: '2' }], ['bomb', { mode: 'coop' }]])],
   'english-7': [19140, 2, english(['dance']), 'en'],
   'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'dep' }]])],
   'english-6': [19060, 2, english(['ludo', 'tycoon']), 'en'],

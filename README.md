@@ -20,6 +20,8 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Hai Đứa | đúng 2, phiêu lưu 12 màn, mỗi chương một cặp khả năng | TV, tự chia đôi khi hai người đi xa nhau |
 | Võ Đài Thú | 1 đến 8, đấu tay đôi giữ võ đài hoặc leo tháp 10 tầng | TV |
 | Loạn Đả Mây | 1 đến 8, đánh văng nhau khỏi đảo, chia đội, cùng chống 10 đợt | TV |
+| Người Que Ẩu Đả | 1 đến 8, ván vài giây trên 16 sàn, súng rơi từ trời, khiên bật đạn, leo tháp 20 tầng cùng nhau | TV |
+| Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
 | Vượt Ải Chợ Nổi | 1 đến 8, 14 bài thi chạy nhảy, tính giờ hoặc loại dần | TV |
 | Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
 | Vũ Hội Ngón Tay | 1 đến 8, hai ngón tay làm hai chân, 8 bài nhạc, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
@@ -31,6 +33,8 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Lá Cuối | 1 đến 8, cùng màu cùng số, chồng lá phạt, luật thêm, leo mười bàn | TV, bài úp trên điện thoại |
 | Tiến Lên | 1 đến 4, luật miền Nam hoặc miền Bắc, leo mười bàn | TV, bài úp trên điện thoại |
 | Xì Dách | 1 đến 8, thay nhau làm cái, lá mánh, leo mười bàn, chỉ chơi điểm | TV, bài úp trên điện thoại |
+
+Nút trên điện thoại kéo đổi chỗ, đổi cỡ, đổi tay được: bấm **Chỉnh nút** ở menu game hoặc lúc tạm dừng. Mỗi điện thoại nhớ riêng từng game.
 
 Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi, hình và nhạc của mọi game đều tự làm.
 

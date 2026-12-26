@@ -45,6 +45,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
   const poseOf = (p: Pl, v: HV, s: RaidGame): Pose => {
     if (p.bub > 0) return POSES.cheer(time); if (p.down > 0) return POSES.sit(time); if (s.phase === 'clear' || s.phase === 'over') return POSES.cheer(time); if (p.inv > 0.8) return POSES.hurt(time, 0.5)
     const e = Math.asin(clamp(Math.sin(p.a), -1, 1)), run = clamp(Math.abs(p.mv) / 6.6, 0, 1), arm = CLS[p.c].arm, base: Pose = p.dash > 0 ? POSES.dive() : !p.g ? (p.wall ? POSES.hang(time) : v.vy > 1 ? POSES.jump() : POSES.fall(time)) : run > 0.12 ? POSES.run(v.ph, run) : POSES.guard(time + v.h.slot); if (p.dash > 0) return { ...base, b: [0.7, 0, 0, 0], r: [-1.6, 0.1, 0] }
+    if (p.kick > 0) return { ...POSES.kick(time, 1 - p.kick / 0.24), r: [-0.9, 0.5, -0.8] }
     if (arm === 'sword') { const k = p.swing > 0 ? 1 - p.swing / 0.2 : -1; return k >= 0 ? { ...base, b: [0.3 * k, 0.9 - 1.8 * k, 0, 0], r: [-2.9 + k * 2.2 - e, 0.2, -0.15], l: [-0.6, 0.5, -1] } : { ...base, r: [-1.9, 0.35, -0.7] } }
     return { ...base, b: [(base.b?.[0] ?? 0) * 0.5, 0.1, 0, base.b?.[3] ?? 0], h: [-e * 0.45, -0.1, 0], r: [-1.3 - e, 0.02, -0.28], l: [-1.38 - e, -0.42, -0.5] }
   }
@@ -57,7 +58,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
       for (const p of s.p) {
         let v = hv.get(p.id); if (!v) hv.set(p.id, (v = mkHero(p)))
         if (v.c !== p.c) { v.c = p.c; v.arm?.removeFromParent(); v.arm = mesh(armGeo(CLS[p.c].arm), mat); v.arm.rotation.x = P2; v.arm.position.y = -0.05; v.arm.scale.setScalar(1.15); v.h.hand[1].add(v.arm) }
-        v.vy = (p.y - v.g.position.y) / Math.max(dt, 0.001); v.g.position.set(p.x, p.y, 0); v.ph += Math.abs(p.mv) * dt * 1.9 * (Math.sign(p.mv) === p.f ? 1 : -1); v.ry = damp(v.ry, p.f * (s.phase === 'pick' ? 0.3 : 1.3), 18, dt); v.h.root.rotation.y = v.ry; v.h.set(poseOf(p, v, s), dt, p.swing > 0 ? 45 : 22)
+        v.vy = (p.y - v.g.position.y) / Math.max(dt, 0.001); v.g.position.set(p.x, p.y, 0); v.ph += Math.abs(p.mv) * dt * 1.9 * (Math.sign(p.mv) === p.f ? 1 : -1); v.ry = damp(v.ry, p.f * (s.phase === 'pick' ? 0.3 : 1.3), 18, dt); v.h.root.rotation.y = v.ry; v.h.set(poseOf(p, v, s), dt, p.swing > 0 || p.kick > 0 ? 45 : 22)
         v.g.visible = !(p.inv > 0 && !p.dash && Math.sin(time * 34) > 0.45) && !(s.phase === 'clear' && s.t > 1.1); v.bal.visible = p.bub > 0; v.sh.position.set(p.x, p.y + 0.03, 0); v.sh.visible = p.g && v.g.visible; v.fl = damp(v.fl, 0, 9, dt); v.h.flash(p.dash > 0 ? '#ffd23f' : '#ffffff', p.dash > 0 ? 0.6 : v.fl)
         if (p.dash > 0) fx.emit({ x: p.x, y: p.y + 0.7, z: 0, n: 4, spread: 1.5, color: '#ffd23f', size: 0.5, life: 0.35, glow: 0.8 }); if (Math.abs(p.mv) > 5 && p.g && Math.random() < 0.15) fx.emit({ x: p.x, y: p.y + 0.05, z: 0.2, n: 1, spread: 0.6, color: L.dust, size: 0.25, grow: 0.5, life: 0.35 })
         if (p.pet && !v.pet) { v.pet = new THREE.Group(); const b = mk('bee'), q = mk('prop'); q.position.y = 0.5; q.name = 'q'; v.pet.add(b, q); v.pet.scale.setScalar(0.42); scene.add(v.pet) } if (v.pet) { v.pet.position.set(damp(v.pet.position.x, p.x - p.f * 0.7, 6, dt), damp(v.pet.position.y, p.y + 2.1 + Math.sin(time * 4) * 0.1, 6, dt), 0.2); v.pet.rotation.y = p.f * 1.3; v.pet.getObjectByName('q')!.rotation.y = time * 40; v.pet.visible = v.g.visible }
@@ -108,6 +109,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
           case 'down': case 'heart': sfx('down', 0.6); break
           case 'up': case 'save': case 'get': sfx(e.k === 'get' ? 'pickup' : 'heal'); fx.emit({ x, y, z: 0.4, n: 24, spread: 3, vy: 2.5, color: e.k === 'save' ? '#ffd23f' : '#7aff9a', size: 0.28, life: 0.8, glow: 0.9 }); break
           case 'gen': case 'gate': sfx('zap'); shake = Math.max(shake, 0.4); fx.emit({ x, y, z: 0.4, n: 40, spread: 7, color: '#5ae0ff', size: 0.3, life: 0.7, glow: 1 }); break
+          case 'swap': sfx('boost', 0.8); fx.emit({ x, y, z: 0.5, n: 30, spread: 5, color: '#ffffff', size: 0.45, grow: 0.8, life: 0.45, glow: 0.8, drag: 3 }); break
           case 'siren': sfx('wave'); break
           case 'drop': sfx('launch', 0.4 * vol); fx.emit({ x, y, z: 0.2, n: 14, spread: 3, color: '#ff7a4a', size: 0.4, life: 0.4, glow: 0.9 }); break
           case 'slam': sfx('boom', 0.8); shake = Math.max(shake, 0.6); fx.emit({ x, y: y + 0.1, z: 0.4, n: 30, spread: 7, vy: 2, color: L.dust, size: 0.55, grow: 1, life: 0.6, gravity: 8 }); break

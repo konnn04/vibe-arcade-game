@@ -32,6 +32,7 @@ export interface GameOption {
   scene?: boolean
 }
 
+export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
 /** Phần nhẹ, luôn được nạp để vẽ sảnh. Không import three hay code game ở đây. */
 export interface GameManifest {
   id: string
@@ -41,6 +42,12 @@ export interface GameManifest {
   howto: string[]
   orientation: 'landscape' | 'portrait'
   usesTilt: boolean
+  /** Tay cầm có nút dời chỗ được (dùng PadArea). */
+  pad?: boolean
+  /** Nhóm để lọc ở sảnh. */
+  kind: Kind
+  /** Từ khoá tìm thêm, ví dụ tên quen gọi. */
+  tags?: string
   minPlayers: number
   /** Số người thật tối đa với bộ tuỳ chọn đang chọn. */
   maxPlayers(o: Options): number

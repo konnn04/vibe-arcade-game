@@ -13,7 +13,7 @@ export default {
   tagline: 'Trượt cua, nhặt vật phẩm, về nhất',
   accent: '#e8432f',
   orientation: 'landscape',
-  usesTilt: true,
+  usesTilt: true, kind: 'race', tags: "đua xe", pad: true,
   minPlayers: 1,
   maxPlayers: (o) => (phone(o) ? 8 : 4),
   maxSeats: () => 8,

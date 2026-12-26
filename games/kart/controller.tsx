@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { PadButton, useInput, useTilt } from '@arcade/sdk/controls'
+import { PadArea, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
 import { ICON, ITEM_NAME } from './icons'
 import type { Item } from './sim'
 import { CAR_IDS, CARS, type Car } from './tour'
 
 interface Hud { pick: number; sure: boolean; car: Car; rank: number; of: number; lap: number; laps: number; item: Item | null; n: number; roll: boolean; ch: number; fin: boolean; hit: boolean; count: number }
+const LAY = { left: { side: 'l', x: 20, y: 32, s: 34 }, right: { side: 'l', x: 58, y: 32, s: 34 }, drift: { side: 'r', x: 26, y: 30, s: 42 }, brake: { side: 'r', x: 66, y: 18, s: 26 }, item: { side: 'r', x: 20, y: 73, s: 32 } } satisfies Slots
 const Arrow = ({ flip }: { flip?: boolean }) => <svg viewBox="0 0 40 40" style={flip ? { transform: 'scaleX(-1)' } : undefined}><path d="M27 5L10 20l17 15z" fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /></svg>
 
 export default function KartPad({ send, hud, caps }: ControllerProps<Hud>) {
@@ -34,22 +36,18 @@ export default function KartPad({ send, hud, caps }: ControllerProps<Hud>) {
     </div>
   )
   return (
-    <div className="pad kc">
-      <div className="kc-left">
-        <div className="kc-info"><i /><b>{hud?.rank ?? '-'}</b><span>/{hud?.of ?? '-'}<br />{tr('Vòng {0}/{1}', hud?.lap ?? 1, hud?.laps ?? 3)}</span></div>
+    <PadArea id="kart" slots={LAY} className="kc">
+      <div className="kc-info"><i /><b>{hud?.rank ?? '-'}</b><span>/{hud?.of ?? '-'}<br />{tr('Vòng {0}/{1}', hud?.lap ?? 1, hud?.laps ?? 3)}</span></div>
         {tilt
           ? <div className="kc-wheel"><svg ref={wheel} viewBox="0 0 200 200" aria-label={tr('Nghiêng điện thoại để lái')}><circle cx="100" cy="100" r="78" fill="none" stroke="#1b1530" strokeWidth="30" /><circle cx="100" cy="100" r="78" fill="none" stroke="#fff4dc" strokeWidth="18" /><path d="M24 100h152M100 100v76" stroke="#1b1530" strokeWidth="18" /><circle cx="100" cy="100" r="24" fill="#ffb61e" stroke="#1b1530" strokeWidth="6" /><path d="M88 22h24" stroke="#ffb61e" strokeWidth="18" /></svg></div>
-          : <div className="kc-touch"><PadButton label={tr('Rẽ trái')} onChange={(d) => turn('l', d)}><Arrow /></PadButton><PadButton label={tr('Rẽ phải')} onChange={(d) => turn('r', d)}><Arrow flip /></PadButton></div>}
-      </div>
-      <div className="kc-right">
+          : <><PadButton slot="left" className="kc-arr" label={tr('Rẽ trái')} onChange={(d) => turn('l', d)}><Arrow /></PadButton><PadButton slot="right" className="kc-arr" label={tr('Rẽ phải')} onChange={(d) => turn('r', d)}><Arrow flip /></PadButton></>}
         {caps.gyro && <button className="kc-mode" onClick={() => { setTilt(!tilt); side.current = { l: 0, r: 0 }; inp.set({ s: 0 }, true) }}>{tr(tilt ? 'Lái bằng nút' : 'Lái bằng nghiêng')}</button>}
-        <PadButton className="kc-item" label={tr('Dùng vật phẩm')} disabled={!hud?.item} onChange={(d) => d && inp.set({ u: inp.cur.u + 1 }, true)}>
+        <PadButton slot="item" className="kc-item" label={tr('Dùng vật phẩm')} disabled={!hud?.item} onChange={(d) => d && inp.set({ u: inp.cur.u + 1 }, true)}>
           {hud?.item ? <><div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ICON[hud.item] }} /><span>{tr(ITEM_NAME[hud.item])}{hud.n > 1 ? ` ×${hud.n}` : ''}</span></> : <span>{tr(hud?.roll ? 'Đang quay…' : 'Vật phẩm')}</span>}
         </PadButton>
-        <PadButton className="kc-brake" label={tr('Phanh')} onChange={(d) => inp.set({ b: d ? 1 : 0 }, true)}>{tr('Phanh')}</PadButton>
-        <PadButton className={`kc-drift c${hud?.ch ?? 0}`} label={tr('Trượt')} onChange={(d) => inp.set({ d: d ? 1 : 0 }, true)}><div>{tr('Trượt')}<small>{tr(hud?.ch ? 'Thả ra để bứt tốc' : 'Giữ khi vào cua')}</small></div></PadButton>
-      </div>
+        <PadButton slot="brake" className="kc-brake" label={tr('Phanh')} onChange={(d) => inp.set({ b: d ? 1 : 0 }, true)}>{tr('Phanh')}</PadButton>
+        <PadButton slot="drift" className={`kc-drift c${hud?.ch ?? 0}`} label={tr('Trượt')} onChange={(d) => inp.set({ d: d ? 1 : 0 }, true)}><div>{tr('Trượt')}<small>{tr(hud?.ch ? 'Thả ra để bứt tốc' : 'Giữ khi vào cua')}</small></div></PadButton>
       {msg && <div className="kc-msg">{msg}</div>}
-    </div>
+    </PadArea>
   )
 }

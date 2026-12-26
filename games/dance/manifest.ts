@@ -3,7 +3,7 @@ import './en'
 import { MODS, SONGS, TOUR } from './songs'
 const free = (o: Record<string, string>) => o.mode !== 'tour', L: Record<string, number> = { easy: 0, mid: 1, hard: 2 }
 export default {
-  id: 'dance', title: 'Vũ Hội Ngón Tay', tagline: 'Hai ngón tay là hai chân, nhảy đúng nhịp', accent: '#7a2a78', orientation: 'landscape', usesTilt: false, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
+  id: 'dance', title: 'Vũ Hội Ngón Tay', tagline: 'Hai ngón tay là hai chân, nhảy đúng nhịp', accent: '#7a2a78', orientation: 'landscape', usesTilt: false, kind: 'party', tags: "nhạc nhảy rhythm ngón tay", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Đặt điện thoại nằm ngang trên bàn, dùng hai ngón tay làm chân', 'Giày chạy tới vòng tròn thì dậm đúng làn', 'Giày có đuôi thì đứng giữ tới hết đuôi', 'Giày có vệt trắng thì miết ngón sang, hai giày thì dậm cả hai chân', 'Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi', 'Tivi trễ tiếng cũng không sao, game tự bù theo nhịp của bạn'],
   resume: (s) => ({ night: String(Math.min(TOUR.length, TOUR.findIndex((_, i) => !s['n' + (i + 1)]) + 1 || TOUR.length)) }),
   options: [

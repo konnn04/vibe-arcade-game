@@ -3,16 +3,16 @@ import { CLS, PERKS, type Perk } from './kit'
 import { at, build, H, MISSIONS, randomMission, solid, T, THP, type Boss, type Foe, type Mission, type World } from './world'
 
 export type Wp = 'smg' | 'shotgun' | 'rocket' | 'sword' | 'rail' | 'nade'
-export interface Pl { id: string; c: number; x: number; y: number; f: 1 | -1; a: number; hp: number; max: number; sp: number; g: boolean; mv: number; wall: number; swing: number; dash: number; /** Gục: giây còn lại chờ cứu. */ down: number; rev: number; /** Đang ngồi bóng bay về đội. */ bub: number; inv: number; beam: number; pet: number }
+export interface Pl { id: string; c: number; x: number; y: number; f: 1 | -1; a: number; hp: number; max: number; sp: number; g: boolean; mv: number; wall: number; swing: number; /** Giây còn lại của cú đá. */ kick: number; dash: number; /** Gục: giây còn lại chờ cứu. */ down: number; rev: number; /** Đang ngồi bóng bay về đội. */ bub: number; inv: number; beam: number; pet: number }
 export interface En { id: number; k: Foe | Boss | 'ally'; x: number; y: number; f: 1 | -1; a: number; hp: number; max: number; st: number; mv: number; /** Trùm: 0 thường, 1 báo hiệu, 2 ra đòn, 3 choáng. */ s: number; ph: number }
 export interface Sh { id: number; x: number; y: number; a: number; k: Wp | 'b' | 's' | 'lob' | 'wave' | 'melon' | 'corn' | 'pea' }
 export interface It { id: number; k: 'cage' | 'gen' | 'crate'; x: number; y: number; hp: number }
 export interface RaidGame { mission: number; seed: number; hard: number; phase: 'pick' | 'play' | 'camp' | 'clear' | 'fail' | 'over'; t: number; clock: number; ver: number; cut: string; p: Pl[]; e: En[]; sh: Sh[]; it: It[]; cx: number; cy: number; hearts: number; saved: number; cages: number; kills: Record<string, number>; camp: number; goal: { x: number; y: number; k: 'gen' | 'go' | 'boss' | 'hold' }; left: number; /** Số quân tiếp viện còn phải dẹp. */ hold: number; chase: number; boss: number; arena: [number, number] | null; ready: string[]; note: Text; ev: GameEvent[] }
-interface In { mx: number; my: number; fire: boolean; j: number; s: number; c?: number; ok?: boolean; pk?: number; seen: { j: number; s: number } }
-interface PB { vx: number; vy: number; cd: number; jumps: number; coy: number; far: number; perks: Perk[]; offer: Perk[]; plan: In; think: number; stuck: number; bx: number; by: number; pcd: number; hits: Set<number>; dig: number }
+interface In { mx: number; my: number; ax: number; ay: number; fire: boolean; j: number; s: number; k: number; c?: number; ok?: boolean; pk?: number; seen: { j: number; s: number; k: number } }
+interface PB { vx: number; vy: number; cd: number; jumps: number; coy: number; far: number; perks: Perk[]; offer: Perk[]; plan: In; think: number; stuck: number; bx: number; by: number; pcd: number; kcd: number; hits: Set<number>; dig: number }
 interface EB { vx: number; vy: number; cd: number; warn: number; burst: number; home: number; n: number; sx: number; life: number; tgt: string; jx: number }
 interface SB { vx: number; vy: number; own: string; dmg: number; life: number; foe: boolean; boom: number; hit?: Set<number>; ref?: boolean }
-const blank = (): In => ({ mx: 0, my: 0, fire: false, j: 0, s: 0, seen: { j: 0, s: 0 } })
+const blank = (): In => ({ mx: 0, my: 0, ax: 0, ay: 0, fire: false, j: 0, s: 0, k: 0, seen: { j: 0, s: 0, k: 0 } })
 const PW = 0.36, PH = 1.5, G = 38, HX = 19
 export const EH: Record<string, [number, number, number]> = { grunt: [0.38, 1.6, 6], shield: [0.42, 1.6, 9], bomber: [0.4, 1.2, 4], sniper: [0.35, 1.8, 6], heavy: [0.8, 2.1, 42], bee: [0.45, 0.8, 6], turret: [0.45, 0.95, 14], hound: [0.45, 0.95, 5], drill: [1.4, 3.3, 420], queen: [1.4, 2.2, 440], crab: [1.8, 2.8, 620], king: [1.5, 4.6, 900], ally: [0.45, 0.95, 20] }
 export const isBoss = (k: string): k is Boss => k === 'drill' || k === 'queen' || k === 'crab' || k === 'king'
@@ -30,7 +30,7 @@ export class RaidSim implements GameHost<RaidGame> {
     this.bits = new Uint8Array(Math.ceil(this.w.c.length / 8)); this.asleep = []; this.camps = this.w.camps.map((_, i) => i === 0)
     for (const p of P) { this.inp.set(p.id, blank()); if (!p.online) this.off.add(p.id) }
     const c = this.w.camps[0]
-    this.state = { ...s0, phase: 'pick', t: 25, clock: 0, ver: 0, cut: '', p: P.map((p, i) => { const k = i % CLS.length; this.pb.set(p.id, { vx: 0, vy: 0, cd: 0, jumps: 0, coy: 0, far: 0, perks: [], offer: [], plan: blank(), think: this.r() * 0.3, stuck: 0, bx: 0, by: 0, pcd: 0, hits: new Set(), dig: 0 }); return { id: p.id, c: k, x: c.x - 2 + (i % 5) * 1.1, y: c.y, f: 1, a: 0, hp: CLS[k].hp, max: CLS[k].hp, sp: 2, g: true, mv: 0, wall: 0, swing: 0, dash: 0, down: 0, rev: 0, bub: 0, inv: 0, beam: 0, pet: 0 } }), e: [], sh: [], it: [], cx: c.x + 6, cy: c.y + 4, hearts: [10, 8, 6, 4][hard], saved: 0, cages: 0, kills: Object.fromEntries(P.map((p) => [p.id, 0])), camp: 0, goal: { x: 0, y: 0, k: 'go' }, left: 0, hold: 0, chase: -99, boss: 0, arena: null, ready: [], note: missionOf(s0).name, ev: this.ev.list }
+    this.state = { ...s0, phase: 'pick', t: 25, clock: 0, ver: 0, cut: '', p: P.map((p, i) => { const k = i % CLS.length; this.pb.set(p.id, { vx: 0, vy: 0, cd: 0, jumps: 0, coy: 0, far: 0, perks: [], offer: [], plan: blank(), think: this.r() * 0.3, stuck: 0, bx: 0, by: 0, pcd: 0, kcd: 0, hits: new Set(), dig: 0 }); return { id: p.id, c: k, x: c.x - 2 + (i % 5) * 1.1, y: c.y, f: 1, a: 0, hp: o.life === 'one' ? 1 : CLS[k].hp, max: o.life === 'one' ? 1 : CLS[k].hp, sp: 2, g: true, mv: 0, wall: 0, swing: 0, kick: 0, dash: 0, down: 0, rev: 0, bub: 0, inv: 0, beam: 0, pet: 0 } }), e: [], sh: [], it: [], cx: c.x + 6, cy: c.y + 4, hearts: [10, 8, 6, 4][hard], saved: 0, cages: 0, kills: Object.fromEntries(P.map((p) => [p.id, 0])), camp: 0, goal: { x: 0, y: 0, k: 'go' }, left: 0, hold: 0, chase: -99, boss: 0, arena: null, ready: [], note: missionOf(s0).name, ev: this.ev.list }
     this.w.sp.forEach((q, i) => { if (q.k === 'cage' || q.k === 'gen' || q.k === 'crate') { const id = ++this.ids; if (q.k === 'gen') this.genId.set(i, id); if (q.k === 'cage') this.state.cages++; this.state.it.push({ id, k: q.k, x: q.x, y: q.y, hp: q.k === 'gen' ? 24 * this.diff : 1 }) } else this.asleep.push(q) })
     this.goal()
   }
@@ -38,12 +38,14 @@ export class RaidSim implements GameHost<RaidGame> {
   private has(p: Pl, k: Perk) { return this.pb.get(p.id)!.perks.filter((q) => q === k).length }
   input(id: string, d: any) {
     const q = this.inp.get(id); if (!q || !d) return
-    const n = (v: any) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0); q.mx = n(d.mx); q.my = n(d.my); q.fire = !!d.fire
-    for (const k of ['j', 's'] as const) if (Number.isInteger(d[k])) { if (d[k] < q.seen[k]) q.seen[k] = 0; q[k] = Math.min(d[k], q.seen[k] + 2) }
+    const n = (v: any) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0); q.mx = n(d.mx); q.my = n(d.my); q.ax = n(d.ax); q.ay = n(d.ay); q.fire = !!d.fire
+    for (const k of ['j', 's', 'k'] as const) if (Number.isInteger(d[k])) { if (d[k] < q.seen[k]) q.seen[k] = 0; q[k] = Math.min(d[k], q.seen[k] + 2) }
     const p = this.state.p.find((v) => v.id === id)!
     if (this.state.phase === 'pick') { if (Number.isInteger(d.c) && CLS[d.c] && !this.state.ready.includes(id)) this.setClass(p, d.c); if (d.ok) this.ready(id) } else if (this.state.phase === 'camp' && Number.isInteger(d.pk) && d.pk >= this.state.camp * 10 && d.pk < this.state.camp * 10 + 3) this.choose(p, d.pk % 10)
   }
-  private setClass(p: Pl, c: number) { p.c = c; p.hp = p.max = CLS[c].hp }
+  private setClass(p: Pl, c: number) { p.c = c; p.hp = p.max = (this.ctx.options.life === 'one' ? 1 : CLS[c].hp) + this.has(p, 'hp') }
+  /** Cứu được ai thì người đó vào thay mình, còn mình về nghỉ. Ưu tiên nghề cả đội chưa có. */
+  private swap(p: Pl) { const all = CLS.map((_, i) => i).filter((i) => i !== p.c), rest = all.filter((i) => !this.state.p.some((q) => q.c === i)), L = rest.length ? rest : all, c = L[Math.floor(this.r() * L.length)]; this.setClass(p, c); p.beam = p.dash = 0; p.inv = Math.max(p.inv, 1); this.pb.get(p.id)!.cd = 0.15; this.ev.push('swap', { x: p.x, y: p.y + 1, a: p.id, b: CLS[c].name }) }
   private ready(id: string) { if (!this.state.ready.includes(id)) this.state.ready.push(id) }
   private choose(p: Pl, i: number) { const b = this.pb.get(p.id)!, k = b.offer[i]; if (!k || this.state.ready.includes(p.id)) return; b.perks.push(k); if (k === 'hp') { p.max++; p.hp = p.max } if (k === 'spec') p.sp++; if (k === 'pet') p.pet++; this.ready(p.id); this.ev.push('perk', { x: p.x, y: p.y + 1, a: p.id, b: k }) }
   setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); const q = this.inp.get(id); if (q) Object.assign(q, blank()) }
@@ -164,17 +166,18 @@ export class RaidSim implements GameHost<RaidGame> {
 
   // ---------- Người chơi ----------
   private hero(p: Pl, dt: number) {
-    const s = this.state, b = this.pb.get(p.id)!, C = CLS[p.c], bot = this.bot(p.id); p.inv = Math.max(0, p.inv - dt); p.swing = Math.max(0, p.swing - dt); p.dash = Math.max(0, p.dash - dt); b.cd -= dt; b.dig -= dt
+    const s = this.state, b = this.pb.get(p.id)!, C = CLS[p.c], bot = this.bot(p.id); p.inv = Math.max(0, p.inv - dt); p.swing = Math.max(0, p.swing - dt); p.kick = Math.max(0, p.kick - dt); b.kcd -= dt; p.dash = Math.max(0, p.dash - dt); b.cd -= dt; b.dig -= dt
     if (p.bub > 0) { const L = this.lead(p); p.bub = Math.max(0, p.bub - dt); p.x = damp(p.x, L.x - 0.6, 5, dt); p.y = damp(p.y, L.y + 2.4, 5, dt); if (!p.bub) { p.inv = 1.6; b.vx = b.vy = 0; let y = Math.floor(p.y); while (solid(at(this.w, Math.floor(p.x), y)) || solid(at(this.w, Math.floor(p.x), y + 1))) { y--; if (y < 2) { p.x = L.x; y = Math.floor(L.y + 0.01); break } } p.y = Math.min(p.y, y + 0.01) } return }
     if (p.down > 0) {
       b.vx = damp(b.vx, 0, 5, dt); b.vy -= G * dt; p.g = this.slide(p, b, PW, 0.8, dt).g; p.down -= dt
       const mate = s.p.find((q) => q !== p && !q.down && !q.bub && Math.hypot(q.x - p.x, q.y - p.y) < 1.6); p.rev = clamp(p.rev + (mate ? dt / 1.3 : -dt), 0, 1)
-      if (p.rev >= 1) { p.down = p.rev = 0; p.hp = 2; p.inv = 2; this.ev.push('up', { x: p.x, y: p.y + 1 }) } else if (p.down <= 0) { p.down = 0.01; if (s.hearts > 0) { this.pay(); this.balloon(p) } }
+      if (p.rev >= 1) { p.down = p.rev = 0; p.hp = Math.min(2, p.max); p.inv = 2; this.ev.push('up', { x: p.x, y: p.y + 1 }) } else if (p.down <= 0) { p.down = 0.01; if (s.hearts > 0) { this.pay(); this.balloon(p) } }
       return
     }
-    const i = bot ? this.brain(p, b, dt) : this.inp.get(p.id)!, jump = i.j > i.seen.j, spec = i.s > i.seen.s; i.seen = { j: i.j, s: i.s }
+    const i = bot ? this.brain(p, b, dt) : this.inp.get(p.id)!, jump = i.j > i.seen.j, spec = i.s > i.seen.s, kick = i.k > i.seen.k; i.seen = { j: i.j, s: i.s, k: i.k }
     if (Math.abs(i.mx) > 0.3) p.f = i.mx > 0 ? 1 : -1
     p.a = Math.hypot(i.mx, i.my) > 0.4 && Math.abs(i.my) > 0.35 ? Math.round(Math.atan2(-i.my, i.mx || p.f * 0.001) / (Math.PI / 4)) * (Math.PI / 4) : p.f > 0 ? 0 : Math.PI
+    if (Math.hypot(i.ax, i.ay) > 0.3) { p.a = Math.atan2(-i.ay, i.ax); if (Math.abs(i.ax) > 0.15) p.f = i.ax > 0 ? 1 : -1 } else if (i.fire && !bot && Math.abs(i.my) <= 0.35) this.assist(p)
     if (p.beam > 0) { p.beam = Math.max(0, p.beam - dt); this.beam(p, b, dt) }
     const sp = 6.6 * (1 + 0.12 * this.has(p, 'swift')) * (p.beam > 0 ? 0.35 : 1)
     if (p.dash > 0) { b.vx = p.f * 26; b.vy = 0; for (let y = 0; y < 2; y++) for (const q of [0.5, 1.2]) this.wound(Math.floor(p.x + p.f * q), Math.floor(p.y + 0.1) + y, 9, p.id); for (const e of [...s.e]) if (e.k !== 'ally' && !b.hits.has(e.id) && Math.abs(e.x - p.x) < 1.2 + EH[e.k][0] && Math.abs(e.y + EH[e.k][1] / 2 - p.y - 0.7) < 1 + EH[e.k][1] / 2) { b.hits.add(e.id); this.hurtFoe(e, 12, p.id, p.x) } for (const g of s.it) if (g.k === 'gen' && !b.hits.has(-g.id) && Math.hypot(g.x - p.x, g.y - p.y) < 2) { b.hits.add(-g.id); this.hurtGen(g, 9) } } else b.vx = damp(b.vx, Math.abs(i.mx) > 0.2 ? i.mx * sp : 0, p.g ? 16 : 9, dt)
@@ -184,26 +187,34 @@ export class RaidSim implements GameHost<RaidGame> {
     if (drop) p.y -= 0.1
     if (spec) this.special(p, b)
     if (i.fire && b.cd <= 0 && p.beam <= 0) this.shoot(p, b)
+    if (kick && b.kcd <= 0 && p.beam <= 0) { b.kcd = 0.42; p.kick = 0.24; this.strike(p, 1.6, 3 * (1 + 0.25 * this.has(p, 'dmg')), 2.4, true) }
     if (p.pet && (b.pcd -= dt) <= 0) { const e = s.e.find((q) => q.k !== 'ally' && Math.hypot(q.x - p.x, q.y - p.y) < 9 && this.see(p.x, p.y + 2, q.x, q.y + 0.7)); if (e) { b.pcd = 0.55 / p.pet; this.fire('pea', p.x - p.f * 0.7, p.y + 2.1, Math.atan2(e.y + 0.6 - p.y - 2.1, e.x - p.x + p.f * 0.7), 22, 0.9, p.id, false) } else b.pcd = 0.2 }
-    b.vy = Math.max(p.wall && b.vy < 0 ? -4 : -24, b.vy - G * dt); const was = p.g, vy = b.vy, q = this.slide(p, b, PW, PH, dt, drop); p.g = q.g; p.wall = !q.g && q.wall && i.mx * q.wall > 0.3 ? q.wall : 0; p.mv = round(b.vx, 10); if (q.g && !was && vy < -8) this.ev.push('land', { x: p.x, y: p.y })
+    b.vy = Math.max(p.wall && b.vy < 0 ? -4 : -24, b.vy - G * dt); if (p.wall && !bot && i.my < -0.3 && b.vy < 6.2) b.vy = 6.2; const was = p.g, vy = b.vy, q = this.slide(p, b, PW, PH, dt, drop); p.g = q.g; p.wall = !q.g && q.wall && i.mx * q.wall > 0.3 ? q.wall : 0; p.mv = round(b.vx, 10); if (q.g && !was && vy < -8) this.ev.push('land', { x: p.x, y: p.y })
     const A = s.arena; p.x = clamp(p.x, Math.max(1.4, A ? A[0] : 0, s.cx - HX - 6), Math.min(this.w.W - 1.5, A ? A[1] : 1e9, s.cx + HX - 1)); p.y = Math.min(p.y, H + 1)
     if (at(this.w, Math.floor(p.x), Math.floor(p.y + 0.35)) === T.acid || p.y < 0.5) { this.hurt(p, 1, p.x); b.vy = 17; p.y = Math.max(p.y, 3.9) }
+  }
+  /** Bấm bắn mà không kéo thì nhắm giúp kẻ gần nhất ở phía đang nhìn. */
+  private assist(p: Pl) {
+    const C = CLS[p.c]; let best: number | null = null, m = C.melee ? 3 : 13
+    for (const e of this.state.e) if (e.k !== 'ally') { const x = e.x - p.x, y = e.y + EH[e.k][1] / 2 - p.y - 0.72, d = Math.hypot(x, y); if (d < m && x * p.f > Math.abs(y) * 0.6 && this.see(p.x, p.y + 0.72, e.x, e.y + EH[e.k][1] / 2)) { m = d; best = Math.atan2(y, x) } }
+    if (best !== null) p.a = best
   }
   private lead(p: Pl): Pl { const s = this.state, L = s.p.filter((q) => q !== p && !q.down && !q.bub); return L.sort((a, b) => Math.abs(a.x - s.cx) - Math.abs(b.x - s.cx))[0] ?? p }
   private balloon(p: Pl) { if (p.bub) return; p.down = 0; p.rev = 0; p.hp = Math.max(p.hp, p.max); p.bub = 1.5; this.ev.push('bub', { x: p.x, y: p.y + 1 }) }
   private pay() { this.state.hearts = Math.max(0, this.state.hearts - 1); this.lost++; this.ev.push('heart') }
   private shoot(p: Pl, b: PB) {
     const C = CLS[p.c], dm = C.dmg * (1 + 0.25 * this.has(p, 'dmg')); b.cd = C.cd / (1 + 0.2 * this.has(p, 'rate')); const ox = p.x + Math.cos(p.a) * 0.6, oy = p.y + 0.72 + Math.sin(p.a) * 0.6
-    if (C.melee) {
-      p.swing = 0.2; this.ev.push('swing', { x: ox, y: oy }); const R = C.melee
-      for (const e of [...this.state.e]) if (e.k !== 'ally' && Math.hypot(Math.max(0, Math.abs(e.x - ox) - EH[e.k][0]), Math.max(0, Math.abs(e.y + EH[e.k][1] / 2 - oy) - EH[e.k][1] / 2)) < R * 0.75) this.hurtFoe(e, dm, p.id, p.x)
-      for (const g of this.state.it) if (g.k === 'gen' && Math.hypot(g.x - ox, g.y + 1 - oy) < R) this.hurtGen(g, dm)
-      for (let k = 0; k < 3; k++) for (const h of [-0.5, 0.4]) this.wound(Math.floor(p.x + Math.cos(p.a) * (0.6 + k * 0.7) - Math.sin(p.a) * h), Math.floor(p.y + 0.72 + Math.sin(p.a) * (0.6 + k * 0.7) + Math.cos(p.a) * h), 1.6, p.id)
-      for (const q of this.state.sh) { const x = this.sb.get(q.id)!; if (x.foe && Math.hypot(q.x - ox, q.y - oy) < R) { x.foe = false; x.vx *= -1.3; x.vy *= -0.6; x.dmg = 4; x.own = p.id; x.ref = true; this.ev.push('parry', { x: q.x, y: q.y }) } }
-      return
-    }
+    if (C.melee) { p.swing = 0.2; return this.strike(p, C.melee, dm, 1.6) }
     for (let k = 0; k < (C.n ?? 1); k++) { const a = p.a + (this.r() - 0.5) * 2 * (C.spread ?? 0) + (C.g && Math.abs(Math.sin(p.a)) < 0.1 ? Math.cos(p.a) * 0.45 : 0); this.fire(C.arm, ox, oy, a, C.v * (0.94 + this.r() * 0.12), dm, p.id, false, C.life ?? 1.3, (C.boom ?? 0) * (1 + 0.25 * this.has(p, 'blast'))) }
     if (!p.g) b.vy -= Math.sin(p.a) * (C.kick ?? 0) * 0.9; b.vx -= Math.cos(p.a) * (C.kick ?? 0) * 0.5; this.ev.push('shot', { x: ox, y: oy, a: C.arm, b: p.a })
+  }
+  /** Đòn cận chiến: đánh địch, đào đất, bật đạn ngược lại. */
+  private strike(p: Pl, R: number, dm: number, dig: number, kick = false) {
+    const ox = p.x + Math.cos(p.a) * 0.6, oy = p.y + 0.72 + Math.sin(p.a) * 0.6; this.ev.push('swing', { x: ox, y: oy })
+    for (const e of [...this.state.e]) if (e.k !== 'ally' && Math.hypot(Math.max(0, Math.abs(e.x - ox) - EH[e.k][0]), Math.max(0, Math.abs(e.y + EH[e.k][1] / 2 - oy) - EH[e.k][1] / 2)) < R * 0.75) { this.hurtFoe(e, dm, p.id, p.x); const v = this.eb.get(e.id); if (kick && v && !isBoss(e.k) && e.k !== 'turret') { v.vx = p.f * 11; v.vy = 7; e.st = Math.max(e.st, 0.5) } }
+    for (const g of this.state.it) if (g.k === 'gen' && Math.hypot(g.x - ox, g.y + 1 - oy) < R) this.hurtGen(g, dm)
+    for (let k = 0; k < 3; k++) for (const h of [-0.5, 0.4]) this.wound(Math.floor(p.x + Math.cos(p.a) * (0.6 + k * 0.7) - Math.sin(p.a) * h), Math.floor(p.y + 0.72 + Math.sin(p.a) * (0.6 + k * 0.7) + Math.cos(p.a) * h), dig, p.id)
+    for (const q of this.state.sh) { const x = this.sb.get(q.id)!; if (x.foe && Math.hypot(q.x - ox, q.y - oy) < R) { x.foe = false; x.vx *= -1.3; x.vy *= -0.6; x.dmg = 4; x.own = p.id; x.ref = true; this.ev.push('parry', { x: q.x, y: q.y }) } }
   }
   private special(p: Pl, b: PB) {
     if (p.sp < 1) return void this.ev.push('dry', { x: p.x, y: p.y + 1 })
@@ -241,7 +252,7 @@ export class RaidSim implements GameHost<RaidGame> {
     for (const i of s.it) { const u = at(this.w, Math.floor(i.x), Math.floor(i.y - 0.02)); if (!solid(u) && u !== T.plank && i.y > 1) { i.y = Math.max(i.y - 0.14, Math.floor(i.y - 0.02)); if (i.k === 'gen') this.moved = true } else if (this.moved && i.k === 'gen') { this.moved = false; this.goal() }
       if (i.k === 'gen') continue
       const p = s.p.find((q) => !q.down && !q.bub && Math.abs(q.x - i.x) < 1.1 && Math.abs(q.y - i.y) < 1.5); if (!p) continue
-      if (i.k === 'cage') { s.saved++; s.hearts++; p.sp = Math.min(p.sp + 1, 3 + this.has(p, 'spec')); i.hp = 0; for (const q of s.p) if (!q.down && q.hp < q.max && (q === p || this.has(q, 'regen'))) q.hp++; this.ev.push('save', { x: i.x, y: i.y + 1, a: p.id }) } else { i.hp = 0; for (const q of s.p) if (!q.down) { q.sp = Math.min(q.sp + 1, 3 + this.has(q, 'spec')); q.hp = Math.min(q.max, q.hp + 1) } this.ev.push('get', { x: i.x, y: i.y + 0.6 }) } }
+      if (i.k === 'cage') { s.saved++; s.hearts++; if (this.ctx.options.swap !== 'off') this.swap(p); const lost = s.p.find((q) => q.down > 0); if (lost) this.balloon(lost); p.sp = Math.min(p.sp + 1, 3 + this.has(p, 'spec')); i.hp = 0; for (const q of s.p) if (!q.down && q.hp < q.max && (q === p || this.has(q, 'regen'))) q.hp++; this.ev.push('save', { x: i.x, y: i.y + 1, a: p.id }) } else { i.hp = 0; for (const q of s.p) if (!q.down) { q.sp = Math.min(q.sp + 1, 3 + this.has(q, 'spec')); q.hp = Math.min(q.max, q.hp + 1) } this.ev.push('get', { x: i.x, y: i.y + 0.6 }) } }
     if (s.it.some((i) => i.hp <= 0)) s.it = s.it.filter((i) => i.hp > 0)
   }
 

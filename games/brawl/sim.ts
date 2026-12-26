@@ -106,7 +106,8 @@ export class BrawlSim implements GameHost<BrawlGame> {
       return
     }
     const L = Math.hypot(i.ax, i.ay)
-    if (L > 0.25) { p.a = Math.atan2(-i.ay, i.ax); p.f = i.ax >= 0 ? 1 : -1 } else if (Math.abs(i.mx) > 0.25) { p.f = i.mx > 0 ? 1 : -1; p.a = Math.abs(i.my) > 0.45 ? Math.atan2(-i.my, i.mx) : p.f > 0 ? 0 : Math.PI }
+    const near = L <= 0.25 && i.fire && !b.bot ? this.lock(p) : null
+    if (L > 0.25) { p.a = Math.atan2(-i.ay, i.ax); p.f = i.ax >= 0 ? 1 : -1 } else if (near) { p.a = Math.atan2(near.y + 0.75 * near.big - p.y - 0.8 * p.big, near.x - p.x); p.f = near.x >= p.x ? 1 : -1 } else if (Math.abs(i.mx) > 0.25) { p.f = i.mx > 0 ? 1 : -1; p.a = Math.abs(i.my) > 0.45 ? Math.atan2(-i.my, i.mx) : p.f > 0 ? 0 : Math.PI }
     const on = p.g ? this.map.blocks.find((k, n) => s.bl[n][2] && Math.abs(p.x - s.bl[n][0]) < k.w / 2 + r && Math.abs(p.y - s.bl[n][1]) < 0.1) : undefined, ice = on?.k === 'ice'
     const ctl = p.st > 0 ? 0.6 : p.g ? (ice ? 2.2 : 14) : 6.5, sp = 7.6 * (p.big > 1 ? 0.62 : 1) * (p.team === 9 ? 0.72 : 1)
     if (p.dash <= 0) b.vx = damp(b.vx, i.mx * sp, ctl, dt)
@@ -134,6 +135,12 @@ export class BrawlSim implements GameHost<BrawlGame> {
     if (s.phase !== 'play') { if (p.y < FLOOR) p.y = FLOOR - 1; return }
     this.map.blocks.forEach((k, n) => { if (k.k === 'saw' && Math.hypot(p.x - s.bl[n][0], p.y + h * 0.4 - s.bl[n][1]) < k.w / 2 + r) { const d = p.x > s.bl[n][0] ? 1 : -1; this.hit(p, 30, d * 11, 13, '', -1, true) } })
     if (p.y < s.lava) { if (s.lava > FLOOR && p.hp > 0) { this.hit(p, 34, 0, 0, '', -1, true); b.vy = 17; p.y = s.lava } } else if (p.y < FLOOR || Math.abs(p.x) > 17 || p.y > 22) this.kill(p, 'fall')
+  }
+  /** Bấm đánh mà không kéo thì nhắm giúp người gần nhất trong tầm, ưu tiên phía đang nhìn. */
+  private lock(p: Pl): Pl | null {
+    const g = GUNS[p.w], far = g.melee ? g.melee * p.big + 1.4 : 13; let best: Pl | null = null, m = far
+    for (const o of this.state.p) if (o.alive && o.team !== p.team) { const d = Math.hypot(o.x - p.x, o.y - p.y) + ((o.x - p.x) * p.f < 0 ? 3 : 0); if (d < m) { m = d; best = o } }
+    return best
   }
   private attack(p: Pl, b: B) {
     const g = GUNS[p.w]; b.cd = g.cd * (p.team === 9 ? 1.7 : 1)

@@ -8,7 +8,7 @@ export default {
   tagline: 'Phiêu lưu cho đúng hai người, thiếu một là kẹt',
   accent: '#e0567a',
   orientation: 'landscape',
-  usesTilt: false,
+  usesTilt: false, kind: 'team', tags: "hai người giải đố co-op", pad: true,
   minPlayers: 2,
   maxPlayers: () => 2,
   maxSeats: () => 2,

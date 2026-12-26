@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { clamp, wrapAngle } from './math'
 import { getLang, onLang, setLang } from './i18n'
+import { Ico, useSlot } from './layout'
 import './controls.css'
 
 export const useLang = () => useSyncExternalStore(onLang, getLang)
@@ -41,7 +42,8 @@ export function useInput<T extends object>(initial: T, send: (d: T) => void) {
   return api
 }
 
-export function PadButton(p: { onChange(down: boolean): void; className?: string; style?: CSSProperties; children?: ReactNode; disabled?: boolean; label?: string }) {
+export function PadButton(p: { onChange(down: boolean): void; className?: string; style?: CSSProperties; children?: ReactNode; disabled?: boolean; label?: string; /** Chỗ đặt trong PadArea, nhờ vậy người chơi dời được. */ slot?: string; icon?: string }) {
+  const at = useSlot(p.slot)
   const [down, setDown] = useState(false)
   const ptr = useRef<number | null>(null)
   const up = (id: number) => {
@@ -50,9 +52,11 @@ export function PadButton(p: { onChange(down: boolean): void; className?: string
     setDown(false)
     p.onChange(false)
   }
+  const body = p.icon ? <div className="pad-face"><Ico n={p.icon} /><small>{p.children}</small></div> : p.children
+  if (at?.edit) return <div className={`pad-btn round pad-item ${p.className ?? ''} ${at.edit.sel ? 'is-sel' : ''}`} aria-label={p.label} style={{ ...p.style, ...at.style }} {...at.edit.on}>{body}</div>
   return (
-    <div role="button" aria-label={p.label} aria-disabled={p.disabled} style={p.style}
-      className={`pad-btn ${p.className ?? ''} ${down ? 'is-down' : ''} ${p.disabled ? 'is-off' : ''}`}
+    <div role="button" aria-label={p.label} aria-disabled={p.disabled} style={at ? { ...p.style, ...at.style } : p.style}
+      className={`pad-btn ${at ? 'round pad-item' : ''} ${p.className ?? ''} ${down ? 'is-down' : ''} ${p.disabled ? 'is-off' : ''}`}
       onPointerDown={(e) => {
         if (p.disabled || ptr.current !== null) return
         ptr.current = e.pointerId
@@ -62,13 +66,14 @@ export function PadButton(p: { onChange(down: boolean): void; className?: string
         p.onChange(true)
       }}
       onPointerUp={(e) => up(e.pointerId)} onPointerCancel={(e) => up(e.pointerId)} onLostPointerCapture={(e) => up(e.pointerId)}>
-      {p.children}
+      {body}
     </div>
   )
 }
 
 /** Cần gạt nổi: chạm đâu trong vùng thì tâm cần nằm ở đó. */
-export function Stick(p: { onMove(x: number, y: number): void; className?: string; label?: string; children?: ReactNode }) {
+export function Stick(p: { onMove(x: number, y: number): void; className?: string; label?: string; children?: ReactNode; slot?: string }) {
+  const at = useSlot(p.slot)
   const [s, setS] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null)
   const o = useRef<{ id: number; x: number; y: number; r: number } | null>(null)
   const end = (id: number) => {
@@ -77,12 +82,15 @@ export function Stick(p: { onMove(x: number, y: number): void; className?: strin
     setS(null)
     p.onMove(0, 0)
   }
+  const size = at ? { width: at.d, height: at.d, margin: `${-at.d / 2}px 0 0 ${-at.d / 2}px` } : undefined
+  const L = at?.q.side !== 'r', zw = at ? at.W * 0.47 : 0, ox = L ? 0 : at!.W - zw
+  if (at?.edit) return <div className={`pad-item pad-stick-edit ${at.edit.sel ? 'is-sel' : ''}`} aria-label={p.label} style={at.style} {...at.edit.on}><div className="pad-stick-base" style={size}><div className="pad-stick-knob" /></div></div>
   return (
-    <div className={`pad-stick ${p.className ?? ''}`} aria-label={p.label}
+    <div className={`pad-stick ${at ? 'pad-zone' : ''} ${p.className ?? ''}`} aria-label={p.label} style={at ? { left: ox, width: zw, opacity: at.style.opacity } : undefined}
       onPointerDown={(e) => {
         if (o.current) return
         const b = e.currentTarget.getBoundingClientRect()
-        const r = Math.min(b.width, b.height, 190) * 0.36
+        const r = at ? at.d * 0.42 : Math.min(b.width, b.height, 190) * 0.36
         o.current = { id: e.pointerId, x: e.clientX, y: e.clientY, r }
         try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* con trỏ đã mất */ }
         setS({ x: e.clientX - b.left, y: e.clientY - b.top, dx: 0, dy: 0 })
@@ -94,15 +102,31 @@ export function Stick(p: { onMove(x: number, y: number): void; className?: strin
         let dy = (e.clientY - c.y) / c.r
         const l = Math.hypot(dx, dy)
         if (l > 1) { dx /= l; dy /= l }
-        setS((v) => v && { ...v, dx, dy })
+        // Kéo quá xa thì tâm cần chạy theo ngón tay, nhờ vậy đổi hướng là ăn ngay
+        if (l > 1.4) { const k = (l - 1.4) * c.r; c.x += dx * k; c.y += dy * k; setS((v) => v && { x: v.x + dx * k, y: v.y + dy * k, dx, dy }) } else setS((v) => v && { ...v, dx, dy })
         p.onMove(l < 0.12 ? 0 : dx, l < 0.12 ? 0 : dy)
       }}
       onPointerUp={(e) => end(e.pointerId)} onPointerCancel={(e) => end(e.pointerId)} onLostPointerCapture={(e) => end(e.pointerId)}>
-      <div className="pad-stick-base" style={s ? { left: s.x, top: s.y } : undefined}>
+      <div className="pad-stick-base" style={{ ...size, ...(s ? { left: s.x, top: s.y } : at ? { left: at.x - ox, top: at.y } : null) }}>
         <div className="pad-stick-knob" style={{ transform: `translate(${(s?.dx ?? 0) * 36}%, ${(s?.dy ?? 0) * 36}%)` }} />
       </div>
       {!s && p.children && <div className="pad-stick-hint">{p.children}</div>}
     </div>
+  )
+}
+
+/** Nút đánh to: bấm là đánh, giữ rồi kéo là ngắm. onAim(x, y, đang bấm); chưa kéo thì x = y = 0. */
+export function AimButton(p: { slot: string; onAim(x: number, y: number, down: boolean): void; className?: string; label?: string; icon: string; children?: ReactNode }) {
+  const at = useSlot(p.slot), [s, setS] = useState<{ x: number; y: number } | null>(null), o = useRef<{ id: number; x: number; y: number; far: boolean } | null>(null)
+  if (!at) return null
+  const end = (id: number) => { if (o.current?.id !== id) return; o.current = null; setS(null); p.onAim(0, 0, false) }
+  const face = <><i className="pad-aim-ring" /><div className="pad-aim-knob" style={{ transform: s ? `translate(${s.x * at.d * 0.3}px, ${s.y * at.d * 0.3}px)` : undefined }}><Ico n={p.icon} /><small>{p.children}</small></div></>
+  if (at.edit) return <div className={`pad-aim pad-item ${p.className ?? ''} ${at.edit.sel ? 'is-sel' : ''}`} aria-label={p.label} style={at.style} {...at.edit.on}>{face}</div>
+  return (
+    <div role="button" aria-label={p.label} className={`pad-aim pad-item ${p.className ?? ''} ${s ? 'is-down' : ''}`} style={at.style}
+      onPointerDown={(e) => { if (o.current) return; o.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: false }; try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* con trỏ đã mất */ } buzz(12); setS({ x: 0, y: 0 }); p.onAim(0, 0, true) }}
+      onPointerMove={(e) => { const c = o.current; if (!c || c.id !== e.pointerId) return; const r = at.d * 0.36, dx = (e.clientX - c.x) / r, dy = (e.clientY - c.y) / r, l = Math.hypot(dx, dy); if (l > 0.3) c.far = true; if (!c.far || l < 0.12) return; const k = Math.max(l, 1); setS({ x: dx / k, y: dy / k }); p.onAim(dx / l, dy / l, true); if (l > 1.5) { c.x += (dx / l) * (l - 1.5) * r; c.y += (dy / l) * (l - 1.5) * r } }}
+      onPointerUp={(e) => end(e.pointerId)} onPointerCancel={(e) => end(e.pointerId)} onLostPointerCapture={(e) => end(e.pointerId)}>{face}</div>
   )
 }
 

@@ -2,7 +2,7 @@ import type { GameManifest } from '@arcade/sdk'
 import './en'
 import { MAPS } from './course'
 export default {
-  id: 'dash', title: 'Vượt Ải Chợ Nổi', tagline: 'Chạy, nhảy, xô nhau qua mười bốn bài thi trên sông', accent: '#1f7f7c', orientation: 'landscape', usesTilt: false, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
+  id: 'dash', title: 'Vượt Ải Chợ Nổi', tagline: 'Chạy, nhảy, xô nhau qua mười bốn bài thi trên sông', accent: '#1f7f7c', orientation: 'landscape', usesTilt: false, kind: 'party', tags: "vượt chướng ngại vật", pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Nhảy rồi bổ nhào để bay xa hơn', 'Giữ Nắm khi chạm mép sàn để đu lên', 'Nắm để ghì bạn khác, bổ nhào trúng thì họ ngã', 'Rơi xuống nước thì phao đưa về mốc gần nhất', 'Bị bỏ xa quá phao cũng kéo bạn lên', 'Chế độ một bài có huy chương theo thời gian'],
   options: [
     { id: 'mode', label: 'Chế độ', scene: true, default: 'points', choices: [{ value: 'points', label: 'Hội thi cộng điểm' }, { value: 'knock', label: 'Loại dần' }, { value: 'one', label: 'Một bài, tính giờ' }] },

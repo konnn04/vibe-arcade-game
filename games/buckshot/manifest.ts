@@ -9,7 +9,7 @@ export default {
   tagline: 'Một khẩu súng săn, đạn thật lẫn đạn giả',
   accent: '#7a2438',
   orientation: 'portrait',
-  usesTilt: false,
+  usesTilt: false, kind: 'party', tags: "súng cân não",
   minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 5 : 8),

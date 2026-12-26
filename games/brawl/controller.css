@@ -1,5 +1,6 @@
 .bc { background: #2f6a8a; color: var(--cream); }
 .bc-top { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 8px; width: 38%; line-height: 1.2; font-weight: 800; } .bc-top .hp { display: block; height: 16px; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; background: rgba(27,21,48,.6); } .bc-top .hp i { display: block; height: 100%; background: #22c36b; } .bc-top b { color: var(--gold); margin-right: 8px; } .bc-top small { font-size: 13px; }
-.bc .pad-stick { position: absolute; bottom: 0; background: rgba(255,244,220,.08); border: 3px dashed rgba(255,244,220,.26); } .bc-move { left: 0; top: 27%; width: 36%; } .bc-aim { right: 0; top: 24%; width: 37%; }
-.bc .pad-btn { position: absolute; font-size: clamp(15px, 5.4vh, 24px); } .bc-j { left: 38%; width: 23%; bottom: 10px; height: 38%; --btn: var(--cream); } .bc-d { left: 38%; width: 23%; bottom: calc(38% + 20px); height: 24%; --btn: var(--gold); } .bc-t { right: max(10px, env(safe-area-inset-right)); top: 8px; width: 26%; height: 17%; --btn: #ff9a5a; font-size: clamp(13px, 4.4vh, 18px) !important; }
+
+
 .bc-out { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(16,30,50,.8); font-size: 19px; padding: 20px; pointer-events: none; } .bc-out b { font-size: 36px; line-height: 1; }
+.bc .pad-aim { --btn: #ff5a4a; } .bc-j { --btn: var(--cream); } .bc-d { --btn: var(--gold); } .bc-t { --btn: #ff9a5a; }

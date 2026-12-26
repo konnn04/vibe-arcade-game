@@ -10,12 +10,12 @@ export default {
   tagline: 'Chiến dịch 12 màn, hoặc cầm cự từng đợt',
   accent: '#3f8f3a',
   orientation: 'landscape',
-  usesTilt: true,
+  usesTilt: true, kind: 'action', tags: "bắn súng thây ma", pad: true,
   minPlayers: 1,
   maxPlayers: (o) => (o.cam === 'split' ? 4 : 8),
   maxSeats: () => 8,
   phoneView: (o) => o.cam === 'phone',
-  howto: ['Cần trái để chạy, cần phải để ngắm, súng tự bắn khi trúng tầm', 'Đồng đội gục thì đứng cạnh để cứu', 'Nhặt thùng tiếp tế để đổi súng', 'Sinh tồn: xong mỗi đợt được chọn một kỹ năng trên điện thoại'],
+  howto: ['Cần trái để chạy, giữ nút Bắn rồi kéo để vừa ngắm vừa bắn', 'Đồng đội gục thì đứng cạnh để cứu', 'Nhặt thùng tiếp tế để đổi súng', 'Sinh tồn: xong mỗi đợt được chọn một kỹ năng trên điện thoại'],
   // Mở lại game thì trỏ sẵn vào màn đầu tiên chưa qua.
   resume: (s) => ({ mission: String(Math.min(MISSIONS.length, MISSIONS.findIndex((_, i) => !s['m' + (i + 1)]) + 1 || MISSIONS.length)) }),
   options: [

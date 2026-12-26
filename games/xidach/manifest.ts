@@ -4,7 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
-  id: 'xidach', title: 'Xì Dách', tagline: 'Gần 21 nhất thì ăn, mỗi người làm cái một lần', accent: '#7a2436', orientation: 'portrait', usesTilt: false, minPlayers: 2,
+  id: 'xidach', title: 'Xì Dách', tagline: 'Gần 21 nhất thì ăn, mỗi người làm cái một lần', accent: '#7a2436', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài blackjack", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 3 : 8), maxSeats: () => 8, phoneView: () => false,
   howto: ['Rút bài sao cho gần 21 nút mà không vượt', 'Nhà con đủ 16 nút mới được dằn, nhà cái đủ 15 mới được xét', 'Xì bàng (hai lá xì) ăn gấp 3, xì dách và ngũ linh ăn gấp 2', 'Hai bên cùng quắc thì hoà', 'Lá mánh dùng một lần: nhìn trước, đổi lá, bùa đỡ, gấp đôi', 'Chỉ chơi điểm, mỗi người bắt đầu với 100'],

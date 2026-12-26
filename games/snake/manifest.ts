@@ -2,7 +2,7 @@ import type { GameManifest } from '@arcade/sdk'
 import './en'
 import { GARDENS, LEVELS } from './garden'
 export default {
-  id: 'snake', title: 'Vườn Rắn Ham Ăn', tagline: 'Tranh trái cây, cắt đuôi nhau hoặc cùng quây nhím', accent: '#4a8a3a', orientation: 'landscape', usesTilt: false, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
+  id: 'snake', title: 'Vườn Rắn Ham Ăn', tagline: 'Tranh trái cây, cắt đuôi nhau hoặc cùng quây nhím', accent: '#4a8a3a', orientation: 'landscape', usesTilt: false, kind: 'party', tags: "rắn săn mồi", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Vuốt trên điện thoại để rẽ, không cần nhấc tay', 'Đâm vào tường hay thân rắn là thua', 'Đụng đầu nhau thì rắn dài hơn thắng', 'Giữ Tăng tốc để vượt lên, nhưng thân ngắn dần', 'Trong 20 vườn, quây kín nhím bằng thân rắn để bắt', 'Rắn thua để lại hạt vàng cho cả vườn'],
   resume: (s) => ({ stage: String(Math.min(LEVELS.length, LEVELS.findIndex((_, i) => !s['m' + (i + 1)]) + 1 || LEVELS.length)) }),
   options: [

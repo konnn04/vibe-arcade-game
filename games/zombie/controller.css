@@ -1,12 +1,12 @@
 .zc { background: #24452a; color: var(--cream); } .pad-glass .zc { background: none; }
-.zc .pad-stick { position: absolute; bottom: 0; top: 22%; width: 40%; } .zc-move { left: 0; } .zc-aim { right: 0; top: calc(25% + 24px) !important; } .zc:not(.glass) .pad-stick { background: rgba(255,244,220,.07); border: 3px dashed rgba(255,244,220,.22); }
+
 .zc-info { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 10px; width: 40%; font-weight: 800; line-height: 1.15; } .zc-hp { height: 20px; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: rgba(27,21,48,.6); } .zc-hp i { display: block; height: 100%; background: #22c36b; transition: width .15s; } .zc-hp.low i { background: var(--red); }
-.zc-nade { position: absolute !important; right: max(14px, env(safe-area-inset-right)); top: 10px; width: 19%; height: 25%; --btn: #ff9a3a; font-size: 15px; z-index: 2; }
-.zc-fire { position: absolute !important; left: 50%; translate: -50%; bottom: 10px; width: 17%; --btn: var(--red); --btn-ink: #fff; font-size: 20px; z-index: 2; }
+
+
 .zc-gyro { position: absolute; right: 24%; top: 10px; font-size: 13px; padding: 4px 10px; z-index: 2; }
 .zc-down { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(120,10,30,.72); font-size: 20px; pointer-events: none; } .zc-down b { font-size: 40px; font-weight: 800; line-height: 1; } .pad-glass .zc-down { background: rgba(120,10,30,.35); }
 .pad-glass .zc .pad-stick-base { opacity: .6; } .pad-glass .zc-info { display: none; }
-.pad-glass .zc-fire { width: 11%; font-size: 15px; bottom: 16px; } .pad-glass .zc-nade { width: 14%; height: 20%; font-size: 13px; opacity: .7; } .pad-glass .zc .pad-stick-hint { display: none; }
+.pad-glass .zc .pad-stick-hint { display: none; }
 .zc-goal { margin-top: 3px; font-size: 14px; color: var(--gold); }
 
 .zc-pick { position: absolute; inset: 0; z-index: 6; background: #1c3a24; color: var(--cream); padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 8px; } .pad-glass .zc-pick { background: rgba(16,40,24,.82); }
@@ -15,3 +15,4 @@
 .zc-pick i { display: flex; gap: 5px; } .zc-pick u { width: 18px; height: 10px; border-radius: 4px; border: 2px solid var(--ink); } .zc-pick u.on { background: var(--ink); } .zc-pick u.new { background: var(--gold); }
 .zc-pick footer { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; font-weight: 700; min-height: 18px; max-height: 36px; overflow: hidden; }
 @media (orientation: portrait) { .zc-pick > div { grid-template-columns: 1fr; } }
+.zc-nade { --btn: #ff9a3a; } .zc-look { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; } .zc-look .pad-stick-base { opacity: 0; } .zc-look .pad-stick-hint { bottom: auto; top: 4px; left: 45%; font-size: 12px; } .pad-glass .zc .pad-item { opacity: .72; } .zc-gyro { right: 8px; top: 34px; }

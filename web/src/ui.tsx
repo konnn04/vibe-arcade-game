@@ -1,6 +1,8 @@
-import { tr } from '@arcade/sdk'
+import { useState } from 'react'
+import { tr, type Kind } from '@arcade/sdk'
 import type { RoomState } from './net'
 import { coverOf, defaults, gameById, games } from './registry'
+import { findGames, KINDS } from './search'
 
 export const ERRORS: Record<string, string> = {
   no_room: 'Không tìm thấy phòng này. Kiểm tra lại mã trên màn hình.',
@@ -15,9 +17,15 @@ type Nav = (a: string, v?: unknown) => void
 
 /** Danh sách game. Bấm là vào game luôn, thiết lập nằm trong menu của game đó. */
 export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
-  return (
+  const [text, setText] = useState(''), [kind, setKind] = useState<Kind | ''>(''), list = findGames(games, text, kind, tr)
+  return (<>
+    <div className="finder">
+      <input type="search" value={text} placeholder={tr('Tìm game')} aria-label={tr('Tìm game')} autoComplete="off" enterKeyHint="search" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+      <div className="kinds"><button aria-pressed={!kind} onClick={() => setKind('')}>{tr('Tất cả')}</button>{KINDS.map(([k, t]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(kind === k ? '' : k)}>{tr(t)}</button>)}</div>
+    </div>
+    {!list.length && <p className="none">{tr('Không có game nào khớp.')} <button onClick={() => { setText(''); setKind('') }}>{tr('Xem tất cả')}</button></p>}
     <div className="picker" aria-label={tr('Chọn game')}>
-      {games.map((g) => {
+      {list.map((g) => {
         const most = Math.max(g.maxPlayers(defaults(g)), ...g.options.flatMap((o) => o.choices.map((c) => g.maxPlayers({ ...defaults(g), [o.id]: c.value }))))
         return (
           <button key={g.id} className="cover" disabled={disabled} style={{ ['--accent' as any]: g.accent }} onClick={() => nav('game', g.id)}>
@@ -27,7 +35,7 @@ export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
         )
       })}
     </div>
-  )
+  </>)
 }
 /** Màn đang chọn phải nằm trong tầm nhìn khi danh sách dài. */
 const seen = (e: HTMLElement | null) => { if (e && !e.dataset.seen) { e.dataset.seen = '1'; e.scrollIntoView({ block: 'nearest' }) } }

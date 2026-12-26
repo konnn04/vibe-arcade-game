@@ -1,5 +1,6 @@
 .dp { background: #1f7f7c; color: var(--cream); }
 .dp-top { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 10px; width: 39%; line-height: 1.15; } .dp-top b { font-size: 24px; } .dp-top p { font-size: 14px; font-weight: 700; }
-.dp-stick { position: absolute !important; left: 0; bottom: 0; top: 27%; width: 42%; background: rgba(255,244,220,.1); border: 3px dashed rgba(255,244,220,.3); }
-.dp .pad-btn { position: absolute; font-size: clamp(16px, 6vh, 26px); } .dp-j { right: max(10px, env(safe-area-inset-right)); bottom: 10px; width: 27%; height: 62%; --btn: var(--gold); } .dp-d { right: 30%; bottom: 10px; width: 23%; height: 44%; --btn: #ff7a4a; } .dp-h { right: 30%; bottom: calc(44% + 22px); width: 23%; height: 24%; --btn: var(--cream); }
+
+
 .dp-out { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; gap: 8px; padding: 56px 20px 20px; background: rgba(12,60,62,.88); font-size: 18px; pointer-events: none; } .dp-out b { font-size: 32px; line-height: 1.05; }
+.dp-j { --btn: var(--gold); } .dp-d { --btn: #ff7a4a; } .dp-h { --btn: var(--cream); }

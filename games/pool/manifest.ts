@@ -9,7 +9,7 @@ export default {
   tagline: 'Bida lỗ 8 bi, 9 bi và bida phăng',
   accent: '#0f7a62',
   orientation: 'portrait',
-  usesTilt: false,
+  usesTilt: false, kind: 'board', tags: "bida bi-a",
   minPlayers: 1,
   maxPlayers: () => 8,
   maxSeats: () => 8,

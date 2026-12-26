@@ -12,3 +12,18 @@
 .pad-stick-hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; font-weight: 600; opacity: .8; pointer-events: none; }
 .pad-glass .pad-btn { opacity: .82; }
 .pad-glass .pad-btn.is-down { opacity: 1; }
+
+/* Nút đặt theo chỗ, người chơi dời được */
+.pad-area { position: absolute; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.pad-area > .pad-item { z-index: 2; } .pad-area > .pad-btn { font-size: calc(var(--d) * .2); padding: 0; box-shadow: 0 calc(var(--d) * .05) 0 var(--ink); }
+.pad-zone { position: absolute; top: 0; bottom: 0; } .pad-zone .pad-stick-knob, .pad-stick-edit .pad-stick-knob { width: 50%; height: 50%; }
+.pad-zone .pad-stick-hint { display: none; }
+.pad-ico { display: block; width: calc(var(--d) * .46); height: calc(var(--d) * .46); }
+.pad-face { display: grid; justify-items: center; pointer-events: none; } .pad-face small, .pad-aim-knob small { font-size: max(10px, calc(var(--d) * .155)); font-weight: 800; line-height: 1; white-space: nowrap; }
+.pad-aim { display: grid; place-items: center; border-radius: 50%; border: 3px solid rgba(255,244,220,.55); background: rgba(27,21,48,.35); color: #fff; }
+.pad-aim-ring { position: absolute; inset: 7%; border-radius: 50%; border: 2px dashed rgba(255,244,220,.35); }
+.pad-aim-knob { width: 70%; height: 70%; border-radius: 50%; border: 3px solid var(--ink); background: var(--btn, var(--red)); display: grid; align-content: center; justify-items: center; box-shadow: 0 calc(var(--d) * .035) 0 var(--ink); pointer-events: none; } .pad-aim.is-down { border-color: #fff; } .pad-aim.is-down .pad-aim-knob { filter: brightness(1.15); }
+.pad-edit { background-image: linear-gradient(rgba(27,21,48,.55), rgba(27,21,48,.55)) !important; } .pad-edit .pad-item { cursor: move; } .pad-stick-edit { border-radius: 50%; } .is-sel { outline: 3px dashed var(--gold); outline-offset: 5px; border-radius: 50%; opacity: 1 !important; }
+.pad-tool { position: absolute; z-index: 9; left: 50%; top: max(6px, env(safe-area-inset-top)); translate: -50%; display: grid; gap: 6px; justify-items: center; padding: 8px 10px; border-radius: 16px; background: rgba(27,21,48,.94); color: var(--cream); transition: opacity .15s; } .pad-tool.away { opacity: .15; pointer-events: none; }
+.pad-tool p { font-size: 13px; font-weight: 700; line-height: 1.1; } .pad-tool div { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; white-space: nowrap; } .pad-tool button { min-height: 40px; min-width: 42px; padding: 0 10px; font-size: 15px; box-shadow: none; line-height: 1; } .pad-tool .ok { background: var(--gold); }
+@media (max-width: 620px) { .pad-tool button { min-width: 36px; padding: 0 7px; font-size: 13px; } .pad-tool div { gap: 4px; } }

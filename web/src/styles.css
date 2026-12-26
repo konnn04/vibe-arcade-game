@@ -119,3 +119,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .lang-btn { font-size: .9em; background: none; color: var(--cream); border-color: rgba(255,244,220,.4); box-shadow: none; }
 
 .mark { display: block; font-size: .78em; font-weight: 800; color: #a85a00; white-space: nowrap; }
+.controller.edit { z-index: 30; background: var(--grape); }
+.finder { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; } .finder input { flex: 1 1 11em; min-width: 0; min-height: 42px; border: 3px solid var(--ink); border-radius: 12px; padding: 0 .8em; font: inherit; background: var(--cream); color: var(--ink); }
+.kinds { display: flex; flex: 0 1 auto; gap: 6px; overflow-x: auto; min-width: 0; scrollbar-width: none; } .kinds button { flex: none; min-height: 40px; padding: 0 .8em; font-size: .9em; border-width: 2px; border-radius: 11px; box-shadow: none; } .kinds [aria-pressed=true] { background: var(--gold); }
+.none { text-align: center; } .screen .finder { font-size: .8em; padding: 0 6px; }
+@media (orientation: portrait) { .ph .kinds { flex-basis: 100%; flex-wrap: wrap; } .ph .kinds button { flex: 1 0 auto; min-height: 36px; padding: 0 .6em; } }

@@ -55,3 +55,12 @@ Game bài: dùng `@arcade/cards`, xem `games/uno` làm mẫu.
 - `CardSim`: khung lượt chơi, nhận mỗi lệnh đúng một lần, máy thay người vắng mặt. Bài úp để trong biến `private`, chỉ trả qua `hud(id)`.
 - `CardTable` (`@arcade/cards/table`): mỗi khung hình đưa danh sách lá đang nằm ở đâu, bàn tự lo chia, bay, lật. `fan(i, ...)` xoè bài trước ghế; `from: i` là lá rời tay ghế đó.
 - `Hand`, `CardFace`, `useCmd` (`@arcade/cards/hand`): tay bài trên điện thoại, dùng chung hàm vẽ với bàn 3D.
+
+## Nút dời được
+
+Đặt nút trong `<PadArea id="ten-game" slots={LAY}>` (`@arcade/sdk/layout`) và cho mỗi nút một `slot`. Người chơi sẽ kéo đổi chỗ, đổi cỡ được. Nhớ ghi `pad: true` trong manifest để hiện nút **Chỉnh nút**.
+
+- `Slot` là `{ side, x, y, s }`: tâm nút cách mép bên `x`, cách mép dưới `y`, đường kính `s`, tính bằng phần trăm chiều cao tay cầm.
+- Bố cục có sẵn: `MOVE` (cần gạt trái), `GUN` (nút bắn to, nút phụ vòng quanh), `FACE` (bốn nút hình thoi như tay cầm máy chơi game).
+- `AimButton`: bấm là đánh, giữ rồi kéo là ngắm. `PadButton` nhận thêm `icon`.
+- `kind` và `tags` trong manifest dùng cho lọc và tìm kiếm ở sảnh.

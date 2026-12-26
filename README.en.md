@@ -22,6 +22,8 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Two of Us | exactly 2, a 12-level adventure with a new ability pair per chapter | TV, splits when the two walk apart |
 | Võ Đài Thú (fighting) | 1 to 8, king of the ring or a 10-floor tower | TV |
 | Loạn Đả Mây (brawl) | 1 to 8, knock each other off the island, teams, or 10 waves together | TV |
+| Người Que Ẩu Đả (stickman scrap) | 1 to 8, seconds-long rounds on 16 boards, weapons from the sky, a 20-floor co-op tower | TV |
+| Bom Nước Xóm Nhỏ (water bombs) | 1 to 8, trap rivals in bubbles, teams, 20 co-op stages | TV |
 | Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 14 courses, timed or knockout | TV |
 | Vườn Rắn Ham Ăn (snakes) | 1 to 8, survival, fruit feast or 20 co-op gardens | TV |
 | Vũ Hội Ngón Tay (finger dance) | 1 to 8, two fingers are your legs, 8 songs, a 12-night tour | TV, dance floor on the phones |
@@ -33,6 +35,8 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Last Card | 1 to 8, match colour or number, stacked penalties, house rules, ten-table climb | TV, hidden cards on the phones |
 | Tien Len | 1 to 4, Southern or Northern Vietnamese rules, ten-table climb | TV, hidden cards on the phones |
 | Xi Dach | 1 to 8, Vietnamese blackjack with a rotating dealer and trick cards, points only | TV, hidden cards on the phones |
+
+Phone buttons can be moved, resized and mirrored with **Edit buttons** in the game menu or while paused. Each phone remembers its layout per game.
 
 Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels, art and music in every game are our own.
 

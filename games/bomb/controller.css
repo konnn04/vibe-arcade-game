@@ -1,0 +1,4 @@
+.bo { background: color-mix(in srgb, var(--c) 34%, #0f4a6a); color: var(--cream); }
+.bo-top { position: absolute; left: 14px; top: 8px; width: 38%; display: grid; gap: 2px; font-size: 14px; line-height: 1.15; } .bo-top b { color: var(--gold); }
+.bo-b { --btn: #3ac0f0; } .bo-k { --btn: var(--cream); } .bo-k.hot { --btn: var(--gold); animation: bo-hot .4s infinite alternate; } @keyframes bo-hot { to { scale: 1.12; } }
+.bo-out { position: absolute; left: 50%; top: 56px; translate: -50%; z-index: 3; padding: .4em 1em; border-radius: 12px; background: var(--ink); font-size: 14px; text-align: center; white-space: nowrap; pointer-events: none; } .bo-out b { display: block; color: #9ae0ff; }

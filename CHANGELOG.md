@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.6.0 (đang làm)
+
+- Nút trên điện thoại xếp lại theo thế tay cầm máy chơi game và game bắn súng di động: nút đánh to dưới ngón cái phải, nút phụ xếp vòng quanh. Giữ nút đánh rồi kéo để ngắm.
+- Chỉnh nút: kéo đổi chỗ, đổi cỡ, độ rõ, đổi tay trái phải; mỗi máy nhớ riêng từng game.
+- Sảnh có tìm kiếm không cần dấu và lọc theo nhóm.
+- Game mới Người Que Ẩu Đả: 16 sàn, 8 vũ khí, khiên bật đạn, tháp 20 tầng.
+- Game mới Bom Nước Xóm Nhỏ: 8 sàn, bong bóng, 20 ải hợp sức với bốn trùm.
+- Biệt Đội Phá Rào: leo tường, nút đá, cứu bạn thì đổi nhân vật, chế độ trúng là gục.
+
 ## 0.5.0
 
 - Tám game mới: Biệt Đội Phá Rào, Võ Đài Thú, Loạn Đả Mây, Vượt Ải Chợ Nổi, Vườn Rắn Ham Ăn, Vũ Hội Ngón Tay, Cờ Cá Ngựa, Phố Chợ Phát Tài.

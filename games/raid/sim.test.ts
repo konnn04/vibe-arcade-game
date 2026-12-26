@@ -23,3 +23,12 @@ test.each(CLS.map((c, i) => [i, c.name] as const))('nghề %i %s: đánh thườ
   for (const spec of [false, true]) { const { s, p } = solo(c); const e = (s as any).spawn('grunt', p.x + (c === 3 ? 1.8 : c === 5 && !spec ? 4 : 3.4), p.y); (s as any).foe = ((f: any) => (q: any, dt: number) => q.k === 'ally' ? f.call(s, q, dt) : undefined)((s as any).foe); if (spec) { e.x = p.x + (c === 2 ? 5 : 3.4) } for (let i = 0; i < 240 && e.hp > 0; i++) { s.input('p0', inp(spec ? { s: 1 } : { fire: true })); s.step(1 / 60) } expect(e.hp, spec ? 'chiêu' : 'thường').toBeLessThan(e.max) }
 })
 test('đồng đội đứng cạnh thì cứu được, cả đội gục thì mất tim', () => { const { s } = make(2, false); for (const id of ['p0', 'p1']) s.input(id, inp({ ok: true })); s.step(1 / 60); (s as any).asleep = []; const [a, b] = s.state.p; b.x = a.x + 0.5; (s as any).hurt(a, 9, 0); expect(a.down).toBeGreaterThan(0); go(s, 2); expect(a.down).toBe(0); const h = s.state.hearts; a.inv = b.inv = 0; (s as any).hurt(a, 9, 0); (s as any).hurt(b, 9, 0); go(s, 0.2); expect(s.state.hearts).toBe(h - 1); expect(a.hp).toBe(a.max) })
+test('đá hất địch và đào đất, đẩy cần lên thì leo tường', () => {
+  const { s, p } = solo(), e = (s as any).spawn('grunt', p.x + 1.2, p.y), hp = e.hp; s.input('p0', inp({ k: 1 })); s.step(1 / 60); expect(e.hp).toBeLessThan(hp); expect((s as any).eb.get(e.id).vx).toBeGreaterThan(3); s.state.e = []
+  const w = s.w, x = Math.floor(p.x) + 2; for (let y = p.y | 0; y < p.y + 7; y++) for (let k = -2; k < 3; k++) w.c[y * w.W + x + k] = k < 0 ? 0 : T.steel
+  const top = p.y; let best = p.y; s.input('p0', inp({ mx: 1, j: 1, k: 1 })); for (let i = 0; i < 150; i++) { s.input('p0', inp({ mx: 0.7, my: -0.7, j: 1, k: 1 })); s.step(1 / 60); best = Math.max(best, p.y) } expect(best).toBeGreaterThan(top + 6)
+})
+test('cứu bạn thì đổi nhân vật, đồng đội gục bay về', () => {
+  for (const swap of ['on', 'off']) { const { s } = make(2, false, { swap }); for (const id of ['p0', 'p1']) s.input(id, inp({ ok: true })); s.step(1 / 60); (s as any).asleep = []; const [a, b] = s.state.p, c = a.c; b.x = a.x + 6; (s as any).hurt(b, 9, 0); a.hp = 1; s.state.it = [{ id: 999, k: 'cage', x: a.x, y: a.y, hp: 1 }]; s.step(1 / 60); expect(a.c === c).toBe(swap === 'off'); expect(b.bub).toBeGreaterThan(0); if (swap === 'on') expect(a.hp).toBe(a.max); expect(s.state.saved).toBe(1) }
+})
+test('trúng là gục: chỉ một tim', () => { const { s } = make(1, false, { life: 'one' }); s.input('p0', inp({ c: 3 })); expect(s.state.p[0].max).toBe(1) })

@@ -14,7 +14,7 @@ test('mọi câu tiếng Việt trong code đều có bản tiếng Anh', async 
   for (const g of readdirSync(join(root, 'games'))) await import(join(root, 'games', g, 'en.ts'))
   const miss: string[] = []
   for (const f of code) {
-    const src = readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+    const src = readFileSync(join(root, f), 'utf8').replace(/tags: "[^"]*"/, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
     // Chữ Việt nằm ngoài tr() trong template literal thì không dịch được
     for (const [t] of src.matchAll(/`[^`]*`/g)) if (/[à-ỹđ]/i.test(t.replace(/'[^'\n]*'/g, ''))) miss.push(f + ': ' + t.slice(0, 90))
     // Chuỗi trong nháy đơn, nháy kép, và chữ nằm trần giữa hai thẻ JSX

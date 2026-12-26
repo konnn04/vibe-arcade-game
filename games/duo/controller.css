@@ -1,7 +1,8 @@
 .du { background: #b83a5e; color: var(--cream); } .du.r1 { background: #2f5aa0; }
 .du-info { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 10px; width: 41%; line-height: 1.2; } .du-info b { font-size: 24px; font-weight: 800; } .du-info p { font-size: 15px; margin: 0; }
-.du .pad-stick { position: absolute; left: 0; bottom: 0; top: 34%; width: 46%; background: rgba(255,244,220,.08); border: 3px dashed rgba(255,244,220,.26); }
-.du-jump { position: absolute !important; right: max(16px, env(safe-area-inset-right)); bottom: 14px; width: 21%; --btn: var(--gold); font-size: 22px; }
-.du-act { position: absolute !important; right: calc(max(16px, env(safe-area-inset-right)) + 23%); bottom: 30%; width: 20%; --btn: var(--cream); font-size: 19px; line-height: 1.1; }
-.du-call { position: absolute !important; right: max(14px, env(safe-area-inset-right)); top: 10px; width: 17%; height: 19%; --btn: #ff9ab0; font-size: 15px; }
+
+
+
+
 .du-out { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; background: rgba(27,21,48,.72); font-size: 20px; pointer-events: none; } .du-out b { font-size: 48px; line-height: 1; }
+.du-jump { --btn: var(--gold); } .du-act { --btn: var(--cream); } .du-call { --btn: #ff9ab0; }

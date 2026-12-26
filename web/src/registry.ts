@@ -7,7 +7,7 @@ const covers = import.meta.glob<string>('../../games/*/cover.svg', { eager: true
 const screens = import.meta.glob<ScreenModule>('../../games/*/screen.ts')
 const pads = import.meta.glob<ControllerModule>('../../games/*/controller.tsx')
 
-const order = ['dance', 'raid', 'dash', 'snake', 'tycoon', 'ludo', 'fight', 'brawl', 'kart', 'zombie', 'duo', 'tank', 'pool', 'buckshot', 'uno', 'tienlen', 'xidach']
+const order = ['dance', 'raid', 'dash', 'snake', 'tycoon', 'ludo', 'stick', 'bomb', 'fight', 'brawl', 'kart', 'zombie', 'duo', 'tank', 'pool', 'buckshot', 'uno', 'tienlen', 'xidach']
 const rank = (id: string) => (order.indexOf(id) + 1 || 99)
 const dir = (id: string) => `../../games/${id}/`
 
