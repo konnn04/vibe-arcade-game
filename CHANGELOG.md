@@ -1,5 +1,18 @@
 # Nhật ký thay đổi
 
+## 0.5.0
+
+- Tám game mới: Biệt Đội Phá Rào, Võ Đài Thú, Loạn Đả Mây, Vượt Ải Chợ Nổi, Vườn Rắn Ham Ăn, Vũ Hội Ngón Tay, Cờ Cá Ngựa, Phố Chợ Phát Tài.
+- Nhân vật dựng lại bằng Blender, có khớp tay chân và nét mặt.
+- Giao diện điện thoại làm lại, không còn tràn trên máy nhỏ; có script đo tràn cho từng game (`scripts/overflow.mjs`).
+- Đua Kart: hành trình 18 chặng có sao, năm loại xe chọn trên điện thoại, bốn đường mới, lật gương, kỷ lục từng đường.
+- Bắn Tăng: hợp sức 24 ải trong bốn chương, tám nâng cấp, năm loại xe địch mới, hai trùm mới, hai bản đồ mới.
+- Đêm Zombie: chiến dịch có sao, sinh tồn vô tận với chín kỹ năng, đợt đặc biệt, kỷ lục từng bản đồ.
+- Hai Đứa: chương bốn Tháp đồng hồ trên mây, ba màn, khả năng ngưng giờ và lướt gió.
+- Bida 3D: 24 thế bi câu đố có sao, cả đội cùng giải.
+- Vòng Quay Đạn, Lá Cuối, Tiến Lên, Xì Dách: leo mười bàn với đối thủ có tên. Thêm luật miền Bắc, luật thêm cho Lá Cuối, lá mánh cho Xì Dách.
+- Bài Uno đổi tên thành Lá Cuối.
+
 ## 0.4.0
 
 - Ba game bài mới, bài úp chỉ hiện trên điện thoại của từng người:

@@ -16,15 +16,25 @@ The interface is in Vietnamese and English. Each device follows its own language
 
 | Game | Players | Picture on |
 |---|---|---|
-| Kart Race | 1 to 4 on the TV, up to 8 on phones, bots fill up to 8 | TV split screen, or each phone |
-| Zombie Night | 1 to 8, a 12-mission campaign or survival | Shared TV camera, TV split screen (4 players), or each phone |
-| Two of Us | exactly 2, a 9-level adventure | TV, splits when the two walk apart |
-| Tank Battle | 1 to 8, free for all, teams or 12 co-op stages | TV |
-| 3D Billiards | 2 to 8 with bots filling in: 8-ball, 9-ball, carom, three-cushion | TV, aim and power on the phone |
-| Shell Roulette | 2 to 8, free for all or teams | TV, items stay on the phones |
-| Uno | 2 to 8, stacked penalties, shout on your last card | TV, hidden cards on the phones |
-| Tien Len | 2 to 4, Southern Vietnamese rules | TV, hidden cards on the phones |
-| Xi Dach | 2 to 8, Vietnamese blackjack with a rotating dealer, points only | TV, hidden cards on the phones |
+| Kart Race | 1 to 4 on the TV, up to 8 on phones, bots fill up to 8: single race, cups, an 18-stage journey | TV split screen, or each phone |
+| Zombie Night | 1 to 8: a 12-mission campaign, wave survival or endless | Shared TV camera, TV split screen (4 players), or each phone |
+| Biệt Đội Phá Rào (co-op raid) | 1 to 8, 12 long missions together or random ones | TV |
+| Two of Us | exactly 2, a 12-level adventure with a new ability pair per chapter | TV, splits when the two walk apart |
+| Võ Đài Thú (fighting) | 1 to 8, king of the ring or a 10-floor tower | TV |
+| Loạn Đả Mây (brawl) | 1 to 8, knock each other off the island, teams, or 10 waves together | TV |
+| Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 14 courses, timed or knockout | TV |
+| Vườn Rắn Ham Ăn (snakes) | 1 to 8, survival, fruit feast or 20 co-op gardens | TV |
+| Vũ Hội Ngón Tay (finger dance) | 1 to 8, two fingers are your legs, 8 songs, a 12-night tour | TV, dance floor on the phones |
+| Tank Battle | 1 to 8, free for all, teams or 24 co-op stages with upgrades | TV |
+| 3D Billiards | 1 to 8: 8-ball, 9-ball, carom, three-cushion, 24 puzzle layouts | TV, aim and power on the phone |
+| Cờ Cá Ngựa (horse race board game) | 1 to 8, magic cards, teams | TV |
+| Phố Chợ Phát Tài (market trading) | 1 to 8, buy stalls and build, 3 districts | TV, assets and offers on the phones |
+| Shell Roulette | 1 to 8, free for all, teams or the ten-table climb | TV, items stay on the phones |
+| Last Card | 1 to 8, match colour or number, stacked penalties, house rules, ten-table climb | TV, hidden cards on the phones |
+| Tien Len | 1 to 4, Southern or Northern Vietnamese rules, ten-table climb | TV, hidden cards on the phones |
+| Xi Dach | 1 to 8, Vietnamese blackjack with a rotating dealer and trick cards, points only | TV, hidden cards on the phones |
+
+Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels, art and music in every game are our own.
 
 Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
 

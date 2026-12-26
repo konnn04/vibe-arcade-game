@@ -14,15 +14,25 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
-| Đua Kart | 1 đến 4 trên TV, tới 8 trên điện thoại, thêm máy cho đủ 8 | TV chia màn hình, hoặc từng điện thoại |
-| Đêm Zombie | 1 đến 8, chiến dịch 12 nhiệm vụ hoặc sinh tồn | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
-| Hai Đứa | đúng 2, phiêu lưu 9 màn | TV, tự chia đôi khi hai người đi xa nhau |
-| Bắn Tăng | 1 đến 8, đấu tự do, chia đội hoặc cùng nhau qua 12 màn | TV |
-| Bida 3D | 2 đến 8, thiếu thì máy vào thay: 8 bi, 9 bi, phăng, ba băng | TV, ngắm và lấy lực trên điện thoại |
-| Vòng Quay Đạn | 2 đến 8, tự do hoặc chia đội | TV, đồ nghề nằm trên điện thoại |
-| Bài Uno | 2 đến 8, chồng lá phạt, hô UNO | TV, bài úp trên điện thoại |
-| Tiến Lên | 2 đến 4, luật miền Nam | TV, bài úp trên điện thoại |
-| Xì Dách | 2 đến 8, thay nhau làm cái, chỉ chơi điểm | TV, bài úp trên điện thoại |
+| Đua Kart | 1 đến 4 trên TV, tới 8 trên điện thoại, máy cho đủ 8: đua lẻ, giải đấu, hành trình 18 chặng | TV chia màn hình, hoặc từng điện thoại |
+| Đêm Zombie | 1 đến 8: chiến dịch 12 màn, sinh tồn theo đợt hoặc vô tận | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
+| Biệt Đội Phá Rào | 1 đến 8, cùng nhau qua 12 màn dài hoặc màn ngẫu nhiên | TV |
+| Hai Đứa | đúng 2, phiêu lưu 12 màn, mỗi chương một cặp khả năng | TV, tự chia đôi khi hai người đi xa nhau |
+| Võ Đài Thú | 1 đến 8, đấu tay đôi giữ võ đài hoặc leo tháp 10 tầng | TV |
+| Loạn Đả Mây | 1 đến 8, đánh văng nhau khỏi đảo, chia đội, cùng chống 10 đợt | TV |
+| Vượt Ải Chợ Nổi | 1 đến 8, 14 bài thi chạy nhảy, tính giờ hoặc loại dần | TV |
+| Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
+| Vũ Hội Ngón Tay | 1 đến 8, hai ngón tay làm hai chân, 8 bài nhạc, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
+| Bắn Tăng | 1 đến 8, đấu đơn, chia đội hoặc hợp sức 24 ải có nâng cấp | TV |
+| Bida 3D | 1 đến 8: 8 bi, 9 bi, phăng, ba băng, 24 thế bi câu đố | TV, ngắm và lấy lực trên điện thoại |
+| Cờ Cá Ngựa | 1 đến 8, có thẻ phép, chia đội | TV |
+| Phố Chợ Phát Tài | 1 đến 8, mua sạp xây lầu, 3 khu phố | TV, tài sản và lời mời trên điện thoại |
+| Vòng Quay Đạn | 1 đến 8, tự do, chia đội hoặc leo mười bàn | TV, đồ nghề nằm trên điện thoại |
+| Lá Cuối | 1 đến 8, cùng màu cùng số, chồng lá phạt, luật thêm, leo mười bàn | TV, bài úp trên điện thoại |
+| Tiến Lên | 1 đến 4, luật miền Nam hoặc miền Bắc, leo mười bàn | TV, bài úp trên điện thoại |
+| Xì Dách | 1 đến 8, thay nhau làm cái, lá mánh, leo mười bàn, chỉ chơi điểm | TV, bài úp trên điện thoại |
+
+Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi, hình và nhạc của mọi game đều tự làm.
 
 Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
 

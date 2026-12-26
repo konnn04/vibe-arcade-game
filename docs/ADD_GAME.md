@@ -26,9 +26,13 @@ Menu và tiến trình:
 
 - Sảnh chỉ chọn game. Mọi tuỳ chọn hiện ở menu của game, phía sau là một trận do máy chơi, nên `sim` phải chạy được khi không có người.
 - `options[].when(o)`: ẩn mục không hợp. `scene: true`: đổi mục này thì dựng lại cảnh nền. `choices[].locked(save)`: khoá màn chưa mở.
-- `ctx.setSave('m3', 1)` lưu tiến trình trên máy làm màn hình; `resume(save)` chọn sẵn màn kế tiếp.
+- `choices[].mark(save)`: chữ nhỏ cạnh lựa chọn, ví dụ số sao hay kỷ lục.
+- `cast(o)`: danh sách tên đối thủ cố định cho lựa chọn đó. Menu ẩn mục chọn số máy.
+- `ctx.setSave('m3', 1)` lưu tiến trình trên máy làm màn hình, thêm `'max'` hoặc `'min'` để chỉ giữ kỷ lục; `resume(save)` chọn sẵn màn kế tiếp.
 - `ctx.end({ ..., next: { mission: '4' } })` hiện nút chơi tiếp với lựa chọn đó.
 - Giải nhiều trận: thêm `carry` (chuỗi bất kỳ, thường là `packPoints(điểm)`), trận sau nhận lại ở `ctx.carry`. Về menu thì giải bị bỏ.
+- Leo mười bàn: khai báo bảng `LadderTable[]` rồi dùng `ladderOption`, `ladderCast`, `ladderEnd` của `@arcade/sdk`, xem `games/xidach`.
+- Chọn nâng cấp giữa màn: `hud` trả ba món mời kèm số lượt `seq`, điện thoại gửi lại `seq:món` để không bị chọn lặp, xem `games/tank` và `games/zombie/perks.ts`.
 
 Nên nhớ:
 
@@ -43,6 +47,8 @@ Mẫu Blender: mỗi game có file dựng `assets/build.py` xuất ra `.glb`, d�
 - Màu `"#rrggbb"` là cố định; `"@"`, `"@d"`, `"@l"` là màu người chơi, sẫm và nhạt.
 - Trong game: `const parts = await loadParts(url)` rồi `tint(parts.ten, mauNguoiChoi)`; `merge([...])` ghép nhiều phần thành một lần vẽ.
 - Vật lặp nhiều (cây, cỏ) nên dưới 1.500 tam giác.
+
+Kiểm tra trước khi xong: `node scripts/overflow.mjs <id>` đo tràn trên tay cầm, `node scripts/e2e.mjs <kịch bản>` chơi bằng Chrome thật.
 
 Game bài: dùng `@arcade/cards`, xem `games/uno` làm mẫu.
 

@@ -12,3 +12,4 @@ android/app/src/main/jniLibs/
 artifacts/tmp/
 *.jks
 *.keystore
+*.tsbuildinfo
