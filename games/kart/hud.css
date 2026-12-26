@@ -8,3 +8,5 @@
 .k-map { position: absolute; width: calc(var(--m) * 1px); height: calc(var(--m) * 1px); translate: -50% -50%; }
 .k-vp.pad .k-rank { left: 50%; translate: -50%; bottom: auto; top: 1.1em; font-size: 2.6em; } .k-vp.pad .k-lap { top: .5em; left: 3em; } .k-vp.pad .k-item { display: none; }
 .k-vp.mir .k-rank { left: auto; right: .35em; } .k-vp.mir .k-lap { left: auto; right: .8em; text-align: right; } .k-vp.mir .k-name { justify-content: flex-end; } .k-vp.mir .k-item { right: auto; left: .8em; }
+
+.k-lap em { font-style: normal; font-size: .82em; color: #ffcf5a; line-height: 1.5; } .k-mid.warn b { line-height: 1.15; }

@@ -16,3 +16,11 @@
 .pad-glass .kc-drift { width: 48%; height: 42%; font-size: 22px; } .pad-glass .kc-brake { left: auto; right: 52%; width: 24%; height: 30%; font-size: 14px; } .pad-glass .kc-item { width: 32%; height: 34%; }
 .pad-glass .kc-wheel { display: none; }
 .pad-glass .kc-info { display: none; }
+
+.kc-pick { background: #b8321f; color: var(--cream); display: flex; flex-direction: column; gap: 6px; } .kc-pick header { display: flex; gap: 14px; align-items: baseline; min-height: 40px; } .kc-pick h2 { font-size: 26px; line-height: 1; } .kc-pick header span { font-variant-numeric: tabular-nums; font-weight: 700; }
+.kc-pick .cars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; } .kc-pick .cars button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; padding: 8px 7px; text-align: left; min-width: 0; overflow: hidden; } .kc-pick .cars b { font-size: 16px; line-height: 1.05; } .kc-pick .cars small { font-size: 12.5px; line-height: 1.2; font-weight: 600; } .kc-pick [aria-pressed=true] { background: var(--gold); }
+.kc-pick i { margin-top: auto; display: grid; gap: 3px; font-style: normal; } .kc-pick u { position: relative; text-decoration: none; font-size: 11.5px; font-weight: 700; line-height: 1; padding: 0 0 5px; } .kc-pick em { position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--ink); }
+.kc-pick .go { min-height: 46px; font-size: 20px; font-weight: 800; background: var(--gold); flex: none; }
+.pad-glass .kc-pick { background: rgba(120,30,20,.72); }
+@media (max-height: 350px) { .kc-pick header { min-height: 30px; } .kc-pick .cars small { font-size: 11.5px; } .kc-pick .go { min-height: 40px; } }
+@media (orientation: portrait) { .kc-pick .cars { grid-template-columns: 1fr 1fr; } }

@@ -1,15 +1,16 @@
 import { clamp, damp, EventReader, getLang, lerpAngle, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { EngineSound, playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, headGeo, label, mesh, paint, Particles, splitRects, Stage, tint, torsoGeo, type Rect } from '@arcade/kit3d'
+import { Builder, blobShadow, headGeo, label, mesh, paint, Particles, splitRects, Stage, tint, torsoGeo, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { ICON } from './icons'
 import { parts } from './parts'
 import { buildWorld } from './scenery'
 import { BOX_LATS, type KartGame, type KartState } from './sim'
-import { buildTrack, CUPS, trackOf, TRACK_NAME } from './track'
+import { buildTrack, CUPS, trackOf, trackTitle } from './track'
+import { CAR_IDS, CARS, GOAL, stageNo, stageOf, type Car } from './tour'
 
-interface KartObj { root: THREE.Group; body: THREE.Group; head: THREE.Mesh; wheels: THREE.Object3D[]; shield: THREE.Mesh; tag: THREE.Sprite; roll: number; scale: number }
+interface KartObj { root: THREE.Group; body: THREE.Group; head: THREE.Mesh; wheels: THREE.Object3D[]; shield: THREE.Mesh; tag: THREE.Sprite; roll: number; scale: number ; car: string; kit?: THREE.Mesh }
 interface Cam { cam: THREE.PerspectiveCamera; h: number; y: number; init: boolean; shake: number; el: HTMLElement; key: string; q: Record<string, HTMLElement> }
 
 
@@ -55,7 +56,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
     root.add(b, blobShadow(1.7), shield, tag)
     root.children[1].position.y = 0.06
     scene.add(root)
-    karts.set(p.id, { root, body: b, head, wheels, shield, tag, roll: 0, scale: 1 })
+    karts.set(p.id, { root, body: b, head, wheels, shield, tag, roll: 0, scale: 1, car: '' })
   }
 
   // Hộp quà
@@ -126,7 +127,27 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
   let mapT = 0
   playMusic(null)
   const weather = T.theme.props === 'snow' || T.theme.props === 'lava' ? T.theme.props : null
-  const cup = ctx.options.mode === 'cup' ? `${tr('Chặng {0}/{1}', (Number(ctx.options.leg) || 0) + 1, CUPS[ctx.options.cup].length)}: ` : ''
+  const S = ctx.options.mode === 'tour' ? stageOf(ctx.options) : null
+  const cup = S ? `${tr('Chặng {0}', stageNo(ctx.options))}: ` : ctx.options.mode === 'cup' ? `${tr('Chặng {0}/{1}', (Number(ctx.options.leg) || 0) + 1, CUPS[ctx.options.cup].length)}: ` : ''
+
+  const goal = S ? tr(GOAL[S.k], S.at[0]) + (S.k === 'place' ? '' : ' · ★★★ ' + S.at[2]) : ''
+  const now = (s: KartGame) => (s.goal!.k === 'place' ? goal : s.goal!.k === 'time' ? `${s.goal!.v} s · ★★★ ${S!.at[2]} s` : `${tr(s.goal!.k === 'mini' ? 'Bứt tốc' : 'Trúng')} ${s.goal!.v}/${S!.at[2]}`)
+  // Mỗi loại xe một dáng: tỉ lệ thân và món phụ tùng riêng
+  const kit = Object.fromEntries(CAR_IDS.map((id) => {
+    const b = new Builder()
+    if (id === 'light') b.cyl(0.05, 0.05, 1.5, '#fff4dc', [0.55, 1.5, -1.05], undefined, 8).bevel(0.7, 0.42, 0.06, 0.03, '#ffd23f', [0.2, 2.05, -1.05])
+    if (id === 'heavy') b.bevel(1.9, 0.5, 0.35, 0.12, '#aab2c0', [0, 0.5, 1.62]).cyl(0.13, 0.13, 1.1, '#6a7286', [-0.62, 1.35, -1.05], undefined, 12).cyl(0.13, 0.13, 1.1, '#6a7286', [0.62, 1.35, -1.05], undefined, 12).cyl(0.17, 0.17, 0.14, '#2a2636', [-0.62, 1.92, -1.05], undefined, 12).cyl(0.17, 0.17, 0.14, '#2a2636', [0.62, 1.92, -1.05], undefined, 12)
+    if (id === 'drift') b.bevel(2, 0.1, 0.55, 0.04, '#1b1530', [0, 1.55, -1.4]).box(0.1, 0.7, 0.2, '#fff4dc', [-0.7, 1.2, -1.4]).box(0.1, 0.7, 0.2, '#fff4dc', [0.7, 1.2, -1.4])
+    if (id === 'dash') for (const x of [-0.7, 0.7]) b.cyl(0.26, 0.2, 1.3, '#ff4b3e', [x, 0.95, -1], [Math.PI / 2, 0, 0], 16).cyl(0.2, 0.27, 0.2, '#2a2636', [x, 0.95, -1.72], [Math.PI / 2, 0, 0], 16)
+    if (id === 'even') b.ball(0.12, '#ffcf5a', [0, 0.78, 1.5], undefined, 10)
+    return [id, b.build()]
+  })) as Record<Car, THREE.BufferGeometry>
+  const dress = (o: KartObj, car: Car) => {
+    o.kit?.removeFromParent()
+    o.kit = mesh(kit[car], body, false); o.body.add(o.kit)
+    const [x, y, z] = CARS[car].size
+    o.body.scale.set(x, y, z)
+  }
 
   const camera = (c: Cam, k: KartState, dt: number, s: KartGame) => {
     if (!c.init) { c.h = k.h; c.y = k.y; c.init = true }
@@ -151,6 +172,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
       for (const k of s.karts) {
         const o = karts.get(k.id)
         if (!o) continue
+        if (o.car !== k.car) { o.car = k.car; dress(o, k.car) }
         o.scale = damp(o.scale, k.sm > 0 ? 0.55 : 1, 8, dt)
         o.roll = damp(o.roll, k.st * clamp(k.sp / 30, 0, 1) * 0.1 + k.dr * 0.08, 8, dt)
         o.root.position.set(k.x, k.y, k.z)
@@ -234,20 +256,20 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
         camera(c, k, dt, s)
         const p = meta.get(id)!
         const cd = Math.ceil(s.count)
-        const midTxt = s.count > 0 ? (cd <= 3 ? String(cd) : cup + tr(TRACK_NAME[T.id])) : s.t < 0.9 ? tr('CHẠY!') : k.fin ? tr('Hạng {0}', k.rank) : k.back ? tr('Ngược chiều!') : ''
-        const key = [id, k.rank, k.lap, k.item, k.n, k.roll && Math.floor(time * 12), midTxt, getLang()].join()
+        const midTxt = s.pick ? [tr('Chọn xe trên điện thoại'), Math.ceil(s.pick)].join('<br>') : s.count > 0 ? (cd <= 3 ? String(cd) : cup + (S ? `${tr(S.name)}<br>${goal}` : tr(trackTitle(T.id)))) : s.t < 0.9 ? tr('CHẠY!') : k.fin ? tr('Hạng {0}', k.rank) : k.back ? tr('Ngược chiều!') : ''
+        const key = [id, k.rank, k.lap, k.item, k.n, k.roll && Math.floor(time * 12), midTxt, s.goal && now(s), getLang()].join()
         if (key === c.key) return
         c.key = key
         c.q.name.textContent = p.name
         c.q.dot.style.background = p.color
-        c.q.lap.textContent = tr('Vòng {0}/{1}', Math.min(k.lap, s.laps), s.laps)
+        c.q.lap.innerHTML = tr('Vòng {0}/{1}', Math.min(k.lap, s.laps), s.laps) + (S && s.goal ? `<br><em>${now(s)}</em>` : '')
         c.q.rank.innerHTML = `${k.rank}<small>/${s.karts.length}</small>`
         const all = Object.values(ICON)
         const ic = k.roll ? all[Math.floor(time * 12) % all.length] : k.item ? ICON[k.item] : ''
         c.q.item.classList.toggle('none', !ic)
         c.q.ic.innerHTML = ic
         c.q.n.textContent = k.n > 1 && !k.roll ? '×' + k.n : ''
-        if (c.q.mid.textContent !== midTxt) { c.q.mid.className = 'k-mid ' + (k.fin ? 'end' : k.back || midTxt.length > 6 ? 'warn' : ''); c.q.mid.innerHTML = midTxt ? `<b>${midTxt}</b>` : '' }
+        if (c.q.mid.dataset.t !== midTxt) { c.q.mid.dataset.t = midTxt; c.q.mid.className = 'k-mid ' + (k.fin ? 'end' : k.back || midTxt.length > 6 ? 'warn' : ''); c.q.mid.innerHTML = midTxt ? `<b>${midTxt}</b>` : '' }
       })
       watch.forEach((id, i) => { const k = s.karts.find((x) => x.id === id); if (k && engines[i]) engines[i].set(dt ? clamp(Math.abs(k.sp) / 41, 0, 1) + (k.bo > 0 ? 0.15 : 0) : 0, dt ? 0.075 / Math.sqrt(watch.length) : 0) })
       if (!phone && (mapT -= dt) <= 0) { mapT = 0.05; drawMap(s) }

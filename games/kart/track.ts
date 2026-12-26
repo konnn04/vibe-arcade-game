@@ -1,4 +1,5 @@
-import { clamp } from '@arcade/sdk'
+import { clamp, msg, type Text } from '@arcade/sdk'
+import { stageOf } from './tour'
 
 export interface Pt { x: number; y: number; z: number; tx: number; tz: number; nx: number; nz: number; curve: number }
 export interface Theme {
@@ -39,17 +40,43 @@ const defs: Record<string, Def> = {
     theme: { sky: ['#1a0c18', '#4e1a22', '#d8521e'], fog: '#46222c', fogFar: 400, sun: '#ffb48a', sunI: 2.6, hemi: ['#d8b8c8', '#a84a28', 1.9], ground: '#54485a', ground2: '#352c3c', road: '#3e3844', curb: ['#ff8a1a', '#2a222a'], wall: ['#ff5a1a', '#3a3038'], night: true, props: 'lava' },
   },
 }
-export const TRACK_NAME: Record<string, string> = { bay: 'Vịnh Dừa', city: 'Phố Đêm', canyon: 'Hẻm Núi Đỏ', snow: 'Đỉnh Tuyết', lava: 'Lòng Núi Lửa' }
-export const CUPS: Record<string, string[]> = { sun: ['bay', 'canyon', 'snow'], night: ['city', 'snow', 'lava'], all: ['bay', 'city', 'canyon', 'snow', 'lava'] }
+/** Vòng khép kín theo góc quay nên không bao giờ tự cắt: bán kính và độ cao tại từng góc chia đều. */
+const loop = (r: number[], y: number[]) => r.map((v, i): [number, number, number] => { const a = -Math.PI / 2 + (i / r.length) * Math.PI * 2; return [Math.cos(a) * v, Math.sin(a) * v * 0.92, y[i % y.length]] })
+defs.dusk = {
+  p: loop([112, 128, 140, 118, 78, 92, 140, 150, 120, 82, 70, 96, 138, 146, 112, 72, 84, 126, 148, 124], [0, 0, 2, 4, 6, 4, 2, 1, 3, 6, 8, 6, 3, 1, 1, 3, 5, 3, 1, 0]),
+  boxes: [0.1, 0.3, 0.5, 0.7, 0.88], pads: [[0.18, 3], [0.4, 0], [0.62, -3], [0.8, 0]],
+  theme: { sky: ['#5a3a8c', '#f0785a', '#ffd08a'], fog: '#f2a07a', fogFar: 400, sun: '#ffb070', sunI: 3, hemi: ['#ffc8b0', '#7a5a7a', 1.7], ground: '#4a9a5a', ground2: '#f0b878', road: '#5a4a5e', curb: ['#ff5a7a', '#fff4dc'], wall: ['#7a4a9a', '#ffcf7a'], night: false, props: 'palm' },
+}
+defs.dawn = {
+  p: loop([104, 140, 156, 120, 88, 128, 158, 130, 84, 78, 120, 152, 150, 108, 76, 104, 146, 132], [0, 0, 1, 3, 5, 3, 0, 0, 2, 4, 2, 0, 0, 2, 5, 3, 1, 0]),
+  boxes: [0.12, 0.34, 0.56, 0.78], pads: [[0.22, 0], [0.45, 3], [0.67, -3], [0.9, 0]],
+  theme: { sky: ['#6aa8e0', '#ffc8c8', '#ffeec8'], fog: '#e8c8d0', fogFar: 360, sun: '#ffe0b8', sunI: 2.8, hemi: ['#ffe8f0', '#8a7a9a', 1.9], ground: '#8a94a8', ground2: '#a8a0b0', road: '#4a4a5a', curb: ['#ffb61e', '#fff4dc'], wall: ['#e86a8a', '#fff4dc'], night: false, props: 'city' },
+}
+defs.moon = {
+  p: loop([116, 96, 82, 120, 154, 142, 100, 74, 94, 140, 156, 124, 84, 88, 130, 152, 134, 90, 86, 128], [0, 2, 5, 8, 6, 3, 1, 3, 7, 10, 7, 4, 2, 4, 7, 5, 3, 2, 1, 0]),
+  boxes: [0.08, 0.28, 0.48, 0.68, 0.86], pads: [[0.16, 0], [0.38, -3], [0.58, 3], [0.78, 0]],
+  theme: { sky: ['#0a1030', '#24306a', '#6a7ac0'], fog: '#2a3a70', fogFar: 380, sun: '#b8ccff', sunI: 2.9, hemi: ['#a8b8ff', '#6a5a8a', 2.6], ground: '#6a6a9a', ground2: '#4a4a7c', road: '#34345a', curb: ['#ffd23f', '#24243c'], wall: ['#ffb03a', '#5a5a90'], night: true, props: 'desert' },
+}
+defs.aurora = {
+  p: loop([110, 136, 104, 78, 112, 152, 148, 104, 70, 82, 132, 156, 126, 84, 104, 148, 140, 92, 74, 106, 146, 134], [0, 1, 3, 6, 8, 6, 4, 6, 9, 12, 9, 6, 4, 3, 5, 4, 3, 5, 6, 4, 2, 0]),
+  boxes: [0.11, 0.31, 0.53, 0.73, 0.91], pads: [[0.2, 3], [0.43, 0], [0.63, -3], [0.82, 0]],
+  theme: { sky: ['#081428', '#124a5a', '#38c09a'], fog: '#1c4a5c', fogFar: 360, sun: '#a8ffe0', sunI: 2.3, hemi: ['#a0f0e0', '#5a6a9a', 2.5], ground: '#a8c4dc', ground2: '#7a9cc0', road: '#2c3c54', curb: ['#5affc0', '#20304a'], wall: ['#3ae0b0', '#b48aff'], night: true, props: 'snow' },
+}
+export const TRACK_NAME: Record<string, string> = { dusk: 'Bãi Hoàng Hôn', dawn: 'Phố Sớm Mai', moon: 'Sa Mạc Trăng', aurora: 'Đêm Cực Quang', bay: 'Vịnh Dừa', city: 'Phố Đêm', canyon: 'Hẻm Núi Đỏ', snow: 'Đỉnh Tuyết', lava: 'Lòng Núi Lửa' }
+export const CUPS: Record<string, string[]> = { sun: ['bay', 'canyon', 'snow'], night: ['city', 'snow', 'lava'], new: ['dusk', 'dawn', 'moon', 'aurora'], all: ['bay', 'city', 'canyon', 'snow', 'lava'] }
+export const TRACKS = ['bay', 'city', 'canyon', 'snow', 'lava', 'dusk', 'dawn', 'moon', 'aurora']
+/** Dấu ~ ở cuối là đường lật gương. */
+export const baseOf = (id: string) => id.replace('~', '')
+export const trackTitle = (id: string): Text => (id.endsWith('~') ? msg('{0} (lật gương)', msg(TRACK_NAME[baseOf(id)])) : msg(TRACK_NAME[id] ?? TRACK_NAME.bay))
 /** Đường của trận này: chọn thẳng, hoặc theo chặng của giải. */
-export const trackOf = (o: Record<string, string>) => (o.mode === 'cup' ? (CUPS[o.cup] ?? CUPS.sun)[Number(o.leg) || 0] : o.track) ?? 'bay'
+export const trackOf = (o: Record<string, string>) => (o.mode === 'tour' ? stageOf(o).track : (o.mode === 'cup' ? (CUPS[o.cup] ?? CUPS.sun)[Number(o.leg) || 0] : o.track) ?? 'bay') + (o.mode !== 'tour' && o.mirror === 'on' ? '~' : '')
 
 const cr = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
 
 export function buildTrack(id: string): Track {
-  const d = defs[id] ?? defs.bay
-  const P = d.p
+  const d = defs[baseOf(id)] ?? defs.bay, flip = id.endsWith('~') ? -1 : 1
+  const P = d.p.map(([x, z, y]) => [x * flip, z, y] as [number, number, number])
   const n = P.length
   const raw: [number, number, number][] = []
   for (let i = 0; i < n; i++) for (let k = 0; k < 40; k++) {

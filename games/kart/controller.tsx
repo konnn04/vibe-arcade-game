@@ -1,16 +1,22 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { PadButton, useInput, useTilt } from '@arcade/sdk/controls'
 import './controller.css'
 import { ICON, ITEM_NAME } from './icons'
 import type { Item } from './sim'
+import { CAR_IDS, CARS, type Car } from './tour'
 
-interface Hud { rank: number; of: number; lap: number; laps: number; item: Item | null; n: number; roll: boolean; ch: number; fin: boolean; hit: boolean; count: number }
+interface Hud { pick: number; sure: boolean; car: Car; rank: number; of: number; lap: number; laps: number; item: Item | null; n: number; roll: boolean; ch: number; fin: boolean; hit: boolean; count: number }
 const Arrow = ({ flip }: { flip?: boolean }) => <svg viewBox="0 0 40 40" style={flip ? { transform: 'scaleX(-1)' } : undefined}><path d="M27 5L10 20l17 15z" fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /></svg>
 
 export default function KartPad({ send, hud, caps }: ControllerProps<Hud>) {
   const [tilt, setTilt] = useState(caps.gyro)
-  const inp = useInput({ s: 0, b: 0, d: 0, u: 0 }, send)
+  const inp = useInput<{ s: number; b: number; d: number; u: number; c?: Car; ok?: number }>({ s: 0, b: 0, d: 0, u: 0 }, send)
+  // Nhớ xe đã chọn lần trước, tới chặng sau chỉ cần bấm Xong
+  const [car, setCar] = useState<Car>(() => { try { const c = localStorage.getItem('kart-car') as Car; return CAR_IDS.includes(c) ? c : 'even' } catch { return 'even' } })
+  const choose = (c: Car) => { setCar(c); try { localStorage.setItem('kart-car', c) } catch { /* chế độ riêng tư */ } inp.set({ c }, true) }
+  const picking = !!hud && hud.pick > 0 && !hud.sure
+  useEffect(() => { if (picking) inp.set({ c: car }, true) }, [picking])
   const side = useRef({ l: 0, r: 0 })
   const wheel = useRef<SVGSVGElement>(null)
   useTilt(tilt, (v) => {
@@ -19,7 +25,14 @@ export default function KartPad({ send, hud, caps }: ControllerProps<Hud>) {
     if (wheel.current) wheel.current.style.transform = `rotate(${v * 75}deg)`
   })
   const turn = (k: 'l' | 'r', on: boolean) => { side.current[k] = on ? 1 : 0; inp.set({ s: side.current.r - side.current.l }, true) }
-  const msg = hud?.fin ? tr('Hạng {0}', hud.rank) : hud?.hit ? tr('Bị trúng!') : hud && hud.count > 0 && hud.count <= 3 ? String(hud.count) : ''
+  const msg = hud && hud.pick > 0 ? tr('Chờ mọi người chọn xe') : hud?.fin ? tr('Hạng {0}', hud.rank) : hud?.hit ? tr('Bị trúng!') : hud && hud.count > 0 && hud.count <= 3 ? String(hud.count) : ''
+  if (picking) return (
+    <div className="pad kc-pick">
+      <header><h2>{tr('Chọn xe')}</h2><span>{tr('{0} giây', hud.pick)}</span></header>
+      <div className="cars">{CAR_IDS.map((c) => <button key={c} aria-pressed={car === c} onClick={() => choose(c)}><b>{tr(CARS[c].name)}</b><small>{tr(CARS[c].note)}</small><i>{([['top', 0.97, 0.07], ['acc', 0.6, 0.8], ['turn', 0.88, 0.26], ['charge', 0.8, 0.7]] as const).map(([k, a, b]) => <u key={k}><em style={{ width: `${Math.min(100, 20 + ((CARS[c][k] - a) / b) * 80)}%` }} />{tr({ top: 'Tốc độ', acc: 'Sức vọt', turn: 'Lái', charge: 'Trượt' }[k])}</u>)}</i></button>)}</div>
+      <button className="go" onClick={() => inp.set({ c: car, ok: 1 }, true)}>{tr('Xong')}</button>
+    </div>
+  )
   return (
     <div className="pad kc">
       <div className="kc-left">

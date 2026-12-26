@@ -46,7 +46,7 @@ const S = {
   flow: [18700, 2, async (l) => {
     const [a, b] = l.pads
     await l.click(a, 'Đua Kart'); await l.until('menu'); await has(b, 'Trưởng phòng đang thiết lập'); await l.click(a, 'Phố Đêm'); await l.click(a, 'Bắt đầu')
-    await l.until('playing'); await a.waitForSelector('.kc')
+    await l.until('playing'); for (const p of l.pads) await l.click(p, 'Xong'); await a.waitForSelector('.kc')
     const x0 = (await reach(l, (v) => v.karts[0].sp > 3, 'xe phải tự chạy sau khi đếm ngược')).karts[0]
     await l.press(a, 'Rẽ trái', true)
     await reach(l, (v) => v.karts[0].st < -0.5 && v.karts[0].h !== x0.h, 'giữ rẽ trái phải bẻ lái sang trái')
@@ -97,10 +97,23 @@ const S = {
       const pump = setInterval(() => hold(cur + Math.random() * 0.01).catch(() => {}), 60); let cur = 0
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true, screenOrientation: { type: 'landscapePrimary', angle: 90 } })
       await l.click(p, 'Vào chơi'); await has(p, 'có nghiêng')
-      await l.play('kart', {}, 0); await p.waitForSelector('.kc-wheel'); await sleep(300)
+      await l.play('kart', {}, 0); await l.click(p, 'Xong'); await p.waitForSelector('.kc-wheel'); await sleep(300)
       for (const [deg, sign] of [[30, 1], [-30, -1]]) { cur = deg; const v = (await reach(l, (x) => x.karts.at(-1).st * sign > 0.4, 'sai chiều lái')).karts.at(-1).st; console.log(block ? 'SSE' : 'WSS', 'nghiêng', deg, '→ lái', v) }
       clearInterval(pump); await l.nav('lobby'); await p.close()
     }
+  }],
+  // Hành trình Kart: chọn xe trên điện thoại, qua chặng thì có sao và mở chặng sau
+  tour: [19200, 1, async (l) => {
+    const p = l.pads[0]
+    await l.play('kart', { mode: 'tour', stage: '1' }, 0)
+    await l.shot(p, 'kart-chon-xe'); await l.shot(l.tv, 'kart-chon-xe-tv')
+    await l.click(p, 'Xe Ông Voi'); await l.click(p, 'Xong')
+    const v = await reach(l, (q) => q.karts[0].sp > 3, 'chọn xe xong phải xuất phát'); assert.equal(v.karts.find((k) => k.car === 'heavy')?.car, 'heavy')
+    await l.shot(l.tv, 'kart-hanh-trinh'); await l.shot(p, 'kart-lai')
+    assert.equal(await finish(l), 'results')
+    const r = await l.tv.evaluate(() => ({ save: window.__host.st.save, next: window.__host.st.result.next }))
+    assert.equal(r.next.stage, r.save.r1 ? '2' : '1'); assert.ok(Object.keys(r.save).length >= (r.save.r1 ? 1 : 0)); console.log(r)
+    await l.nav('menu'); await l.until('menu'); await l.shot(l.tv, 'kart-menu')
   }],
   // Giải đấu: điểm theo sang trận sau, về menu thì bỏ
   cup: [18840, 1, async (l) => {
@@ -171,7 +184,7 @@ const S = {
   'english-5': [18960, 2, english(['dash', 'snake']), 'en'],
   'full-5': [18980, 2, full([['dash', { rounds: '3' }], ['snake', { wins: '2' }]])],
   'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],
-  'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
+  'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['kart', { track: 'aurora', laps: '2', mirror: 'on' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
   'full-2': [18880, 2, full([['pool', {}], ['pool', { mode: 'quiz', stage: '3' }], ['tank', {}], ['duo', { mission: '1' }]])],
   'full-3': [18900, 2, full([['uno', {}], ['tienlen', {}], ['xidach', {}]])],
   'full-4': [18940, 2, full([['fight', { goal: '2' }], ['brawl', { wins: '3' }], ['raid', { mission: '1' }]])],

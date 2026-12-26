@@ -1,5 +1,6 @@
 import { clamp, damp, EventLog, lerpAngle, msg, packPoints, pick, readPoints, rng, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng } from '@arcade/sdk'
-import { buildTrack, CUPS, locate, trackOf, type Track } from './track'
+import { baseOf, buildTrack, CUPS, locate, trackOf, type Track } from './track'
+import { CAR_IDS, CARS, GOAL, stageNo, stageOf, starsFor, TOUR, type Car, type GoalKind, type Stage } from './tour'
 
 export type Item = 'boost' | 'triple' | 'oil' | 'rocket' | 'shield' | 'bolt' | 'star' | 'thief'
 export interface KartState {
@@ -12,17 +13,21 @@ export interface KartState {
   item: Item | null; n: number; roll: boolean; off: boolean; fin: number; back: boolean
   /** giây còn bất tử, và mức gió đẩy 0..1 khi bám đuôi */
   star: number; tow: number
+  car: Car
 }
-export interface Drop { id: number; k: 'oil' | 'rocket'; x: number; y: number; z: number; h: number }
+export interface Drop { id: number; k: 'oil' | 'rocket'; x: number; y: number; z: number; h: number; own?: string }
 export interface KartGame {
+  /** Giây còn lại để chọn xe, 0 là đã xuất phát. */
+  pick: number; goal: { k: GoalKind; at: number[]; v: number } | null
   t: number; count: number; laps: number; over: boolean
   karts: KartState[]; boxes: boolean[]; drops: Drop[]; ev: GameEvent[]
 }
-interface Priv { i: number; move: number; prog: number; charge: number; inv: number; rollT: number; steer: number; brake: boolean; drift: boolean; use: number; usePrev: number; lane: number; laneT: number; botUse: number; auto: boolean; bot: boolean; wall: number; stuck: number; hold: number; lap0: number; best: number }
+interface Priv { i: number; move: number; prog: number; charge: number; inv: number; rollT: number; steer: number; brake: boolean; drift: boolean; use: number; usePrev: number; lane: number; laneT: number; botUse: number; auto: boolean; bot: boolean; wall: number; stuck: number; hold: number; lap0: number; best: number; sure: boolean; mini: number; hits: number }
 interface RocketPriv { i: number; owner: string; target: string | null; life: number; arm: number }
 
 const MAX = 30
 const COUNT = 3.6
+const PICK = 12
 export const CUP_POINTS = [10, 8, 6, 5, 4, 3, 2, 1]
 export const BOX_LATS = [-5, -1.7, 1.7, 5]
 
@@ -38,15 +43,17 @@ export class KartSim implements GameHost<KartGame> {
   private endT = 0
   private ended = false
   private skill: number
+  private stage: Stage | null
 
   constructor(private ctx: HostCtx) {
     this.r = rng(ctx.seed)
     this.track = buildTrack(trackOf(ctx.options))
-    this.skill = { easy: 0.86, mid: 0.94, hard: 1.0 }[ctx.options.level] ?? 0.94
+    this.stage = ctx.options.mode === 'tour' ? stageOf(ctx.options) : null
+    this.skill = { easy: 0.86, mid: 0.94, hard: 1.0 }[this.stage?.level ?? ctx.options.level] ?? 0.94
     const N = this.track.pts.length
     const boxes = this.track.boxes.length * BOX_LATS.length
     this.boxT = Array(boxes).fill(0)
-    this.state = { t: 0, count: COUNT, laps: Number(ctx.options.laps) || 3, over: false, karts: [], boxes: Array(boxes).fill(true), drops: [], ev: this.ev.list }
+    this.state = { pick: ctx.players.some((p) => !p.bot) && ctx.options.pick !== 'off' ? PICK : 0, goal: this.stage && { k: this.stage.k, at: this.stage.at, v: 0 }, t: 0, count: COUNT, laps: this.stage?.laps ?? (Number(ctx.options.laps) || 3), over: false, karts: [], boxes: Array(boxes).fill(true), drops: [], ev: this.ev.list }
     // Máy đứng trước, người đứng sau một chút cho có cảnh vượt xe.
     const grid = [...ctx.players].sort((a, b) => Number(b.bot) - Number(a.bot))
     ctx.players.forEach((pl) => {
@@ -55,14 +62,15 @@ export class KartSim implements GameHost<KartGame> {
       const pt = this.track.pts[i]
       const lat = g % 2 ? 3 : -3
       const h = Math.atan2(pt.tx, pt.tz)
-      this.state.karts.push({ id: pl.id, x: pt.x + pt.nx * lat, y: pt.y, z: pt.z + pt.nz * lat, h, pit: 0, sp: 0, st: 0, dr: 0, ch: 0, bo: 0, sh: 0, sm: 0, spin: 0, hop: 0, lap: 1, rank: g + 1, prog: i - N, item: null, n: 0, roll: false, off: false, fin: 0, back: false, star: 0, tow: 0 })
-      this.p.set(pl.id, { i, move: h, prog: i - N, charge: 0, inv: 0, rollT: 0, steer: 0, brake: false, drift: false, use: 0, usePrev: 0, lane: lat, laneT: 0, botUse: 0, auto: false, bot: pl.bot, wall: 0, stuck: 0, hold: 0, lap0: 0, best: 0 })
+      this.state.karts.push({ id: pl.id, x: pt.x + pt.nx * lat, y: pt.y, z: pt.z + pt.nz * lat, h, pit: 0, sp: 0, st: 0, dr: 0, ch: 0, bo: 0, sh: 0, sm: 0, spin: 0, hop: 0, lap: 1, rank: g + 1, prog: i - N, item: null, n: 0, roll: false, off: false, fin: 0, back: false, star: 0, tow: 0, car: pl.bot ? pick(this.r, CAR_IDS) : 'even' })
+      this.p.set(pl.id, { i, move: h, prog: i - N, charge: 0, inv: 0, rollT: 0, steer: 0, brake: false, drift: false, use: 0, usePrev: 0, lane: lat, laneT: 0, botUse: 0, auto: false, bot: pl.bot, wall: 0, stuck: 0, hold: 0, lap0: 0, best: 0, sure: pl.bot, mini: 0, hits: 0 })
     })
   }
 
   input(id: string, d: any) {
     const p = this.p.get(id)
     if (!p || p.bot || !d) return
+    if (this.state.pick > 0) { const k = this.state.karts.find((q) => q.id === id)!; if (CAR_IDS.includes(d.c)) k.car = d.c; if (d.ok) p.sure = true }
     p.steer = clamp(Number(d.s) || 0, -1, 1)
     p.brake = !!d.b
     p.drift = !!d.d
@@ -71,24 +79,36 @@ export class KartSim implements GameHost<KartGame> {
     if (u > p.usePrev) p.use = 1
     p.usePrev = u
   }
-  setOnline(id: string, on: boolean) { const p = this.p.get(id); if (p) { p.auto = !on; if (!on) { p.steer = 0; p.brake = p.drift = false } } }
+  setOnline(id: string, on: boolean) { const p = this.p.get(id); if (p) { p.auto = !on; if (!on) p.sure = true; if (!on) { p.steer = 0; p.brake = p.drift = false } } }
   hud(id: string) {
     const k = this.state.karts.find((x) => x.id === id)
     if (!k) return null
-    return { rank: k.rank, of: this.state.karts.length, lap: Math.min(k.lap, this.state.laps), laps: this.state.laps, item: k.item, n: k.n, roll: k.roll, ch: k.ch, fin: k.fin > 0, hit: k.spin > 0, count: Math.ceil(this.state.count) }
+    return { pick: this.state.pick > 0 ? Math.ceil(this.state.pick) : 0, sure: this.p.get(id)!.sure, car: k.car, goal: this.state.goal && { ...this.state.goal, v: this.score(id) }, rank: k.rank, of: this.state.karts.length, lap: Math.min(k.lap, this.state.laps), laps: this.state.laps, item: k.item, n: k.n, roll: k.roll, ch: k.ch, fin: k.fin > 0, hit: k.spin > 0, count: Math.ceil(this.state.count) }
   }
   snapshot(): KartGame {
     const s = this.state
     return {
-      ...s, t: round(s.t), count: round(s.count),
+      ...s, t: round(s.t), count: round(s.count), pick: round(s.pick, 10),
       karts: s.karts.map((k) => ({ ...k, x: round(k.x), y: round(k.y), z: round(k.z), h: round(k.h, 1000), pit: round(k.pit), sp: round(k.sp, 10), st: round(k.st), bo: round(k.bo, 10), sh: round(k.sh, 10), sm: round(k.sm, 10), spin: round(k.spin), hop: round(k.hop), prog: round(k.prog, 10), fin: round(k.fin), star: round(k.star, 10), tow: round(k.tow, 10) })),
       drops: s.drops.map((d) => ({ ...d, x: round(d.x), y: round(d.y), z: round(d.z), h: round(d.h) })),
       ev: this.ev.list.slice(-16),
     }
   }
 
+  /** Thành tích của một người theo mục tiêu của chặng. */
+  private score(id: string) {
+    const k = this.state.karts.find((q) => q.id === id)!, p = this.p.get(id)!, g = this.state.goal!.k
+    return g === 'place' ? k.rank : g === 'time' ? Math.ceil(k.fin || this.state.t) : g === 'mini' ? p.mini : p.hits
+  }
+  private credit(id: string | undefined, to: KartState) { const p = id && id !== to.id && this.p.get(id); if (p) p.hits++ }
   step(dt: number) {
     const s = this.state
+    if (s.pick > 0) {
+      s.pick = [...this.p.values()].every((p) => p.sure) ? 0 : Math.max(0, s.pick - dt)
+      if (!s.pick) this.ev.push('grid')
+      return
+    }
+    if (s.goal) { const us = s.karts.filter((k) => !this.p.get(k.id)!.bot), v = (us.length ? us : [s.karts[0]]).map((k) => this.score(k.id)); s.goal.v = s.goal.k === 'place' || s.goal.k === 'time' ? Math.min(...v) : v.reduce((a, b) => a + b, 0) }
     if (s.count > 0) {
       const was = Math.ceil(s.count)
       s.count = Math.max(0, s.count - dt)
@@ -132,12 +152,12 @@ export class KartSim implements GameHost<KartGame> {
 
   private drive(k: KartState, dt: number) {
     const p = this.p.get(k.id)!
-    const T = this.track
+    const T = this.track, C = CARS[k.car]
     const N = T.pts.length
     const auto = p.bot || p.auto || k.fin > 0
     if (auto) this.bot(k, p, dt)
     p.inv = Math.max(0, p.inv - dt)
-    k.bo = Math.max(0, k.bo - dt)
+    k.bo = Math.max(0, k.bo - dt * (k.car === 'dash' ? 0.78 : 1))
     k.sh = Math.max(0, k.sh - dt)
     k.sm = Math.max(0, k.sm - dt)
     k.star = Math.max(0, k.star - dt)
@@ -148,7 +168,7 @@ export class KartSim implements GameHost<KartGame> {
 
     let steer = p.steer
     const frozen = this.state.count > 0
-    let max = MAX
+    let max = MAX * C.top
     if (auto) {
       max *= p.bot ? this.skill : 0.92
       // Dây thun nhẹ: máy bị bỏ xa thì cố, dẫn xa thì nương tay.
@@ -170,10 +190,10 @@ export class KartSim implements GameHost<KartGame> {
     // Trượt: giữ nút lúc đang bẻ lái, tích lực rồi thả để bứt tốc.
     if (k.dr) {
       if (!p.drift || k.sp < 12 || k.spin || k.off) {
-        if (k.ch && !k.spin) { k.bo = Math.max(k.bo, k.ch === 2 ? 1.35 : 0.7); this.ev.push('mini', { a: k.id }); if (!p.bot) this.ctx.vibrate(k.id, 60) }
+        if (k.ch && !k.spin) { k.bo = Math.max(k.bo, k.ch === 2 ? 1.35 : 0.7); p.mini++; this.ev.push('mini', { a: k.id }); if (!p.bot) this.ctx.vibrate(k.id, 60) }
         k.dr = 0; k.ch = 0; p.charge = 0
       } else {
-        p.charge += dt * (0.7 + 0.5 * Math.max(0, steer * k.dr))
+        p.charge += dt * C.charge * (0.7 + 0.5 * Math.max(0, steer * k.dr))
         const c = p.charge > 1.9 ? 2 : p.charge > 0.8 ? 1 : 0
         if (c > k.ch && !p.bot) this.ctx.vibrate(k.id, 25)
         k.ch = c
@@ -181,12 +201,12 @@ export class KartSim implements GameHost<KartGame> {
     } else if (p.drift && Math.abs(steer) > 0.25 && k.sp > 14 && !k.spin && !k.off) { k.dr = Math.sign(steer); k.hop = 1; p.charge = 0 }
 
     if (p.brake && !k.spin) k.sp = k.sp > 0.5 ? k.sp - 46 * dt : Math.max(-9, k.sp - 16 * dt)
-    else if (k.sp < max) k.sp = Math.min(max, k.sp + (k.bo > 0 ? 60 : k.sp < 14 ? 20 : 11) * dt)
+    else if (k.sp < max) k.sp = Math.min(max, k.sp + (k.bo > 0 ? 60 : k.sp < 14 ? 20 : 11) * C.acc * dt)
     else k.sp = Math.max(max, k.sp - (k.spin ? 50 : 24) * dt)
 
     k.st = damp(k.st, steer, 14, dt)
     const grip = clamp(Math.abs(k.sp) / 9, 0, 1) * (k.sp < 0 ? -1 : 1)
-    const rate = k.dr ? k.dr * 1.3 + k.st * 0.95 : k.st * (2.05 - 0.018 * k.sp)
+    const rate = k.dr ? k.dr * 1.3 + k.st * 0.95 : k.st * (2.05 - 0.018 * k.sp) * C.turn
     k.h = wrapAngle(k.h - rate * grip * dt)
     p.move = lerpAngle(p.move, k.h, 1 - Math.exp(-(k.dr ? 4.2 : 11) * dt))
     k.x += Math.sin(p.move) * k.sp * dt
@@ -254,7 +274,7 @@ export class KartSim implements GameHost<KartGame> {
     switch (it) {
       case 'boost': case 'triple': k.bo = Math.max(k.bo, 1.5); this.ev.push('boost', e); break
       case 'shield': k.sh = 9; this.ev.push('shield', e); break
-      case 'oil': this.state.drops.push({ id: ++this.ids, k: 'oil', x: k.x - Math.sin(k.h) * 3, y: k.y, z: k.z - Math.cos(k.h) * 3, h: this.r() * 6 }); this.ev.push('drop', e); break
+      case 'oil': this.state.drops.push({ id: ++this.ids, k: 'oil', x: k.x - Math.sin(k.h) * 3, y: k.y, z: k.z - Math.cos(k.h) * 3, h: this.r() * 6, own: k.id }); this.ev.push('drop', e); break
       case 'rocket': {
         const t = this.state.karts.filter((o) => o.rank < k.rank && !o.fin).sort((a, b) => b.rank - a.rank)[0]
         const id = ++this.ids
@@ -277,7 +297,7 @@ export class KartSim implements GameHost<KartGame> {
         for (const o of this.state.karts) if (o.rank < k.rank && !o.fin) {
           if (o.star > 0) continue
           if (o.sh > 0) { o.sh = 0; this.ev.push('block', { x: o.x, y: o.y, z: o.z }) }
-          else { o.sm = 4.5; o.item = null; o.n = 0; o.roll = false; if (!this.p.get(o.id)!.bot) this.ctx.vibrate(o.id, 250) }
+          else { this.credit(k.id, o); o.sm = 4.5; o.item = null; o.n = 0; o.roll = false; if (!this.p.get(o.id)!.bot) this.ctx.vibrate(o.id, 250) }
         }
     }
   }
@@ -300,10 +320,11 @@ export class KartSim implements GameHost<KartGame> {
       const min = 2.1
       if (d >= min || Math.abs(a.y - b.y) > 2 || d < 1e-4) continue
       const o = (min - d) / 2 / d
-      const wa = a.sm > 0 && b.sm <= 0 ? 1.7 : b.sm > 0 && a.sm <= 0 ? 0.3 : 1
+      // Xe nhẹ bị đẩy nhiều hơn xe nặng
+      const ma = CARS[a.car].mass * (a.sm > 0 ? 0.4 : 1), mb = CARS[b.car].mass * (b.sm > 0 ? 0.4 : 1), wa = (2 * mb) / (ma + mb)
       a.x -= dx * o * wa; a.z -= dz * o * wa
       b.x += dx * o * (2 - wa); b.z += dz * o * (2 - wa)
-      if (a.star > 0 !== b.star > 0 && this.hit(a.star > 0 ? b : a)) this.ev.push('slip', { x: b.x, y: b.y, z: b.z, a: b.id })
+      if (a.star > 0 !== b.star > 0 && this.hit(a.star > 0 ? b : a)) { this.credit((a.star > 0 ? a : b).id, a.star > 0 ? b : a); this.ev.push('slip', { x: b.x, y: b.y, z: b.z, a: b.id }) }
       const pa = this.p.get(a.id)!, pb = this.p.get(b.id)!
       if (!pa.wall && !pb.wall && this.state.t > 0) {
         pa.wall = pb.wall = 0.4
@@ -358,7 +379,7 @@ export class KartSim implements GameHost<KartGame> {
         for (const k of s.karts) if (Math.hypot(k.x - d.x, k.z - d.z) < 1.9 && Math.abs(k.y - d.y) < 2) {
           const inv = this.p.get(k.id)!.inv > 0 || k.fin > 0
           if (inv) continue
-          if (this.hit(k)) this.ev.push('slip', { x: k.x, y: k.y, z: k.z, a: k.id })
+          if (this.hit(k)) { this.credit(d.own, k); this.ev.push('slip', { x: k.x, y: k.y, z: k.z, a: k.id }) }
           return false
         }
         return true
@@ -376,7 +397,7 @@ export class KartSim implements GameHost<KartGame> {
       const at = locate(T, d.x, d.z, m.i)
       m.i = at.i
       d.y = at.y
-      for (const k of s.karts) if ((k.id !== m.owner || m.arm <= 0) && Math.hypot(k.x - d.x, k.z - d.z) < 2.2) { this.hit(k); m.life = 0; break }
+      for (const k of s.karts) if ((k.id !== m.owner || m.arm <= 0) && Math.hypot(k.x - d.x, k.z - d.z) < 2.2) { if (this.hit(k)) this.credit(m.owner, k); m.life = 0; break }
       if (m.life <= 0) { this.ev.push('boom', { x: d.x, y: d.y + 0.6, z: d.z }); this.meta.delete(d.id); return false }
       return true
     })
@@ -401,6 +422,18 @@ export class KartSim implements GameHost<KartGame> {
     const names = new Map(this.ctx.players.map((p) => [p.id, p]))
     const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`
     const order = [...s.karts].sort((a, b) => a.rank - b.rank)
+    // Kỷ lục vòng nhanh nhất của người thật trên từng đường
+    for (const k of s.karts) { const p = this.p.get(k.id)!; if (!p.bot && !p.auto && p.best) this.ctx.setSave('t_' + this.track.id, Math.round(p.best * 100), 'min') }
+    if (this.stage) {
+      const S = this.stage, n = stageNo(this.ctx.options), g = s.goal!, us = s.karts.filter((k) => !this.p.get(k.id)!.bot), home = (us.length ? us : [s.karts[0]]).some((k) => k.fin)
+      const st = (S.k === 'time' || S.k === 'place') && !home ? 0 : starsFor(S, g.v), show = '★'.repeat(st) + '☆'.repeat(3 - st), last = n === TOUR.length
+      if (st) this.ctx.setSave('r' + n, st, 'max')
+      return this.ctx.end({
+        title: st ? msg('{0}: {1}', msg(S.name), show) : msg('Chưa đạt: {0}', msg(GOAL[S.k], S.at[0])),
+        rows: order.map((k) => ({ id: k.id, name: names.get(k.id)!.name, color: names.get(k.id)!.color, rank: k.rank, detail: S.k === 'mini' ? msg('bứt tốc {0} lần', this.p.get(k.id)!.mini) : S.k === 'hunt' ? msg('bắn trúng {0} lần', this.p.get(k.id)!.hits) : k.fin ? fmt(k.fin) : msg('Chưa về đích') })),
+        ...(!(st && last) && { next: { stage: String(st ? n + 1 : n) }, nextText: st ? 'Chặng tiếp theo' : 'Thử lại' }),
+      })
+    }
     if (this.ctx.options.mode === 'cup') {
       const legs = CUPS[this.ctx.options.cup] ?? CUPS.sun, leg = Number(this.ctx.options.leg) || 0, last = leg >= legs.length - 1
       const pts = readPoints(this.ctx.carry), got = new Map(order.map((k, i) => [k.id, CUP_POINTS[i] ?? 0]))
