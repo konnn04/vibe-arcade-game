@@ -33,7 +33,7 @@ const english = (games) => async (l) => {
       await finish(l); await sleep(500); await scan(g + ' kết quả')
     }
     // Hai máy hai ngôn ngữ trong cùng phòng
-    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Trưởng phòng đang chọn game.'); await has(l.pads[0], 'Pick a game')
+    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Trưởng phòng đang chọn game.'); await has(l.pads[0], 'Choose a game')
     assert.deepEqual([...left], [])
 }
 /** Mỗi game chơi hết một trận, bảng kết quả hiện đúng trên điện thoại. */
@@ -135,9 +135,11 @@ const S = {
   'english-1': [18780, 2, english(['kart', 'zombie', 'buckshot']), 'en'],
   'english-2': [18860, 2, english(['pool', 'tank', 'duo']), 'en'],
   'english-3': [18820, 2, english(['uno', 'tienlen', 'xidach']), 'en'],
+  'english-4': [18920, 2, english(['fight', 'brawl']), 'en'],
   'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
   'full-2': [18880, 2, full([['pool', {}], ['tank', {}], ['duo', { mission: '1' }]])],
   'full-3': [18900, 2, full([['uno', {}], ['tienlen', {}], ['xidach', {}]])],
+  'full-4': [18940, 2, full([['fight', { goal: '2' }], ['brawl', { wins: '3' }]])],
 }
 const names = process.argv.slice(2).filter((n) => S[n])
 if (names.length === 1) { const [port, phones, fn, lang = 'vi'] = S[names[0]]; await run({ port, phones, lang }, fn); console.log(process.exitCode ? '✗' : '✓', names[0]) }
