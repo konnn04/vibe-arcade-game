@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { RANKS, SUITS } from '@arcade/cards'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
-import { judge, total, versus } from './rules'
+import { judge, total, versus, TABLES } from './rules'
 import { XDSim } from './sim'
 
 const C = (t: string) => t.split(' ').map((x) => RANKS.indexOf(x.slice(0, -1)) * 4 + SUITS.indexOf(x.slice(-1)))
@@ -62,4 +62,35 @@ test('hết giờ thì tự rút cho đủ nút; bài úp không lộ ra trạng
   const { s, x } = rig(['10♠ 9♠', '9♥ 3♥'], '5♣ 3♣ 4♣')
   expect(s.snapshot().seats.every((q) => q.hand === undefined && q.total === undefined)).toBe(true)
   until(s, () => s.state.phase === 'dealer', 40); expect(total(x.hands[1])).toBe(17)
+})
+
+test('leo mười bàn: bàn nào cũng tới kết quả, thắng đủ ván mới qua', () => {
+  const rate: string[] = []
+  for (let t = 1; t <= 10; t++) {
+    let w = 0
+    const n = TABLES[t - 1].foes
+    for (let seed = 1; seed <= 24; seed++) {
+      const { s, out } = make(0, n + 1, seed, { mode: 'ladder', table: String(t) })
+      for (let i = 0; i < 3600 * 20 && !out.r; i++) s.step(1 / 20)
+      expect(out.r, `bàn ${t} seed ${seed}`).not.toBeNull()
+      const x = out.r!, need = TABLES[t - 1].need ?? 1
+      expect(x.rows).toHaveLength(n + 1)
+      if (need > 1) { expect(x.carry).toMatch(/w=[01],l=[01]/); if (x.carry!.includes('w=1')) w++ } else if (x.next?.table === String(t + 1) || (t === 10 && !x.next)) w++
+    }
+    rate.push(Math.round((w / 24) * 100) + '%')
+  }
+  console.log('ghế người thắng mỗi ván theo bàn:', rate.join(' '))
+}, 60000)
+
+test('lá mánh: nhìn trước đúng lá rút, bùa đỡ không mất điểm, gấp đôi, đổi lá cứu quắc', () => {
+  const a = rig(['10♠ 9♠', '9♥ 5♥', '10♥ 6♦'], '4♣ 3♣ 2♣')
+  a.go(1, { a: 'trick', v: 'peek' }); const next = (a.s.hud('p1') as any).peek
+  expect(next).toBe(C('4♣')[0]); expect((a.s.hud('p2') as any).peek).toBe(-1); expect(JSON.stringify(a.s.snapshot().seats)).not.toContain('peek')
+  a.go(2, { a: 'hit' }); a.go(1, { a: 'trick', v: 'double' }); expect(a.s.state.seats[1].bet).toBe(40)
+  a.go(1, { a: 'hit' }); expect(a.x.hands[1][2]).toBe(next)
+  a.go(1, { a: 'stand' }); a.go(2, { a: 'trick', v: 'shield' }); a.go(2, { a: 'trick', v: 'shield' }); expect(a.s.state.seats[2].tricks).toBe(3)
+  a.go(2, { a: 'stand' }); until(a.s, () => a.s.state.phase === 'dealer'); a.go(0, { a: 'all' })
+  expect(a.s.state.seats.map((q) => q.gain)).toEqual([40, -40, 0])
+  const b = rig(['10♠ 9♠', '10♥ 6♥'], '9♣ 4♣'); b.go(1, { a: 'hit' }); expect(total(b.x.hands[1])).toBe(25)
+  b.go(1, { a: 'trick', v: 'swap' }); expect(total(b.x.hands[1])).toBe(20); expect(b.s.state.seats[1].done).toBe(false)
 })

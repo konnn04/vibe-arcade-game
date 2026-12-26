@@ -115,7 +115,7 @@ export class HostSession {
       this.carry = s.result.carry ?? ''
       if (this.carry) this.before ??= s.options
       this.patch({ options: { ...s.options, ...s.result.next } })
-      if (!this.carry) this.picked.set(g!.id, this.st.options)
+      if (!this.carry) { this.picked.set(g!.id, this.st.options); this.before = null }
       void this.start()
     }
     else if (a === 'menu' && ['playing', 'paused', 'results'].includes(s.phase)) this.toMenu()
@@ -153,7 +153,8 @@ export class HostSession {
       if (!mod || this.st.phase !== 'menu' || this.st.game !== g.id) return
       this.teardown()
       const { options } = this.st
-      const players = Array.from({ length: Math.min(4, g.maxSeats(options)) }, (_, i): GamePlayer => ({ id: 'bot' + i, slot: i, name: BOT_NAMES[i], color: COLORS[i], bot: true, online: true }))
+      const cast = g.cast?.(options)
+      const players = Array.from({ length: cast ? cast.length + 1 : Math.min(4, g.maxSeats(options)) }, (_, i): GamePlayer => ({ id: 'bot' + i, slot: i, name: (i && cast?.[i - 1]) || BOT_NAMES[i], color: COLORS[i], bot: true, online: true }))
       try {
         this.demo = true
         setSfx(false)
@@ -174,10 +175,11 @@ export class HostSession {
     if (!hs.length) return this.patch({ note: msg('Cần ít nhất một điện thoại để bắt đầu') })
     if (hs.length > g.maxPlayers(o)) return this.patch({ note: msg('Chế độ này tối đa {0} người. Hãy đổi tuỳ chọn hiển thị.', g.maxPlayers(o)) })
     this.teardown()
-    const bots = clamp(Math.max(this.st.bots, g.minPlayers - hs.length), 0, g.maxSeats(o) - hs.length)
+    const cast = g.cast?.(o)
+    const bots = clamp(cast ? cast.length : Math.max(this.st.bots, g.minPlayers - hs.length), 0, g.maxSeats(o) - hs.length)
     const players: GamePlayer[] = hs.map((m) => ({ id: m.id, slot: m.slot, name: m.name || `P${m.slot + 1}`, color: COLORS[m.slot], bot: false, online: true }))
     const free = COLORS.map((_, i) => i).filter((i) => !players.some((p) => p.slot === i))
-    for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: BOT_NAMES[i], color: COLORS[free[i]], bot: true, online: true })
+    for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[free[i]], bot: true, online: true })
     const round = this.st.round + 1
     this.patch({ phase: 'loading', players, ready: [], result: null, round, note: '' })
     this.loadTimer = window.setTimeout(() => this.tryBegin(true), LOAD_TIMEOUT)

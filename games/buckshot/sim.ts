@@ -1,4 +1,4 @@
-import { EventLog, msg, packPoints, pick, readPoints, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
+import { EventLog, isUs, ladderEnd, ladderRules, ladderSkill, msg, onLadder, packPoints, pick, readPoints, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type LadderTable, type Rng, type Text } from '@arcade/sdk'
 
 export type Item = 'glass' | 'patch' | 'soda' | 'saw' | 'cuffs' | 'flip' | 'phone' | 'pill' | 'steal'
 export const ITEMS: Record<Item, { name: string; use: string }> = {
@@ -30,6 +30,19 @@ const MAX_ITEMS = 6
 /** Giải ba ván: mạng và đồ nghề tăng dần, điểm cũng vậy. */
 export const LEGS = [{ hp: 2, items: 0 }, { hp: 4, items: 2 }, { hp: 5, items: 4 }]
 
+/** Mười bàn: phe bạn đấu phe nhà. hp là mạng phe bạn, foe là mạng đối thủ, gift là số đồ mỗi lần nạp. */
+export const TABLES: LadderTable[] = [
+  { foes: 1, skill: 0, note: 'Tay đôi, chưa có đồ nghề', o: { hp: '3', foe: '2', gift: '0' } },
+  { foes: 1, skill: 0, note: 'Mỗi lần nạp được hai món', o: { hp: '3', foe: '3', gift: '2' } },
+  { foes: 2, skill: 0, note: 'Hai đối thủ một lúc', o: { hp: '5', foe: '2', gift: '3' } },
+  { foes: 1, skill: 1, note: 'Đối thủ biết đếm đạn', o: { hp: '4', foe: '4', gift: '2' } },
+  { foes: 2, skill: 1, note: 'Ít đồ nghề hơn', o: { hp: '6', foe: '2', gift: '1' } },
+  { foes: 1, skill: 1, note: 'Đối thủ dày mạng', o: { hp: '4', foe: '5', gift: '4' } },
+  { foes: 3, skill: 1, note: 'Ba đối thủ mỏng mạng', o: { hp: '7', foe: '1', gift: '3' } },
+  { foes: 1, skill: 1, note: 'Không có đồ nghề, chỉ còn trí nhớ', o: { hp: '4', foe: '4', gift: '0' } },
+  { foes: 2, skill: 1, note: 'Nhiều đồ, nhiều mạng', o: { hp: '7', foe: '3', gift: '4' } },
+  { foes: 1, skill: 1, note: 'Vua Bàn, tám mạng', o: { hp: '6', foe: '8', gift: '4' } },
+]
 export class BuckSim implements GameHost<BuckGame> {
   state: BuckGame
   private shells: boolean[] = []
@@ -49,16 +62,20 @@ export class BuckSim implements GameHost<BuckGame> {
   private team: boolean
   private gift: number
 
-  constructor(private ctx: HostCtx) {
+  private skill: number
+  private ctx: HostCtx
+  constructor(raw: HostCtx) {
+    const o = ladderRules(raw.options, TABLES), lad = onLadder(o), ctx = (this.ctx = { ...raw, options: o })
+    this.skill = ladderSkill(o, TABLES)
     this.r = rng(ctx.seed)
-    this.leg = ctx.options.set === '3' ? Math.min(2, Number(ctx.options.leg) || 0) : -1
+    this.leg = ctx.options.set === '3' && !lad ? Math.min(2, Number(ctx.options.leg) || 0) : -1
     const hp = this.leg >= 0 ? LEGS[this.leg].hp : Number(ctx.options.hp) || 4
-    this.team = ctx.options.mode === 'team'
-    this.gift = this.leg >= 0 ? LEGS[this.leg].items : ctx.options.items === 'off' ? 0 : 3
+    this.team = ctx.options.mode === 'team' || lad
+    this.gift = this.leg >= 0 ? LEGS[this.leg].items : lad ? Number(o.gift) : ctx.options.items === 'off' ? 0 : 3
     this.limit = Number(ctx.options.time) || 30
     this.state = {
-      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp, items: [], cuffed: false, alive: true, team: this.team ? i % 2 : i })),
-      show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, luck: null, time: 0, round: 0, maxHp: hp, ev: this.ev.list,
+      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp: lad && !isUs(ctx, i) ? Number(o.foe) : hp, items: [], cuffed: false, alive: true, team: lad ? Number(!isUs(ctx, i)) : this.team ? i % 2 : i })),
+      show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, luck: null, time: 0, round: 0, maxHp: lad ? Math.max(hp, Number(o.foe)) : hp, ev: this.ev.list,
     }
     for (const p of ctx.players) { this.m.set(p.id, { known: new Map(), note: '', think: 0, bot: p.bot, auto: false }); this.stats.set(p.id, { hit: 0, self: 0 }) }
     this.load()
@@ -257,6 +274,8 @@ export class BuckSim implements GameHost<BuckGame> {
     const p = k0 !== undefined ? Number(k0) : live + blank > 0 ? (this.flipped ? blank : live) / (live + blank) : 0.5
     const has = (i: Item) => me.items.indexOf(i)
     const foes = s.seats.map((q, i) => ({ q, i })).filter((o) => o.q.alive && o.q.team !== me.team)
+    // Máy dễ không đếm đạn: lúc thì liều tự bắn, lúc thì bắn đại
+    if (!this.skill && m.bot && this.r() < 0.55) return { a: 'shoot', to: this.r() < 0.35 && me.hp > 1 ? s.turn : pick(this.r, foes).i }
     const weak = [...foes].sort((a, b) => a.q.hp - b.q.hp || this.r() - 0.5)[0]
     if (has('patch') >= 0 && me.hp < s.maxHp) return { a: 'item', i: has('patch') }
     if (has('pill') >= 0 && me.hp > 1 && me.hp <= s.maxHp - 2) return { a: 'item', i: has('pill') }
@@ -298,6 +317,10 @@ export class BuckSim implements GameHost<BuckGame> {
     const tm = (id: string) => this.state.seats.find((q) => q.id === id)!.team
     const win = tm(order[0])
     if (this.team) order.sort((a, b) => Number(tm(b) === win) - Number(tm(a) === win))
+    if (onLadder(this.ctx.options)) {
+      const us = this.state.seats.filter((q) => q.team === 0), left = us.reduce((a, q) => a + q.hp, 0) / (us.length * Number(this.ctx.options.hp))
+      return ladderEnd(this.ctx, TABLES, win === 0, order.map((id, i) => ({ ...row(id, i, msg('gây {0} sát thương, liều {1} lần', this.stats.get(id)!.hit, this.stats.get(id)!.self)), rank: tm(id) === win ? 1 : 2 })), left >= 0.6 ? 3 : left >= 0.3 ? 2 : 1)
+    }
     const duo = (t: number) => this.ctx.players.filter((x) => tm(x.id) === t).map((x) => x.name).join(', ')
     if (this.leg >= 0) {
       // Ván sau đáng giá hơn, nên thua ván đầu vẫn còn cửa.

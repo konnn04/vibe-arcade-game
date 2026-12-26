@@ -1,4 +1,5 @@
-import { tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { onLadder, placeOf, tableNote, tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { TABLES } from './rules'
 import { sfx } from '@arcade/sdk/audio'
 import { drawCard52, nameOf } from '@arcade/cards'
 import { CardTable, type Card } from '@arcade/cards/table'
@@ -23,8 +24,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TLGame> {
       }
       g.seats.forEach((q, i) => cards.push(...T.fan(i, q.hand ?? Array(q.n).fill(-1), q.hand ? { up: true, s: 0.72, gap: 0.28, wide: 2 } : { gap: 0.11 })))
       const over = g.phase === 'over'
-      const main = over ? (g.white ? tr('{0} tới trắng!', ctx.players[g.win].name) : tr('{0} về nhất!', ctx.players[g.win].name)) : g.phase === 'deal' ? tr('Chia bài') : sayT > 0 ? say : tr('Lượt của {0}', ctx.players[g.turn].name)
-      const sub = over ? (g.white ? tr(g.white) : '') : g.must >= 0 ? tr('Lượt đầu phải có {0}', nameOf(g.must)) : g.on ? tr('{0} đang giữ bàn', ctx.players[g.on.s].name) : g.phase === 'turn' ? tr('Vòng mới, đánh gì cũng được') : ''
+      const main = over ? (g.white ? tr('{0} tới trắng!', ctx.players[g.win].name) : tr('{0} về nhất!', ctx.players[g.win].name)) : g.phase === 'deal' ? (onLadder(ctx.options) ? tr(placeOf(ctx.options)) : tr('Chia bài')) : sayT > 0 ? say : tr('Lượt của {0}', ctx.players[g.turn].name)
+      const sub = over ? (g.white ? tr(g.white) : '') : g.phase === 'deal' && onLadder(ctx.options) ? tr(tableNote(ctx.options, TABLES)) : g.must >= 0 ? tr('Lượt đầu phải có {0}', nameOf(g.must)) : g.on ? tr('{0} đang giữ bàn', ctx.players[g.on.s].name) : g.phase === 'turn' ? tr('Vòng mới, đánh gì cũng được') : ''
       T.frame({
         cards, turn: over ? -1 : g.turn, main, sub, time: g.phase === 'turn' ? g.time : 0, limit: Number(ctx.options.time) || 30, cheer: over ? g.win : undefined, ev: g.ev,
         tags: g.seats.map((q) => ({ tag: over ? `${q.cong ? tr('Cóng') : tr(RANK[q.rank === g.seats.length ? 4 : q.rank])} ${q.pts > 0 ? '+' : ''}${q.pts}` : q.cong ? tr('Cóng') : q.rank ? tr(RANK[q.rank]) : q.passed ? tr('Bỏ lượt') : tr('{0} lá', q.n), hot: q.rank === 1 || (q.n === 1 && !q.passed), off: !over && (q.passed || q.cong) })),

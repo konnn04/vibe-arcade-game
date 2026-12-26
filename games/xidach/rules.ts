@@ -1,3 +1,4 @@
+import type { LadderTable } from '@arcade/sdk'
 import { rankOf } from '@arcade/cards'
 
 const isAce = (c: number) => rankOf(c) === 11
@@ -27,3 +28,25 @@ export function versus(p: number[], d: number[]) {
   return a === 'plain' ? Math.sign(total(p) - total(d)) : 0
 }
 export const MIN_PLAYER = 16, MIN_DEALER = 15
+
+/** Lá mánh: mỗi trận có vài lá, dùng xong là hết. Thua nặng thì được bù một lá. */
+export type Trick = 'peek' | 'swap' | 'shield' | 'double'
+export const TRICKS: Record<Trick, { name: string; use: string }> = {
+  peek: { name: 'Nhìn trước', use: 'Biết lá mình sắp rút' },
+  swap: { name: 'Đổi lá', use: 'Trả lá cuối, lấy lá khác' },
+  shield: { name: 'Bùa đỡ', use: 'Thua vòng này không mất điểm' },
+  double: { name: 'Gấp đôi', use: 'Nhân đôi điểm đặt' },
+}
+export const TRICK_IDS = Object.keys(TRICKS) as Trick[]
+export const TABLES: LadderTable[] = [
+  { foes: 2, skill: 0, note: 'Làm quen, không có lá mánh', o: { trick: 'off', turns: '2' } },
+  { foes: 2, skill: 0, note: 'Có lá mánh: dùng đúng lúc', o: { turns: '2' } },
+  { foes: 3, skill: 1, note: 'Bốn người, ai cũng có lá mánh' },
+  { foes: 1, skill: 1, note: 'Tay đôi ba lượt làm cái', o: { turns: '3' } },
+  { foes: 4, skill: 1, note: 'Bàn đông, không có lá mánh', o: { trick: 'off' } },
+  { foes: 3, skill: 1, note: 'Rút thật nhanh, mười giây', o: { time: '10', turns: '2' } },
+  { foes: 4, skill: 2, note: 'Đối thủ biết canh lá' },
+  { foes: 1, skill: 2, note: 'Tay đôi với tay bài giỏi', o: { turns: '3' } },
+  { foes: 5, skill: 2, note: 'Sáu người, toàn tay giỏi' },
+  { foes: 2, skill: 2, note: 'Vua Bàn giữ sáu lá mánh', o: { turns: '2', king: '1' } },
+]

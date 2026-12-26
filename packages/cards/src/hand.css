@@ -7,3 +7,5 @@
 .cp .acts { display: flex; gap: 10px; } .cp .acts button { flex: 1; min-height: 58px; font-weight: 800; font-size: 19px; line-height: 1.1; padding: 6px; } .cp .acts .main { background: var(--gold); flex: 1.6; } .cp button:disabled:not(.card) { opacity: .45; }
 .cp .hand { flex-shrink: 0; } @media (max-height: 600px) { .cp { gap: 6px; } .cp .mid { min-height: 70px !important; } .cp .acts button { min-height: 48px !important; } } .cp .mid { display: flex; justify-content: center; gap: 4px; min-height: 92px; align-items: center; flex-wrap: wrap; } .cp .mid .cf { width: 58px; border-radius: 6px; border: 2px solid var(--ink); }
 .cp .foes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; } .cp .foes button { background: var(--c); min-height: 54px; font-weight: 800; line-height: 1.1; padding: 5px; } .cp .foes small { display: block; font-weight: 600; font-size: 13px; }
+
+.cp .tricks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .cp .tricks button { min-height: 52px; font-size: 16px; background: #ffe2ae; color: var(--ink); } .cp .tricks small { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.15; }

@@ -1,10 +1,10 @@
-import { tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { onLadder, placeOf, tableNote, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { sfx } from '@arcade/sdk/audio'
 import { mesh, paint, tint } from '@arcade/kit3d'
 import { drawCard52 } from '@arcade/cards'
 import { CardTable, parts, TOP, type Card } from '@arcade/cards/table'
 import * as THREE from 'three'
-import { HAND_NAME, type Hand } from './rules'
+import { HAND_NAME, TABLES, TRICKS, type Hand, type Trick } from './rules'
 import type { XDGame } from './sim'
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<XDGame> {
@@ -22,9 +22,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<XDGame> {
       g.seats.forEach((q, i) => cards.push(...T.fan(i, q.hand ?? Array(q.n).fill(-1), { r: 1.55, s: q.open ? (n > 6 ? 0.78 : 0.92) : 0.72, up: q.open, gap: q.open ? (n > 6 ? 0.22 : 0.32) : 0.2, wide: 1.4 })))
       chips.forEach((c, i) => { const b = g.seats[i].bet; c.children.forEach((m, k) => (m.visible = k < (b >= 20 ? 4 : b >= 10 ? 2 : b ? 1 : 0))) })
       const boss = ctx.players[g.dealer].name
-      const main = g.phase === 'over' ? tr('Hết ván') : g.phase === 'bet' ? tr('Đặt điểm') : g.phase === 'deal' ? tr('Chia bài') : sayT > 0 ? say : g.phase === 'draw' ? tr('Các nhà con rút bài') : g.phase === 'dealer' ? tr('Nhà cái {0} xét bài', boss) : tr('Lật bài')
+      const main = g.phase === 'over' ? tr('Hết ván') : g.phase === 'bet' ? (onLadder(ctx.options) && g.round === 1 ? tr(placeOf(ctx.options)) : tr('Đặt điểm')) : g.phase === 'deal' ? tr('Chia bài') : sayT > 0 ? say : g.phase === 'draw' ? tr('Các nhà con rút bài') : g.phase === 'dealer' ? tr('Nhà cái {0} xét bài', boss) : tr('Lật bài')
       T.frame({
-        cards, turn: g.turn, main, sub: tr('Vòng {0}/{1} · Nhà cái: {2}', g.round, g.rounds, boss), time: g.phase === 'bet' || g.phase === 'draw' || g.phase === 'dealer' ? g.time : 0, limit: g.phase === 'bet' ? 12 : Number(ctx.options.time) || 30, ev: g.ev,
+        cards, turn: g.turn, main, sub: g.phase === 'bet' && g.round === 1 && onLadder(ctx.options) ? tr(tableNote(ctx.options, TABLES)) : tr('Vòng {0}/{1} · Nhà cái: {2}', g.round, g.rounds, boss), time: g.phase === 'bet' || g.phase === 'draw' || g.phase === 'dealer' ? g.time : 0, limit: g.phase === 'bet' ? 12 : Number(ctx.options.time) || 30, ev: g.ev,
         tags: g.seats.map((q, i) => {
           const sg = q.gain > 0 ? '+' + q.gain : String(q.gain)
           const hand = q.open ? (q.kind && q.kind !== 'plain' ? tr(HAND_NAME[q.kind]) : tr('{0} nút', q.total ?? 0)) + ' · ' + (q.gain ? sg : tr('hoà')) : ''
@@ -35,6 +35,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<XDGame> {
           if (e.k === 'round') sfx('rack', 0.5)
           if (e.k === 'bet') sfx('pickup', 0.35)
           if (e.k === 'hit') sfx('item', 0.35)
+          if (e.k === 'trick') { sfx('zap', 0.5); T.react(i, 'hop'); const [x, z] = T.spot(i, 1); T.burst(x, z, '#b98cff', 20); tell(tr('{0} dùng lá mánh: {1}', nm(e.a), tr(TRICKS[e.b as Trick].name))) }
           if (e.k === 'stand') sfx('click')
           if (e.k === 'lucky') { sfx('win', 0.8); T.confetti(i); T.react(i, 'hop'); tell(tr('{0} có {1}!', nm(e.a), tr(HAND_NAME[e.b as Hand])), 3) }
           if (e.k === 'gain') { sfx('heal', 0.7); T.react(i, 'hop'); const [x, z] = T.spot(i, 0.92); T.burst(x, z, '#ffd23f', 18) }

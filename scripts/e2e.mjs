@@ -151,6 +151,19 @@ const S = {
     for (let k = 0; k < 14; k++) { let s = await st(); const n = s.n; if (n.t - s.t > 0.03) await sleep((n.t - s.t) * 1000 - 12); const x = 667 * (n.l + 0.5) / 2, f = await p.touchscreen.touchStart(x, 240); await sleep(n.d ? n.d * 1000 + 40 : 60); await f.end() }
     const s = await st(); console.log('chạm', s.p.h.join('/'), 'bù', s.p.off.toFixed(3)); assert.ok(s.p.h[0] + s.p.h[1] >= 7, 'dậm đúng mà không tính điểm: ' + s.p.h); assert.ok(s.p.sc > 500)
   }],
+  // Leo mười bàn: đối thủ đúng tên, tỉ số mang sang ván sau, thắng thì mở bàn kế và lưu sao
+  ladder: [19180, 1, async (l) => {
+    const p = l.pads[0]; await p.setViewport({ width: 375, height: 667, isMobile: true, hasTouch: true })
+    const opt = () => l.tv.evaluate(() => ({ o: window.__host.st.options, save: window.__host.st.save, names: window.__host.st.players.map((q) => q.name), carry: window.__host.st.result?.carry, next: window.__host.st.result?.next }))
+    for (const g of ['uno', 'tienlen', 'xidach', 'buckshot']) {
+      let at = '1', games = 0, tries = 0
+      await l.play(g, { mode: 'ladder', table: '1' }, 5)
+      const n = await opt(); assert.ok(n.names.includes('Cô Ba'), g + ' sai đối thủ: ' + n.names); await sleep(700); await l.shot(l.tv, 'lad-' + g); await l.shot(p, 'lad-' + g + '-p')
+      for (; tries < 25 && at !== '3'; tries++) { await finish(l, 4000); await l.until('results'); const r = await opt(); if (r.carry) games++; if (r.next.table) at = r.next.table; if (at === '3') { assert.ok(r.save.b1 && r.save.b2); break } await l.nav('next'); await l.until('playing') }
+      console.log(g, 'tới bàn', at, 'sau', tries + 1, 'ván, trong đó', games, 'ván dở dang'); assert.equal(at, '3', g + ' không lên được bàn 3')
+      await l.nav('menu'); await l.until('menu'); assert.equal((await opt()).o.table, '2'); await l.shot(l.tv, 'lad-' + g + '-menu')
+    }
+  }],
   'english-7': [19140, 2, english(['dance']), 'en'],
   'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'dep' }]])],
   'english-6': [19060, 2, english(['ludo', 'tycoon']), 'en'],

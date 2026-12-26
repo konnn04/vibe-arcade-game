@@ -1,6 +1,6 @@
-import { msg, packPoints, readPoints, round, shuffle, type GameEvent, type HostCtx } from '@arcade/sdk'
+import { ladderEnd, ladderWon, ladderRules, ladderSkill, msg, onLadder, packPoints, readPoints, round, shuffle, type GameEvent, type HostCtx } from '@arcade/sdk'
 import { CardSim, deck52, rankOf } from '@arcade/cards'
-import { beats, costOf, instant, isBomb, kindOf, moves, plan, sorted, TWO, type Combo } from './rules'
+import { beats, costOf, instant, isBomb, kindOf, moves, plan, sorted, TABLES, TWO, type Combo } from './rules'
 
 /** deal: chia; turn: chờ đánh; move: bài đang bay; sweep: gom bài, hết vòng; over: hết ván. */
 export type Phase = 'deal' | 'turn' | 'move' | 'sweep' | 'over'
@@ -26,10 +26,14 @@ export class TLSim extends CardSim<TLGame> {
   private out: number[] = []
   private leg: number
   private done = false
+  private north: boolean
 
   constructor(ctx: HostCtx) {
-    super(ctx)
-    this.leg = ctx.options.set === '5' ? Math.min(LEGS - 1, Number(ctx.options.leg) || 0) : -1
+    const o = ladderRules(ctx.options, TABLES)
+    super({ ...ctx, options: o })
+    this.skill = ladderSkill(o, TABLES)
+    this.north = o.law === 'bac'
+    this.leg = ctx.options.set === '5' && !onLadder(o) ? Math.min(LEGS - 1, Number(ctx.options.leg) || 0) : -1
     const d = shuffle(this.r, deck52())
     this.hands = ctx.players.map(() => sorted(d.splice(0, 13)))
     // Ván sau người thắng ván trước đi trước, không cần lá thấp nhất
@@ -49,14 +53,14 @@ export class TLSim extends CardSim<TLGame> {
     this.who[i].think = 0.8 + this.r() * 1.2
     this.ping(i, [60, 60, 120], 'item')
   }
-  private combo() { return this.state.on && kindOf(this.state.on.cards) }
+  private combo() { return this.state.on && kindOf(this.state.on.cards, this.north) }
   /** Bốn đôi thông được chặt ngay, không cần tới lượt hay còn vòng. */
-  private jump(i: number, k: Combo) { const on = this.combo(); return !!on && k.t === 'pairs' && k.n >= 8 && this.live(i) && this.state.on!.s !== i && beats(k, on) }
+  private jump(i: number, k: Combo) { const on = this.combo(); return !!on && k.t === 'pairs' && k.n >= 8 && this.live(i) && this.state.on!.s !== i && beats(k, on, this.north) }
   private play(i: number, cards: number[]) {
-    const s = this.state, h = this.hands[i], k = kindOf(cards), on = this.combo()
+    const s = this.state, h = this.hands[i], k = kindOf(cards, this.north), on = this.combo()
     if (!k || !cards.every((c) => h.includes(c))) return false
     if (s.turn !== i && !this.jump(i, k)) return false
-    if (on ? !beats(k, on) : s.must >= 0 && !cards.includes(s.must)) return false
+    if (on ? !beats(k, on, this.north) : s.must >= 0 && !cards.includes(s.must)) return false
     const chop = on && isBomb(k) && (isBomb(on) || rankOf(on.top) === TWO)
     if (chop) { this.pot = { v: this.pot.v + costOf(s.on!.cards), from: s.on!.s, to: i }; this.ev.push('chop', { a: s.seats[i].id, b: s.seats[s.on!.s].id }); this.ping(s.on!.s, [250, 80, 250], 'hurt') }
     this.hands[i] = h.filter((c) => !cards.includes(c))
@@ -102,7 +106,7 @@ export class TLSim extends CardSim<TLGame> {
     this.out.forEach((i, k) => (s.seats[i].pts += s.white ? (k ? -3 : 3 * (n - 1)) : PRIZE[n][k]))
     if (!s.white) for (const i of rest) {
       // Thối heo, thối hàng trả cho người về nhất; cóng trả thêm 3
-      const h = this.hands[i], bombs = plan(h).filter((m) => m.length > 3 && isBomb(kindOf(m)!)), v = costOf(h.filter((c) => rankOf(c) === TWO && !bombs.flat().includes(c))) + bombs.reduce((a, m) => a + costOf(m), 0) + (s.seats[i].cong ? 3 : 0)
+      const h = this.hands[i], bombs = plan(h, this.north).filter((m) => m.length > 3 && isBomb(kindOf(m, this.north)!)), v = costOf(h.filter((c) => rankOf(c) === TWO && !bombs.flat().includes(c))) + bombs.reduce((a, m) => a + costOf(m), 0) + (s.seats[i].cong ? 3 : 0)
       s.seats[i].pts -= v; s.seats[this.out[0]].pts += v
     }
     s.win = this.out[0]
@@ -130,25 +134,28 @@ export class TLSim extends CardSim<TLGame> {
     }
   }
   private brain(i: number) {
-    const s = this.state, h = this.hands[i], on = this.combo(), pl = plan(h)
+    const s = this.state, h = this.hands[i], on = this.combo(), pl = plan(h, this.north)
     const near = Math.min(...s.seats.filter((_, j) => j !== i && this.live(j)).map((q) => q.n)), val = (m: number[]) => m[m.length - 1]
     if (!on) {
       if (s.must >= 0) return void this.play(i, pl.find((m) => m.includes(s.must)) ?? [s.must])
-      const plain = pl.filter((m) => !isBomb(kindOf(m)!) && rankOf(val(m)) < TWO)
+      const plain = pl.filter((m) => !isBomb(kindOf(m, this.north)!) && rankOf(val(m)) < TWO)
       if (!plain.length) return void this.play(i, pl.sort((a, b) => val(b) - val(a))[0])
       // Người khác còn một lá thì tránh đánh lẻ, đành lẻ thì đánh lá to
       const safe = near === 1 ? plain.filter((m) => m.length > 1) : plain
       const m = safe.length ? safe.sort((a, b) => val(a) - a.length * 2 - (val(b) - b.length * 2))[0] : plain.sort((a, b) => val(b) - val(a))[0]
       return void this.play(i, m)
     }
-    const all = moves(h, on).sort((a, b) => val(a) - val(b))
+    const all = moves(h, on, this.north).sort((a, b) => val(a) - val(b))
+    // Máy dễ hay bỏ lượt hoặc đánh bừa một nước hợp lệ
+    const wit = this.wit(i)
+    if (!wit && this.r() < 0.4) { const any = all.filter((m) => !isBomb(kindOf(m, this.north)!)); if (this.r() < 0.5 || !any.length || !this.play(i, any[Math.floor(this.r() * any.length)])) this.pass(i); return }
     const key = (m: number[]) => sorted(m).join(), own = new Set(pl.map(key))
-    const bomb = all.find((m) => isBomb(kindOf(m)!) && !isBomb(on)), last = all.find((m) => m.length === h.length)
-    let m = last ?? all.find((x) => own.has(key(x)) && (rankOf(val(x)) < TWO || isBomb(kindOf(x)!)))
+    const bomb = all.find((m) => isBomb(kindOf(m, this.north)!) && !isBomb(on)), last = all.find((m) => m.length === h.length)
+    let m = last ?? all.find((x) => own.has(key(x)) && (rankOf(val(x)) < TWO || isBomb(kindOf(x, this.north)!)))
     if (!m && bomb) m = bomb
-    const hot = near <= 4 || h.length <= 6
+    const hot = near <= (wit > 1 ? 6 : 4) || h.length <= 6
     if (!m && (hot || rankOf(on.top) >= 10)) m = all.find((x) => own.has(key(x)))
-    if (!m && (hot || this.r() < 0.2)) m = all.find((x) => !pl.some((p) => isBomb(kindOf(p)!) && p.some((c) => x.includes(c))))
+    if (!m && (hot || this.r() < 0.2)) m = all.find((x) => !pl.some((p) => isBomb(kindOf(p, this.north)!) && p.some((c) => x.includes(c))))
     if (!m || !this.play(i, m)) this.pass(i)
   }
   hud(id: string) {
@@ -156,14 +163,15 @@ export class TLSim extends CardSim<TLGame> {
     if (i < 0) return null
     const mine = s.phase === 'turn' && s.turn === i, q = s.seats[i], on = this.combo()
     return {
-      phase: s.phase, turn: s.seats[s.turn].id, mine, hand: this.hands[i], on: s.on && { cards: s.on.cards, id: s.seats[s.on.s].id }, must: s.must, time: mine ? Math.ceil(s.time) : 0, r: this.rev, rank: q.rank, cong: q.cong, passed: q.passed, pts: s.phase === 'over' ? q.pts : null, white: s.white,
-      jump: s.phase === 'turn' && !mine && !!on && moves(this.hands[i], on).some((m) => this.jump(i, kindOf(m)!)),
+      phase: s.phase, turn: s.seats[s.turn].id, mine, hand: this.hands[i], on: s.on && { cards: s.on.cards, id: s.seats[s.on.s].id }, must: s.must, time: mine ? Math.ceil(s.time) : 0, r: this.rev, rank: q.rank, cong: q.cong, passed: q.passed, pts: s.phase === 'over' ? q.pts : null, white: s.white, north: this.north,
+      jump: s.phase === 'turn' && !mine && !!on && moves(this.hands[i], on, this.north).some((m) => this.jump(i, kindOf(m, this.north)!)),
     }
   }
   snapshot(): TLGame { return { ...this.state, t: round(this.state.t), time: Math.ceil(this.state.time), ev: this.ev.list.slice(-10) } }
   private finish() {
     const s = this.state, P = this.ctx.players, sg = (v: number) => (v > 0 ? '+' + v : String(v))
     const row = (i: number, k: number, detail: any) => ({ id: P[i].id, name: P[i].name, color: P[i].color, rank: k + 1, detail })
+    if (onLadder(this.ctx.options)) return ladderEnd(this.ctx, TABLES, ladderWon(this.ctx, TABLES, this.out), this.out.map((i, k) => row(i, k, msg('{0} điểm', sg(s.seats[i].pts)))))
     if (this.leg < 0) return this.ctx.end({ title: s.white ? msg('{0} tới trắng!', P[s.win].name) : msg('{0} về nhất!', P[s.win].name), rows: this.out.map((i, k) => row(i, k, s.seats[i].cong ? msg('cóng, {0} điểm', sg(s.seats[i].pts)) : msg('{0} điểm', sg(s.seats[i].pts)))) })
     const old = readPoints(this.ctx.carry), sum = new Map(P.map((p, i) => [p.id, (old.get(p.id) ?? 0) + s.seats[i].pts])), last = this.leg === LEGS - 1
     const o = [...this.out].sort((a, b) => sum.get(P[b].id)! - sum.get(P[a].id)!)

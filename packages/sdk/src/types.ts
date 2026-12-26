@@ -47,6 +47,8 @@ export interface GameManifest {
   /** Tổng số chỗ gồm cả máy. */
   maxSeats(o: Options): number
   options: GameOption[]
+  /** Có thì máy chơi cùng đúng là những nhân vật này, bỏ qua số máy đã chọn. */
+  cast?(o: Options): string[] | null
   /** Lựa chọn khi mở lại game, ví dụ tới màn chưa chơi. */
   resume?(s: Save): Options
   /** true: hình 3D hiện trên điện thoại từng người. */

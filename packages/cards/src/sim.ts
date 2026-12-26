@@ -2,11 +2,14 @@ import { EventLog, rng, type GameHost, type HostCtx, type Rng } from '@arcade/sd
 
 export interface CardState { phase: string; t: number; turn: number; time: number }
 /** Khung chung cho game bài theo lượt: nhận lệnh một lần, máy thay người vắng mặt, đếm giờ suy nghĩ. */
+// Máy ghế nào cũng dùng chung trình độ, trừ người vắng mặt được thay bằng máy vừa.
 export abstract class CardSim<S extends CardState> implements GameHost<S> {
   abstract state: S
   protected ev = new EventLog()
   protected r: Rng
   protected limit: number
+  /** 0 dễ, 1 vừa, 2 khó. */
+  protected skill = 1
   protected who: { bot: boolean; auto: boolean; think: number }[]
   private seen = new Map<string, number>()
   constructor(protected ctx: HostCtx) {
@@ -19,6 +22,7 @@ export abstract class CardSim<S extends CardState> implements GameHost<S> {
   abstract hud(id: string): unknown
   abstract snapshot(): S
   protected at = (id: string) => this.ctx.players.findIndex((p) => p.id === id)
+  protected wit = (i: number) => (this.who[i].bot ? this.skill : 1)
   protected auto = (i: number) => this.who[i].bot || this.who[i].auto
   protected go(p: S['phase']) { this.state.phase = p; this.state.t = 0 }
   /** Báo cho điện thoại của người thật. */

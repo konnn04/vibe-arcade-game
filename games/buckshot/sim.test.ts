@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
-import { BuckSim } from './sim'
+import { BuckSim, TABLES } from './sim'
 
 const mk = (humans: number, bots: number): GamePlayer[] => Array.from({ length: humans + bots }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= humans, online: true }))
 const make = (humans: number, bots: number, seed = 1, o: Record<string, string> = {}) => {
@@ -107,3 +107,19 @@ test('găng tay chuyển một món đồ sang người dùng', () => {
   expect(me.items).toEqual(['saw'])
   expect(foe.items).toEqual([])
 })
+
+test('leo mười bàn: phe người đấu phe nhà, bàn nào cũng có kết quả', () => {
+  const rate: string[] = []
+  for (let t = 1; t <= 10; t++) for (const crew of [1]) {
+    let w = 0
+    for (let seed = 1; seed <= 30; seed++) {
+      const { s, out } = make(0, TABLES[t - 1].foes + crew, seed, { mode: 'ladder', table: String(t) })
+      expect(s.state.seats.map((q) => q.team)).toEqual([0, ...Array(TABLES[t - 1].foes).fill(1)])
+      for (let i = 0; i < 3600 * 20 && !out.r; i++) s.step(1 / 20)
+      expect(out.r, `bàn ${t} seed ${seed}`).not.toBeNull()
+      if (out.r!.next?.table === String(t + 1) || (t === 10 && !out.r!.next)) w++
+    }
+    rate.push(Math.round((w / 30) * 100) + '%')
+  }
+  console.log('phe người thắng theo bàn:', rate.join(' '))
+}, 60000)

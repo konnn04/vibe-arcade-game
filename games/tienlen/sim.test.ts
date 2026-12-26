@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { RANKS, SUITS } from '@arcade/cards'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
-import { beats, instant, kindOf, moves, plan } from './rules'
+import { beats, instant, kindOf, moves, plan, TABLES } from './rules'
 import { TLSim } from './sim'
 
 /** 'J♥ Q♠' thành mã lá. */
@@ -92,3 +92,36 @@ test('năm ván: người thắng ván trước đi trước', () => {
   expect(s.state.turn).toBe(2); expect(s.state.must).toBe(-1)
 })
 test('không lộ bài úp trong trạng thái chung', () => { const { s } = make(2, 0); expect(JSON.stringify(s.snapshot())).not.toContain('hand') })
+
+test('leo mười bàn: bàn nào cũng tới kết quả, thắng đủ ván mới qua', () => {
+  const rate: string[] = []
+  for (let t = 1; t <= 10; t++) {
+    let w = 0
+    const n = TABLES[t - 1].foes
+    for (let seed = 1; seed <= 24; seed++) {
+      const { s, out } = make(0, n + 1, seed, { mode: 'ladder', table: String(t) })
+      for (let i = 0; i < 1800 * 20 && !out.r; i++) s.step(1 / 20)
+      expect(out.r, `bàn ${t} seed ${seed}`).not.toBeNull()
+      const x = out.r!, need = TABLES[t - 1].need ?? 1
+      expect(x.rows).toHaveLength(n + 1)
+      if (need > 1) { expect(x.carry).toMatch(/w=[01],l=[01]/); if (x.carry!.includes('w=1')) w++ } else if (x.next?.table === String(t + 1) || (t === 10 && !x.next)) w++
+    }
+    rate.push(Math.round((w / 24) * 100) + '%')
+  }
+  console.log('ghế người thắng mỗi ván theo bàn:', rate.join(' '))
+}, 60000)
+
+test('miền Bắc: đôi cùng màu, sảnh cùng chất, chặn theo chất, tứ quý chặt heo', () => {
+  const k = (x: string) => kindOf(C(x), true), b = (x: string, y: string) => beats(k(x)!, k(y)!, true)
+  expect(k('3♠ 3♥')).toBeNull(); expect(k('3♠ 3♣')?.t).toBe('pair'); expect(k('4♠ 5♠ 6♠')?.t).toBe('run'); expect(k('4♠ 5♥ 6♠')).toBeNull(); expect(k('3♠ 3♣ 4♠ 4♣ 5♠ 5♣')).toBeNull()
+  expect(b('9♠', '5♠')).toBe(true); expect(b('9♥', '5♠')).toBe(false); expect(b('2♠', 'A♥')).toBe(true); expect(b('2♥', '2♠')).toBe(true); expect(b('9♥ 9♦', '5♠ 5♣')).toBe(false); expect(b('9♠ 9♣', '5♠ 5♣')).toBe(true)
+  expect(b('7♠ 7♥ 7♦ 7♣', '2♥')).toBe(true); expect(b('7♠ 7♥ 7♦ 7♣', 'A♥')).toBe(false); expect(b('5♥ 6♥ 7♥', '4♠ 5♠ 6♠')).toBe(false); expect(b('5♥ 6♥ 7♥', '4♥ 5♥ 6♥')).toBe(true)
+})
+test('miền Bắc: 200 ván toàn máy kết thúc, chia bộ không mất lá', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const { s, out, x } = make(0, 2 + (seed % 3), seed, { law: 'bac', level: ['easy', 'mid', 'hard'][seed % 3] }), h = x.hands[0] as number[]
+    expect(plan(h, true).flat().sort((a, b) => a - b)).toEqual([...h].sort((a, b) => a - b))
+    for (let t = 0; t < 1800 && !out.r; t += 1 / 20) s.step(1 / 20)
+    expect(out.r, 'seed ' + seed).not.toBeNull(); expect(s.state.seats.reduce((a, q) => a + q.pts, 0)).toBe(0)
+  }
+})

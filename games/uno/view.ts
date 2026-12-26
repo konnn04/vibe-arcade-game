@@ -1,9 +1,9 @@
-import { tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { onLadder, placeOf, tableNote, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { sfx } from '@arcade/sdk/audio'
 import { CardTable, TOP, type Card } from '@arcade/cards/table'
 import * as THREE from 'three'
 import { drawUno } from './faces'
-import { COLOR_NAME, COLORS, FOUR } from './rules'
+import { COLOR_NAME, COLORS, FOUR, TABLES } from './rules'
 import type { UnoGame } from './sim'
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
@@ -32,8 +32,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
       for (let i = 0; i < N; i++) { const a = spin + (i / N) * Math.PI * 2; d.position.set(Math.sin(a) * 1.36, 0, Math.cos(a) * 1.08); d.rotation.y = a + (g.dir < 0 ? Math.PI : 0); d.scale.setScalar(1.25); d.updateMatrix(); arrows.setMatrixAt(i, d.matrix) }
       arrows.instanceMatrix.needsUpdate = true
       const who = ctx.players[g.turn].name
-      const main = g.phase === 'over' ? tr('{0} hết bài trước!', ctx.players[g.win].name) : g.phase === 'deal' ? tr('Chia bài') : sayT > 0 ? say : tr('Lượt của {0}', who)
-      const sub = g.phase === 'over' ? '' : g.pend ? tr('Đang dồn {0} lá phạt', g.pend) : tr('Đang đánh màu {0}', tr(COLOR_NAME[g.color]))
+      const main = g.phase === 'over' ? tr('{0} hết bài trước!', ctx.players[g.win].name) : g.phase === 'deal' ? (onLadder(ctx.options) ? tr(placeOf(ctx.options)) : tr('Chia bài')) : sayT > 0 ? say : tr('Lượt của {0}', who)
+      const sub = g.phase === 'over' ? '' : g.phase === 'deal' && onLadder(ctx.options) ? tr(tableNote(ctx.options, TABLES)) : g.pend ? tr('Đang dồn {0} lá phạt', g.pend) : tr('Đang đánh màu {0}', tr(COLOR_NAME[g.color]))
       T.frame({
         cards, turn: g.phase === 'over' ? -1 : g.turn, main, sub, time: g.phase === 'turn' || g.phase === 'drawn' ? g.time : 0, limit: Number(ctx.options.time) || 20, cheer: g.phase === 'over' ? g.win : undefined,
         tags: g.seats.map((q, i) => ({ tag: g.risk === i ? tr('Quên hô UNO?') : unoT > 0 && uno === i ? 'UNO!' : tr('{0} lá', q.n), hot: g.risk === i || q.n === 1 })), ev: g.ev,
@@ -41,6 +41,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
           const i = at(e.a)
           if (e.k === 'play') { sfx('item', 0.5); T.burst(0.5, 0, COLORS[g.color], e.b === FOUR ? 40 : 14); if (e.b === FOUR) { sfx('zap', 0.7); tell(tr('{0} ra lá +4!', nm(e.a))) } }
           if (e.k === 'skip') { sfx('lose', 0.35); T.react(i, 'sad'); tell(tr('{0} mất lượt', nm(e.a))) }
+          if (e.k === 'trade') { sfx('zap', 0.6); T.react(at(e.b), 'sad'); T.react(i, 'hop'); tell(tr('{0} đổi bài với {1}', nm(e.a), nm(e.b)), 2.8) }
+          if (e.k === 'spin') { sfx('rack', 0.7); tell(tr('Số 0: mọi người chuyền bài!'), 2.8) }
           if (e.k === 'draw') sfx('shell', 0.6)
           if (e.k === 'punish') { sfx('hurt', 0.8); T.react(i, 'sad'); tell(tr('{0} rút phạt {1} lá', nm(e.a), e.b)) }
           if (e.k === 'uno') { sfx('go', 0.8); uno = i; unoT = 2.5; T.react(i, 'hop'); tell(tr('{0} hô UNO!', nm(e.a))) }

@@ -43,12 +43,12 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
           </div> : <b>{tr(o.choices.find((c) => c.value === st.options[o.id])?.label ?? '')}</b>}
         </div>
       ))}
-      <div className="opt">
+      {g.cast?.(st.options) ? <div className="opt"><span>{tr('Đối thủ')}</span><b>{g.cast(st.options)!.join(', ')}</b></div> : <div className="opt">
         <span>{tr('Thêm máy chơi cùng')}</span>
         {nav ? <div className="seg stepper">
           <button aria-label={tr('Bớt máy')} onClick={() => nav('bots', st.bots - 1)}>−</button><output>{st.bots}</output><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button>
         </div> : <b>{st.bots}</b>}
-      </div>
+      </div>}
     </div>
   )
 }

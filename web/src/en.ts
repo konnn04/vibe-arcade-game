@@ -1,5 +1,6 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Đối thủ': 'Opponents',
   'Thiết bị này là gì?': 'What is this device?', 'Màn hình': 'Screen', 'TV hoặc laptop, nơi hiện game': 'TV or laptop that shows the game', 'Tay cầm': 'Controller', 'Điện thoại, dùng để chơi': 'Phone you play with', 'Phiên bản {0}': 'Version {0}',
   '← Quay lại': '← Back', 'Quay lại': 'Back', 'Mở phòng mới': 'Open a new room', 'Hoặc làm màn hình thứ hai cho phòng đang mở': 'Or be the second screen of an open room', '{0} người chơi': 'Players: {0}', 'đủ 2 màn hình': 'has 2 screens already',
   'Không mở được phòng': 'Could not open the room', 'Có lỗi xảy ra.': 'Something went wrong.', 'sẵn sàng': 'ready', 'đang tải…': 'loading…', 'Tạm dừng': 'Paused', 'Chơi tiếp': 'Resume', 'Chơi lại từ đầu': 'Restart', 'Menu game': 'Game menu', 'Màn tiếp theo': 'Next mission', '← Đổi game': '← Change game', 'Đang mở game…': 'Opening game…', 'Tối đa {0} người': 'Up to {0} players', 'Trưởng phòng đang thiết lập trận.': 'The room leader is setting up the match.', 'Chơi lại': 'Play again', 'Đổi game': 'Change game',

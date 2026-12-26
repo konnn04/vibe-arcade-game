@@ -3,6 +3,8 @@ import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Builder, canvasTex, headGeo, mesh, paint, Particles, Stage, torsoGeo } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
+import { onLadder, placeOf, tableNo } from '@arcade/sdk'
+import { TABLES } from './sim'
 import { parts } from './models'
 import { ITEMS, type BuckGame, type Item } from './sim'
 
@@ -298,7 +300,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       flashEl.style.opacity = String(white * 0.85); redEl.style.opacity = String(red)
       const T = nm(ctx.players[s.turn].id), G = s.target >= 0 ? nm(ctx.players[s.target].id) : ''
       const self = s.target === s.turn
-      const parts2: [string, string] = s.phase === 'load' ? [tr('Nạp đạn'), tr('Nhớ kỹ, thứ tự trong súng đã xáo')] : s.phase === 'deal' ? [tr('Nhận đồ nghề'), tr('Xem trên điện thoại')] : s.phase === 'turn' ? [tr('Lượt của {0}', T), tr('Còn {0} viên', s.left)]
+      const parts2: [string, string] = s.phase === 'load' && s.round === 1 && onLadder(ctx.options) ? [tr(placeOf(ctx.options)), tr(TABLES[tableNo(ctx.options) - 1].note)] : s.phase === 'load' ? [tr('Nạp đạn'), tr('Nhớ kỹ, thứ tự trong súng đã xáo')] : s.phase === 'deal' ? [tr('Nhận đồ nghề'), tr('Xem trên điện thoại')] : s.phase === 'turn' ? [tr('Lượt của {0}', T), tr('Còn {0} viên', s.left)]
         : s.phase === 'use' ? [tr('{0} dùng {1}', T, s.item ? tr(ITEMS[s.item].name) : ''), s.item === 'cuffs' ? tr('{0} mất lượt kế tiếp', G) : s.item === 'pill' ? tr(s.luck ? 'May quá, hồi 2 mạng' : 'Xui rồi, mất 1 mạng') : s.item === 'steal' ? tr('{0} mất một món đồ', G) : s.item === 'soda' ? tr(s.result === 'live' ? 'Bỏ ra một viên đạn thật' : 'Bỏ ra một viên đạn giả') : s.item ? tr(ITEMS[s.item].use) : '']
         : s.phase === 'aim' ? [self ? tr('{0} chĩa vào chính mình', T) : tr('{0} nhắm {1}', T, G), s.saw ? tr('Súng đã cưa, sát thương gấp đôi') : ''] : s.phase === 'shot' ? (s.result === 'live' ? [tr('ĐẠN THẬT!'), tr('{0} mất {1} mạng', G, s.saw ? 2 : 1)] : [tr('Cạch… đạn giả'), self ? tr('{0} được đi tiếp', T) : '']) : [tr('{0} thắng!', nm(s.seats.find((x) => x.alive)?.id ?? '')), '']
       const key = parts2.join('|')
@@ -309,7 +311,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       if (shellsEl.innerHTML.length !== sk.length || !sk) shellsEl.innerHTML = sk
       seats.forEach((o, i) => {
         const st = s.seats[i]
-        if (ctx.options.mode === 'team') o.el.style.setProperty('--team', st.team ? '#2f8cff' : '#ff4b3e')
+        if (ctx.options.mode === 'team' || ctx.options.mode === 'ladder') o.el.style.setProperty('--team', st.team ? '#2f8cff' : '#ff4b3e')
         const kk = [st.hp, st.cuffed, st.alive, s.turn === i, getLang()].join()
         if (kk !== o.key) { o.key = kk; o.el.className = `b-seat ${s.turn === i ? 'on' : ''} ${st.alive ? '' : 'dead'}`; o.el.innerHTML = `<b></b><span class="hp">${Array.from({ length: s.maxHp }, (_, j) => `<i class="${j < st.hp ? '' : 'off'}"></i>`).join('')}</span>${st.cuffed ? `<em>${tr('bị còng')}</em>` : ''}`; o.el.querySelector('b')!.textContent = ctx.players[i].name }
         V.copy(o.root.position).setY(2.72 - o.fall * 0.4).project(cam)

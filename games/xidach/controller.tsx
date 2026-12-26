@@ -1,9 +1,9 @@
 import { tr, type ControllerProps } from '@arcade/sdk'
-import { Hand as Cards, useCmd } from '@arcade/cards/hand'
-import { HAND_NAME, MIN_DEALER, MIN_PLAYER, type Hand } from './rules'
+import { CardFace, Hand as Cards, useCmd } from '@arcade/cards/hand'
+import { HAND_NAME, MIN_DEALER, MIN_PLAYER, TRICKS, type Hand, type Trick } from './rules'
 import { BETS, type Phase } from './sim'
 
-interface Hud { phase: Phase; boss: boolean; dealer: string; hand: number[]; total: number; kind: Hand; pts: number; bet: number; ready: boolean; done: boolean; open: boolean; gain: number; round: number; rounds: number; time: number; seats: { id: string; n: number; open: boolean; gain: number; bet: number }[] }
+interface Hud { phase: Phase; boss: boolean; dealer: string; hand: number[]; total: number; kind: Hand; pts: number; bet: number; ready: boolean; done: boolean; tricks: Trick[]; peek: number; guard: boolean; twice: boolean; open: boolean; gain: number; round: number; rounds: number; time: number; seats: { id: string; n: number; open: boolean; gain: number; bet: number }[] }
 
 export default function XDPad({ send, hud: h, me, players }: ControllerProps<Hud>) {
   const cmd = useCmd(send)
@@ -22,6 +22,9 @@ export default function XDPad({ send, hud: h, me, players }: ControllerProps<Hud
         <Cards cards={h.hand} cols={h.hand.length < 4 ? 3 : 5} />
         <h2>{h.kind !== 'plain' ? tr(HAND_NAME[h.kind]) + (h.kind === 'bust' ? ` (${h.total})` : '') : tr('{0} nút', h.total)}</h2>
       </>}
+      {h.peek >= 0 && !h.open && <div className="mid"><span>{tr('Lá bạn sắp rút')}</span><CardFace code={h.peek} /></div>}
+      {(h.guard || h.twice) && !h.open && <p className="sub">{[h.guard && tr('Đang có bùa đỡ'), h.twice && tr('Đã gấp đôi')].filter(Boolean).join(' · ')}</p>}
+      {(h.boss ? h.phase === 'dealer' : h.phase === 'draw') && !h.open && h.tricks.length > 0 && <div className="acts tricks">{[...new Set(h.tricks)].map((k) => <button key={k} disabled={(h.boss && (k === 'shield' || k === 'double')) || (k === 'shield' && h.guard) || (k === 'double' && (h.twice || h.done)) || (k === 'peek' && (h.peek >= 0 || h.total >= 21)) || (k === 'swap' && h.hand.length < 3 && h.total >= 21)} onClick={() => cmd({ a: 'trick', v: k })}>{tr(TRICKS[k].name)}{h.tricks.filter((x) => x === k).length > 1 ? ` ×${h.tricks.filter((x) => x === k).length}` : ''}<small>{tr(TRICKS[k].use)}</small></button>)}</div>}
       {(draw || rule) && <><p className="sub">{old ? '' : tr(h.boss ? 'Nhà cái phải đủ {0} nút mới được xét' : 'Phải đủ {0} nút mới được dằn', min)}</p>
         <div className="acts"><button className={old ? '' : 'main'} disabled={h.total >= 21} onClick={() => cmd({ a: 'hit', r: h.hand.length })}>{tr('Rút thêm')}</button>
           {draw ? <button className={old ? 'main' : ''} disabled={!old} onClick={() => cmd({ a: 'stand' })}>{tr('Dằn')}</button> : <button className={old ? 'main' : ''} disabled={!old} onClick={() => cmd({ a: 'all' })}>{tr('Xét hết')}</button>}</div></>}

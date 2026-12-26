@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
-import { canPlay, colorOf, FOUR, fullDeck, REV, SKIP, TWO, WILD } from './rules'
+import { canPlay, colorOf, FOUR, fullDeck, REV, SKIP, TWO, WILD, TABLES } from './rules'
 import { UnoSim } from './sim'
 
 const mk = (h: number, b: number): GamePlayer[] => Array.from({ length: h + b }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= h, online: true }))
@@ -74,4 +74,43 @@ test('ba ván: cộng dồn điểm và mang sang ván sau', () => {
   const { s, out } = make(0, 3, 4, { set: '3', leg: '1' }, 'p0=100,p1=0,p2=0')
   until(s, () => !!out.r, 3600)
   expect(out.r!.next).toEqual({ leg: '2' }); expect(out.r!.carry).toMatch(/p0=\d{3}/)
+})
+
+test('leo mười bàn: bàn nào cũng tới kết quả, thắng đủ ván mới qua', () => {
+  const rate: string[] = []
+  for (let t = 1; t <= 10; t++) {
+    let w = 0
+    const n = TABLES[t - 1].foes
+    for (let seed = 1; seed <= 24; seed++) {
+      const { s, out } = make(0, n + 1, seed, { mode: 'ladder', table: String(t) })
+      for (let i = 0; i < 1800 * 20 && !out.r; i++) s.step(1 / 20)
+      expect(out.r, `bàn ${t} seed ${seed}`).not.toBeNull()
+      const x = out.r!, need = TABLES[t - 1].need ?? 1
+      expect(x.rows).toHaveLength(n + 1)
+      if (need > 1) { expect(x.carry).toMatch(/w=[01],l=[01]/); if (x.carry!.includes('w=1')) w++ } else if (x.next?.table === String(t + 1) || (t === 10 && !x.next)) w++
+    }
+    rate.push(Math.round((w / 24) * 100) + '%')
+  }
+  console.log('ghế người thắng mỗi ván theo bàn:', rate.join(' '))
+}, 60000)
+
+test('số 7 đổi bài, số 0 chuyền bài, rút tới khi có', () => {
+  const g = rig([[7, 20, 21], [30, 31], [40]], 5, { house: 'all' })
+  const r = () => (g.s.hud('p0') as any).r
+  g.s.input('p0', { n: 1, a: 'play', c: 7, to: 'p1', r: r() })
+  expect(g.x.hands[0]).toEqual([30, 31]); expect(g.x.hands[1]).toEqual([20, 21]); expect(g.s.state.seats.map((q) => q.n)).toEqual([2, 2, 1])
+  const z = rig([[0, 20, 21], [30], [40, 41, 42, 43]], 5, { house: 'seven' })
+  z.s.input('p0', { n: 1, a: 'play', c: 0, r: (z.s.hud('p0') as any).r })
+  expect(z.x.hands.map((h: number[]) => h.length)).toEqual([4, 2, 1]); expect(z.s.state.risk).toBe(-1)
+  const h = rig([[20, 21], [30, 31]], 5, { house: 'hunt' }); h.x.deck = [2, 22, 23, 24]
+  h.s.input('p0', { n: 1, a: 'draw', r: (h.s.hud('p0') as any).r })
+  expect(h.x.hands[0]).toContain(2); expect(h.x.hands[0]).toHaveLength(6); expect(h.s.state.phase).toBe('drawn')
+})
+test('đủ mọi luật thêm: không mất lá nào', () => {
+  for (let seed = 1; seed <= 80; seed++) {
+    const { s, out, x } = make(0, 2 + (seed % 6), seed, { house: 'all', cards: seed % 2 ? '10' : '5', level: ['easy', 'mid', 'hard'][seed % 3] })
+    for (let t = 0; t < 3600 && !out.r; t += 1 / 20) s.step(1 / 20)
+    expect(out.r, 'seed ' + seed).not.toBeNull()
+    expect(x.hands.flat().length + x.deck.length + x.trash.length + 1).toBe(108)
+  }
 })
