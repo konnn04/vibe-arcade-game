@@ -5,7 +5,7 @@ Nhánh `dev` để làm việc, `main` để phát hành.
 1. Trên `dev`: sửa `VERSION` và thêm mục mới ở đầu `CHANGELOG.md`.
 2. Gộp `dev` vào `main`. CI chạy test, đóng gói và tạo Release `v<VERSION>` kèm file Windows, Linux, Android.
 
-Đẩy lên `main` mà không đổi `VERSION` thì ra bản phụ `v<VERSION>-build.<số>`. Đẩy lên `dev` thì file nằm ở mục Artifacts của lần chạy đó.
+Đẩy lên `main` mà không đổi `VERSION` thì ra bản phụ `v<VERSION>-build.<số>`. Đẩy lên `dev` chỉ chạy kiểm tra, không đóng gói; cần file thử thì vào Actions → build → Run workflow, chọn nhánh `dev`, rồi lấy ở mục Artifacts.
 
 ## Khoá ký APK
 
