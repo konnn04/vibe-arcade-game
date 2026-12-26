@@ -172,3 +172,7 @@ export function playMusic(name: string | null) {
     if (d === 'h') hiss('highpass', 7000, 6000, 0.04, 0.09 * s.vol)
   }, 60000 / s.bpm / 4)
 }
+/** Cho game tự chơi nhạc theo giờ của mình: at tính theo audioNow(). */
+export const audioNow = () => (ac?.state === 'running' ? ac.currentTime : -1)
+export const voice = (type: OscillatorType, f0: number, f1: number, dur: number, vol: number, at: number) => { if (ac?.state === 'running') tone(type, f0, f1, dur, vol, Math.max(0, at - ac.currentTime)) }
+export const noiseHit = (type: BiquadFilterType, f0: number, f1: number, dur: number, vol: number, at: number, q = 0.8) => { if (ac?.state === 'running') hiss(type, f0, f1, dur, vol, Math.max(0, at - ac.currentTime), q) }

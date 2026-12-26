@@ -144,6 +144,15 @@ const S = {
     await l.tv.evaluate((i) => { const g = window.__host.game, s = g.state; s.pos[i] = 1; s.tile = 1; s.phase = 'buy'; s.r++ }, i); await l.click(a, 'Mua'); s = await wait((s) => s.own[1] === i, 'mua mà chưa có đất')
     await l.tv.evaluate((i) => { const g = window.__host.game, s = g.state; s.own[2] = 1 - i; s.dbl = 0; s.phase = 'roll'; s.time = 60; s.r++ }, i); await l.click(a, 'Đổi đất'); await a.waitForSelector('.ty-deal .ty-chip'); await a.click('.ty-deal .ty-chip'); await l.click(a, 'Sáo Trúc'); await l.click(a, '+100'); await l.click(a, 'Gửi lời'); await l.click(b, 'Đồng ý'); await wait((s) => s.own[2] === i, 'đồng ý mà chưa đổi')
   }],
+  // Chạm thật trên sàn nhảy: đọc nốt sắp tới rồi dậm đúng làn, đúng lúc
+  dance: [19120, 1, async (l) => {
+    const p = l.pads[0]; await p.setViewport({ width: 667, height: 331, isMobile: true, hasTouch: true }); await l.play('dance', { song: 'dep', level: 'easy' }, 0); await p.waitForSelector('.da-pad canvas')
+    const st = () => l.tv.evaluate(() => { const g = window.__host.game; return { t: g.state.t, p: g.state.pl[0], n: g.notes.filter((n) => n.t > g.state.t).slice(0, 1).map((n) => ({ t: n.t, l: n.l, d: n.d }))[0] } })
+    for (let k = 0; k < 14; k++) { let s = await st(); const n = s.n; if (n.t - s.t > 0.03) await sleep((n.t - s.t) * 1000 - 12); const x = 667 * (n.l + 0.5) / 2, f = await p.touchscreen.touchStart(x, 240); await sleep(n.d ? n.d * 1000 + 40 : 60); await f.end() }
+    const s = await st(); console.log('chạm', s.p.h.join('/'), 'bù', s.p.off.toFixed(3)); assert.ok(s.p.h[0] + s.p.h[1] >= 7, 'dậm đúng mà không tính điểm: ' + s.p.h); assert.ok(s.p.sc > 500)
+  }],
+  'english-7': [19140, 2, english(['dance']), 'en'],
+  'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'dep' }]])],
   'english-6': [19060, 2, english(['ludo', 'tycoon']), 'en'],
   'full-6': [19080, 2, full([['ludo', { horses: '1' }], ['tycoon', { map: 'lang', rounds: '10' }]])],
   'english-5': [18960, 2, english(['dash', 'snake']), 'en'],
