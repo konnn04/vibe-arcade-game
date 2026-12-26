@@ -82,16 +82,16 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BombGame> {
       reader.read(s.ev, (e) => {
         const x = X(e.x ?? 0), z = Z(e.y ?? 0)
         switch (e.k) {
-          case 'lay': sfx('pot', 0.4); break
-          case 'boom': { sfx('splat', 0.9); sfx('boom', 0.35); shake = Math.max(shake, 0.22); const A = e.a as number[], g = new THREE.Group(), c = new THREE.Mesh(ball, waterM); c.scale.setScalar(0.56); c.position.set(x, 0.4, z); g.add(c); A.forEach((n, d) => { if (!n) return; const a = new THREE.Mesh(armG, waterM), t = new THREE.Mesh(ball, waterM), dx = [1, -1, 0, 0][d], dz = [0, 0, 1, -1][d]; a.scale.set(n, 0.34, 0.34); a.rotation.y = dz ? Math.PI / 2 : 0; a.position.set(x + (dx * n) / 2, 0.38, z + (dz * n) / 2); t.scale.setScalar(0.44); t.position.set(x + dx * n, 0.38, z + dz * n); g.add(a, t); for (let k = 0; k <= n; k++) fx.emit({ x: x + dx * k, y: 0.5, z: z + dz * k, n: 6, spread: 2.2, vy: 3.4, color: k % 2 ? '#e8faff' : '#5ac8ff', size: 0.26, life: 0.55, gravity: 13, glow: 0.3 }) }); scene.add(g); jets.push({ g, t: 0 }); break }
-          case 'break': { sfx('hit', 0.35); const c = e.a === C.bush ? L.bush : L.crate; fx.emit({ x, y: 0.5, z, n: 14, spread: 3.4, vy: 3, color: c, size: 0.26, life: 0.6, gravity: 13 }); break }
+          case 'lay': sfx('drop', 0.8); break
+          case 'boom': { sfx('splash', 0.9); sfx('boom', 0.35); shake = Math.max(shake, 0.22); const A = e.a as number[], g = new THREE.Group(), c = new THREE.Mesh(ball, waterM); c.scale.setScalar(0.56); c.position.set(x, 0.4, z); g.add(c); A.forEach((n, d) => { if (!n) return; const a = new THREE.Mesh(armG, waterM), t = new THREE.Mesh(ball, waterM), dx = [1, -1, 0, 0][d], dz = [0, 0, 1, -1][d]; a.scale.set(n, 0.34, 0.34); a.rotation.y = dz ? Math.PI / 2 : 0; a.position.set(x + (dx * n) / 2, 0.38, z + (dz * n) / 2); t.scale.setScalar(0.44); t.position.set(x + dx * n, 0.38, z + dz * n); g.add(a, t); for (let k = 0; k <= n; k++) fx.emit({ x: x + dx * k, y: 0.5, z: z + dz * k, n: 6, spread: 2.2, vy: 3.4, color: k % 2 ? '#e8faff' : '#5ac8ff', size: 0.26, life: 0.55, gravity: 13, glow: 0.3 }) }); scene.add(g); jets.push({ g, t: 0 }); break }
+          case 'break': { sfx('wood', 0.6); const c = e.a === C.bush ? L.bush : L.crate; fx.emit({ x, y: 0.5, z, n: 14, spread: 3.4, vy: 3, color: c, size: 0.26, life: 0.6, gravity: 13 }); break }
           case 'get': sfx('pickup', 0.8); fx.emit({ x, y: 0.7, z, n: 12, spread: 1.6, vy: 2, color: '#ffd23f', size: 0.2, life: 0.5, glow: 1 }); break
-          case 'trap': sfx('jump', 0.9); fx.emit({ x, y: 0.7, z, n: 16, spread: 2.5, color: '#c8f0ff', size: 0.22, life: 0.5, glow: 0.6 }); break
+          case 'trap': sfx('drop', 1.2); fx.emit({ x, y: 0.7, z, n: 16, spread: 2.5, color: '#c8f0ff', size: 0.22, life: 0.5, glow: 0.6 }); break
           case 'free': case 'save': case 'back': sfx('heal', 0.7); fx.emit({ x, y: 0.7, z, n: 20, spread: 3, color: '#ffffff', size: 0.22, life: 0.5, glow: 0.8 }); break
           case 'guard': sfx('rail', 0.7); fx.emit({ x, y: 0.7, z, n: 16, spread: 3, color: '#ff9a4a', size: 0.22, life: 0.4, glow: 0.8 }); break
           case 'out': sfx('down', 0.6); fx.emit({ x, y: 0.7, z, n: 34, spread: 5, color: who(e.a)?.color ?? '#fff', size: 0.3, life: 0.7, glow: 0.7, drag: 2 }); break
           case 'ouch': { sfx('cue', 0.8); const v = mons.get(e.a); if (v) v.fl = 0.8; break }
-          case 'dead': sfx('splat', 0.8); fx.emit({ x, y: 0.5, z, n: e.a === 'boss' ? 90 : 24, spread: e.a === 'boss' ? 8 : 4, color: e.a === 'boss' ? BCOL[w] : MCOL[e.a as Mon], size: 0.32, life: 0.8, gravity: 6 }); if (e.a === 'boss') { shake = 0.8; sfx('win') } break
+          case 'dead': sfx('splash', 0.8); fx.emit({ x, y: 0.5, z, n: e.a === 'boss' ? 90 : 24, spread: e.a === 'boss' ? 8 : 4, color: e.a === 'boss' ? BCOL[w] : MCOL[e.a as Mon], size: 0.32, life: 0.8, gravity: 6 }); if (e.a === 'boss') { shake = 0.8; sfx('win') } break
           case 'warn': sfx('beep', 0.7); break
           case 'kick': sfx('hit', 0.5); break
           case 'push': sfx('land', 0.4); fx.emit({ x, y: 0.1, z, n: 5, spread: 1.4, color: L.a, size: 0.25, life: 0.3 }); break

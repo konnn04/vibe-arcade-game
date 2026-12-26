@@ -253,7 +253,7 @@ export class BuckSim implements GameHost<BuckGame> {
         else { this.go('turn'); s.result = null; s.target = -1; this.m.get(this.cur.id)!.think = 0.9 + this.r() * 0.8 }
       } break
       case 'aim': if (s.t > (s.target === s.turn ? 2.1 : 1.7)) this.fire(); break
-      case 'shot': if (s.t > (s.result === 'live' ? 2.9 : 1.9)) {
+      case 'shot': if (s.t > (s.result === 'live' ? (s.seats[s.target]?.alive ? 2.9 : 3.9) : 1.9)) {
         const again = s.result === 'blank' && s.target === s.turn
         if (this.won()) break
         if (!this.shells.length) { if (!again) s.turn = this.after(s.turn); this.load() } else if (again) this.beginTurn(s.turn)

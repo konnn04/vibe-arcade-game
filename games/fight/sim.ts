@@ -1,5 +1,5 @@
 import { clamp, damp, EventLog, msg, pick, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
-import { ARENAS, FIGHTERS, moveOf, WALL, type Arena, type MoveId } from './moves'
+import { ARENAS, FIGHTERS, moveOf, PET, WALL, type Arena, type MoveId } from './moves'
 
 export type St = 'free' | 'move' | 'stun' | 'air' | 'down' | 'ko' | 'win'
 export interface F { id: string; c: number; x: number; y: number; f: 1 | -1; hp: number; max: number; en: number; st: St; mv: MoveId | ''; k: number; wk: number; gd: boolean; cr: boolean; dz: number; co: number; big: number }
@@ -24,7 +24,7 @@ export class FightSim implements GameHost<FightGame> {
     this.skill = { easy: 0.15, mid: 0.5, hard: 0.92 }[ctx.options.level ?? 'mid'] ?? 0.5
     const mode = ctx.options.mode === 'tower' ? 'tower' : 'versus', P = ctx.players
     for (const p of P) { this.inp.set(p.id, blank()); if (!p.online) this.off.add(p.id) }
-    this.state = { mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue: shuffle(this.r, P.map((p) => p.id)), wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, p.slot % 8])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list }
+    this.state = { mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue: shuffle(this.r, P.map((p) => p.id)), wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, PET.indexOf(p.slot % 8)])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list }
     for (const p of P) if (p.bot) this.state.pick[p.id] = Math.floor(this.r() * 8)
     // Không có người thật (cảnh nền menu) thì vào đánh luôn
     if (P.every((p) => p.bot)) this.state.t = 99

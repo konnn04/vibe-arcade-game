@@ -1,6 +1,7 @@
 import type { GameHost, GameManifest, GamePlayer, GameView, Options, Save, ScreenModule } from '@arcade/sdk'
 import { clamp, msg } from '@arcade/sdk'
 import { setSfx } from '@arcade/sdk/audio'
+import { assignLooks, changeLook } from './colors'
 import { COLORS, type Member, type Net, type RoomState } from './net'
 import { defaults, gameById, loadScreen } from './registry'
 
@@ -39,7 +40,7 @@ export class HostSession {
 
   constructor(private net: Net) {
     this.stage.className = 'stage'
-    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '' }
+    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '', looks: {} }
     net.onMsg = (from, d) => this.recv(from, d)
     this.off = net.subscribe(() => this.membersChanged())
     document.addEventListener('visibilitychange', this.hidden)
@@ -80,7 +81,7 @@ export class HostSession {
         return
       }
     }
-    this.patch({ leader, players })
+    this.patch({ leader, players, looks: assignLooks(this.net.snap.members.filter((m) => m.role === 'player'), this.st.looks) })
     if (this.st.phase === 'loading') this.tryBegin()
   }
 
@@ -94,6 +95,7 @@ export class HostSession {
       }
       return
     }
+    if (d?.k === 'look') { const looks = ['loading', 'playing', 'paused'].includes(this.st.phase) ? null : changeLook(this.st.looks, from, d.v); if (looks) this.patch({ looks }); return }
     if (d?.k === 'nav' && from === this.st.leader) this.nav(d.a, d.v)
   }
 
@@ -177,9 +179,9 @@ export class HostSession {
     this.teardown()
     const cast = g.cast?.(o)
     const bots = clamp(cast ? cast.length : Math.max(this.st.bots, g.minPlayers - hs.length), 0, g.maxSeats(o) - hs.length)
-    const players: GamePlayer[] = hs.map((m) => ({ id: m.id, slot: m.slot, name: m.name || `P${m.slot + 1}`, color: COLORS[m.slot], bot: false, online: true }))
-    const free = COLORS.map((_, i) => i).filter((i) => !players.some((p) => p.slot === i))
-    for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[free[i]], bot: true, online: true })
+    const players: GamePlayer[] = hs.map((m) => { const l = this.st.looks[m.id]; return { id: m.id, slot: l.p, name: m.name || `P${m.slot + 1}`, color: COLORS[l.c], bot: false, online: true } })
+    const all = COLORS.map((_, i) => i), free = all.filter((i) => !players.some((p) => p.slot === i)), hue = all.filter((i) => !players.some((p) => p.color === COLORS[i]))
+    for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[hue[i]], bot: true, online: true })
     const round = this.st.round + 1
     this.patch({ phase: 'loading', players, ready: [], result: null, round, note: '' })
     this.loadTimer = window.setTimeout(() => this.tryBegin(true), LOAD_TIMEOUT)

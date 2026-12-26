@@ -31,10 +31,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TLGame> {
         tags: g.seats.map((q) => ({ tag: over ? `${q.cong ? tr('Cóng') : tr(RANK[q.rank === g.seats.length ? 4 : q.rank])} ${q.pts > 0 ? '+' : ''}${q.pts}` : q.cong ? tr('Cóng') : q.rank ? tr(RANK[q.rank]) : q.passed ? tr('Bỏ lượt') : tr('{0} lá', q.n), hot: q.rank === 1 || (q.n === 1 && !q.passed), off: !over && (q.passed || q.cong) })),
         onEvent(e) {
           const i = at(e.a)
-          if (e.k === 'deal') sfx('rack', 0.5)
-          if (e.k === 'play') { sfx('hit', e.b === 'quad' || e.b === 'pairs' ? 0.8 : 0.35); if (e.b === 'quad' || e.b === 'pairs') T.burst(0, 0.3, '#ffb61e', 50) }
+          if (e.k === 'deal') sfx('deal', 0.7)
+          if (e.k === 'play') { sfx('card', 1); sfx('stone', e.b === 'quad' || e.b === 'pairs' ? 0.8 : 0.35); if (e.b === 'quad' || e.b === 'pairs') T.burst(0, 0.3, '#ffb61e', 50) }
           if (e.k === 'pass') sfx('click', 0.8)
-          if (e.k === 'sweep') sfx('rack', 0.4)
+          if (e.k === 'sweep') sfx('deal', 0.4)
           if (e.k === 'chop') { sfx('boom', 0.6); T.burst(0, 0.3, '#ff4b3e', 60); T.react(i, 'hop'); T.react(at(e.b), 'sad'); tell(tr('{0} chặt {1}!', nm(e.a), nm(e.b)), 3) }
           if (e.k === 'cong') { sfx('lose', 0.6); T.react(i, 'sad'); tell(tr('{0} bị cóng', nm(e.a))) }
           if (e.k === 'out') { sfx('pickup'); T.confetti(i); T.react(i, 'hop'); tell(e.b === 1 ? tr('{0} về nhất!', nm(e.a)) : tr('{0} hết bài', nm(e.a))) }

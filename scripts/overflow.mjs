@@ -9,6 +9,7 @@ const audit = (p) => p.evaluate(() => {
     if (e.closest('svg') && e.tagName !== 'svg') continue; if (!vis(e)) continue
     const s = getComputedStyle(e), r = e.getBoundingClientRect()
     if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2) out.push(`CUỘN ${e.scrollHeight - e.clientHeight}px ${nm(e).slice(0, 14)}`)
+    if (e.matches('.ph-pet')) continue // ảnh chân dung cố ý cắt tròn
     if (e.scrollWidth > e.clientWidth + 2 && s.display !== 'inline' && e.clientWidth) out.push(`RỘNG ${e.scrollWidth - e.clientWidth}px ${nm(e)}`)
     if (r.left < -2 || r.right > W + 2) out.push(`NGOÀI ${nm(e)}`)
     if (e.tagName === 'BUTTON' && e.scrollHeight > e.clientHeight + 3) out.push(`CHỮ CẮT ${nm(e)}`)
@@ -17,7 +18,7 @@ const audit = (p) => p.evaluate(() => {
   for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) { if (b[i].contains(b[j]) || b[j].contains(b[i])) continue; const x = b[i].getBoundingClientRect(), y = b[j].getBoundingClientRect(), w = Math.min(x.right, y.right) - Math.max(x.left, y.left), h = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top); if (w > 5 && h > 5) out.push(`ĐÈ ${w | 0}x${h | 0} ${nm(b[i])} / ${nm(b[j])}`) }
   return [...new Set(out)].slice(0, 9)
 })
-const only = process.argv.slice(2), G = { kart: 'L', zombie: 'L', duo: 'L', tank: 'L', pool: 'P', buckshot: 'P', uno: 'P', tienlen: 'P', xidach: 'P', fight: 'L', brawl: 'L', raid: 'L', dash: 'L', snake: 'L', ludo: 'P', tycoon: 'P', dance: 'L', stick: 'L', bomb: 'L', fish: 'L' }
+const only = process.argv.slice(2), G = { kart: 'L', zombie: 'L', duo: 'L', tank: 'L', pool: 'P', buckshot: 'P', uno: 'P', tienlen: 'P', xidach: 'P', fight: 'L', brawl: 'L', raid: 'L', dash: 'L', snake: 'L', ludo: 'P', tycoon: 'P', dance: 'L', stick: 'L', bomb: 'L', fish: 'L', tuong: 'P' }
 await run({ phones: 2, port: 18700 + (process.pid % 90), lang: process.env.EN ? 'en' : 'vi' }, async (l) => {
   const p = l.pads[0]
   const all = async (tag, o) => { for (const [w, h] of o) { await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }); await sleep(260); const r = await audit(p); if (r.length) console.log(`${tag} ${w}x${h}\n   ` + r.join('\n   ')); await l.shot(p, `ov-${tag}-${w}`) } }

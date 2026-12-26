@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, lerpAngle, tr, type GameEvent, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { Builder, canvasTex, headGeo, loadParts, mesh, paint, Particles, Stage, tint, torsoGeo } from '@arcade/kit3d'
+import { Builder, canvasTex, Hero, loadParts, mesh, paint, Particles, Stage, POSES, tint } from '@arcade/kit3d'
 import * as THREE from 'three'
 import url from '../assets/table.glb?url'
 import { drawBack, FONT } from './deck'
@@ -47,7 +47,7 @@ export class CardTable {
   private faces: THREE.InstancedBufferAttribute
   private live = new Map<string, Live>()
   private leaving: Live[] = []
-  private seats: { root: THREE.Group; body: THREE.Group; head: THREE.Mesh; arms: THREE.Group[]; a: number; hop: number; sad: number; el: HTMLElement; tag: HTMLElement; key: string }[]
+  private seats: { root: THREE.Group; body: THREE.Group; hero: Hero; look: number; a: number; hop: number; sad: number; el: HTMLElement; tag: HTMLElement; key: string }[]
   private cam = new THREE.PerspectiveCamera(36, 1, 0.1, 60)
   private hud = document.createElement('div')
   private evs = new EventReader()
@@ -120,17 +120,13 @@ export class CardTable {
     this.hud.innerHTML = '<div class="c-main"><b></b><small></small><div class="c-time"><i></i></div></div>'
     st.hud.append(this.hud)
     const chair = tint(parts.chair)
-    const armG = (c: string) => new Builder().cyl(0.075, 0.09, 0.5, new THREE.Color(c).lerp(new THREE.Color('#1b1530'), 0.18), [0, 0, 0.25], [Math.PI / 2, 0, 0], 10).ball(0.1, '#fff4dc', [0, 0, 0.54], undefined, 12).build()
     this.seats = ctx.players.map((p, i) => {
-      const a = this.angle(i), root = new THREE.Group(), body = new THREE.Group(), [x, z] = this.spot(i, SEAT)
+      const a = this.angle(i), root = new THREE.Group(), body = new THREE.Group(), hero = new Hero(p.slot, p.color), [x, z] = this.spot(i, SEAT)
       root.position.set(x, 0, z); root.rotation.y = Math.atan2(-x, -z)
-      const torso = mesh(torsoGeo(p.slot, p.color), vc); torso.position.y = 0.72; torso.scale.set(1.2, 1.15, 1.2)
-      const head = mesh(headGeo(p.slot, p.color), vc); head.position.y = 0.72
-      body.position.y = 0.68; body.add(torso, head)
-      const arms = [-1, 1].map((s) => { const g2 = new THREE.Group(); g2.position.set(s * 0.34, 0.5, 0.08); g2.rotation.set(0.22, -s * 0.25, 0); g2.add(mesh(armG(p.color), vc)); body.add(g2); return g2 })
+      hero.root.scale.setScalar(1.22); body.position.y = 0.62; body.add(hero.root)
       root.add(mesh(chair, vc), body); scene.add(root)
       const e = document.createElement('div'); e.className = 'c-seat'; e.innerHTML = '<b></b><span></span>'; e.querySelector('b')!.textContent = p.name; e.style.setProperty('--c', p.color); this.hud.append(e)
-      return { root, body, head, arms, a, hop: 0, sad: 0, el: e, tag: e.querySelector('span')!, key: '' }
+      return { root, body, hero, look: 0, a, hop: 0, sad: 0, el: e, tag: e.querySelector('span')!, key: '' }
     })
     this.resize()
     playMusic('lounge')
@@ -182,7 +178,7 @@ export class CardTable {
     for (const l of this.live.values()) {
       if (k >= MAX) break
       const c = l.want
-      if (l.wait > 0) { l.wait -= dt; if (l.wait <= 0) sfx('shell', 0.25); else continue }
+      if (l.wait > 0) { l.wait -= dt; if (l.wait <= 0) sfx('card', 0.25); else continue }
       const far = Math.hypot(c.x - l.p.x, c.z - l.p.z), q = 1 - Math.exp(-9 * dt)
       l.p.x += (c.x - l.p.x) * q; l.p.z += (c.z - l.p.z) * q
       l.p.y = damp(l.p.y, TOP + 0.008 + (c.y ?? 0) + Math.min(1, far) * 0.55, 14, dt)
@@ -200,11 +196,11 @@ export class CardTable {
       o.hop = Math.max(0, o.hop - dt * 0.9); o.sad = Math.max(0, o.sad - dt * 0.5)
       if (f.cheer === i && !o.hop) o.hop = 1
       const on = f.turn === i, up = Math.abs(Math.sin(o.hop * Math.PI * 3)) * Math.min(1, o.hop * 2)
-      o.body.position.y = 0.68 + up * 0.22; o.body.rotation.x = damp(o.body.rotation.x, on ? 0.07 : 0, 5, dt); o.body.rotation.z = Math.sin(time * 1.3 + i * 2) * 0.015
+      o.body.position.y = 0.62 + up * 0.22
       let ly = 0
       if (!on && f.turn >= 0) { const t = seats[f.turn].root.position; ly = Math.atan2(t.x - o.root.position.x, t.z - o.root.position.z) - o.root.rotation.y; ly = clamp(Math.atan2(Math.sin(ly), Math.cos(ly)), -0.9, 0.9) }
-      o.head.rotation.y = lerpAngle(o.head.rotation.y, ly, 1 - Math.exp(-4 * dt)); o.head.rotation.x = damp(o.head.rotation.x, o.sad > 0 ? 0.55 : on ? 0.32 : 0.12, 5, dt)
-      o.arms.forEach((a) => (a.rotation.x = damp(a.rotation.x, o.hop > 0 ? -1.1 : 0.22, 10, dt)))
+      o.look = lerpAngle(o.look, ly, 1 - Math.exp(-4 * dt)); const P = POSES.table(time + i * 2), c = POSES.cheer(time)
+      o.hero.set(o.hop > 0 ? { ...P, l: c.l, r: c.r, h: [-0.2, 0, 0] } : { ...P, b: [on ? 0.14 : 0.04, 0, P.b![2], -0.34], h: [o.sad > 0 ? 0.5 : on ? 0.3 : 0.1, o.look, 0] }, dt, 9)
     })
     const g = this.glow; g.visible = f.turn >= 0
     if (g.visible) { const p = seats[f.turn].root.position; g.position.x = damp(g.position.x, p.x, 8, dt); g.position.z = damp(g.position.z, p.z, 8, dt); g.scale.setScalar(1.25 + Math.sin(time * 4) * 0.05) }

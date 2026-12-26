@@ -4,6 +4,7 @@ import { sfx, unlockAudio } from '@arcade/sdk/audio'
 import { buzz, LangButton } from '@arcade/sdk/controls'
 import { LayoutEdit } from '@arcade/sdk/layout'
 import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
+import { LookPicker, PetPic } from './Look'
 import { gameById, loadPad, loadScreen } from './registry'
 import { RemoteStage } from './RemoteStage'
 import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
@@ -120,6 +121,8 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   const [hud, setHud] = useState<any>(null)
   const [menu, setMenu] = useState(false)
   const [edit, setEdit] = useState(false)
+  const [look, setLook] = useState(() => !load('look') && !q.has('dev'))
+  const wished = useRef(false)
   useEffect(() => { if (s.me) save('token-' + s.room, net.token) }, [s.me])
   useEffect(() => {
     net.onMsg = (_f, d) => {
@@ -127,6 +130,10 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
       if (d?.k === 'fx') { if (d.v) buzz(d.v); if (d.s) sfx(d.s, 0.8) }
     }
   }, [net])
+  const mine = s.me ? st?.looks?.[s.me.id] : undefined
+  const wear = (v: unknown) => net.send('host', { k: 'look', v })
+  // Lần đầu vào phòng thì xin lại con thú và màu đã dùng lần trước
+  useEffect(() => { if (!mine) return; if (wished.current) { save('look', JSON.stringify(mine)); return } wished.current = true; try { const w = JSON.parse(load('look')); wear({ p: w.p }); wear({ c: w.c }) } catch { /* chưa từng chọn */ } }, [mine?.p, mine?.c])
   useEffect(() => { setHud(null) }, [st?.round])
   useEffect(() => { setMenu(false) }, [st?.phase])
   useEffect(() => { if (st?.phase !== 'menu' && st?.phase !== 'paused') setEdit(false) }, [st?.phase, st?.game])
@@ -141,14 +148,14 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   const leader = !!s.me && st?.leader === s.me.id
   const hostOn = s.members.some((m) => m.host && m.online)
   const g = gameById(st?.game ?? null)
-  const color = COLORS[s.me?.slot ?? 0]
+  const color = COLORS[mine?.c ?? s.me?.slot ?? 0]
   const active = !!st && !!meIn && ['loading', 'playing', 'paused'].includes(st.phase)
   let body
   if (!st || !s.me) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
   else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
   else {
     const quit = () => { net.leave(); exit(true) }
-    const top = <header className="ph-top" style={{ background: color }}><b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room} · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</span><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
+    const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room} · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</span><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
     const fix = g?.pad && <button onClick={() => setEdit(true)}>{tr('Chỉnh nút')}</button>
     const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
     const note = st.note && <p className="note">{tr(st.note)}</p>
@@ -164,6 +171,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
       {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="row"><button className="big" onClick={() => setMenu(false)}>{tr('Chơi tiếp')}</button>{g?.pad && <button onClick={() => { setMenu(false); setEdit(true) }}>{tr('Chỉnh nút')}</button>}<button onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button></div></div></div>}
       {active && st!.phase === 'paused' && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1>{st!.note && <p className="lead">{tr(st!.note)}</p>}
         {leader ? <PauseMenu nav={nav} /> : <p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>}{g?.pad && <button onClick={() => setEdit(true)}>{tr('Chỉnh nút')}</button>}</div></div>}
+      {look && !active && st && s.me && mine && <LookPicker looks={st.looks} id={s.me.id} members={s.members} pick={(v) => { buzz(10); wished.current = true; wear(v) }} done={() => { save('look', JSON.stringify(mine)); setLook(false) }} />}
       {edit && g && s.me && <EditPad id={g.id} st={st!} caps={caps} me={meIn ?? { id: s.me.id, slot: s.me.slot, name: '', color, bot: false, online: true }} done={() => setEdit(false)} />}
       {(s.status !== 'online' || (st && !hostOn)) && <div className="veil"><div className="veil-in"><div className="spin" /><h1>{tr(s.status !== 'online' ? 'Đang kết nối lại' : 'Chờ màn hình')}</h1><p className="lead">{tr(s.status !== 'online' ? 'Giữ nguyên trang này, bạn vẫn còn chỗ trong trận.' : 'Màn hình chính vừa mất kết nối.')}</p></div></div>}
     </div>

@@ -1,3 +1,4 @@
+import type { Look } from './colors'
 import type { Caps, GamePlayer, GameResult, Options, Save, Text } from '@arcade/sdk'
 
 export interface Member { id: string; role: 'screen' | 'player'; slot: number; name: string; caps?: Caps; online: boolean; host: boolean }
@@ -15,6 +16,8 @@ export interface RoomState {
   result: GameResult | null
   round: number
   note: Text
+  /** Con thú và màu của từng người trong phòng. */
+  looks: Record<string, Look>
 }
 export type NetStatus = 'connecting' | 'online' | 'reconnecting' | 'failed'
 export interface NetSnap {
@@ -28,7 +31,7 @@ export interface NetSnap {
 }
 export interface Hello { role: 'screen' | 'player'; room: string; name?: string; caps?: Caps }
 
-export const COLORS = ['#ff4b3e', '#2f8cff', '#ffb61e', '#22c36b', '#c25bff', '#ff7fb8', '#19c8d6', '#f4f0e6']
+export { COLORS } from './colors'
 
 interface Wire { send(s: string): void; close(): void; buffered(): number }
 

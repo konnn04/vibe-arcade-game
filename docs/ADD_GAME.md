@@ -43,7 +43,7 @@ Nên nhớ:
 
 Mẫu Blender: mỗi game có file dựng `assets/build.py` xuất ra `.glb`, dùng chung bộ công cụ `tools/blender/kit.py`. Màu và bóng khe nằm ở đỉnh nên không cần texture.
 
-- Xuất lại: `BLENDER=<đường dẫn blender> node tools/blender/build.mjs [cards mascot kart tank duo zombie]` (không cần mở Blender). Game mới thì thêm một dòng vào `files` trong file đó.
+- Xuất lại: `BLENDER=<đường dẫn blender> node tools/blender/build.mjs [cards pets kart tank duo zombie]` (không cần mở Blender). Game mới thì thêm một dòng vào `files` trong file đó.
 - Màu `"#rrggbb"` là cố định; `"@"`, `"@d"`, `"@l"` là màu người chơi, sẫm và nhạt.
 - Trong game: `const parts = await loadParts(url)` rồi `tint(parts.ten, mauNguoiChoi)`; `merge([...])` ghép nhiều phần thành một lần vẽ.
 - Vật lặp nhiều (cây, cỏ) nên dưới 1.500 tam giác.

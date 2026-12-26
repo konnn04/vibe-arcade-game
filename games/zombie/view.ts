@@ -1,13 +1,13 @@
 import { clamp, damp, EventReader, getLang, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, splitRects, Stage, torsoGeo, type Rect } from '@arcade/kit3d'
+import { blobShadow, Builder, Hero, label, mesh, paint, Particles, splitRects, Stage, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { CHAPTERS, goalText, missionOf } from './campaign'
 import { eventOf } from './perks'
 import { itemGeo, parts } from './models'
 import { buildWorld } from './scenery'
-import { GUNS, ZED, type Hero, type Loot, type Weapon, type ZKind, type ZombieGame } from './sim'
+import { GUNS, ZED, type Hero as HeroS, type Loot, type Weapon, type ZKind, type ZombieGame } from './sim'
 import { blocksOf, camPose } from './world'
 
 const KINDS: { tag: string; kinds: ZKind[]; arm: number; hip: number }[] = [
@@ -20,7 +20,7 @@ const GOO: Record<ZKind, string> = { walk: '#7ed957', run: '#b9e04a', spit: '#e2
 const TINT: Record<ZKind, THREE.Color> = { walk: new THREE.Color('#ffffff'), run: new THREE.Color('#ffffff'), spit: new THREE.Color('#ffffff'), brute: new THREE.Color('#ffffff'), boss: new THREE.Color('#ffffff'), bomb: new THREE.Color('#ff7a3a'), armor: new THREE.Color('#7f9fd8') }
 const CAP = 80
 interface Corpse { k: ZKind; x: number; z: number; h: number; t: number; dir: number }
-interface HeroObj { root: THREE.Group; body: THREE.Group; legs: THREE.Object3D[]; guns: Record<Weapon, THREE.Mesh>; gun: THREE.Group; tag: THREE.Sprite; laser: THREE.Mesh; kick: number; ring: THREE.Mesh; phase: number }
+interface HeroObj { root: THREE.Group; body: THREE.Group; hero: Hero; guns: Record<Weapon, THREE.Mesh>; gun: THREE.Group; tag: THREE.Sprite; laser: THREE.Mesh; kick: number; ring: THREE.Mesh; phase: number }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> {
   const phone = ctx.mode === 'phone'
@@ -72,25 +72,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
 
   // Người chơi
   const heroes = new Map<string, HeroObj>()
-  const legG = new Builder().ball(0.13, '#2a2442', [0, -0.18, 0], [1, 2, 1.1], 10).ball(0.14, '#fff4dc', [0, -0.42, 0.06], [0.95, 0.6, 1.5], 10).build()
-  const handG = new Builder().ball(0.1, '#fff4dc', [0, 0, 0], undefined, 10).build()
   for (const p of ctx.players) {
     const root = new THREE.Group(), body = new THREE.Group(), gun = new THREE.Group()
-    const torso = mesh(torsoGeo(p.slot, p.color), vc)
-    torso.position.y = 1.12
-    torso.scale.setScalar(1.06)
-    const head = mesh(headGeo(p.slot, p.color), vc)
-    head.position.y = 1.08
-    head.scale.setScalar(0.86)
+    const hero = new Hero(p.slot, p.color, { shadow: false })
     const guns = {} as Record<Weapon, THREE.Mesh>
     for (const w of Object.keys(GUNS) as Weapon[]) { const g = mesh(parts[w], vc); g.scale.setScalar(w === 'pistol' ? 1.5 : 1.12); gun.add(g); guns[w] = g }
     gun.position.set(-0.24, 0.92, 0.36)
-    const h1 = mesh(handG, vc), h2 = mesh(handG, vc)
-    h1.position.set(0, -0.02, 0)
-    h2.position.set(0.02, 0.02, 0.32)
-    gun.add(h1, h2)
-    body.add(torso, head, gun)
-    const legs = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.15, 0.52, 0); g.add(mesh(legG, vc)); body.add(g); return g })
+    body.add(hero.root, gun)
     root.traverse((o) => { o.castShadow = false })
     body.traverse((o) => { o.castShadow = false })
     const tag = label(p.name, p.color, 0.72)
@@ -104,7 +92,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
     sh.position.y = 0.03
     root.add(body, laser, ring, sh, tag)
     scene.add(root)
-    heroes.set(p.id, { root, body, legs, guns, gun, tag, laser, kick: 0, ring, phase: 0 })
+    heroes.set(p.id, { root, body, hero, guns, gun, tag, laser, kick: 0, ring, phase: 0 })
   }
 
   // Vật nhặt
@@ -208,7 +196,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
             fx.emit({ x, y: 1.02, z, n: w === 'shotgun' ? 7 : 3, spread: 1.6, color: '#ffc34a', size: w === 'shotgun' ? 0.5 : 0.32, life: 0.09, glow: 1 })
             flash.position.set(x, 1.5, z); flash.intensity = w === 'shotgun' ? 60 : 24
             const o = heroes.get(e.a); if (o) o.kick = w === 'shotgun' ? 1 : 0.45
-            sfx(w === 'rifle' ? 'shotgun' : w, near(x, z, 45) * (w === 'rifle' ? 0.5 : 0.7))
+            sfx(w, near(x, z, 45) * (w === 'rifle' ? 0.5 : 0.7))
             if (w === 'shotgun' && watch.includes(e.a)) shake = Math.max(shake, 0.12)
             break
           }
@@ -233,17 +221,17 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
           case 'saved': say(tr('{0} đứng dậy!', esc(e.a)), 1.4); sfx('heal'); fx.emit({ x, y: 1, z, n: 20, spread: 2, vy: 2, color: '#22e37b', size: 0.24, life: 0.8, glow: 1 }); break
           case 'loot': sfx(e.a === 'med' ? 'heal' : 'pickup', near(x, z, 25)); break
           case 'wave': { const sp = eventOf(e.a as number); say(e.a === s.waves ? tr('Đợt cuối!') : sp ? tr('Đợt {0}', e.a) + '<br>' + tr(sp.name) : tr('Đợt {0}', e.a)) } sfx('wave'); break
-          case 'clear': say(tr('Xong đợt {0}', e.a), 2); sfx('win', 0.6); break
+          case 'clear': playMusic('horror'); say(tr('Xong đợt {0}', e.a), 2); sfx('win', 0.6); break
           case 'goal': if (mission) say(tr(mission.stages[(e.a as number) - 1].t), 2.8); sfx('wave', 0.7); break
           case 'more': say(tr('Đợt nữa tới!'), 1.6); sfx('wave'); break
           case 'got': sfx('item'); fx.emit({ x, y: 1, z, n: 18, spread: 2.4, vy: 2, color: '#ffd23f', size: 0.24, life: 0.7, glow: 1 }); break
           case 'done': say(tr('Xong! Đã lưu điểm'), 2.2); sfx('win', 0.6); break
           case 'retry': say(tr('Làm lại từ điểm lưu, còn {0} lượt', e.a), 3.4); sfx('lose', 0.7); break
           case 'bang': sfx('hit', near(x, z, 30) * 0.4); fx.emit({ x, y: 1.1, z, n: 5, spread: 2, vy: 1, color: '#ffce7a', size: 0.16, life: 0.35, glow: 0.8, gravity: 8 }); break
-          case 'roar': shake = Math.max(shake, 0.35); sfx('groan', 1.2); sfx('down', 0.5); fx.emit({ x, y: 2.4, z, n: 26, spread: 6, color: '#ff4b3e', size: 0.4, life: 0.5, glow: 0.8 }); break
+          case 'roar': shake = Math.max(shake, 0.35); sfx('roar', 1.2); sfx('down', 0.5); fx.emit({ x, y: 2.4, z, n: 26, spread: 6, color: '#ff4b3e', size: 0.4, life: 0.5, glow: 0.8 }); break
           case 'won': say(tr('Sống sót!'), 9); playMusic(null); sfx('win'); break
           case 'lost': say(tr('Thất thủ…'), 9); playMusic(null); sfx('lose'); break
-          case 'spawn': if (e.a === 'boss') { bossMax = e.b || 1; say(tr('Trùm tới!'), 2.4); sfx('groan', 1.2) } else fx.emit({ x, y: 0.4, z, n: 8, spread: 1.6, vy: 1.4, color: '#5a4f48', size: 0.6, grow: 0.8, life: 0.8 }); break
+          case 'spawn': if (e.a === 'boss') { bossMax = e.b || 1; say(tr('Trùm tới!'), 2.4); playMusic('boss'); sfx('roar', 1.2) } else fx.emit({ x, y: 0.4, z, n: 8, spread: 1.6, vy: 1.4, color: '#5a4f48', size: 0.6, grow: 0.8, life: 0.8 }); break
         }
       })
       if (dt && (groan -= dt) <= 0) { groan = 1.4 + Math.random() * 3; if (s.zeds.length) sfx('groan', 0.35 + Math.min(0.4, s.zeds.length * 0.02)) }
@@ -277,8 +265,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
         const dn = h.st === 'down'
         o.body.rotation.x = damp(o.body.rotation.x, dn ? -1.35 : clamp(h.mv / 5, 0, 1) * 0.12, 8, dt)
         o.body.position.y = dn ? 0.22 : Math.abs(Math.sin(o.phase)) * 0.06 * clamp(h.mv, 0, 1)
-        o.legs[0].rotation.x = Math.sin(o.phase) * 0.8 * clamp(h.mv / 4, 0, 1)
-        o.legs[1].rotation.x = -o.legs[0].rotation.x
+        const run = clamp(h.mv / 4, 0, 1), sn = Math.sin(o.phase), cs = Math.cos(o.phase), up = -1.32 - h.pitch * 0.9 - o.kick * 0.3
+        o.hero.set(dn ? { h: [0.3, Math.sin(time * 1.6) * 0.4, 0], l: [-0.3 + Math.sin(time * 3) * 0.3, 1.3, -0.4], r: [-1.3, 0.3, -0.6], ll: [-0.7, 0.3, 1], rl: [-0.1, 0.25, 0.3] } : { b: [0.05, 0.1, 0, 0], h: [-h.pitch * 0.5, -0.1, 0], r: [up, 0, -0.2], l: [up - 0.05, -0.5, -0.35], ll: [-sn * 0.95 * run, 0.04, Math.max(0, cs) * 1.2 * run], rl: [sn * 0.95 * run, 0.04, Math.max(0, -cs) * 1.2 * run] }, dt, 20)
         o.gun.visible = !dn
         o.gun.position.z = 0.36 - o.kick * 0.16
         o.gun.rotation.x = -h.pitch * 0.9 - o.kick * 0.25
@@ -332,7 +320,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
       const jx = (Math.random() - 0.5) * shake, jy = (Math.random() - 0.5) * shake
       if (tps) cams.forEach((c, i) => {
         // Gục hẳn (hoặc ô trống) thì xem đồng đội còn đứng.
-        let h: Hero | undefined = at(watch[i])
+        let h: HeroS | undefined = at(watch[i])
         if (!h || h.st === 'dead') h = s.heroes.find((o) => o.st === 'up') ?? h ?? s.heroes[0]
         const p = camPose(blocks, h)
         c.position.set(p.x + jx, p.y + jy, p.z)

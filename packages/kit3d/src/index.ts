@@ -1,6 +1,6 @@
 export * from './stage'
 export * from './build'
 export * from './particles'
-export * from './mascot'
 export * from './models'
 export * from './hero'
+export * from './pet'

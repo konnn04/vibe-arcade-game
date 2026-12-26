@@ -7,6 +7,10 @@
 - Sảnh có tìm kiếm không cần dấu và lọc theo nhóm.
 - Game mới Người Que Ẩu Đả: 16 sàn, 8 vũ khí, khiên bật đạn, tháp 20 tầng.
 - Game mới Bom Nước Xóm Nhỏ: 8 sàn, bong bóng, 20 ải hợp sức với bốn trùm.
+- Tám nhân vật thú mới dựng trong Blender: mèo, gấu trúc, cáo, thỏ, cún, trâu, voi, cọp. Có lông, xương, tai đuôi đung đưa, chớp mắt. Mỗi người tự chọn con thú và màu trên điện thoại, không ai trùng ai; dùng trong mọi game.
+- Âm thanh đổi hết sang bản thu thật, giấy phép CC0: 160 bản thu cho 57 loại tiếng và 14 bài nhạc nền. Nguồn ghi ở `packages/sdk/src/sound/CREDITS.md`.
+- Vòng Quay Đạn: trúng phát cuối thì ngửa người, ghế đổ, nằm sàn; trúng mà còn sống thì chao ghế.
+- Game mới Cờ Tướng Sân Đình: cờ mở, cờ úp, thế cờ đố, leo bậc với máy, chơi theo đội.
 - Game mới Mùa Nước Nổi: bắn cá miền Tây, 14 loài cá tôm, bốn vùng sông nước, bốn trùm, 16 chặng.
 - Biệt Đội Phá Rào: leo tường, nút đá, cứu bạn thì đổi nhân vật, chế độ trúng là gục.
 

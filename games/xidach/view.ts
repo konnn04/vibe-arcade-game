@@ -32,14 +32,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<XDGame> {
         }),
         onEvent(e) {
           const i = at(e.a)
-          if (e.k === 'round') sfx('rack', 0.5)
-          if (e.k === 'bet') sfx('pickup', 0.35)
-          if (e.k === 'hit') sfx('item', 0.35)
+          if (e.k === 'round') sfx('deal', 0.7)
+          if (e.k === 'bet') sfx('chips', 0.8)
+          if (e.k === 'hit') sfx('card', 0.8)
           if (e.k === 'trick') { sfx('zap', 0.5); T.react(i, 'hop'); const [x, z] = T.spot(i, 1); T.burst(x, z, '#b98cff', 20); tell(tr('{0} dùng lá mánh: {1}', nm(e.a), tr(TRICKS[e.b as Trick].name))) }
           if (e.k === 'stand') sfx('click')
           if (e.k === 'lucky') { sfx('win', 0.8); T.confetti(i); T.react(i, 'hop'); tell(tr('{0} có {1}!', nm(e.a), tr(HAND_NAME[e.b as Hand])), 3) }
-          if (e.k === 'gain') { sfx('heal', 0.7); T.react(i, 'hop'); const [x, z] = T.spot(i, 0.92); T.burst(x, z, '#ffd23f', 18) }
-          if (e.k === 'loss') { sfx('hit', 0.3); T.react(i, 'sad') }
+          if (e.k === 'gain') { sfx('chips', 1); sfx('heal', 0.7); T.react(i, 'hop'); const [x, z] = T.spot(i, 0.92); T.burst(x, z, '#ffd23f', 18) }
+          if (e.k === 'loss') { sfx('chips', 0.6); T.react(i, 'sad') }
           if (e.k === 'win') { sfx('win'); const w = g.seats.reduce((a, q, k) => (q.pts > g.seats[a].pts ? k : a), 0); T.confetti(w); T.react(w, 'hop') }
         },
       }, dt)

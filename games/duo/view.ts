@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, Builder, headGeo, label, mesh, paint, Particles, Stage, tint, torsoGeo, type Rect } from '@arcade/kit3d'
+import { blobShadow, Builder, Hero, label, mesh, paint, Particles, Stage, tint, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { buildLevel, CHAPTERS, LEVELS, type Solid } from './levels'
@@ -11,7 +11,7 @@ import { isDyn, type DuoGame } from './sim'
 const X: [number, number, number] = [Math.PI / 2, 0, 0]
 /** Đồ nghề cầm tay của từng vai theo chương. */
 const TOOL = [['blower', ''], ['magnet_0', 'magnet_1'], ['lantern', ''], ['', '']]
-interface HV { g: THREE.Group; rig: THREE.Group; head: THREE.Mesh; legs: THREE.Mesh[]; arms: THREE.Group[]; mats: THREE.MeshStandardMaterial; stone: THREE.Mesh; lamp?: THREE.PointLight; dome?: THREE.Mesh; tag: THREE.Object3D; sq: number; vy: number; ly: number; run: number; em: HTMLElement }
+interface HV { g: THREE.Group; rig: THREE.Group; hero: Hero; mats: THREE.MeshStandardMaterial; stone: THREE.Mesh; lamp?: THREE.PointLight; dome?: THREE.Mesh; tag: THREE.Object3D; sq: number; vy: number; ly: number; run: number; em: HTMLElement }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const stage = new Stage(el, { maxDpr: 1.6 })
@@ -66,10 +66,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const P = (id: string) => ctx.players.find((p) => p.id === id)!
   const make = (id: string, role: number): HV => {
     const p = P(id), mats = paint({ roughness: 0.6 }), g = new THREE.Group(), rig = new THREE.Group()
-    const body = mesh(torsoGeo(p.slot, p.color), mats), head = mesh(headGeo(p.slot, p.color), mats)
-    body.position.y = 0.98; body.scale.setScalar(1.05); head.position.y = 0.92; head.scale.setScalar(0.92)
-    const legs = [-1, 1].map((s) => { const m = mesh(new Builder().cyl(0.1, 0.1, 0.3, '#3a3050', [0, -0.13, 0]).ball(0.15, role ? '#3a5a9a' : '#c8453a', [0, -0.3, 0.05], [1, 0.62, 1.45], 12).build(), mats); m.position.set(s * 0.16, 0.42, 0); return m })
-    const arms = [-1, 1].map((s) => { const a = new THREE.Group(); a.position.set(s * 0.33, 0.88, 0); a.add(mesh(new Builder().cyl(0.08, 0.075, 0.32, p.color, [0, -0.14, 0]).ball(0.11, '#fff4dc', [0, -0.33, 0], undefined, 10).build(), mats)); return a })
+    const hero = new Hero(p.slot, p.color), body = new THREE.Group(); body.position.y = 0.98; body.scale.setScalar(1.05)
+    const arms = [-1, 1].map((s) => { const a = new THREE.Group(); a.position.set(s * 0.33, 0.88, 0); return a })
     if (TOOL[ch][role]) { const t = mesh(tint(parts[TOOL[ch][role]]), mats); t.position.y = -0.36; t.rotation.x = Math.PI / 2; if (ch === 2) t.rotation.x = 0; arms[1].add(t) }
     if (ch === 2 && role === 1) { const c = mesh(new Builder().add(new THREE.ConeGeometry(0.52, 0.95, 16, 1, true), '#4a3a9a', { at: [0, 0.62, -0.08] }).torus(0.24, 0.07, '#6a58c8', [0, 0.98, 0], X).build(), paint({ side: THREE.DoubleSide })); rig.add(c) }
     // Chương 4: đồng hồ quả quýt và chiếc dù lá
@@ -83,7 +81,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     if (ch === 0 && role === 1) body.add(mesh(new Builder().torus(0.31, 0.07, '#8a8a98', [0, -0.42, 0], X).ball(0.11, '#aab2c0', [0, -0.42, 0.33], [1.3, 1, 0.5]).build(), mats))
     const rock = new Builder().add(new THREE.DodecahedronGeometry(0.66, 0), '#9a98a8', { at: [0, 0.55, 0], scale: [0.95, 1, 0.9] }).add(new THREE.DodecahedronGeometry(0.42, 0), '#8a8898', { at: [0, 0.98, 0], scale: [1.15, 0.7, 1.05], rot: [0, 0.6, 0] }).ball(0.2, '#7ab05a', [0.2, 1.2, 0.05], [1.3, 0.4, 1], 8).box(0.15, 0.05, 0.1, '#3a3448', [-0.17, 0.86, 0.56]).box(0.15, 0.05, 0.1, '#3a3448', [0.17, 0.86, 0.56]).box(0.24, 0.05, 0.1, '#3a3448', [0, 0.66, 0.58])
     const stone = mesh(rock.build(), paint({ roughness: 1, flatShading: true })); stone.visible = false
-    rig.add(body, head, ...legs, ...arms)
+    rig.add(hero.root, body); arms[1].position.y = 0.36; hero.hand[0].add(arms[1])
     const tag = label(p.name, p.color, 0.62); tag.position.y = 2.35
     const bs = blobShadow(0.55); bs.position.y = 0.03
     g.add(rig, stone, tag, bs)
@@ -91,7 +89,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     if (ch === 2 && role === 0) { lamp = new THREE.PointLight('#ffd98a', 0, 13, 1.3); lamp.position.set(0, 1.4, 0.4); g.add(lamp) }
     scene.add(g)
     const em = document.createElement('div'); em.className = 'du-em'; stage.hud.append(em)
-    return { g, rig, head, legs, arms, mats, stone, lamp, dome, tag, sq: 0, vy: 0, ly: 0, run: 0, em }
+    return { g, rig, hero, mats, stone, lamp, dome, tag, sq: 0, vy: 0, ly: 0, run: 0, em }
   }
   const lampR = new THREE.Mesh(new THREE.RingGeometry(5.05, 5.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.6, depthWrite: false })); lampR.visible = false; scene.add(lampR)
   // Dây lực từ
@@ -170,17 +168,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
         v.rig.scale.set(1 - st * 0.5 + v.sq * 0.16, 1 + st - v.sq * 0.2, 1 - st * 0.5 + v.sq * 0.16)
         v.run += h.mv * dt * 2.5
         const sw = h.gr ? Math.sin(v.run) * Math.min(1, h.mv / 4) : 0.7
-        v.legs[0].rotation.x = sw * 0.9; v.legs[1].rotation.x = h.gr ? -sw * 0.9 : -0.4
         const won = s.phase === 'won'
-        v.arms[0].rotation.set(h.gr ? -sw * 0.8 : -2.4, 0, won || h.em ? -2.7 + Math.sin(time * 12) * 0.3 : -0.18)
         const use = h.act && !stone && !shade, air = !!v.dome && h.act && !h.gr
         if (v.dome) { const k = damp(v.dome.scale.x, air ? 1 : 0.18, 14, dt); v.dome.scale.set(k, air ? 1 : 0.9, k); v.dome.position.set(air ? 0 : 0.1, air ? 0.1 : -0.9, air ? 0 : -0.3); if (air) fx.emit({ x: h.x, y: h.y + 0.4, z: h.z, n: 1, spread: 0.9, vy: 1.6, color: '#ffffff', size: 0.2, grow: 0.8, life: 0.5 }) }
         if (ch === 3 && h.role === 0 && h.act) ice = 1
-        v.arms[1].rotation.set(use ? (air ? -2.9 : ch === 2 || ch === 3 ? -2.2 : -1.57) : h.gr ? sw * 0.8 : -2.4, 0, won ? 2.7 + Math.sin(time * 12) * 0.3 : 0.18)
+        const run = h.gr ? Math.min(1, h.mv / 4) : 0, cw = Math.cos(v.run) * run, wv = 2.6 + Math.sin(time * 12) * 0.25
+        v.hero.set({ b: [run * 0.12, h.gr ? sw * 0.12 : 0, 0, 0], h: [h.gr ? 0 : -0.15, Math.sin(time * 0.9 + h.role * 2) * 0.16, 0], r: won || h.em ? [0, wv, -0.3] : h.gr ? [-sw * 0.9, 0.2, -0.4 - run * 0.6] : [-0.6, 1.7, -0.3], l: won ? [0, wv, -0.3] : use ? [air ? -2.9 : ch === 2 || ch === 3 ? -2.2 : -1.57, 0.1, 0] : h.gr ? [sw * 0.9, 0.2, -0.25] : [-0.6, 1.7, -0.3], ll: h.gr ? [-sw * 0.95, 0, Math.max(0, cw) * 1.3] : [-0.95, 0.1, 1.2], rl: h.gr ? [sw * 0.95, 0, Math.max(0, -cw) * 1.3] : [0.2, 0.1, 0.7] }, dt)
         v.rig.position.y = won ? Math.abs(Math.sin(time * 7 + h.role)) * 0.6 : h.gr ? Math.abs(Math.sin(v.run)) * 0.05 * Math.min(1, h.mv / 3) : 0
         v.rig.rotation.x = h.gr ? Math.min(0.16, h.mv * 0.025) : 0
-        v.head.rotation.y = Math.sin(time * 0.9 + h.role * 2) * 0.16
-        v.mats.transparent = shade; v.mats.opacity = shade ? 0.4 : 1; v.mats.color.set(shade ? '#9a8aff' : '#ffffff')
+        for (const m of [v.mats, v.hero.mat]) { m.transparent = shade; m.opacity = shade ? 0.4 : 1 } v.mats.color.set(shade ? '#9a8aff' : '#ffffff')
         if (h.gr && h.mv > 4 && Math.random() < 0.2) fx.emit({ x: h.x, y: h.y + 0.1, z: h.z, n: 1, spread: 0.7, vy: 0.5, color: '#efe6d8', size: 0.24, grow: 0.9, life: 0.45 })
         const fxn = Math.sin(h.h), fz = Math.cos(h.h)
         if (h.act && ch === 0 && h.role === 0) { for (let i = 0; i < 2; i++) fx.emit({ x: h.x + fxn * 0.9, y: h.y + 0.8 + (Math.random() - 0.5) * 0.4, z: h.z + fz * 0.9, vx: fxn * 13, vz: fz * 13, n: 1, spread: 1.6, color: '#d8f8ff', size: 0.3, grow: 1.6, life: 0.5, glow: 0.35 }); if ((blow -= dt) < 0) { blow = 0.14; sfx('flame', 0.3) } }

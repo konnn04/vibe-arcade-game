@@ -1,7 +1,5 @@
 import * as THREE from 'three'
-import { mesh, paint } from './build'
-import { mascotParts as P } from './mascot'
-import { tint } from './models'
+import { rig } from './pet'
 
 /** Góc khớp, radian. Tay chân: x âm là đưa ra trước; z dương là dang ra ngoài (hai bên tự đối xứng). */
 export interface Pose {
@@ -38,55 +36,65 @@ export const POSES = {
   hang: (t: number): Pose => ({ b: [0.1, 0, wave(t, 0.7) * 0.06, 0], h: [-0.4, 0, 0], l: [-2.9, 0.15, -0.2], r: [-2.9, 0.15, -0.2], ll: [-0.2 + wave(t, 0.7) * 0.2, 0.08, 0.5], rl: [0.1 - wave(t, 0.7) * 0.2, 0.08, 0.6] }),
   dive: (): Pose => ({ b: [1.35, 0, 0, -0.1], h: [-1, 0, 0], l: [-2.9, 0.2, -0.1], r: [-2.9, 0.2, -0.1], ll: [0.15, 0.12, 0.2], rl: [0.3, 0.12, 0.3] }),
   sit: (t: number): Pose => ({ b: [0.03, 0, 0, -0.34], h: [0, wave(t, 0.12) * 0.2, 0], l: [-0.75, 0.22, -0.7], r: [-0.75, 0.22, -0.7], ll: [-1.5, 0.12, 1.4], rl: [-1.5, 0.12, 1.4] }),
+  /** Ngồi bàn, hai tay đặt phía trước. k: tay nhấc lên. */
+  table: (t: number, k = 0): Pose => ({ b: [0.04, 0, wave(t, 0.2) * 0.015, -0.34], h: [0.06, 0, 0], l: [-1.0 - k * 0.5, 0.12, -0.75], r: [-1.0 - k * 0.5, 0.12, -0.75], ll: [-1.45, 0.14, 1.35], rl: [-1.45, 0.14, 1.35] }),
+  /** Bị hất ngã: tay chân văng loạn. */
+  flail: (t: number): Pose => ({ b: [-0.25, 0, 0, -0.34], h: [-0.35, wave(t, 2) * 0.3, 0], l: [-0.6 + wave(t, 2.6) * 0.7, 1.9, -0.3], r: [-0.4 - wave(t, 2.9) * 0.7, 1.9, -0.3], ll: [-1.9 + wave(t, 2.2) * 0.5, 0.35, 0.5], rl: [-1.6 - wave(t, 2.4) * 0.5, 0.35, 0.6] }),
+  /** Nằm bất động. */
+  limp: (): Pose => ({ b: [0, 0, 0, -0.34], h: [0.05, 0.75, 0.2], l: [0.15, 1.75, -0.35], r: [0.25, 1.15, -0.6], ll: [-0.35, 0.42, 0.7], rl: [-0.1, 0.3, 0.15] }),
   cheer: (t: number): Pose => { const q = abs(sin(t * 7)); return { b: [-0.06, 0, wave(t, 1.1) * 0.08, q * 0.2], h: [-0.2, 0, 0], l: [-0.2, 2.55 + q * 0.2, -0.3], r: [-0.2, 2.55 + q * 0.2, -0.3], ll: [-0.2 * q, 0.12, 0.7 * (1 - q)], rl: [-0.2 * q, 0.12, 0.7 * (1 - q)] } },
   sad: (t: number): Pose => ({ b: [0.35, 0, 0, -0.03], h: [0.45, wave(t, 0.5) * 0.12, 0], l: [-0.1, 0.05, -0.15], r: [-0.1, 0.05, -0.15] }),
 }
 export type PoseName = keyof typeof POSES
 
-/** Linh vật đủ tay chân, cao khoảng 1.85, chân ở gốc toạ độ, mặt nhìn +z. */
+const V = new THREE.Vector3()
+/** Con thú có xương, chân ở gốc toạ độ, mặt nhìn +z, đỉnh đầu cao khoảng 1.8. Tai và đuôi tự đung đưa theo chuyển động. */
 export class Hero {
-  root = new THREE.Group()
+  root: THREE.Group
   /** Thân trên và mọi thứ gắn vào nó, gốc ở hông. */
-  body = new THREE.Group()
-  head = new THREE.Group()
-  tail: THREE.Mesh
+  body: THREE.Bone
+  head: THREE.Bone
+  tail: THREE.Bone
   /** Gắn vũ khí hay đồ cầm: hướng -y dọc theo cẳng tay. */
   hand = [new THREE.Group(), new THREE.Group()]
   mat: THREE.MeshStandardMaterial
-  private arm: THREE.Group[] = []; private fore: THREE.Group[] = []; private leg: THREE.Group[] = []; private shin: THREE.Group[] = []
-  private lid: THREE.Mesh; private blink = Math.random() * 3; private c = new Float32Array(19); private t = new Float32Array(19); private first = true
+  private b: THREE.Bone[]; private eyes: THREE.Mesh; private blink = Math.random() * 3; private shut = 0; private t0 = Math.random() * 9
+  private c = new Float32Array(19); private t = new Float32Array(19); private first = true
+  /** Lò xo cho tai, đuôi: [góc, vận tốc] theo chiều trước sau và hai bên. */
+  private sx = 0; private vx = 0; private sz = 0; private vz = 0; private last = new THREE.Vector3(); private lv = new THREE.Vector3(); private ly = 0
   constructor(public slot: number, public color: string, o: { shadow?: boolean } = {}) {
-    const i = slot % 8, m = (this.mat = paint({ roughness: 0.58 })), part = (n: string) => mesh(tint(P[n], color), m, o.shadow ?? true), G = () => new THREE.Group()
-    this.body.position.y = 0.5
-    const torso = part('torso_' + i); torso.position.y = 0.53
-    this.head.position.y = 0.5; this.head.add(part('head_' + i)); this.lid = part('lid_' + i); this.lid.castShadow = false; this.lid.visible = false; this.head.add(this.lid)
-    this.tail = part('tail_' + i); this.tail.position.set(0, 0.1, -0.23); this.tail.rotation.y = 0
-    this.body.add(torso, this.head, this.tail)
-    for (const s of [0, 1]) {
-      const a = G(), f = G(), l = G(), h = G(), x = s ? -1 : 1
-      a.position.set(x * 0.3, 0.38, 0); f.position.y = -0.22; this.hand[s].position.y = -0.27; f.add(part('fore_' + i), this.hand[s]); a.add(part('arm'), f); this.body.add(a)
-      l.position.set(x * 0.15, 0.5, 0); h.position.y = -0.2; h.add(part('shin_' + i)); l.add(part('leg'), h); this.root.add(l)
-      this.arm.push(a); this.fore.push(f); this.leg.push(l); this.shin.push(h)
-    }
-    this.root.add(this.body)
+    const r = rig(slot, color, o.shadow ?? true), b = (this.b = r.bones); this.root = r.root; this.mat = r.mat; this.eyes = r.eyes; this.body = b[0]; this.head = b[2]; this.tail = b[5]
+    for (const s of [0, 1]) { this.hand[s].position.y = -0.26; b[s ? 11 : 8].add(this.hand[s]) }
   }
   /** Chuyển dần sang dáng mới. fast càng lớn càng dứt khoát. */
   set(p: Pose, dt: number, fast = 16) {
     const v = this.t; v.fill(0)
     const put = (o: number, a?: number[]) => a?.forEach((x, i) => (v[o + i] = x))
     put(0, p.b); put(4, p.h); put(7, p.l); put(10, p.r); put(13, p.ll); put(16, p.rl)
-    const k = this.first ? 1 : 1 - Math.exp(-fast * dt), c = this.c; this.first = false
+    const k = this.first ? 1 : 1 - Math.exp(-fast * dt), c = this.c, b = this.b
     for (let i = 0; i < 19; i++) c[i] += (v[i] - c[i]) * k
-    this.body.rotation.set(c[0], c[1], c[2]); this.body.position.y = 0.5 + c[3]
-    this.head.rotation.set(c[4], c[5], c[6])
+    // Hông và ngực chia nhau độ cong để lưng uốn mềm
+    b[0].rotation.set(c[0] * 0.55, c[1] * 0.5, c[2] * 0.55); b[0].position.y = 0.5 + c[3]; b[1].rotation.set(c[0] * 0.45, c[1] * 0.5, c[2] * 0.45); b[2].rotation.set(c[4], c[5], c[6])
     for (const s of [0, 1]) {
-      const x = s ? -1 : 1, a = 7 + s * 3, l = 13 + s * 3
-      this.arm[s].rotation.set(c[a], 0, c[a + 1] * x); this.fore[s].rotation.x = c[a + 2]
-      this.leg[s].rotation.set(c[l], 0, c[l + 1] * x); this.shin[s].rotation.x = c[l + 2]; this.leg[s].position.y = 0.5 + c[3]
+      const q = s ? -1 : 1, a = 7 + s * 3, l = 13 + s * 3, lo = 0.44 * max(0, cos(c[a])) ** 2, z = c[a + 1] < lo ? lo + (c[a + 1] - lo) * 0.25 : c[a + 1]
+      b[7 + s * 3].rotation.set(c[a], 0, z * q); b[8 + s * 3].rotation.x = c[a + 2]; b[9 + s * 3].rotation.x = c[a + 2] * 0.12
+      b[13 + s * 2].rotation.set(c[l], 0, c[l + 1] * q); b[14 + s * 2].rotation.x = c[l + 2]; b[13 + s * 2].position.y = 0.5 + c[3]
     }
+    this.sway(dt); this.first = false
     this.blink -= dt; if (this.blink < -0.12) this.blink = 1.5 + Math.random() * 3.5
-    this.tail.rotation.y = sin(performance.now() / 260 + this.slot) * 0.25
+    this.eye(this.blink < 0)
   }
-  pose(n: PoseName, t: number, dt: number, k?: number, fast?: number) { this.set(POSES[n](t, k as number), dt, fast); this.lid.visible = this.blink < 0 || n === 'hurt' || n === 'flop' || n === 'sad' }
+  private eye(shut: boolean) { this.shut += ((shut ? 1 : 0) - this.shut) * 0.55; this.eyes.scale.y = max(0.1, 1 - this.shut) }
+  private sway(dt: number) {
+    if (dt <= 0) return
+    const b = this.b, d = min(dt, 1 / 30), w = V.setFromMatrixPosition(this.root.matrixWorld), jump = this.first || w.distanceToSquared(this.last) > 9, vx = jump ? 0 : (w.x - this.last.x) / dt, vy = jump ? 0 : (w.y - this.last.y) / dt, vz = jump ? 0 : (w.z - this.last.z) / dt, e = this.root.matrixWorld.elements
+    this.last.copy(w); const A = 1 - Math.exp(-12 * dt); this.lv.x += (vx - this.lv.x) * A; this.lv.y += (vy - this.lv.y) * A; this.lv.z += (vz - this.lv.z) * A
+    const s = Math.hypot(e[8], e[9], e[10]) || 1, fw = (this.lv.x * e[8] + this.lv.z * e[10]) / s, side = (this.lv.x * e[0] + this.lv.z * e[2]) / s, y = b[0].position.y, up = (y - this.ly) / dt; this.ly = y
+    const tx = max(-0.75, min(0.75, -fw * 0.055 + (this.lv.y + (jump ? 0 : up * 0.6)) * 0.07 - this.c[4] * 0.3)), tz = max(-0.5, min(0.5, side * 0.05 - this.c[6] * 0.4))
+    this.vx += ((tx - this.sx) * 150 - this.vx * 9) * d; this.sx += this.vx * d; this.vz += ((tz - this.sz) * 150 - this.vz * 9) * d; this.sz += this.vz * d
+    const t = (this.t0 += dt), i = this.slot % 8, twitch = sin(t * 1.3 + i) > 0.985 ? sin(t * 40) * 0.2 : 0, wag = i === 4 ? sin(t * 9) * 0.32 : sin(t * 2.2 + i) * 0.24, flap = i === 6 ? sin(t * 1.7) * 0.16 : 0
+    b[3].rotation.set(this.sx, flap, this.sz + twitch); b[4].rotation.set(this.sx, -flap, this.sz); b[5].rotation.set(-this.sx * 0.5 + sin(t * 1.4) * 0.05, wag * 0.6, 0); b[6].rotation.set(-this.sx * 0.7, wag, 0)
+  }
+  pose(n: PoseName, t: number, dt: number, k?: number, fast?: number) { this.set(POSES[n](t, k as number), dt, fast); if (n === 'hurt' || n === 'flop' || n === 'sad') this.eye(true) }
   flash(c: THREE.ColorRepresentation, k: number) { this.mat.emissive.set(c); this.mat.emissiveIntensity = k }
 }

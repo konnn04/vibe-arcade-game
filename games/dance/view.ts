@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { audioNow, noiseHit, playMusic, sfx, voice } from '@arcade/sdk/audio'
-import { blobShadow, Builder, headGeo, torsoGeo, Hero, mesh, paint, Particles, sky, Stage, type Pose } from '@arcade/kit3d'
+import { blobShadow, Builder, headMesh, torsoMesh, Hero, mesh, paint, Particles, sky, Stage, type Pose } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { geo } from './models'
@@ -29,7 +29,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DanceGame> {
   put('arch', 0, -0.2, -9.6, 1.35); put('truss', 0, 7.6, -5, 1.25); const spk = [-9.2, 9.2].flatMap((x) => [put('speaker', x, 0, -7.4, 1.25, -x * 0.04), put('speaker', x * 1.02, 2.75, -7.4, 0.95, -x * 0.04)]), disco = put('ball', 0, 5.9, -6, 0.9)
   const beams = [-6, -3, 3, 6].map((x, i) => { const g = new THREE.Group(), s = mesh(geo('spot'), mat), c = new THREE.Mesh(new THREE.ConeGeometry(1.5, 9, 20, 1, true).translate(0, -4.8, 0), new THREE.MeshBasicMaterial({ color: i % 2 ? C0 : C1, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); g.add(s, c); g.position.set(x, 7, -5); scene.add(g); return { g, c } })
   // Khán giả phía sau sân khấu
-  const crowd = Array.from({ length: 34 }, (_, i) => { const m = mesh(headGeo(i % 8, ['#ff8ab0', '#8ad0ff', '#ffd05a', '#a8e08a', '#c8a0ff', '#ffb088'][i % 6]), mat, false); const a = (i % 17) / 16, row = floor(i / 17); m.position.set((a - 0.5) * 34, 0.4 + row * 0.9, -13 - row * 1.8 - (1 - abs(a - 0.5) * 2) * 1.4); m.scale.setScalar(1.3); const bd = mesh(torsoGeo(i % 8, ['#ff8ab0', '#8ad0ff', '#ffd05a', '#a8e08a', '#c8a0ff', '#ffb088'][i % 6]), mat, false); bd.position.y = 0.03; m.add(bd); scene.add(m); return { m, y: m.position.y, p: (i * 7) % 5 } })
+  const crowd = Array.from({ length: 34 }, (_, i) => { const m = headMesh(i % 8, ['#ff8ab0', '#8ad0ff', '#ffd05a', '#a8e08a', '#c8a0ff', '#ffb088'][i % 6], undefined, false); const a = (i % 17) / 16, row = floor(i / 17); m.position.set((a - 0.5) * 34, 0.4 + row * 0.9, -13 - row * 1.8 - (1 - abs(a - 0.5) * 2) * 1.4); m.scale.setScalar(1.3); const bd = torsoMesh(i % 8, ['#ff8ab0', '#8ad0ff', '#ffd05a', '#a8e08a', '#c8a0ff', '#ffb088'][i % 6], undefined, false); bd.position.y = 0.03; m.add(bd); scene.add(m); return { m, y: m.position.y, p: (i * 7) % 5 } })
   for (let r = 0; r < 2; r++) { const q = mesh(new Builder().box(44, 1.2, 1.7, r ? '#4a3470' : '#5a3f84', [0, -0.75 + r * 0.9, -13.6 - r * 1.9]).box(44, 0.12, 1.72, C1, [0, -0.12 + r * 0.9, -13.6 - r * 1.9]).build(), mat); scene.add(q) }
   // Đường nốt
   const LW = N === 4 ? 1.04 : 1.24, lx = (l: number) => (l - (N - 1) / 2) * LW, Z0 = 2.5, SPD = (cfg.mod === 'fast' ? 11.5 : 8) * (0.8 + cfg.lvl * 0.12), road = new THREE.Group(); scene.add(road)

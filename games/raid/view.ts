@@ -33,7 +33,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
     crusher = mk('crusher'); crusher.visible = false; fixed.add(crusher); posts = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#ff7a3a', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; fixed.add(m); return m })
     for (const m of [hv, ev, sh, it] as Map<any, any>[]) { for (const v of m.values()) { scene.remove(v.g ?? v); v.sh && scene.remove(v.sh); v.tag?.remove(); v.ex?.remove(); v.laser?.removeFromParent() } m.clear() }
   }
-  playMusic('race')
+  playMusic('action')
   const mkHero = (p: Pl): HV => { const q = who(p.id)!, h = new Hero(q.slot, q.color), g = new THREE.Group(), tag = document.createElement('div'), bal = new THREE.Mesh(new THREE.SphereGeometry(1.25, 22, 16), new THREE.MeshStandardMaterial({ color: q.color, transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false })), s = blobShadow(0.5); h.root.scale.setScalar(0.86); bal.position.y = 0.8; g.add(h.root, bal); scene.add(g, s); tag.className = 'ra-tag'; tag.style.setProperty('--c', q.color); tags.append(tag); return { h, g, arm: null, c: -1, ry: 1, fl: 0, ph: 0, vy: 0, tag, k: '', bal, pet: null, sh: s } }
   const mkFoe = (e: En): EV => {
     const g = new THREE.Group(), body = new THREE.Group(), m = paint({ roughness: 0.5, metalness: 0.15 }), spin: THREE.Object3D[] = [], legs: THREE.Object3D[] = [], A = (n: string, x = 0, y = 0, z = 0, to: THREE.Object3D = body) => { const o = mesh(geo(n), m); o.position.set(x, y, z); to.add(o); return o }; let gun: THREE.Object3D | undefined
@@ -113,9 +113,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
           case 'siren': sfx('wave'); break
           case 'drop': sfx('launch', 0.4 * vol); fx.emit({ x, y, z: 0.2, n: 14, spread: 3, color: '#ff7a4a', size: 0.4, life: 0.4, glow: 0.9 }); break
           case 'slam': sfx('boom', 0.8); shake = Math.max(shake, 0.6); fx.emit({ x, y: y + 0.1, z: 0.4, n: 30, spread: 7, vy: 2, color: L.dust, size: 0.55, grow: 1, life: 0.6, gravity: 8 }); break
-          case 'boss': sfx('wave'); playMusic('tense'); zoom = 1.8; shake = 0.5; break
+          case 'boss': sfx('wave'); playMusic('boss'); zoom = 1.8; shake = 0.5; break
           case 'rage': sfx('groan'); shake = 0.6; fx.emit({ x, y, z: 0.4, n: 40, spread: 8, color: '#ff4a2a', size: 0.4, life: 0.7, glow: 1 }); break
-          case 'bossdie': playMusic('race'); zoom = 1.6; for (let i = 0; i < 9; i++) fx.emit({ x: x + Math.random() * 5 - 2.5, y: y + Math.random() * 4 - 1, z: 0.6, n: 24, spread: 9, color: i % 2 ? '#ffa63a' : '#ffd23f', size: 0.7, life: 0.9, glow: 1, drag: 2 }); sfx('boom'); sfx('win'); shake = 1; break
+          case 'bossdie': playMusic('action'); zoom = 1.6; for (let i = 0; i < 9; i++) fx.emit({ x: x + Math.random() * 5 - 2.5, y: y + Math.random() * 4 - 1, z: 0.6, n: 24, spread: 9, color: i % 2 ? '#ffa63a' : '#ffd23f', size: 0.7, life: 0.9, glow: 1, drag: 2 }); sfx('boom'); sfx('win'); shake = 1; break
           case 'crush': if (e.a) sfx('saw'); break
           case 'camp': sfx('heal'); break
           case 'clear': sfx('win'); break

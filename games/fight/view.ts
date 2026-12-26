@@ -4,7 +4,7 @@ import { blobShadow, Hero, Particles, Stage, type PoseName } from '@arcade/kit3d
 import * as THREE from 'three'
 import { arena, type ArenaScene } from './arena'
 import './hud.css'
-import { FIGHTERS, moveOf, type Arena } from './moves'
+import { FIGHTERS, moveOf, PET, type Arena } from './moves'
 import type { F, FightGame } from './sim'
 
 interface HV { h: Hero; g: THREE.Group; sh: THREE.Mesh; key: string; ry: number; lean: number; flash: number; fc: string; lost: number }
@@ -34,8 +34,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
   let time = 0, shake = 0, cx = 0, cw = 6, zoom = 0, zx = 0, topK = '', bigK = '', pickK = '', mvT = 0, flashT = 0; const coT = [0, 0]
   // Võ sĩ đứng thành hàng ở màn chọn
   const line = new THREE.Group(); scene.add(line); const show = new Map<string, HV>()
-  const mk = (c: number, col: string): HV => { const h = new Hero(c, col), g = new THREE.Group(), sh = blobShadow(0.62); sh.position.y = 0.02; g.add(h.root); return { h, g, sh, key: c + col, ry: 0, lean: 0, flash: 0, fc: '#fff', lost: 1 } }
-  playMusic('race')
+  const mk = (c: number, col: string): HV => { const h = new Hero(PET[c], col), g = new THREE.Group(), sh = blobShadow(0.62); sh.position.y = 0.02; g.add(h.root); return { h, g, sh, key: c + col, ry: 0, lean: 0, flash: 0, fc: '#fff', lost: 1 } }
+  playMusic('action')
 
   const poseOf = (f: F, s: FightGame, v: HV): [PoseName, number | undefined, number, number?] => {
     if (f.st === 'win') return ['cheer', undefined, time]

@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, lerpAngle, rng, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, Builder, canvasTex, headGeo, label, mesh, paint, Particles, scatter, sky, Stage } from '@arcade/kit3d'
+import { blobShadow, Builder, canvasTex, headMesh, label, mesh, paint, Particles, scatter, sky, Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { COLS, cx, cz, HX, HZ, MAPS, type MapId } from './maps'
@@ -154,7 +154,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
     const hm = mesh(hull(c, t.k), vc), tm = mesh(turret(c, t.k), vc)
     tur.position.y = 0.86; tur.add(tm); body.add(hm, tur); body.scale.setScalar(s)
     let head: THREE.Object3D | undefined
-    if (p) { head = mesh(headGeo(p.slot, p.color), vc); head.scale.setScalar(0.86); head.position.set(0, 0.32, -0.08); tur.add(head); const nm = label(p.name, p.color, 0.85); nm.position.y = 2.75; g.add(nm) }
+    if (p) { head = headMesh(p.slot, p.color); head.scale.setScalar(0.86); head.position.set(0, 0.32, -0.08); tur.add(head); const nm = label(p.name, p.color, 0.85); nm.position.y = 2.75; g.add(nm) }
     const bubble = new THREE.Mesh(bubG, bubM); bubble.position.y = 0.7
     const bs = blobShadow(1.2 * s); bs.position.y = 0.03
     g.add(body, bubble, bs)
@@ -192,7 +192,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
   return {
     render(s, dt) {
       time += dt
-      if (s.map !== mapNow) { mapNow = s.map; setMap(s.map); goneN = -1; playMusic('race') }
+      if (s.map !== mapNow) { mapNow = s.map; setMap(s.map); goneN = -1; playMusic('arcade') }
       if (s.round !== roundNow || s.phase === 'ready' && s.t < 0.2) { if (s.round !== roundNow) { roundNow = s.round; wipe(); for (const m of scorch) scene.remove(m); scorch.length = 0; for (const [k, t] of tanks) { drop1(t); tanks.delete(k) } } }
       const th = TH[s.map]
       reader.read(s.ev, (e) => {

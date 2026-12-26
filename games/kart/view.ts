@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, lerpAngle, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { EngineSound, playMusic, sfx } from '@arcade/sdk/audio'
-import { Builder, blobShadow, headGeo, label, mesh, paint, Particles, splitRects, Stage, tint, torsoGeo, type Rect } from '@arcade/kit3d'
+import { Builder, blobShadow, Hero, label, mesh, paint, Particles, splitRects, Stage, tint, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { ICON } from './icons'
@@ -10,7 +10,7 @@ import { BOX_LATS, type KartGame, type KartState } from './sim'
 import { buildTrack, CUPS, trackOf, trackTitle } from './track'
 import { CAR_IDS, CARS, GOAL, stageNo, stageOf, type Car } from './tour'
 
-interface KartObj { root: THREE.Group; body: THREE.Group; head: THREE.Mesh; wheels: THREE.Object3D[]; shield: THREE.Mesh; tag: THREE.Sprite; roll: number; scale: number ; car: string; kit?: THREE.Mesh }
+interface KartObj { root: THREE.Group; body: THREE.Group; hero: Hero; wheels: THREE.Object3D[]; shield: THREE.Mesh; tag: THREE.Sprite; roll: number; scale: number ; car: string; kit?: THREE.Mesh }
 interface Cam { cam: THREE.PerspectiveCamera; h: number; y: number; init: boolean; shake: number; el: HTMLElement; key: string; q: Record<string, HTMLElement> }
 
 
@@ -35,12 +35,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
     root.rotation.order = 'YXZ'
     const b = new THREE.Group()
     b.add(mesh(tint(parts.kart, p.color), body))
-    const torso = mesh(torsoGeo(p.slot, p.color), body)
-    torso.position.set(0, 1.22, -0.3)
-    const head = mesh(headGeo(p.slot, p.color), body)
-    head.position.set(0, 1.2, -0.28)
-    head.scale.setScalar(0.98)
-    b.add(torso, head)
+    const hero = new Hero(p.slot, p.color)
+    hero.root.position.set(0, 0.48, -0.3)
+    b.add(hero.root)
     const wheels = ([[-0.82, 0.36, 0.98], [0.82, 0.36, 0.98], [-0.84, 0.36, -0.98], [0.84, 0.36, -0.98]] as const).map(([x, y, z]) => {
       const g = new THREE.Group()
       g.position.set(x, y, z)
@@ -56,7 +53,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
     root.add(b, blobShadow(1.7), shield, tag)
     root.children[1].position.y = 0.06
     scene.add(root)
-    karts.set(p.id, { root, body: b, head, wheels, shield, tag, roll: 0, scale: 1, car: '' })
+    karts.set(p.id, { root, body: b, hero, wheels, shield, tag, roll: 0, scale: 1, car: '' })
   }
 
   // Hộp quà
@@ -181,7 +178,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
         // Xoay thêm phần thân theo hướng trượt cho rõ dáng drift.
         o.body.rotation.set(0, -k.dr * 0.38 + (k.spin > 0 ? (1.15 - k.spin) * 16.4 : 0), o.roll)
         o.body.position.y = Math.sin(clamp(k.hop, 0, 1) * Math.PI) * 0.45 + (k.off ? Math.abs(Math.sin(time * 34 + k.x)) * 0.07 : Math.sin(time * 41 + k.z) * 0.008)
-        o.head.rotation.set(0, -k.st * 0.5, k.st * 0.14)
+        o.hero.set(k.spin > 0 ? { b: [-0.1, 0, 0, -0.34], h: [-0.2, Math.sin(time * 14) * 0.5, 0], l: [-0.5, 2.3, -0.3], r: [-0.5, 2.3, -0.3], ll: [-1.5, 0.12, 1], rl: [-1.5, 0.12, 1] } : { b: [0.06 + (k.sp > 26 ? 0.08 : 0), -k.st * 0.14, k.st * 0.16, -0.34], h: [0, -k.st * 0.42, k.st * 0.1], l: [-1.25 + k.st * 0.3, 0.02, -0.5], r: [-1.25 - k.st * 0.3, 0.02, -0.5], ll: [-1.5, 0.1, 0.9], rl: [-1.5, 0.1, 0.9] }, dt, 14)
         o.wheels.forEach((w, i) => { if (i < 2) w.rotation.y = -k.st * 0.42; w.children[0].rotation.x += (k.sp * dt) / 0.36 })
         const lit = Math.max(k.sh, k.star)
         o.shield.visible = lit > 0 && (lit > 1.5 || Math.sin(time * 18) > 0)

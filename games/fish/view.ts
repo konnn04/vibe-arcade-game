@@ -70,24 +70,24 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FishGame> {
         switch (e.k) {
           case 'shoot': boats[e.a].kick = 1; sfx('pistol', 0.16 + e.b * 0.05); break
           case 'spear': boats[e.a].kick = 1.6; sfx('launch', 0.5); break
-          case 'net': { const n = nets[(netI = (netI + 1) % nets.length)], c = colOf(e.a, s); n.t = 0; n.r = NETS[e.b].r + 0.35; n.m.color.set(c).lerp(new THREE.Color('#ffffff'), 0.45); n.d.color.set(c); n.l.position.set(x, 0.12, z); n.l.rotation.y = Math.random() * 3; n.l.visible = true; sfx('land', 0.18); splash(x, z, 4 + e.b * 3, '#e8fbff', 0.7); break }
+          case 'net': { const n = nets[(netI = (netI + 1) % nets.length)], c = colOf(e.a, s); n.t = 0; n.r = NETS[e.b].r + 0.35; n.m.color.set(c).lerp(new THREE.Color('#ffffff'), 0.45); n.d.color.set(c); n.l.position.set(x, 0.12, z); n.l.rotation.y = Math.random() * 3; n.l.visible = true; sfx('drop', 0.3); splash(x, z, 4 + e.b * 3, '#e8fbff', 0.7); break }
           case 'stab': sfx('hit', 0.4); splash(x, z, 8, '#ffffff', 0.8); break
           case 'catch': { const [k, i, a] = e.a as [Kind, number, number], F = FISH[k], got = e.b as number[], p = s.p[i]; if (F.boss) { shake = 0.9; sfx('win'); fx.boom(x, 0.8, z, 2); for (let q = 0; q < 26; q++) ghosts.push({ k: 'linh', x, y: 0, z, tx: X(p.x) + (Math.random() - 0.5) * 6, tz: Z(p.y) + (Math.random() - 0.5) * 2, t: -Math.random() * 0.6, a: Math.random() * 6, s: 0.5 }) } else { ghosts.push({ k, x, y: 0, z, tx: X(p.x), tz: Z(p.y), t: 0, a, s: F.r * (k === 'luon' ? 1 : 1.5) }); sfx(F.v > 60 ? 'boost' : 'pickup', F.v > 12 ? 0.6 : 0.28) } splash(x, z, F.v > 12 ? 16 : 6, '#e8fbff', F.v > 60 ? 1.6 : 1); got.forEach((g, j) => { if (g && (g > 3 || j === i)) pop(x + (j - i) * 0.8, z - (j - i) * 0.5, `+${g}`, colOf(j, s), g > 60) }); break }
           case 'tock': sfx('cue', 0.25); break
-          case 'clear': sfx('splat', 0.4); fx.emit({ x, y: 0.4, z, n: 24, spread: 4, vy: 3, color: '#6ac058', size: 0.34, life: 0.7, gravity: 10 }); break
-          case 'bait': sfx('jump', 0.5); break
+          case 'clear': sfx('splash', 0.4); fx.emit({ x, y: 0.4, z, n: 24, spread: 4, vy: 3, color: '#6ac058', size: 0.34, life: 0.7, gravity: 10 }); break
+          case 'bait': sfx('drop', 0.8); break
           case 'storm': { sfx('zap'); shake = 0.6; for (const [a, b] of e.b as number[][]) { const p = new THREE.Vector3(X(a), 0, Z(b)); zig(new THREE.Vector3(p.x + 1.5, 13, p.z - 4), p, 7, 0.8); splash(p.x, p.z, 14, '#d8f8ff', 1.2) } break }
           case 'chain': { sfx('zap', 0.7); const L = (e.b as number[][]).map(([a, b]) => new THREE.Vector3(X(a), 0.3, Z(b))); for (let i = 1; i < L.length; i++) zig(L[i - 1], L[i], 4, 0.35); break }
           case 'boom': sfx('boom', 0.8); shake = 0.5; fx.boom(x, 0.5, z, 1.4); splash(x, z, 40, '#e8fbff', 2); break
           case 'freeze': sfx('spin'); fx.emit({ x, y: 0.5, z, n: 50, spread: 12, color: '#e0f8ff', size: 0.3, life: 0.8, glow: 0.8, drag: 1.5 }); $('.fi-big').dataset.f = tr('Nước đứng yên!'); break
           case 'gold': sfx('win', 0.5); pop(X(s.p[e.a].x), Z(s.p[e.a].y) + (s.p[e.a].up ? 2 : -2), tr('Điểm ×1,5'), '#ffe04a', true); break
           case 'steal': sfx('hurt', 0.8); splash(x, z, 24, '#ffb0a0', 1.4); shake = 0.25; break
-          case 'boss': sfx('groan'); playMusic('horror'); shake = 0.5; break
+          case 'boss': sfx('roar'); playMusic('horror'); shake = 0.5; break
           case 'warn': sfx('beep'); splash(x, z, 30, '#ffffff', 1.6); break
           case 'stop': sfx('cue'); pop(x, z, tr('Chặn được!'), '#fff4dc', true); break
-          case 'bite': sfx('boom', 0.7); shake = 0.8; for (const i of e.a as number[]) splash(X(s.p[i].x), Z(s.p[i].y), 46, '#ffffff', 2.2); break
+          case 'bite': sfx('splash', 1.1); sfx('roar', 0.5); shake = 0.8; for (const i of e.a as number[]) splash(X(s.p[i].x), Z(s.p[i].y), 46, '#ffffff', 2.2); break
           case 'shell': sfx('shield'); break
-          case 'dragon': sfx('launch'); shake = 1; fx.boom(x, 1, z, 2.4); break
+          case 'dragon': sfx('roar', 0.8); shake = 1; fx.boom(x, 1, z, 2.4); break
           case 'wave': sfx('wave', 0.6); break
           case 'x2': sfx('go'); playMusic('tense'); break
           case 'go': sfx('go'); break

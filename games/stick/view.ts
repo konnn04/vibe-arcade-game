@@ -32,7 +32,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<StickGame> {
   const hud = document.createElement('div'); hud.className = 'sg'; stage.hud.append(hud); hud.innerHTML = '<div class="sg-tags"></div><div class="sg-info"></div><div class="sg-big"></div><div class="sg-top"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, tags = $('.sg-tags'), esc = (t: string) => t.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`), who = (id: string) => ctx.players.find((p) => p.id === id)
   const colorOf = (p: Pl, s: StickGame) => (s.mode === 'team' ? (p.team ? '#3a8fff' : '#ff4b3e') : (who(p.id)?.color ?? (p.big > 1 ? '#2a2438' : FOE[Number(p.id.slice(1)) % FOE.length])))
-  const size = () => stage.hud.style.setProperty('--u', String(clamp(Math.min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('race')
+  const size = () => stage.hud.style.setProperty('--u', String(clamp(Math.min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('funk')
   const free = (o: THREE.Object3D) => { scene.remove(o); o.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g && g.userData.own) g.dispose() }) }
 
   const mkBlock = (b: Block, L: Look): THREE.Object3D => {

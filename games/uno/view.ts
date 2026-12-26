@@ -39,15 +39,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
         tags: g.seats.map((q, i) => ({ tag: g.risk === i ? tr('Quên hô?') : unoT > 0 && uno === i ? tr('Lá cuối!') : tr('{0} lá', q.n), hot: g.risk === i || q.n === 1 })), ev: g.ev,
         onEvent(e) {
           const i = at(e.a)
-          if (e.k === 'play') { sfx('item', 0.5); T.burst(0.5, 0, COLORS[g.color], e.b === FOUR ? 40 : 14); if (e.b === FOUR) { sfx('zap', 0.7); tell(tr('{0} ra lá +4!', nm(e.a))) } }
+          if (e.k === 'play') { sfx('card', 0.9); T.burst(0.5, 0, COLORS[g.color], e.b === FOUR ? 40 : 14); if (e.b === FOUR) { sfx('zap', 0.7); tell(tr('{0} ra lá +4!', nm(e.a))) } }
           if (e.k === 'skip') { sfx('lose', 0.35); T.react(i, 'sad'); tell(tr('{0} mất lượt', nm(e.a))) }
           if (e.k === 'trade') { sfx('zap', 0.6); T.react(at(e.b), 'sad'); T.react(i, 'hop'); tell(tr('{0} đổi bài với {1}', nm(e.a), nm(e.b)), 2.8) }
-          if (e.k === 'spin') { sfx('rack', 0.7); tell(tr('Số 0: mọi người chuyền bài!'), 2.8) }
-          if (e.k === 'draw') sfx('shell', 0.6)
+          if (e.k === 'spin') { sfx('deal', 0.7); tell(tr('Số 0: mọi người chuyền bài!'), 2.8) }
+          if (e.k === 'draw') sfx('card', 0.6)
           if (e.k === 'punish') { sfx('hurt', 0.8); T.react(i, 'sad'); tell(tr('{0} rút phạt {1} lá', nm(e.a), e.b)) }
           if (e.k === 'uno') { sfx('go', 0.8); uno = i; unoT = 2.5; T.react(i, 'hop'); tell(tr('{0} hô lá cuối!', nm(e.a))) }
           if (e.k === 'caught') { sfx('down', 0.7); T.react(i, 'sad'); tell(tr('{0} bắt {1} quên hô, phạt 2 lá', nm(e.b), nm(e.a)), 2.8) }
-          if (e.k === 'mix' || e.k === 'deal') sfx('rack', 0.5)
+          if (e.k === 'mix' || e.k === 'deal') sfx('deal', 0.7)
           if (e.k === 'win') { sfx('win'); T.confetti(i) }
         },
       }, dt)

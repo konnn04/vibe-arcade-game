@@ -29,7 +29,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
   const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.22, metalness: 0.1 })); water.receiveShadow = true; scene.add(water)
   const hud = document.createElement('div'); hud.className = 'da'; stage.hud.append(hud); hud.innerHTML = '<div class="da-m"></div><div class="da-t"></div><div class="da-bar"></div><div class="da-tags"></div><div class="da-note"></div><div class="da-team"></div><div class="da-card"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, tags = $('.da-tags'), esc = (t: string) => t.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`), v3 = new THREE.Vector3(), who = ctx.players
-  const size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('race')
+  const size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('happy')
   let c: Course, key = '', world = new THREE.Group(), pv: PV[] = [], hv2: { h: Hz; o: THREE.Object3D; b?: THREE.Object3D }[] = [], time = 0, shake = 0, foc = new THREE.Vector3(), dist = 0, noteK = '', noteT = 0, topK = '', cardK = '', teamK = '', eggs = new Map<number, THREE.Mesh>()
   const mk = (n: string, col?: string) => mesh(geo(n, col), mat), own = new Set<THREE.BufferGeometry>(), keep = (g: THREE.BufferGeometry) => (own.add(g), g)
   const setup = (s: DashGame) => {
@@ -94,8 +94,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
           case 'count': sfx('tick'); break; case 'go': sfx('go'); break
           case 'jump': sfx('jump', 0.35 * vol); puff(4, '#fff4dc', 1.2); break; case 'dive': sfx('boost', 0.25 * vol); puff(6, '#fff4dc', 1.6); break; case 'land': puff(6, '#e8d8b8', 1.8); break
           case 'hit': sfx('hit', vol); shake = max(shake, 0.35 * vol); hv[who.findIndex((p) => p.id === e.a)].fl = 0.8; puff(14, '#ffd23f', 5, { glow: 1, y: y + 0.9 }); break; case 'bump': case 'post': sfx('hit', 0.4 * vol); puff(6, '#ffffff', 3); break
-          case 'bounce': { sfx('pot', vol); const q = pv.find((q) => q.p.id === e.a); if (q) q.vy = -5; puff(8, '#ffe8b8', 2.4); break } case 'door': sfx('boom', 0.35 * vol); puff(18, '#e0b868', 4, { gravity: 9 }); break; case 'wall': sfx('hit', 0.6 * vol); puff(8, '#c09a42', 2); break
-          case 'splash': sfx('splat', 0.7 * vol); fx.emit({ x, y: min(-5.8, c.low - 3.8), z, n: 26, spread: 2.6, vy: 6, color: '#d8fff6', size: 0.4, life: 0.8, gravity: 14 }); break; case 'leaf': puff(3, '#bff0d0', 1); break
+          case 'bounce': { sfx('boing', vol); const q = pv.find((q) => q.p.id === e.a); if (q) q.vy = -5; puff(8, '#ffe8b8', 2.4); break } case 'door': sfx('wood', 0.8 * vol); puff(18, '#e0b868', 4, { gravity: 9 }); break; case 'wall': sfx('hit', 0.6 * vol); puff(8, '#c09a42', 2); break
+          case 'splash': sfx('splash', 0.9 * vol); fx.emit({ x, y: min(-5.8, c.low - 3.8), z, n: 26, spread: 2.6, vy: 6, color: '#d8fff6', size: 0.4, life: 0.8, gravity: 14 }); break; case 'leaf': puff(3, '#bff0d0', 1); break
           case 'cp': sfx('pickup', 0.3 * vol); break; case 'tow': sfx('launch', 0.4); break; case 'fin': sfx('win', 0.8); fx.emit({ x, y: y + 2, z, n: 40, spread: 5, vy: 4, color: ['#ffd23f', '#ff5a7a', '#5ad0ff'][Math.floor(Math.random() * 3)], size: 0.3, life: 1.3, gravity: 7 }); break
           case 'get': sfx('pickup', 0.5); break; case 'nest': sfx('heal', 0.6); puff(14, '#ffe27a', 2.4, { glow: 0.8 }); break; case 'rob': sfx('spin', 0.5); break; case 'kite': sfx('shield', 0.7); puff(16, '#ffd23f', 3, { glow: 0.8 }); break; case 'end': sfx('win'); break
         }

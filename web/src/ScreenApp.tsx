@@ -6,6 +6,7 @@ import { HostSession } from './host'
 import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
+import { PetPic } from './Look'
 import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
 
 const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
@@ -187,8 +188,9 @@ function Slots({ net, canEdit }: { net: Net; canEdit: boolean }) {
       <ul className="slots">
         {COLORS.map((c, i) => {
           const p = players.find((m) => m.slot === i)
-          return <li key={i} className={p ? (p.online ? 'in' : 'off') : ''} style={{ ['--c' as any]: c }}>
-            <i>{i + 1}</i><b>{p ? p.name || `P${i + 1}` : tr('Trống')}</b>
+          const look = p && s.state?.looks?.[p.id]
+          return <li key={i} className={p ? (p.online ? 'in' : 'off') : ''} style={{ ['--c' as any]: look ? COLORS[look.c] : c }}>
+            {look ? <PetPic look={look} /> : <i>{i + 1}</i>}<b>{p ? p.name || `P${i + 1}` : tr('Trống')}</b>
             {p && <small>{tr(!p.online ? 'mất kết nối' : p.caps?.gyro ? 'có nghiêng' : 'cảm ứng')}</small>}
             {p && canEdit && <button aria-label={tr('Mời {0} ra', p.name || `P${i + 1}`)} onClick={() => net.kickPlayer(p.id)}>×</button>}
           </li>

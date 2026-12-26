@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, tr, wrapAngle, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { Builder, canvasTex, headGeo, label, mesh, paint, Particles, Stage, torsoGeo } from '@arcade/kit3d'
+import { Builder, canvasTex, Hero, label, mesh, paint, Particles, POSES, Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { ball as mkBall, L as LM, R as RM, Table, W as WM } from './physics'
@@ -166,14 +166,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   const spots: [number, number][] = [[-9, 14], [9, 14], [-9, -14], [9, -14], [22, 5], [22, -5], [0, 15.5], [0, -15.5]]
   const people = ctx.players.map((p, i) => {
     const g = new THREE.Group(), up = new THREE.Group(), k = 3.6
-    const bodyM = mesh(torsoGeo(p.slot, p.color), vc), head = mesh(headGeo(p.slot, p.color), vc)
-    const extra = new Builder().cyl(0.11, 0.1, 0.42, '#2a2440', [-0.13, -0.78, 0]).cyl(0.11, 0.1, 0.42, '#2a2440', [0.13, -0.78, 0]).ball(0.13, '#1b1530', [-0.13, -0.98, 0.05], [1, 0.6, 1.4]).ball(0.13, '#1b1530', [0.13, -0.98, 0.05], [1, 0.6, 1.4]).ball(0.09, p.color, [0.38, -0.32, 0.16], undefined, 10).ball(0.09, p.color, [-0.36, -0.42, 0.05], undefined, 10).cyl(0.018, 0.035, 2.1, '#e0b070', [0.42, 0.02, 0.2], [0.05, 0, -0.04], 8).cyl(0.036, 0.04, 0.6, '#2a1a30', [0.45, -0.72, 0.17], [0.05, 0, -0.04], 8)
-    up.add(bodyM, head, mesh(extra.build(), vc)); up.scale.setScalar(k); up.position.y = 1.05 * k
+    const hero = new Hero(p.slot, p.color); hero.root.position.y = -1.06
+    const extra = new Builder().cyl(0.018, 0.035, 2.1, '#e0b070', [0.42, 0.02, 0.2], [0.05, 0, -0.04], 8).cyl(0.036, 0.04, 0.6, '#2a1a30', [0.45, -0.72, 0.17], [0.05, 0, -0.04], 8)
+    up.add(hero.root, mesh(extra.build(), vc)); up.scale.setScalar(k); up.position.y = 1.05 * k
     const nm = label(p.name, p.color, 1.9); nm.position.y = 2.6 * k
     g.add(up, nm)
     const [x, z] = spots[i]; g.position.set(x, FY, z); g.rotation.y = Math.atan2(-x, -z)
     scene.add(g)
-    return { g, up, head, hop: 0, t: i }
+    return { g, up, hero, hop: 0, t: i }
   })
 
   // Bi
@@ -333,7 +333,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
         q.t += dt; q.hop = Math.max(0, q.hop - dt)
         const on = i === s.turn && s.phase !== 'over'
         q.up.position.y = 3.78 + Math.abs(Math.sin(q.t * (q.hop ? 9 : 2))) * (q.hop ? 1.6 : on ? 0.35 : 0.08)
-        q.head.rotation.y = Math.sin(q.t * 0.7) * 0.25
+        const w = POSES.idle(q.t), c = POSES.cheer(q.t); q.hero.set(q.hop ? { ...c, l: [-0.95, 0.35, -0.75] } : { ...w, h: [0.12, Math.sin(q.t * 0.7) * 0.3, 0], l: [-0.95, 0.35, -0.75] }, dt, 9)
         q.g.visible = q.g.position.distanceTo(cam.position) > 13 && !(aim && s.top)
       })
       fx.update(dt)

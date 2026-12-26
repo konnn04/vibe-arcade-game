@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, lerp, rng, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { Builder, canvasTex, headGeo, mesh, paint, Particles, scatter, sky, Stage } from '@arcade/kit3d'
+import { Builder, canvasTex, headMesh, mesh, paint, Particles, petMat, scatter, sky, Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { build, GARDENS, H, LEVELS, W, type Built } from './garden'
@@ -20,10 +20,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<SnakeGame> {
   const hemi = new THREE.HemisphereLight('#fff', '#8a9a6a', 1.15), sun = new THREE.DirectionalLight('#fff', 2.8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 17, bottom: -17, near: 1, far: 70 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.04; sun.position.set(-11, 28, 12); scene.add(hemi, sun, fx.points)
   // Thân rắn: một hồ quả cầu dùng chung
   const skin = new THREE.MeshStandardMaterial({ roughness: 0.42 }), BM = 5200, balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), skin, BM); balls.frustumCulled = false; balls.castShadow = balls.receiveShadow = true; scene.add(balls); const D = new THREE.Object3D(), col = new THREE.Color(), cols = who.map((p) => { const c = new THREE.Color(p.color); return [c, c.clone().lerp(new THREE.Color('#fff4dc'), 0.55), c.clone().multiplyScalar(0.62)] })
-  const heads = who.map((p) => { const m = paint({ roughness: 0.5 }), g = new THREE.Group(), h = mesh(headGeo(p.slot, p.color), m); h.scale.setScalar(1.2); g.add(h); const l = new THREE.PointLight('#ffe8a8', 0, 9, 1.2); l.position.set(0, 2.2, 0.8); g.add(l); scene.add(g); return { g, m, l, ry: 0, eat: 0, die: 9 } })
+  const heads = who.map((p) => { const m = petMat(p.slot, p.color), g = new THREE.Group(), h = headMesh(p.slot, p.color, m); h.scale.setScalar(1.2); g.add(h); const l = new THREE.PointLight('#ffe8a8', 0, 9, 1.2); l.position.set(0, 2.2, 0.8); g.add(l); scene.add(g); return { g, m, l, ry: 0, eat: 0, die: 9 } })
   const hud = document.createElement('div'); hud.className = 'sn'; stage.hud.append(hud); hud.innerHTML = '<div class="sn-m"></div><div class="sn-t"></div><div class="sn-tags"></div><div class="sn-team"></div><div class="sn-note"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, esc = (t: string) => t.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`), tag = who.map((p) => { const t = document.createElement('div'); t.className = 'sn-tag'; t.style.setProperty('--c', p.color); t.textContent = p.name; $('.sn-tags').append(t); return t }), v3 = new THREE.Vector3()
-  const size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('tense')
+  const size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('works')
   let world = new THREE.Group(), key = '', B: Built, time = 0, shake = 0, teamK = '', topK = '', noteK = '', gates: THREE.Mesh[] = [], ring: THREE.Group[] = [], ringN = 0, openK = 0
   const items = new Map<number, THREE.Mesh>(), foes = new Map<number, { g: THREE.Group; ry: number }>(), own: { dispose(): void }[] = [], mk = (n: string, c?: string) => mesh(geo(n, c), mat)
   const setup = (s: SnakeGame) => {
@@ -60,9 +60,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<SnakeGame> {
       reader.read(s.ev, (e) => {
         const at = e.b !== undefined, x = at ? X(e.b) : 0, z = at ? Z(e.b) : 0, c = who[e.a]?.color ?? '#fff'
         switch (e.k) {
-          case 'eat': { const k = e.x ?? 0; sfx(k > 2 && k < 8 ? 'item' : 'pickup', 0.5); heads[e.a].eat = 1; fx.emit({ x, y: 0.4, z, n: k ? 14 : 7, spread: 2.6, vy: 2, color: ['#ff5a4a', '#ff6a6a', '#ffc12e'][k] ?? '#ffe27a', size: 0.2, life: 0.5, gravity: 8 }); break }
+          case 'eat': { const k = e.x ?? 0; sfx(k > 2 && k < 8 ? 'item' : 'eat', 0.8); heads[e.a].eat = 1; fx.emit({ x, y: 0.4, z, n: k ? 14 : 7, spread: 2.6, vy: 2, color: ['#ff5a4a', '#ff6a6a', '#ffc12e'][k] ?? '#ffe27a', size: 0.2, life: 0.5, gravity: 8 }); break }
           case 'die': sfx('hit'); sfx('down', 0.6); heads[e.a].die = 0; shake = max(shake, 0.3); fx.emit({ x, y: 0.5, z, n: 30, spread: 5, vy: 3, color: c, size: 0.35, life: 0.8, gravity: 9 }); break
-          case 'cut': sfx('saw', 0.7); fx.emit({ x, y: 0.4, z, n: 16, spread: 4, color: '#ffffff', size: 0.25, life: 0.4, glow: 1 }); break; case 'hole': sfx('spin', 0.5); fx.emit({ x, y: 0.4, z, n: 14, spread: 2.5, color: '#c89aff', size: 0.25, life: 0.5, glow: 1 }); break
+          case 'cut': sfx('chop', 0.8); fx.emit({ x, y: 0.4, z, n: 16, spread: 4, color: '#ffffff', size: 0.25, life: 0.4, glow: 1 }); break; case 'hole': sfx('spin', 0.5); fx.emit({ x, y: 0.4, z, n: 14, spread: 2.5, color: '#c89aff', size: 0.25, life: 0.5, glow: 1 }); break
           case 'trap': sfx('win', 0.8); shake = max(shake, 0.35); fx.emit({ x, y: 0.6, z, n: 44, spread: 5, vy: 3, color: '#ffd23f', size: 0.32, life: 1, glow: 0.8, gravity: 5 }); break; case 'open': sfx('heal'); sfx('go'); break; case 'ring': sfx('wave', 0.6); shake = 0.25; break; case 'pop': sfx('pot', 0.6); break; case 'dig': sfx('splat', 0.3); break
           case 'mouse': sfx('zap', 0.4); break; case 'born': fx.emit({ x, y: 0.4, z, n: 14, spread: 2, color: c, size: 0.3, life: 0.5 }); break; case 'go': sfx('go'); break; case 'end': sfx(e.a ? 'win' : 'lose'); break
         }
