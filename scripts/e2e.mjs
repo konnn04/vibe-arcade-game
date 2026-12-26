@@ -135,11 +135,11 @@ const S = {
   'english-1': [18780, 2, english(['kart', 'zombie', 'buckshot']), 'en'],
   'english-2': [18860, 2, english(['pool', 'tank', 'duo']), 'en'],
   'english-3': [18820, 2, english(['uno', 'tienlen', 'xidach']), 'en'],
-  'english-4': [18920, 2, english(['fight', 'brawl']), 'en'],
+  'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],
   'full-1': [18760, 2, full([['kart', { track: 'canyon', laps: '2' }], ['zombie', { mode: 'surv', waves: '3' }], ['zombie', { mode: 'camp', mission: '1' }], ['buckshot', { hp: '2' }]])],
   'full-2': [18880, 2, full([['pool', {}], ['tank', {}], ['duo', { mission: '1' }]])],
   'full-3': [18900, 2, full([['uno', {}], ['tienlen', {}], ['xidach', {}]])],
-  'full-4': [18940, 2, full([['fight', { goal: '2' }], ['brawl', { wins: '3' }]])],
+  'full-4': [18940, 2, full([['fight', { goal: '2' }], ['brawl', { wins: '3' }], ['raid', { mission: '1' }]])],
 }
 const names = process.argv.slice(2).filter((n) => S[n])
 if (names.length === 1) { const [port, phones, fn, lang = 'vi'] = S[names[0]]; await run({ port, phones, lang }, fn); console.log(process.exitCode ? '✗' : '✓', names[0]) }
