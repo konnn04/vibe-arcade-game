@@ -4,6 +4,10 @@
 
 Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn hình, điện thoại là tay cầm. Không cần internet, không cần cài gì lên điện thoại.
 
+[![Arcade LAN](docs/media/gioi-thieu.webp)](docs/media/gioi-thieu.mp4)
+
+[Xem video 30 giây có nhạc](docs/media/gioi-thieu.mp4)
+
 ## Chơi
 
 1. Chạy file `arcade-lan` trên một máy (Windows, Linux hoặc Android). Windows hỏi tường lửa thì chọn **Cho phép** ở mạng riêng.
@@ -11,6 +15,8 @@ Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn h
 3. Dùng điện thoại quét QR. Người vào đầu tiên là trưởng phòng, chọn game ngay trên điện thoại. Mỗi game có menu riêng để chỉnh trước khi chơi.
 
 Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
+
+## 32 game đang có
 
 | Game | Người | Hình hiện ở |
 |---|---|---|

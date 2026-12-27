@@ -15,7 +15,7 @@ const english = (games) => async (l) => {
     const left = new Set()
     const scan = async (where) => {
       // Tên riêng của người chơi và cầu thủ máy (Tẹt scores!) giữ nguyên ở mọi thứ tiếng
-      const names = [...await l.tv.evaluate(() => window.__host.st.players.map((p) => p.name).sort((a, b) => b.length - a.length)), 'Cu Tỏi', 'Còi', 'Sún', 'Tẹt', 'Ròm', 'Mập', 'Xoăn', 'Lùn', 'Hí']
+      const names = [...await l.tv.evaluate(() => window.__host.st.players.map((p) => p.name).sort((a, b) => b.length - a.length)), 'Cu Tỏi', 'Còi', 'Sún', 'Tẹt', 'Ròm', 'Mập', 'Xoăn', 'Lùn', 'Hí', 'Tí', 'Bơ', 'Mây']
       for (const [n, p] of [['tv', l.tv], ['phone1', l.pads[0]], ['phone2', l.pads[1]]]) {
         const all = await p.evaluate(() => [...document.body.innerText.split('\n'), ...[...document.querySelectorAll('[aria-label],[placeholder]')].flatMap((e) => [e.getAttribute('aria-label') ?? '', e.getAttribute('placeholder') ?? ''])])
         for (let t of all) { for (const x of names) t = t.split(x).join(''); t = t.replace('Tiếng Việt', ''); if (/[à-ỹđ]/i.test(t)) left.add(`${where} ${n}: ${t.trim()}`) }
@@ -24,7 +24,7 @@ const english = (games) => async (l) => {
     await scan('lobby'); await l.shot(l.tv, 'en-lobby'); await l.shot(l.pads[0], 'en-phone')
     for (const g of games) {
       // Game cầm dọc mà để máy ngang thì chỉ thấy lời nhắc xoay máy
-      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon', 'tuong', 'caro'].includes(g)
+      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon', 'tuong', 'caro', 'bluff', 'poker'].includes(g)
       for (const p of l.pads) await p.setViewport({ ...(tall ? { width: 390, height: 844 } : { width: 844, height: 390 }), isMobile: true, hasTouch: true })
       await l.nav('lobby'); await l.nav('game', g); await sleep(300); await scan(g + ' mở'); await l.until('menu'); await sleep(400); await scan(g + ' menu'); await sleep(1500); await l.shot(l.tv, 'en-' + g + '-menu')
       await l.play(g, g === 'zombie' ? { mode: 'surv', waves: '3' } : {}, g === 'duo' ? 0 : 2)
@@ -213,6 +213,12 @@ const S = {
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
   'english-9': [19240, 2, english(['fish']), 'en'],
+  'english-16': [22500, 2, english(['hide', 'dungeon']), 'en'],
+  'full-16': [22520, 2, full([['hide', { rds: '1', time: '90' }], ['hide', { mode: 'lay', rds: '1', map: '3', time: '90' }], ['dungeon', { len: 'quick' }]])],
+  'english-17': [22540, 2, english(['bluff', 'poker']), 'en'],
+  'full-17': [22560, 2, full([['bluff', {}], ['bluff', { mode: 'xx' }], ['poker', { mode: 'fast' }], ['poker', { mode: 'omaha', hands: '8' }]])],
+  'english-18': [22580, 2, english(['net', 'band']), 'en'],
+  'full-18': [22600, 2, full([['net', {}], ['net', { sport: 'pic', size: '2' }], ['net', { sport: 'vol' }]])],
   'english-14': [19440, 2, english(['moba']), 'en'],
   'full-14': [19460, 2, full([['moba', { mode: 'quick', size: '2' }], ['moba', { mode: 'full', size: '3', side: 'one' }]])],
   'english-15': [22460, 2, english(['fps']), 'en'],

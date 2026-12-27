@@ -25,8 +25,10 @@ if (what !== 'dung') {
   mkdirSync(work, { recursive: true }); const list = CLIPS.filter((c) => !only || only.split(',').includes(c.id)), lanes = 2
   await Promise.all(Array.from({ length: lanes }, (_, k) => run({ phones: 1, port: 18710 + k, wide: [W, H] }, async (l) => {
     for (const c of list.filter((_, i) => i % lanes === k)) try {
+      await l.pads[0].setViewport({ ...(c.phone === 'P' ? { width: 390, height: 684 } : { width: 844, height: 390 }), isMobile: true, hasTouch: true })
       await l.play(c.id, c.o ?? {}, c.bots ?? 3)
       await l.tv.evaluate((warm) => { const h = window.__host, g = h.game; g.setOnline?.(h.st.players[0].id, false); for (let i = 0; i < 60 * warm; i++) g.step(1 / 60) }, c.warm ?? 8)
+      if (c.tap) await l.click(l.pads[0], c.tap)
       await sleep(1500); const ms = (c.s + 0.6) * 1000
       const n = await Promise.all([film(l.tv, c.id, ms), c.phone ? film(l.pads[0], c.id + '-p', ms) : 0]); console.log(c.id, 'khung/giây', ...n)
     } catch (e) { console.log(c.id, 'hỏng:', e.message.slice(0, 160)) }

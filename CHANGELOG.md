@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.7.0
+
+- Sáu game mới: Đồ Vật Trốn Tìm, Hầm Ngục Thú Bông, Sân Lưới (cầu lông, pickleball, bóng chuyền), Ban Nhạc Xóm, Quán Nói Xạo, Poker.
+- Chơi mượt hơn khi máy chủ là điện thoại: hình đi thẳng từ laptop tới điện thoại, bộ đệm tự co giãn theo Wi-Fi, tướng chạy ngay theo cần. Trong app Android có nút “Chơi bằng máy này”.
+- Thay toàn bộ nhạc nền và tiếng súng, chiêu, nổ bằng bản thu CC0; nhạc nối vòng liền mạch.
+- Vòng Quay Đạn: nạp đạn, uống thuốc, cưa nòng, còng tay, cầm súng có động tác thật; càng ít máu càng nhiều băng gạc.
+- Màn hình vuông hoặc hẹp không còn bị cắt hai bên. Menu dài luôn thấy nút Bắt đầu. Bảng kết quả bỏ số hạng khi cả nhóm cùng hạng.
+
 ## 0.6.3
 
 - Phòng chờ trên TV hiện đủ tên mọi game, thấy hết danh sách không phải cuộn ở hầu hết cỡ màn hình; nút góc phải không còn che bộ lọc.

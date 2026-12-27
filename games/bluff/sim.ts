@@ -388,7 +388,7 @@ export class BluffSim implements GameHost<BluffGame> {
     const P = (i: number) => this.ctx.players[i]
     // Người còn sống tới cuối đứng trên, rồi tới người gục sau
     order.sort((a, b) => Number(b === s.win) - Number(a === s.win) || Number(s.seats[b].alive) - Number(s.seats[a].alive) || (s.seats[a].alive ? s.seats[b].pts - s.seats[a].pts : S[a].out - S[b].out))
-    const rows = order.map((i, k) => ({ id: P(i).id, name: P(i).name, color: P(i).color, rank: k + 1, detail: msg('{0} · xạo {1} lần, bắt trúng {2}/{3}', s.titles[i], S[i].lies, S[i].right, S[i].calls) }))
+    const rows = order.map((i, k) => ({ id: P(i).id, name: P(i).name, color: P(i).color, rank: k + 1, detail: msg('{0} · xạo {1} lần, bắt trúng {2}/{3}', msg(s.titles[i] as string), S[i].lies, S[i].right, S[i].calls) }))
     if (onLadder(this.ctx.options)) { const us = order.filter((i) => isUs(this.ctx, i)); return ladderEnd(this.ctx, TABLES, ladderWon(this.ctx, TABLES, order), rows, us.includes(order[0]) ? (us.some((i) => S[i].right) ? 3 : 2) : 1) }
     this.ctx.end({ title: msg('{0} là trùm quán đêm nay!', P(s.win).name), rows })
   }

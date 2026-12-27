@@ -1,14 +1,14 @@
 [
-  { "id": "kart", "t": "Đua Kart", "d": "giải đấu và hành trình 18 chặng", "s": 2, "warm": 5 },
-  { "id": "moba", "t": "Trống Đồng Đại Chiến", "d": "đấu tướng 4 đấu 4 trên điện thoại", "s": 2.3, "warm": 70, "phone": "L", "y": 190 },
-  { "id": "dungeon", "t": "Hầm ngục", "d": "cùng nhau bắn quái, nhặt súng", "s": 2.3, "warm": 25, "y": 150 },
-  { "id": "zombie", "t": "Đêm Zombie", "d": "chiến dịch 12 màn cùng nhau", "s": 2, "warm": 25, "y": 150 },
-  { "id": "net", "t": "Bóng qua lưới", "d": "bóng chuyền, cầu lông, pickleball", "s": 2.3, "warm": 12, "y": 110 },
-  { "id": "hide", "t": "Trốn tìm đồ vật", "d": "biến thành đồ vật giữa phố Việt Nam", "s": 2.3, "warm": 45, "y": 110 },
-  { "id": "bluff", "t": "Game bịp", "d": "nói dối cho khéo", "s": 2, "warm": 20, "phone": "P", "y": 34 },
-  { "id": "buckshot", "t": "Vòng Quay Đạn", "d": "đếm đạn, dùng đồ, thử gan", "s": 2, "warm": 22 },
-  { "id": "poker", "t": "Poker", "d": "bài úp nằm trên điện thoại", "s": 2, "warm": 25, "phone": "P" },
-  { "id": "cook", "t": "Bếp Xóm Đỏ Lửa", "d": "nấu ăn đồng đội qua 20 màn", "s": 2, "warm": 25, "y": 90 },
-  { "id": "ball", "t": "Bóng Phủi Xóm Mình", "d": "đá banh mini, Cúp Xóm", "s": 2, "warm": 14 },
-  { "id": "band", "t": "Ban nhạc", "d": "điện thoại là nhạc cụ", "s": 2.4, "warm": 12, "phone": "L", "y": 110 }
+  {"id": "kart", "t": "Đua Kart", "d": "giải đấu và hành trình 18 chặng", "s": 2, "warm": 5},
+  {"id": "moba", "t": "Trống Đồng Đại Chiến", "d": "đấu tướng 4 đấu 4 trên điện thoại", "s": 2.3, "warm": 70, "phone": "L", "y": 190},
+  {"id": "dungeon", "t": "Hầm Ngục Thú Bông", "d": "cùng nhau bắn quái, nhặt vũ khí", "s": 2.3, "warm": 25, "y": 150},
+  {"id": "zombie", "t": "Đêm Zombie", "d": "chiến dịch 12 màn cùng nhau", "s": 2, "warm": 25, "y": 150},
+  {"id": "net", "t": "Sân Lưới", "d": "cầu lông, pickleball, bóng chuyền", "s": 2.3, "warm": 16, "y": 110, "o": {"sport": "vol", "team": "3", "venue": "2"}, "bots": 5},
+  {"id": "hide", "t": "Đồ Vật Trốn Tìm", "d": "biến thành đồ vật giữa phố Việt Nam", "s": 2.3, "warm": 32, "y": 110, "o": {"screen": "all", "map": "0"}, "bots": 7},
+  {"id": "bluff", "t": "Quán Nói Xạo", "d": "mười trò nói dối", "s": 2, "warm": 20, "phone": "P", "y": 34},
+  {"id": "buckshot", "t": "Vòng Quay Đạn", "d": "đếm đạn, dùng đồ, thử gan", "s": 2, "warm": 22},
+  {"id": "poker", "t": "Poker", "d": "bài úp nằm trên điện thoại", "s": 2, "warm": 25, "phone": "P"},
+  {"id": "cook", "t": "Bếp Xóm Đỏ Lửa", "d": "nấu ăn đồng đội qua 20 màn", "s": 2, "warm": 25, "y": 90},
+  {"id": "ball", "t": "Bóng Phủi Xóm Mình", "d": "đá banh mini, Cúp Xóm", "s": 2, "warm": 14},
+  {"id": "band", "t": "Ban Nhạc Xóm", "d": "mỗi điện thoại là một nhạc cụ", "s": 2.4, "warm": 12, "phone": "L", "y": 110, "tap": "Đàn tranh"}
 ]

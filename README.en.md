@@ -4,6 +4,10 @@
 
 Turn one device at home into a game console: a TV or laptop is the screen, phones are the controllers. No internet, nothing to install on the phones.
 
+[![Arcade LAN](docs/media/gioi-thieu.webp)](docs/media/gioi-thieu.mp4)
+
+[Watch the 30-second video with music](docs/media/gioi-thieu.mp4)
+
 ## Play
 
 1. Run `arcade-lan` on one device (Windows, Linux or Android). If the Windows firewall asks, choose **Allow** on private networks.
@@ -13,6 +17,8 @@ Turn one device at home into a game console: a TV or laptop is the screen, phone
 Steering by tilting needs HTTPS, because browsers only expose motion sensors on secure connections. On the name page, open “I want to steer by tilting” and follow the steps. The browser shows a warning because your own host created the certificate.
 
 The interface is in Vietnamese and English. Each device follows its own language and has a switch button.
+
+## The 32 games
 
 | Game | Players | Picture on |
 |---|---|---|
