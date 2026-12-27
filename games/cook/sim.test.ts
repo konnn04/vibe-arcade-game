@@ -1,0 +1,21 @@
+import { expect, test } from 'vitest'
+import { CRATE, DISHES, DUELS, FOODS, LEVELS } from './maps'
+import type { GamePlayer, GameResult } from '@arcade/sdk'
+import { Kitchen } from './kitchen'
+import { CookSim } from './sim'
+const ALL = [...LEVELS, ...DUELS]
+test.each(ALL.map((l, i) => [i + 1, l] as const))('màn %i: đủ đồ nghề và chỗ nào cũng với tới', (_, l) => {
+  for (const n of [1, 2]) { const K = new Kitchen(l, Array.from({ length: n }, (_, i) => 'p' + i), 3, () => {}), { g, w } = K.s; expect(l.m.every((r) => r.length === w)).toBe(true)
+    const bad: string[] = []; for (let c = 0; c < g.length; c++) if (K.use(c) && g[c] !== '#' && !'<>^v'.includes(g[c]) && !K.near(c).some((q) => K.floor(q) || '<>^v'.includes(g[q]))) bad.push(g[c] + (c % w) + ',' + Math.floor(c / w)); expect(bad).toEqual([])
+    const need = 'VPT' + (l.d.some((d) => DISHES[d].f.some((k) => FOODS[k].cook)) ? 'E' : ''); for (const c of need) expect(g).toContain(c); if (g.includes('W')) expect(g).toContain('D')
+    for (const d of l.d) for (const k of DISHES[d].f) { expect(g, FOODS[k].name).toContain(CRATE[k]); if (FOODS[k].chop) expect(g).toContain('B'); if (FOODS[k].cook) expect(g).toContain(FOODS[k].cook === 'pot' ? 'O' : 'N') } if (n === 1) expect(K.regs).toBe(1) }
+})
+
+const make = (kinds: string, o: Record<string, string> = {}) => { const out: { r: GameResult | null } = { r: null }, save: Record<string, number> = {}, players: GamePlayer[] = [...kinds].map((k, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: k === 'b', online: true })); return { out, save, s: new CookSim({ options: { mode: 'coop', stage: '1', ...o }, players, seed: 5, setSave: (k: string, v: number) => { save[k] = v }, end: (r: GameResult) => { out.r = r }, vibrate() {}, sound() {} }) } }
+const go = (s: CookSim, t: number) => { for (let i = 0; i < t * 60; i++) s.step(1 / 60) }
+test.each([['1', 'bb'], ['8', 'bbb'], ['14', 'bb'], ['18', 'bbbb'], ['20', 'bbbbbbbb']] as const)('máy nấu xong màn %s, có sao và lưu lại', (stage, k) => { const { s, out, save } = make(k, { stage, level: 'hard' }); go(s, 275); expect(out.r).toBeTruthy(); expect(s.K[0].s.done).toBeGreaterThan(3); if (s.state.stars) expect(save['s' + stage]).toBe(s.state.stars) }, 20000)
+test('thi bếp: hai bếp cùng phiếu, đội nhiều điểm đứng đầu', () => { const { s, out } = make('bbbb', { mode: 'duel', map: '1' }); go(s, 9); expect(s.K[0].s.ord.map((o) => o.d)[0]).toBe(s.K[1].s.ord.map((o) => o.d)[0]); go(s, 210); const w = s.K[1].s.score > s.K[0].s.score ? 1 : 0; if (s.K[0].s.score !== s.K[1].s.score) expect(Number(out.r!.rows[0].id.slice(1)) % 2).toBe(w) }, 20000)
+test('ca không nghỉ: lỡ năm phiếu thì dừng', () => { const { s, out, save } = make('h', { mode: 'endless' }); go(s, 330); expect(out.r).toBeTruthy(); expect(s.K[0].s.miss).toBe(5); expect(save.e1).toBe(0) })
+test('cháy nồi lan ra, bình chữa cháy dập được', () => { const K = new Kitchen(LEVELS[1], ['a'], 2, () => {}), p = K.s.it.find((q) => q.k === 22)!, I = [{ mx: 0, my: 0, w: false }]; p.c = [8]; for (let i = 0; i < 60 * 30; i++) K.step(1 / 60, I); expect(p.b).toBe(true); expect(K.s.fire.length).toBeGreaterThan(1); const e = K.s.it.find((q) => q.k === 23)!, a = K.s.p[0], f = K.s.fire[0][0]; e.at = -1; e.by = 0; a.h = e.i; a.x = 11; a.y = Math.floor(f / 13); a.a = 0; K.s.fire = [K.s.fire[0]]; I[0].w = true; for (let i = 0; i < 90; i++) K.step(1 / 60, I); expect(K.s.fire).toHaveLength(0) })
+test('ném đồ: bạn tay không bắt được, rơi nước thì mất', () => { const K = new Kitchen(LEVELS[8], ['a', 'b'], 2, () => {}), [a, b] = K.s.p, I = [{ mx: 0, my: 0, w: false }, { mx: 0, my: 0, w: false }]; a.x = 2; a.y = 3; b.x = 5; b.y = 3; a.a = 0; const q = K.s.it.find((q) => q.k === 21)!; q.at = -1; q.k = 0; q.by = 0; a.h = q.i; K.act(a); for (let i = 0; i < 70; i++) K.step(1 / 60, I); expect(b.h).toBe(q.i) })
+test('dữ liệu lạ không làm hỏng', () => { const { s } = make('hb'); for (const q of [null, 3, {}, { mx: 'a', my: NaN, g: 1e9, k: -3, d: 0.5 }]) s.input('p0', q); s.input('zz', { g: 1 }); go(s, 8); expect(s.hud('p0')).toBeTruthy(); expect(s.hud('zz')).toBeNull(); s.setOnline('p0', false); go(s, 30); expect(s.K[0].s.p.every((p) => Number.isFinite(p.x))).toBe(true) })

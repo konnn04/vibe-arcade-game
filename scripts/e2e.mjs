@@ -212,6 +212,8 @@ const S = {
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
   'english-9': [19240, 2, english(['fish']), 'en'],
+  'english-12': [19360, 2, english(['cook']), 'en'],
+  'full-12': [19380, 2, full([['cook', { mode: 'duel', map: '0' }], ['cook', { mode: 'coop', stage: '1' }]])],
   'english-11': [19320, 2, english(['caro']), 'en'],
   'full-11': [19340, 2, full([['caro', { games: '1' }], ['caro', { mode: 'flash', time: '60' }], ['caro', { mode: 'free', games: '1' }]])],
   'english-10': [19280, 2, english(['tuong']), 'en'],

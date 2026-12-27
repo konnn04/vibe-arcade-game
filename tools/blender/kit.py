@@ -68,6 +68,8 @@ def prim(kind, at, size, rot=(0, 0, 0), seg=16, opt=None):
     elif kind == "torus":
         r = opt or 0.25; lathe(bm, [(1 + r * math.cos(k / 8 * 2 * PI), r * math.sin(k / 8 * 2 * PI)) for k in range(9)], seg)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        # Hàm tiện tự bịt hai đầu; vòng khuyên thì phải để hở lòng
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4], context="FACES_ONLY")
     if kind == "soft":
         # Bo mềm: chia lưới rồi đẩy nhẹ về phía khối cầu.
         bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=5 if seg > 20 else 3, use_grid_fill=True)
