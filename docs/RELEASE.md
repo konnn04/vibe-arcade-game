@@ -7,6 +7,10 @@ Nhánh `dev` để làm việc, `main` để phát hành.
 
 Đẩy lên `main` mà không đổi `VERSION` thì ra bản phụ `v<VERSION>-build.<số>`. Đẩy lên `dev` chỉ chạy kiểm tra, không đóng gói; cần file thử thì vào Actions → build → Run workflow, chọn nhánh `dev`, rồi lấy ở mục Artifacts.
 
+## Tác giả và link ủng hộ
+
+Sửa `host/about.json`. Để `donate` trống thì app và cửa sổ lệnh ẩn phần ủng hộ; điền địa chỉ `https://…` thì cả hai cùng hiện.
+
 ## Khoá ký APK
 
 Không có khoá thì CI ký bằng khoá debug mới mỗi lần, và muốn cập nhật phải gỡ bản cũ. Tạo khoá một lần:

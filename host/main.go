@@ -80,11 +80,7 @@ func main() {
 	}
 	go sv.janitor()
 
-	fmt.Printf("\n  ARCADE LAN %s\n\n  Màn hình / Screen (máy này / this device):  http://localhost:%d\n", version, hp)
-	for _, a := range lanIPs(*ip) {
-		fmt.Printf("  Máy khác / Other devices (LAN):             http://%s:%d\n", a, hp)
-	}
-	fmt.Print("\n  Giữ cửa sổ này mở trong lúc chơi. Nhấn Ctrl+C để tắt.\n  Keep this window open while playing. Press Ctrl+C to stop.\n\n")
+	banner(os.Stdout, version, about(), hp, lanIPs(*ip))
 	if !*noOpen {
 		openBrowser(fmt.Sprintf("http://localhost:%d", hp))
 	}

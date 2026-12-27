@@ -20,11 +20,16 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.util.Collections;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Giữ server Go chạy nền kể cả khi tắt màn hình. */
 public class HostService extends Service {
     static final String STOP = "stop";
     static volatile boolean running;
+    /** Cổng 8080 bận thì server tự sang cổng khác, nên đọc lại từ dòng nó in ra. */
+    static volatile int port = 8080;
+    private static final Pattern PORT = Pattern.compile("http://localhost:(\\d+)");
     private Process process;
     private PowerManager.WakeLock wake;
     private WifiManager.WifiLock wifi;
@@ -59,7 +64,11 @@ public class HostService extends Service {
             running = true;
             new Thread(() -> {
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-                    for (String l; (l = r.readLine()) != null; ) Log.i("ArcadeLAN", l);
+                    for (String l; (l = r.readLine()) != null; ) {
+                        Log.i("ArcadeLAN", l);
+                        Matcher m = PORT.matcher(l);
+                        if (m.find()) port = Integer.parseInt(m.group(1));
+                    }
                 } catch (Exception ignored) { }
                 // Server tự thoát thì dừng dịch vụ để giao diện báo đúng trạng thái.
                 if (process == p) stopSelf();

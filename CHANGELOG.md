@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.6.1
+
+- App Android có giao diện mới, nút Chia sẻ gửi link qua mọi ứng dụng (đang có một phòng thì link vào thẳng phòng), nút Chép link, xếp hai cột khi máy nằm ngang hoặc trên TV.
+- App và cửa sổ lệnh trên máy tính hiện phiên bản, tác giả, mã nguồn, nguồn âm thanh và link ủng hộ nếu có.
+- App báo đúng địa chỉ khi cổng 8080 đang bận.
+
 ## 0.6.0
 
 - Nút trên điện thoại xếp lại theo thế tay cầm máy chơi game và game bắn súng di động: nút đánh to dưới ngón cái phải, nút phụ xếp vòng quanh. Giữ nút đánh rồi kéo để ngắm.

@@ -70,6 +70,7 @@ packages/kit3d   tiện ích three.js dùng chung
 packages/cards   bàn, lá bài và khung lượt chơi cho game bài
 games/<tên>/     mỗi game một thư mục, có package.json riêng, chỉ tải khi mở
 android/         vỏ APK chạy server Go
+host/about.json  tên tác giả, mã nguồn, link ủng hộ
 ```
 
 Thêm game mới: [docs/ADD_GAME.md](docs/ADD_GAME.md). Phát hành: [docs/RELEASE.md](docs/RELEASE.md).

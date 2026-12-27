@@ -25,7 +25,7 @@ public class ScreenActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         setContentView(web);
-        web.loadUrl("http://localhost:8080");
+        web.loadUrl("http://localhost:" + HostService.port);
     }
     @Override public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);

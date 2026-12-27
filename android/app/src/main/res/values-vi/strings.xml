@@ -12,4 +12,17 @@
     <string name="stop">Tắt máy chủ</string>
     <string name="start">Bật máy chủ</string>
     <string name="fgs_use">Máy chủ game trong mạng nội bộ, chạy khi người dùng bật</string>
+    <string name="share">Chia sẻ link</string>
+    <string name="share_text">Vào chơi Arcade LAN cùng mình: %1$s\nNhớ nối cùng Wi-Fi nhé!</string>
+    <string name="copy">Chép</string>
+    <string name="copied">Đã chép link</string>
+    <string name="on">Máy chủ đang chạy</string>
+    <string name="version">Phiên bản %1$s</string>
+    <string name="about">Thông tin</string>
+    <string name="made_by">Tác giả: %1$s</string>
+    <string name="sounds">Âm thanh CC0 từ OpenGameArt, Kenney và Freesound</string>
+    <string name="source">Mã nguồn</string>
+    <string name="donate">Ủng hộ tác giả</string>
+    <string name="no_app">Máy này không có ứng dụng mở được link</string>
+    <string name="same_wifi">Bạn bè phải nối cùng Wi-Fi với máy này.</string>
 </resources>

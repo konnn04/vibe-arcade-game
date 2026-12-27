@@ -38,9 +38,21 @@ jobs:
       - run: go vet ./... && go test -race ./...
         working-directory: host
 
+  # Dựng app và mở thử giao diện, không đóng gói
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '8.14.3' }
+      - run: gradle -p android testDebugUnitTest assembleDebug
+
   package:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    needs: [test, go]
+    needs: [test, go, android]
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
