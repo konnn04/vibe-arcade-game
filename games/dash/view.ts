@@ -29,6 +29,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
   const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.22, metalness: 0.1 })); water.receiveShadow = true; scene.add(water)
   const hud = document.createElement('div'); hud.className = 'da'; stage.hud.append(hud); hud.innerHTML = '<div class="da-m"></div><div class="da-t"></div><div class="da-bar"></div><div class="da-tags"></div><div class="da-note"></div><div class="da-team"></div><div class="da-card"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, tags = $('.da-tags'), esc = (t: string) => t.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`), v3 = new THREE.Vector3(), who = ctx.players
+  stage.fit = 1.6
   const size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('happy')
   let c: Course, key = '', world = new THREE.Group(), pv: PV[] = [], hv2: { h: Hz; o: THREE.Object3D; b?: THREE.Object3D }[] = [], time = 0, shake = 0, foc = new THREE.Vector3(), dist = 0, noteK = '', noteT = 0, topK = '', cardK = '', teamK = '', eggs = new Map<number, THREE.Mesh>()
   const mk = (n: string, col?: string) => mesh(geo(n, col), mat), own = new Set<THREE.BufferGeometry>(), keep = (g: THREE.BufferGeometry) => (own.add(g), g)
@@ -102,7 +103,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
       })
       fx.update(dt); shake = max(0, shake - dt * 1.5)
       // Máy quay: đường đua bám nhóm đầu, sân đấu đứng yên nhìn trọn
-      const T = new THREE.Vector3(), portrait = stage.W / stage.H < 1.3 ? 1.35 : 1; let D: number
+      const T = new THREE.Vector3(), portrait = stage.W / stage.H < 0.9 ? 1.15 : 1; let D: number
       if (race) { const l = lead.length ? lead : s.p, z0 = min(...l.map((p) => p.z)), zs = l.filter((p) => p.z < z0 + 22), av = zs.reduce((a, p) => a + p.z, 0) / zs.length, fr = zs[0] && zs.reduce((m, p) => (p.z < m.z ? p : m)); T.set((fr?.x ?? 0) * 0.35, max(-1, zs.reduce((a, p) => a + max(p.y, c.cps[p.cp].y - 1), 0) / zs.length), (z0 + av) / 2 - 1); D = clamp(13 + (av - z0) * 0.9, 13, 23) * portrait; if (s.phase === 'intro') { const k = clamp(s.t / 3.4, 0, 1), e = k * k * (3 - 2 * k); T.set(0, (c.cps[Math.floor(e * (c.cps.length - 1))]?.y ?? 0), 2 + (c.end + 10) * e); D = 19 } }
       else { const lo = min(...s.p.filter((p) => !p.out).map((p) => p.y), 0); T.set(0, c.low < 0 ? max(c.low, lo) + 1 : 0, c.low < 0 ? -1.5 : 0.6); D = (c.mode === 'egg' ? 24 : 22) * portrait }
       if (!dist) { dist = D; foc.copy(T) } const kk = s.phase === 'intro' ? 9 : 4; dist = damp(dist, D, 2, dt); foc.set(damp(foc.x, T.x, kk, dt), damp(foc.y, T.y, 3, dt), damp(foc.z, T.z, kk, dt))

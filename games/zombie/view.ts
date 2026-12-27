@@ -29,6 +29,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   const blocks = blocksOf(ctx.options)
   const mission = missionOf(ctx.options)
   const stage = new Stage(el, { maxDpr: phone ? 1.4 : 1.6 })
+  stage.fit = 1.6
   const { scene } = stage
   const env = buildWorld(scene, ctx.options, !tps)
   stage.renderer.shadowMap.autoUpdate = false

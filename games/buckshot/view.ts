@@ -16,6 +16,7 @@ interface Person { root: THREE.Group; chair: THREE.Group; tilt: THREE.Group; her
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
   const stage = new Stage(el, { maxDpr: 1.75 })
+  stage.fit = 1.6
   const { scene, renderer } = stage
   stage.ambient('#1a1420', '#5a3a2a', '#c88a4a', '#2a1c20', 0.45)
   const n = ctx.players.length
@@ -318,6 +319,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       cam.lookAt(cl)
       cam.aspect = stage.W / stage.H
       cam.updateMatrixWorld()
+      shade.visible = cam.position.y < 3.2 || stage.W / stage.H > 1.5 // nhìn từ trên ở màn vuông thì chụp đèn che bàn
       // Người ngồi chắn trước ống kính thì ẩn đi
       seats.forEach((o, i) => { const d = Math.hypot(o.root.position.x - cam.position.x, o.root.position.z - cam.position.z); const star = i === s.turn || i === s.target; o.root.visible = d > (star ? 0.9 : (aiming || frame) && n > 4 ? 2.7 : 1.25); o.cuffs.root.visible &&= o.root.visible })
       shade.rotation.z = Math.sin(time * 0.9) * 0.05

@@ -16,6 +16,8 @@ export class Stage {
   hud = document.createElement('div')
   W = 1
   H = 1
+  /** Tỉ lệ màn mà game dựng cảnh theo. Màn vuông hoặc hẹp hơn thì mở rộng góc nhìn để hai bên không bị cắt; 0 là game tự lo. */
+  fit = 0
   private dpr: number
   private maxDpr: number
   private slow = 0
@@ -52,11 +54,13 @@ export class Stage {
     const r = this.renderer
     this.adapt(dt)
     r.setScissorTest(cams.length > 1)
+    const zoom = this.fit ? Math.min(1, (this.W / this.H / this.fit) ** 0.85) : 1
     cams.forEach((c, i) => {
       before?.(i)
       const v = rects[i]
       const asp = v.w / v.h
       if (Math.abs(c.aspect - asp) > 1e-3) c.aspect = asp
+      if (this.fit) c.zoom = zoom
       c.updateProjectionMatrix()
       const y = this.H - v.y - v.h
       r.setViewport(v.x, y, v.w, v.h)
@@ -126,6 +130,11 @@ export function sky(top: string, mid: string, bottom: string, stars = false) {
   })
   const m = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }))
   m.renderOrder = -10
+  // Trời luôn bọc quanh ống kính và nằm trong tầm nhìn xa, nếu không góc rộng sẽ lộ mảng đen
+  m.onBeforeRender = (_r, _s, cam) => {
+    const k = ((cam as THREE.PerspectiveCamera).far * 0.9) / 900, e = cam.matrixWorld.elements
+    m.matrixWorld.makeScale(k, k, k).setPosition(e[12], e[13], e[14])
+  }
   m.frustumCulled = false
   return m
 }

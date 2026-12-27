@@ -19,6 +19,7 @@ const gunIco = (w: number) => (w === -2 ? '<svg viewBox="0 0 24 20"><circle cx="
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   const phone = ctx.mode === 'phone', st = new Stage(el, { maxDpr: phone ? 1.5 : 1.5 }), sc = st.scene; let map = -1, scene: ReturnType<typeof buildWorld>, W = worldOf(0), dir: Director | null = null, mini: HTMLCanvasElement
+  st.fit = 1.6
   const fx = new Particles(phone ? 500 : 900), read = new EventReader(), men: { h: Hero; root: THREE.Group; gun: THREE.Group; g: THREE.Mesh; w: number; tag: THREE.Sprite; run: number; dead: number; y: number; kick: number; seen: number; pop: boolean; sh: THREE.Mesh; tm: number; ok: boolean }[] = []
   // Vệt sơn, tia sơn, bom sơn: mỗi loại một lần vẽ
   const CAP = phone ? 150 : 260, splT = canvasTex(128, 128, (g) => { g.fillStyle = '#fff'; const b = (x: number, y: number, r: number) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }; b(64, 64, 26); for (let i = 0; i < 15; i++) { const a = i * 0.419 + Math.random() * 0.3, r = 27 + Math.random() * 28; b(64 + cos(a) * r * 0.62, 64 + sin(a) * r * 0.62, 6 + Math.random() * 7); b(64 + cos(a) * r, 64 + sin(a) * r, 2 + Math.random() * 4) } })

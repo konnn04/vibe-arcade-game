@@ -105,6 +105,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   hud.className = 'du-hud'
   hud.innerHTML = '<div class="du-top"></div><div class="du-tip"></div><div class="du-line"></div><div class="du-brief"></div>'
   stage.hud.prepend(hud)
+  stage.fit = 1.6
   const size = () => stage.hud.style.setProperty('--u', String(clamp(Math.min(stage.W / 62, stage.H / 34), 8, 34)))
   size()
   const $ = (q: string) => hud.querySelector(q) as HTMLElement
@@ -202,7 +203,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
       const dz = two ? Math.abs(a.z - b.z) : 0, dy = two ? Math.abs(a.y - b.y) : 0
       const want = two && a.out <= 0 && b.out <= 0 && dz > (split > 0.5 ? 9.5 : 12) + (dy > 2 ? -2 : 0) ? 1 : 0
       split = first ? want : clamp(split + (want ? dt : -dt) * 2.6, 0, 1)
-      const portrait = stage.W < stage.H
+      const portrait = stage.W < stage.H * 0.8
       const place = (i: number, x: number, y: number, z: number, back: number) => {
         const f = foc[i], k = first ? 1e9 : 5
         f.set(damp(f.x, x, k, dt || 1), damp(f.y, y, first ? k : 3.2, dt || 1), damp(f.z, z, k, dt || 1))

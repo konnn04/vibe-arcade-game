@@ -18,6 +18,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<KartGame> {
   const T = buildTrack(trackOf(ctx.options))
   const phone = ctx.mode === 'phone'
   const stage = new Stage(el, { maxDpr: phone ? 1.4 : 1.6 })
+  stage.fit = 1.6
   const { scene } = stage
   buildWorld(scene, T)
   stage.ambient(...T.theme.sky, T.theme.ground, T.theme.night ? 0.8 : 0.5)

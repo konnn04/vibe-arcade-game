@@ -41,6 +41,7 @@ const lay = (shape: THREE.Shape, y0: number, h: number, bevel = 0) => new THREE.
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   const stage = new Stage(el, { maxDpr: 2 })
+  stage.fit = 1.6
   const { scene, renderer } = stage
   const carom = ctx.options.mode === 'carom'
   const quiz = ctx.options.mode === 'quiz' ? PUZZLES[clamp(Number(ctx.options.stage) || 1, 1, PUZZLES.length) - 1] : null
@@ -325,7 +326,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
       if (first) { cam.position.copy(pos); look.copy(tgt) }
       up.lerp(upT, first ? 1 : 1 - Math.exp(-4 * dt)).normalize()
       cam.up.copy(up); cam.lookAt(look)
-      cam.fov = stage.W / stage.H < 1.2 ? 62 : 42
+      cam.fov = stage.W / stage.H < 0.8 ? 52 : 42
       first = false
       hang.visible = cam.position.y < 15
 
