@@ -63,6 +63,11 @@ export const SFX = {
   stone: [0.7, 'wm/wood_hammer_02', 'casino/die-throw-4', 'casino/die-throw-1'],
   pencil: [0.6, 'wm/misc_11', 'rpgq/book_01+0.3', 'cc1/noise_01'],
   rub: [0.7, 'rpg/cloth1', 'cc1/paper_01', 'cc1/paper_03'],
+  kick: [0.75, 'skill/kenney-impact-impactpunch-heavy-000+0.25', 'skill/kenney-impact-impactpunch-heavy-001+0.25', 'cc2/wood_hit_02'],
+  // Khán giả
+  crowd: [0.75, 'crowd/shout@4+3', 'crowd/shout@13+3'],
+  clap: [0.8, 'crowd/church@20+3', 'crowd/clap@0.7+3'],
+  ooh: [0.7, 'crowd/ooo'],
   // Bếp
   chop: [0.7, 'rpg/chop', 'wm/wood_hit_04', 'wm/wood_slam_01'],
   dish: [0.6, 'cc1/dishes_01', 'cc1/dishes_02', 'cc1/dishes_04'],

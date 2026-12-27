@@ -20,6 +20,7 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 | Zombies sound pack | artisticdude | [trang](https://opengameart.org/content/zombies-sound-pack) |
 | Racing car engine sound loops | domasx2 | [trang](https://opengameart.org/content/racing-car-engine-sound-loops) |
 | Casino, 50 RPG, 63 digital, 85 music jingles, Interface, Impact, Sci-fi | Kenney | [casino](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips), [rpg](https://opengameart.org/content/50-rpg-sound-effects), [digital](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), [jingles](https://opengameart.org/content/85-short-music-jingles), [kenney.nl](https://kenney.nl/assets/category:Audio) |
+| Applause in a large hall, Crowd shouting ambience, Well Done, OoOoO | xem trang từng tiếng | [1](https://opengameart.org/content/applause-in-a-large-hall-or-church), [2](https://opengameart.org/content/crowd-shoutingspeaking-ambience), [3](https://opengameart.org/content/well-done), [4](https://opengameart.org/content/oooooooooooooo) |
 | Freesound 127197, 830856, 393811, 786514, 258269, 447910 | xem trang từng tiếng | [freesound.org](https://freesound.org) |
 
 ## Nhạc nền
