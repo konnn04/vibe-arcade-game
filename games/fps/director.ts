@@ -20,7 +20,7 @@ export class Director {
       const a = (i / 16) * PI * 2, r = 3.2 + D * f, x = mx + sin(a) * r, z = mz + cos(a) * r, y = my + h, m = W.map; if (abs(x) > m.W - 0.5 || abs(z) > m.H - 0.5 || W.hit(x, y - 0.3, z, 0.6)) continue
       const sa = W.sees(x, y, z, A.x, A.y + 1.3, A.z), sb = W.sees(x, y, z, B.x, B.y + 1.3, B.z); if (!sa) continue; const off = abs(wrapAngle(a - line)), back = PI - off
       // Ưu tiên thấy cả hai, đứng sau vai hoặc ngang hông, thấp và gần
-      const v = 4 + (sb ? 7 : 0) + max(0, 1.6 - abs(back - 0.45) * 2.2) * 1.6 + max(0, 1 - abs(off - PI / 2)) * 1.6 - h * 0.28 - r * 0.07 + Math.random() * 0.9; if (v > best) { best = v; bp = new THREE.Vector3(x, y, z) }
+      const v = 4 + (sb ? 7 : 0) + max(0, 1.6 - abs(back - 0.45) * 2.2) * 1.6 + max(0, 1 - abs(off - PI / 2)) * 1.6 - h * 0.28 - r * 0.07 - (s.m.some((o) => o !== A && o !== B && !o.st && hypot(o.x - x, o.z - z) < 2.2) ? 3 : 0) - [-0.45, 0.45].reduce((n, q) => n + (W.ray(x, y, z, -sin(a + q), -h / r, -cos(a + q), 3).t < 2.6 ? 1.6 : 0), 0) + Math.random() * 0.9; if (v > best) { best = v; bp = new THREE.Vector3(x, y, z) }
     }
     if (!bp || best < 8) return false; this.pos.copy(bp); this.kind = 'duel'; return true
   }
@@ -30,7 +30,7 @@ export class Director {
   }
   private snap = true
   update(s: FpsGame, dt: number) {
-    this.hold += dt; this.spin += dt * 0.07; this.punch = max(0, this.punch - dt * 1.6); s.m.forEach((m, i) => { this.heat[i] = (this.heat[i] ?? 0) * Math.exp(-0.75 * dt); void m })
+    this.hold += dt; this.spin += dt * 0.07; this.punch = max(0, this.punch - dt * 1.6); s.m.forEach((m, i) => { this.heat[i] = (this.heat[i] ?? 0) * Math.exp(-0.75 * dt) })
     const c = this.cam, T = new THREE.Vector3()
     if (s.phase !== 'play') {
       const w = s.phase === 'over' && s.win >= 0 ? s.m.filter((m) => !m.st && (s.mode === 'ffa' ? m.i === s.win : m.t === s.win))[0] : null
@@ -43,7 +43,7 @@ export class Director {
       if (A.st) this.dead += dt; const cur = val(A)
       if (this.dead > 1.1 || this.hold > 9 || (this.hold > 2.6 && (this.tick = !this.tick))) { let o = -1, bv = -1; for (const m of s.m) { const v = val(m) * (m.i === this.a ? (this.hold > 9 ? 0.7 : 1) : 1); if (v > bv) { bv = v; o = m.i } } if (this.dead > 1.1 || this.hold > 9 || (o !== this.a && bv > cur * 1.7 + 1.6)) this.cut(s, o) }
       const B = s.m[this.b]
-      if (this.kind === 'duel') { const p = this.pos, sees = this.W.sees(p.x, p.y, p.z, A.x, A.y + 1.2, A.z) && (!B || B.st || this.W.sees(p.x, p.y, p.z, B.x, B.y + 1.2, B.z)); this.blind = sees || A.st ? 0 : this.blind + dt; if ((this.blind > 0.55 || (B?.st && this.hold > 2.2)) && this.hold > 1.1) this.cut(s, this.a) }
+      if (this.kind === 'duel') { const p = this.pos, sees = this.W.sees(p.x, p.y, p.z, A.x, A.y + 1.2, A.z) && (!B || B.st || this.W.sees(p.x, p.y, p.z, B.x, B.y + 1.2, B.z)); this.blind = sees || A.st ? 0 : this.blind + dt; if ((this.blind > 0.35 && this.hold > 0.6) || (B?.st && this.hold > 2.2)) this.cut(s, this.a) }
       else if (this.hold > 2.4 && !A.st) { const n = this.near(s, A); if (n.bd < 13 && (this.heat[A.i] ?? 0) > 0.7) this.cut(s, this.a) }
     }
     const m = s.m[this.a]; if (!m) return; const B = s.m[this.b]; let want = 46

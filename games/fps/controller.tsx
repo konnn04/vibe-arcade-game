@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/controls'
-import { Ico, MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
+import { MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
 import { GUNS, MAIN, PISTOL, TOAD } from './kit'
 import { pad } from './look'
 
 interface Hud { ph: string; hp: number; w: number; main: number; next: number; mag: number; max: number; rl: boolean; toad: number; nade: number; st: number; wait: number; pick: boolean }
 /** Xếp theo thói quen của game bắn súng trên điện thoại; người chơi vẫn dời được. */
-const LAY: Slots = { move: { ...MOVE, x: 36, y: 33 }, fire: { side: 'r', x: 37, y: 34, s: 34 }, aim: { side: 'r', x: 13, y: 63, s: 20 }, jump: { side: 'r', x: 12, y: 40, s: 20 }, low: { side: 'r', x: 13, y: 16, s: 19 }, load: { side: 'r', x: 38, y: 9.5, s: 16 }, nade: { side: 'r', x: 38, y: 63, s: 18 }, fire2: { side: 'l', x: 11, y: 63, s: 18 } }
+const LAY: Slots = { move: { ...MOVE, x: 36, y: 33 }, fire: { side: 'r', x: 39.5, y: 35.5, s: 33 }, aim: { side: 'r', x: 13, y: 63, s: 20 }, jump: { side: 'r', x: 12, y: 40, s: 20 }, low: { side: 'r', x: 13, y: 16, s: 19 }, load: { side: 'r', x: 35, y: 9.5, s: 16 }, nade: { side: 'r', x: 36, y: 64, s: 18 }, fire2: { side: 'l', x: 11, y: 63, s: 18 } }
 const r2 = (v: number) => Math.round(v * 100) / 100
 
 /** Kéo ngón tay trên này là xoay góc nhìn; onDown báo giữ hay thả. */
@@ -37,7 +37,7 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
   const tap = (k: 'r' | 'g' | 'w') => (d: boolean) => d && inp.set({ [k]: inp.cur[k] + 1 }, true), num = (k: string, v: number, lo: number, hi: number) => { (pad as any)[k] = Math.min(hi, Math.max(lo, v)); pad.save(); redraw((n) => n + 1) }
   const choose = h && h.pick && (h.st === 1 || h.ph === 'ready'), shown = h ? [h.main, PISTOL, ...(h.toad || h.w === TOAD ? [TOAD] : [])].filter((v, i, a) => a.indexOf(v) === i) : []
   return (
-    <PadArea id="fps" slots={LAY} className="fc" style={{ ['--c' as any]: me.color }}>
+    <PadArea id="fps" slots={LAY} className={`fc ${choose ? 'choose' : ''}`} style={{ ['--c' as any]: me.color }}>
       <div className="fc-look" aria-label={tr('Nhìn quanh')} {...look} />
       <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => { pad.mx = r2(x); pad.my = r2(y); inp.set({ mx: pad.mx, my: pad.my }, !x && !y) }} />
       <Fire slot="fire" big set={(d) => { press.current[0] = d }} />
@@ -58,4 +58,3 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
     </PadArea>
   )
 }
-void Ico
