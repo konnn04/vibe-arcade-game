@@ -57,7 +57,7 @@ export default function MobaPad({ send, hud }: ControllerProps<Hud>) {
   const small = (slot: string, icon: string, name: string, cd: number, go: () => void, note?: ReactNode) => <PadButton slot={slot} className="mc-sm" label={name} disabled={cd > 0} onChange={(d) => d && go()}><Icon n={icon} />{cd > 0 ? <b>{cd}</b> : note}</PadButton>
   return (
     <PadArea id="moba" slots={LAY} className="mc">
-      <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => inp.set({ mx: r2(x), my: r2(y) }, !x && !y)} />
+      <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => { local.mx = r2(x); local.my = r2(y); inp.set({ mx: local.mx, my: local.my }, !x && !y) }} />
       <PadButton slot="atk" className="mc-atk" label={tr('Tung đòn')} onChange={(d) => { local.f = d; inp.set({ f: d ? 1 : 0 }, true) }}><Icon n="sword" /></PadButton>
       {[0, 1, 2].map((i) => <SkillBtn key={i} i={i} hud={hud} cast={(x, y) => cast(i, x, y)} rank={() => inp.set({ r: [++n.current, i] }, true)} />)}
       {small('heal', 'heart', tr('Hồi sức'), hud.heal, () => inp.set({ e: ++n.current }, true))}

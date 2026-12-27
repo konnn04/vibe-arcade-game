@@ -12,11 +12,10 @@ import (
 )
 
 const (
-	maxPlayers    = 8
-	maxScreens    = 2
-	maxRooms      = 50
-	outQueue      = 256
-	volatileQueue = 12 // snapshot cũ bị bỏ khi hàng đợi dài hơn mức này
+	maxPlayers = 8
+	maxScreens = 2
+	maxRooms   = 50
+	outQueue   = 256
 
 	hostGrace    = 15 * time.Second
 	playerGrace  = 3 * time.Minute
@@ -27,6 +26,8 @@ const (
 // Session là một kết nối đang sống (WebSocket hoặc SSE).
 type Session struct {
 	out    chan []byte
+	vol    chan []byte // chỉ giữ gói hình mới nhất
+	ip     string
 	done   chan struct{}
 	once   sync.Once
 	member *Member
@@ -34,14 +35,23 @@ type Session struct {
 }
 
 func newSession() *Session {
-	return &Session{out: make(chan []byte, outQueue), done: make(chan struct{})}
+	return &Session{out: make(chan []byte, outQueue), vol: make(chan []byte, 1), done: make(chan struct{})}
 }
 
 func (s *Session) Close() { s.once.Do(func() { close(s.done) }) }
 
 // push không bao giờ chặn: máy chậm không được làm nghẽn cả phòng.
 func (s *Session) push(b []byte, volatile bool) {
-	if volatile && len(s.out) > volatileQueue {
+	if volatile {
+		// Máy nhận không kịp thì thay gói cũ bằng gói mới, không xếp hàng.
+		select {
+		case <-s.vol:
+		default:
+		}
+		select {
+		case s.vol <- b:
+		default:
+		}
 		return
 	}
 	select {
@@ -103,6 +113,7 @@ type memberView struct {
 	Caps   json.RawMessage `json:"caps,omitempty"`
 	Online bool            `json:"online"`
 	Host   bool            `json:"host"`
+	IP     string          `json:"ip,omitempty"` // để hai máy nối thẳng với nhau
 }
 
 type roomInfo struct {
@@ -329,7 +340,11 @@ func (r *Room) each(fn func(*Member)) {
 func (r *Room) broadcast() {
 	list := make([]memberView, 0, len(r.members))
 	for _, m := range r.members {
-		list = append(list, memberView{m.ID, m.Role, m.Slot, m.Name, m.Caps, m.sess != nil, m.ID == r.hostID})
+		ip := ""
+		if m.sess != nil {
+			ip = m.sess.ip
+		}
+		list = append(list, memberView{m.ID, m.Role, m.Slot, m.Name, m.Caps, m.sess != nil, m.ID == r.hostID, ip})
 	}
 	sort.Slice(list, func(i, j int) bool {
 		if list[i].Role != list[j].Role {

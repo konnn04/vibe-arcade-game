@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -83,6 +84,7 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 	}
 	c.SetReadLimit(maxMessage)
 	s := newSession()
+	s.ip = sv.peerIP(r)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	defer sv.hub.drop(s)
@@ -91,6 +93,11 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 		defer c.CloseNow()
 		tick := time.NewTicker(4 * time.Second)
 		defer tick.Stop()
+		write := func(b []byte) error {
+			wctx, stop := context.WithTimeout(ctx, 8*time.Second)
+			defer stop()
+			return c.Write(wctx, websocket.MessageText, b)
+		}
 		for {
 			select {
 			case <-ctx.Done():
@@ -98,10 +105,11 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 			case <-s.done:
 				return
 			case b := <-s.out:
-				wctx, stop := context.WithTimeout(ctx, 8*time.Second)
-				err := c.Write(wctx, websocket.MessageText, b)
-				stop()
-				if err != nil {
+				if write(b) != nil {
+					return
+				}
+			case b := <-s.vol:
+				if write(b) != nil {
 					return
 				}
 			case <-tick.C:
@@ -125,12 +133,25 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// peerIP là địa chỉ LAN của máy đang nối; mở ngay trên máy chủ thì lấy địa chỉ của máy chủ.
+func (sv *Server) peerIP(r *http.Request) string {
+	h, _, _ := net.SplitHostPort(r.RemoteAddr)
+	if ip := net.ParseIP(h); ip == nil || ip.IsLoopback() {
+		if l := lanIPs(sv.ip); len(l) > 0 {
+			return l[0]
+		}
+	}
+	return h
+}
+
 // SSE + POST là đường dự phòng: một số iPhone từ chối wss:// với chứng chỉ tự ký.
 
 func (sv *Server) sseOpen(w http.ResponseWriter, r *http.Request) {
 	id := randHex(16)
 	sv.sseMu.Lock()
-	sv.sse[id] = &sseSession{Session: newSession(), seen: time.Now()}
+	s := newSession()
+	s.ip = sv.peerIP(r)
+	sv.sse[id] = &sseSession{Session: s, seen: time.Now()}
 	sv.sseMu.Unlock()
 	writeJSON(w, map[string]string{"sid": id})
 }
@@ -163,6 +184,11 @@ func (sv *Server) sseStream(w http.ResponseWriter, r *http.Request) {
 		case <-s.done:
 			return
 		case b := <-s.out:
+			if _, err := io.WriteString(w, "data: "+string(b)+"\n\n"); err != nil {
+				return
+			}
+			fl.Flush()
+		case b := <-s.vol:
 			if _, err := io.WriteString(w, "data: "+string(b)+"\n\n"); err != nil {
 				return
 			}

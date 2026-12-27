@@ -1,7 +1,8 @@
 import type { Look } from './colors'
+import { canRtc, Caster, Viewer } from './rtc'
 import type { Caps, GamePlayer, GameResult, Options, Save, Text } from '@arcade/sdk'
 
-export interface Member { id: string; role: 'screen' | 'player'; slot: number; name: string; caps?: Caps; online: boolean; host: boolean }
+export interface Member { id: string; role: 'screen' | 'player'; slot: number; name: string; caps?: Caps; online: boolean; host: boolean; ip?: string }
 /** lobby: danh sách game. opening: đang nạp game. menu: thiết lập trong game. */
 export type Phase = 'lobby' | 'opening' | 'menu' | 'loading' | 'playing' | 'paused' | 'results'
 export interface RoomState {
@@ -73,6 +74,8 @@ const FATAL = new Set(['replaced', 'kicked', 'left', 'full_player', 'full_screen
 export class Net {
   snap: NetSnap = { status: 'connecting', error: null, me: null, room: '', members: [], state: null, ping: 0 }
   onMsg: (from: string, d: any) => void = () => {}
+  private direct: Viewer | null = null
+  private caster: Caster | null = null
   private subs = new Set<() => void>()
   private wire: Wire | null = null
   private tries = 0
@@ -136,7 +139,7 @@ export class Net {
         break
       case 'room': this.viewer = this.hello.role === 'screen' && !m.members.find((q: Member) => q.id === this.snap.me?.id)?.host; this.set({ members: m.members }); break
       case 'state': this.set({ state: m.d }); break
-      case 'msg': this.onMsg(m.from, m.d); break
+      case 'msg': if (m.d?.k === 'rtc') this.rtc(m.from, m.d.sdp); else this.onMsg(m.from, m.d); break
       case 'pong': this.set({ ping: Math.round(performance.now() - m.ts) }); break
       case 'error':
         // Đang chơi mà mất phòng: server vừa khởi động lại, đợi màn hình mở lại phòng.
@@ -147,14 +150,37 @@ export class Net {
   private raw(m: unknown) { this.wire?.send(JSON.stringify(m)) }
   send(to: string, d: unknown, volatile = false) {
     if (this.snap.status !== 'online') return
-    if (volatile && (this.wire?.buffered() ?? 0) > 60_000) return
+    if (volatile && (this.wire?.buffered() ?? 0) > 24_000) return
     this.raw({ t: 'to', to, d, v: volatile ? 1 : 0 })
+  }
+  private ipOf = (id: string) => this.snap.members.find((m) => m.id === id)?.ip
+  private rtc(from: string, sdp: string) {
+    if (this.direct) void this.direct.answer(sdp, this.ipOf(from))
+    else if (canRtc()) void (this.caster ??= new Caster((to, s) => this.send(to, { k: 'rtc', sdp: s }))).offer(from, sdp, this.ipOf(from))
+  }
+  /** Máy xem mở đường thẳng tới màn hình chính để nhận hình; trả về hàm đóng. */
+  watch() {
+    if (!canRtc()) return () => {}
+    const d = (this.direct = new Viewer((sdp) => this.send('host', { k: 'rtc', sdp }), (m) => this.onMsg('host', m)))
+    return () => { d.stop(); if (this.direct === d) this.direct = null }
+  }
+  get straight() { return !!this.direct?.live }
+  /** Gửi hình: ai có đường thẳng thì đi đường thẳng, còn lại qua máy chủ. */
+  cast(d: unknown, phones: boolean) {
+    const to = this.snap.members.filter((m) => m.online && !m.host && (m.role === 'screen' || phones))
+    if (!to.length) return
+    this.caster?.keep(new Set(to.map((m) => m.id)))
+    const json = JSON.stringify(d), rest = this.caster ? to.filter((m) => !this.caster!.send(m.id, json)) : to
+    if (rest.length === to.length) this.send(phones ? 'all' : 'screens', d, true)
+    else for (const m of rest) this.send(m.id, d, true)
   }
   pushState(d: RoomState) { this.set({ state: d }); this.raw({ t: 'state', d }) }
   kickPlayer(id: string) { this.raw({ t: 'kick', id }) }
   leave() { this.raw({ t: 'leave' }); this.stop() }
   stop() {
     this.stopped = true
+    this.direct?.stop()
+    this.caster?.stop()
     clearTimeout(this.timer)
     clearInterval(this.pinger)
     window.removeEventListener('online', this.kick)

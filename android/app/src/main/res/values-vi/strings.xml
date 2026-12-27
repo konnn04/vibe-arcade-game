@@ -27,4 +27,5 @@
     <string name="same_wifi">Bạn bè phải nối cùng Wi-Fi với máy này.</string>
     <string name="update_new">Có bản mới %1$s</string>
     <string name="update_get">Tải bản mới</string>
+    <string name="play_here">Chơi bằng máy này</string>
 </resources>

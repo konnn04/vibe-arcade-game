@@ -32,7 +32,7 @@ public class HostService extends Service {
     private static final Pattern PORT = Pattern.compile("http://localhost:(\\d+)");
     private Process process;
     private PowerManager.WakeLock wake;
-    private WifiManager.WifiLock wifi;
+    private final WifiManager.WifiLock[] wifi = new WifiManager.WifiLock[2];
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -55,8 +55,11 @@ public class HostService extends Service {
     private void launch() {
         wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "arcade:host");
         wake.acquire();
-        wifi = ((WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE)).createWifiLock(Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "arcade:wifi");
-        wifi.acquire();
+        // Khoá độ trễ thấp chỉ có tác dụng khi app đang mở trước mặt; khoá hiệu năng cao lo phần chạy nền.
+        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        wifi[0] = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "arcade:wifi");
+        if (Build.VERSION.SDK_INT >= 29) wifi[1] = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "arcade:wifi-fast");
+        for (WifiManager.WifiLock l : wifi) if (l != null) l.acquire();
         try {
             String exe = new File(getApplicationInfo().nativeLibraryDir, "libarcade.so").getPath();
             final Process p = new ProcessBuilder(exe, "--no-open", "--no-update-check", "--data", getFilesDir().getPath(), "--ip", lanIp()).redirectErrorStream(true).start();
@@ -84,7 +87,7 @@ public class HostService extends Service {
         Process p = process;
         process = null;
         if (p != null) p.destroy();
-        if (wifi != null && wifi.isHeld()) wifi.release();
+        for (WifiManager.WifiLock l : wifi) if (l != null && l.isHeld()) l.release();
         if (wake != null && wake.isHeld()) wake.release();
         super.onDestroy();
     }

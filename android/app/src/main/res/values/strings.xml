@@ -27,4 +27,5 @@
     <string name="same_wifi">Friends must be on the same Wi-Fi as this device.</string>
     <string name="update_new">Version %1$s is out</string>
     <string name="update_get">Download it</string>
+    <string name="play_here">Play on this phone</string>
 </resources>

@@ -1,6 +1,7 @@
 package vn.arcadelan.host;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -9,7 +10,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** Màn hình game toàn màn hình, dành cho TV Android hoặc máy tính bảng vừa làm server vừa chiếu. */
+/**
+ * Game toàn màn hình ngay trong app: làm màn hình chiếu, hoặc làm tay cầm cho người giữ máy chủ.
+ * Chơi trong app thì Android để Wi-Fi ở chế độ độ trễ thấp và không bóp máy chủ, nên mượt hơn mở trình duyệt.
+ */
 public class ScreenActivity extends Activity {
     private WebView web;
 
@@ -25,7 +29,9 @@ public class ScreenActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         setContentView(web);
-        web.loadUrl("http://localhost:" + HostService.port);
+        String path = getIntent().getStringExtra("path");
+        if (path != null) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+        web.loadUrl("http://localhost:" + HostService.port + (path == null ? "" : path));
     }
     @Override public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);

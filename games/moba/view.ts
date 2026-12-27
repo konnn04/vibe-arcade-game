@@ -3,6 +3,7 @@ import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Hero, label, mesh, Particles, POSES, Stage, type Pose } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
+import { lead } from './ahead'
 import { arenaOf, HEROES, ITEMS, sizeOf, TEAM, TEAM_NAME } from './data'
 import { Director } from './director'
 import { svg } from './icons'
@@ -140,8 +141,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<MobaGame> {
     if (!phone && play) { html($('.mo-side.l'), S.h.filter((h) => h.t === 0).map(card).join('')); html($('.mo-side.r'), S.h.filter((h) => h.t === 1).map(card).join('')); const f = S.h.find((h) => h.id === director!.focus); html($('.mo-cap'), S.ph === 'over' ? '' : director!.kind === 'fight' || director!.kind === 'kill' ? `<b class="hot">${esc(tr('Giao tranh!'))}</b>` : director!.kind === 'boss' ? `<b class="hot">${esc(tr('Tranh Thuồng Luồng'))}</b>` : director!.kind === 'follow' && f ? `<b>${esc(tr(HEROES[f.h].name))}</b> <span>${esc(seat(f.id).name)}</span>` : S.boss > 0 && S.boss < 30 ? esc(tr('Thuồng Luồng nổi lên sau {0} giây', S.boss)) : '') }
   }
   let lost = 0
+  const ahead = lead(arenaOf(ctx.options), () => spots)
   return {
     render(S, dt) {
+      if (phone && S.h.length) S = { ...S, h: S.h.map((h) => (h.id === myId ? ahead(h, S, dt, local.mx, local.my) : h)) }
       T += dt; last = S; W.tick(T); events(S); shake = max(0, shake - dt * 2.2); fx.update(dt)
       if (S.ph === 'pick') { lineup(S, dt); board(S, dt); sun.position.set(view.x, 0, view.y).add(so); sun.target.position.set(view.x, 0, view.y); const q = 14; Object.assign(sun.shadow.camera, { left: -q, right: q, top: q, bottom: -q }); sun.shadow.camera.updateProjectionMatrix(); stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt); return }
       if (show.length) { for (const a of show) scene.remove(a.g); show = [] } W.plaza.visible = false

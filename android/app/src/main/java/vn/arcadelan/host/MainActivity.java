@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     private GradientDrawable dot;
     private LinearLayout update;
     private TextView updateText;
-    private Button toggle, screen, browser, share, copy;
+    private Button toggle, play, screen, browser, share, copy;
     private final Runnable tick = new Runnable() { @Override public void run() { refresh(); h.postDelayed(this, 1000); } };
 
     @Override protected void attachBaseContext(Context c) { super.attachBaseContext(Lang.wrap(c)); }
@@ -76,7 +76,8 @@ public class MainActivity extends Activity {
         weigh(copy, 2);
         ((LinearLayout.LayoutParams) copy.getLayoutParams()).leftMargin = dp(10);
 
-        screen = button(right, getString(R.string.use_screen), GOLD, R.drawable.ic_screen, () -> startActivity(new Intent(this, ScreenActivity.class)));
+        play = button(right, getString(R.string.play_here), GOLD, 0, this::play);
+        screen = button(right, getString(R.string.use_screen), CREAM, R.drawable.ic_screen, () -> startActivity(new Intent(this, ScreenActivity.class)));
         browser = button(right, getString(R.string.open_browser), CREAM, 0, () -> open("http://localhost:" + HostService.port));
         toggle = button(right, "", CREAM, 0, () -> { if (HostService.running) stopService(new Intent(this, HostService.class)); else host(); h.postDelayed(this::refresh, 400); });
         about(right);
@@ -150,6 +151,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (!isFinishing()) start(Intent.createChooser(shareIntent(this, url), getString(R.string.share))); });
         }).start();
     }
+    /** Đang có đúng một phòng thì vào thẳng phòng đó, không thì hiện trang chọn vai trò. */
+    private void play() {
+        new Thread(() -> {
+            String r = room(HostService.port);
+            runOnUiThread(() -> { if (!isFinishing()) startActivity(new Intent(this, ScreenActivity.class).putExtra("path", r.isEmpty() ? "/?pad" : r)); });
+        }).start();
+    }
     static Intent shareIntent(Context c, String url) {
         return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Arcade LAN").putExtra(Intent.EXTRA_TEXT, c.getString(R.string.share_text, url));
     }
@@ -190,7 +198,7 @@ public class MainActivity extends Activity {
         hint.setVisibility(on ? View.VISIBLE : View.GONE);
         put(hint, getString(url.isEmpty() ? R.string.no_wifi : R.string.same_wifi));
         put(toggle, getString(on ? R.string.stop : R.string.start));
-        for (Button b : new Button[] { screen, browser }) enable(b, on);
+        for (Button b : new Button[] { play, screen, browser }) enable(b, on);
         for (Button b : new Button[] { share, copy }) enable(b, !url.isEmpty());
     }
     /** Chỉ ghi khi khác, để không mất phần chữ người dùng đang bôi chọn. */

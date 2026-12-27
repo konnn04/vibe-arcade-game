@@ -44,6 +44,8 @@ export class Stage {
     if (dt <= 0) return
     if (dt > 1 / 42) { this.slow += dt; this.fast = 0 } else { this.fast += dt; this.slow = Math.max(0, this.slow - dt * 0.5) }
     if (this.slow > 1.5 && this.dpr > 0.6) { this.dpr = Math.max(0.6, this.dpr * 0.8); this.slow = 0; this.resize() }
+    // Đã hạ hết cỡ mà vẫn chậm thì bỏ bóng đổ, thứ tốn nhất trên điện thoại
+    if (this.slow > 3) { this.slow = 0; this.scene.traverse((o: any) => { if (o.isLight && o.castShadow) o.castShadow = false }) }
     if (this.fast > 20 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr * 1.12); this.fast = 0; this.resize() }
   }
   render(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {

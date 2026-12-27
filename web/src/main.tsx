@@ -18,7 +18,7 @@ const q = new URLSearchParams(location.search)
 function App() {
   useLang() // đổi ngôn ngữ thì vẽ lại cả cây
   // Quét QR có sẵn mã phòng thì vào thẳng tay cầm.
-  const [role, setRole] = useState<Role>(q.has('room') ? 'player' : (sessionStorage.getItem('role') as Role))
+  const [role, setRole] = useState<Role>(q.has('room') || q.has('pad') ? 'player' : (sessionStorage.getItem('role') as Role))
   const go = (r: Role) => {
     if (r) sessionStorage.setItem('role', r); else { sessionStorage.removeItem('role'); history.replaceState(null, '', location.pathname) }
     setRole(r)

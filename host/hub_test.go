@@ -133,10 +133,11 @@ func TestSlowClientDropsVolatileOnly(t *testing.T) {
 	for i := 0; i < 100; i++ {
 		s.push([]byte("x"), true)
 	}
-	if len(s.out) != volatileQueue+1 {
-		t.Fatalf("hàng đợi = %d", len(s.out))
+	s.push([]byte("mới"), true)
+	if b := <-s.vol; string(b) != "mới" || len(s.vol) != 0 || len(s.out) != 0 {
+		t.Fatalf("phải chỉ còn gói mới nhất, được %q", b)
 	}
-	for i := 0; i < outQueue; i++ {
+	for i := 0; i <= outQueue; i++ {
 		s.push([]byte("x"), false)
 	}
 	select {

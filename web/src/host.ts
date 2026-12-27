@@ -20,10 +20,14 @@ export class HostSession {
   private game: GameHost | null = null
   private view: GameView | null = null
   private raf = 0
+  /** Khung hình gần nhất, và đồng hồ chạy thay khi máy vẽ không kịp. */
+  private drawn = 0
+  private pace = window.setInterval(() => { const now = performance.now(); if (now - this.drawn > 24) this.tick(now) }, 8)
   private last = 0
   private acc = 0
   private lastSnap = 0
   private lastHud = 0
+  private shown = 0
   private hudCache = new Map<string, string>()
   private loadTimer = 0
   private off: () => void
@@ -49,6 +53,7 @@ export class HostSession {
     this.push()
   }
   dispose() {
+    clearInterval(this.pace)
     this.off()
     this.teardown()
     document.removeEventListener('visibilitychange', this.hidden)
@@ -225,23 +230,32 @@ export class HostSession {
 
   private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame)
-    const g = this.game
-    if (!g || !this.view) return
-    const dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 0
-    this.last = now
+    this.drawn = performance.now()
+    if (!this.game || !this.view) return
+    const dt = this.shown ? Math.min((now - this.shown) / 1000, 0.1) : 0
+    this.shown = now
     // Máy yếu thì bỏ cảnh nền để menu vẫn mượt.
     if (this.demo && dt) { this.demoSlow = Math.max(0, this.demoSlow + (dt > 0.05 ? dt : -dt)); if (this.demoSlow > 3) return this.teardown() }
+    this.tick(now)
+    // Hết trận ngay trong nhịp này thì cảnh có thể đã đổi
+    if (this.game && this.view) this.view.render(this.game.state, this.st.phase === 'paused' ? 0 : dt)
+  }
+  /** Luật chơi và nhịp gửi hình không phụ thuộc máy vẽ nhanh hay chậm, để điện thoại vẫn mượt khi laptop yếu. */
+  private tick(now: number) {
+    const g = this.game
+    if (!g) return
+    const dt = this.last ? Math.min(Math.max(now - this.last, 0) / 1000, 0.1) : 0
+    this.last = this.last ? Math.max(now, this.last) : now
     if (this.st.phase === 'playing' || this.demo) {
       this.acc += dt
       while (this.acc >= STEP) { this.acc -= STEP; g.step(STEP) }
     }
-    this.view.render(g.state, this.st.phase === 'paused' ? 0 : dt)
     if (this.st.phase !== 'playing') return
     if (now - this.lastSnap >= SNAP_MS - 4) {
       this.lastSnap = now
       const phones = gameById(this.st.game)!.phoneView(this.st.options)
       const extra = this.net.snap.members.some((m) => m.role === 'screen' && !m.host && m.online)
-      if (phones || extra) this.net.send(phones ? 'all' : 'screens', { k: 'snap', tm: Math.round(now), r: this.st.round, s: g.snapshot() }, true)
+      if (phones || extra) this.net.cast({ k: 'snap', tm: Math.round(now), r: this.st.round, s: g.snapshot() }, phones)
     }
     if (now - this.lastHud >= 80) {
       this.lastHud = now
