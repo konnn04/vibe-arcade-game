@@ -1,15 +1,15 @@
 import { clamp, damp, EventLog, msg, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Text } from '@arcade/sdk'
-import { buildLevel, LEVELS, levelName, type Level, type Solid, type Step } from './levels'
+import { buildLevel, HOME, jetOn, jetRest, LEVELS, levelName, type Level, type Solid, type Step } from './levels'
 
 export interface Hero { id: string; role: 0 | 1; x: number; y: number; z: number; h: number; mv: number; gr: boolean; act: boolean; out: number; em: number }
 export interface Ghost { x: number; z: number; y: number; on: boolean; ice: boolean }
-export interface DuoGame { level: number; phase: 'intro' | 'play' | 'won' | 'lost'; t: number; time: number; heroes: Hero[]; /** Vị trí các khối động: x, y, z, đang hiện. */ dyn: [number, number, number, number][]; flags: string[]; prog: Record<string, number>; mills: number[]; spin: number; ghosts: Ghost[]; stars: number[]; falls: number; tip: string; near: number; ev: GameEvent[] }
+export interface DuoGame { level: number; phase: 'intro' | 'play' | 'won' | 'lost'; t: number; time: number; heroes: Hero[]; /** Vị trí các khối động: x, y, z, đang hiện. */ dyn: [number, number, number, number][]; flags: string[]; prog: Record<string, number>; mills: number[]; spin: number; ghosts: Ghost[]; stars: number[]; falls: number; /** Hồ đang là gì: 0 lửa, 1 nước, 2 nhựa, 3 đang đổi dòng nên vô hại. */ pools: number[]; tip: string; near: number; ev: GameEvent[] }
 
 export const RAD = 0.38
 const G = 24, SPEED = 6, JUMP = 10.2, BOUNCE = 14.6
 const LAMP = 5.2
 /** Khối nào thay đổi trong lúc chơi thì phải gửi vị trí. */
-export const isDyn = (s: Solid) => !!s.mv || !!s.cart || s.k === 'glow'
+export const isDyn = (s: Solid) => !!s.mv || !!s.cart || !!s.push || s.k === 'glow'
 interface In { mx: number; mz: number; j: number; jp: number; act: boolean; bot: boolean; off: boolean; n: number; coy: number; buf: number; still: number }
 interface Body extends Solid { px: number; py: number; pz: number; ox: number; oy: number; oz: number; p: number; dir: number; hold: number; vis: boolean; di: number; vel: number }
 
@@ -23,6 +23,9 @@ export class DuoSim implements GameHost<DuoGame> {
   private vel: { x: number; y: number; z: number; on: Body | null }[] = [{ x: 0, y: 0, z: 0, on: null }, { x: 0, y: 0, z: 0, on: null }]
   private cp = 0
   private lt = new Map<string, number>()
+  /** Hồ còn mấy giây nữa mới đổi xong. */
+  private turn: number[] = []
+  private act0 = [false, false]
   private idle = 0
   private ended = false
 
@@ -33,7 +36,7 @@ export class DuoSim implements GameHost<DuoGame> {
     this.bodies = this.level.solids.map((s) => ({ ...s, px: s.x, py: s.y, pz: s.z, ox: s.x, oy: s.y, oz: s.z, p: 0, dir: 1, hold: 0, vis: s.k !== 'glow', di: isDyn(s) ? di++ : -1, vel: 0 }))
     const sw = ctx.options.role === 'swap'
     this.state = {
-      level: n, phase: 'intro', t: 0, time: 0, dyn: [], flags: [], prog: {}, mills: this.level.mills.map(() => 0), spin: 0, stars: [], falls: 0, tip: '', near: 0,
+      level: n, phase: 'intro', t: 0, time: 0, dyn: [], flags: [], prog: {}, mills: this.level.mills.map(() => 0), spin: 0, stars: [], falls: 0, pools: this.level.pools.map((p) => p.el), tip: '', near: 0,
       heroes: ctx.players.slice(0, 2).map((p, i) => ({ id: p.id, role: (sw ? 1 - i : i) as 0 | 1, x: i ? 1.4 : -1.4, y: 0, z: -2.4, h: Math.PI, mv: 0, gr: true, act: false, out: 0, em: 0 })),
       ghosts: this.level.ghosts.map((g) => ({ x: g.x, y: g.y, z: g.z, on: true, ice: false })), ev: this.ev.list,
     }
@@ -53,8 +56,10 @@ export class DuoSim implements GameHost<DuoGame> {
     const e = Number(d.e) || 0, h = this.state.heroes.find((x) => x.id === id)
     if (h && e !== q.j) { q.j = e; if (e) { h.em = 1.6; this.ev.push('wave', { a: id }) } }
   }
-  setOnline(id: string, on: boolean) { const q = this.inp.get(id); if (q) q.off = !on }
-  hud(id: string) { const s = this.state, h = s.heroes.find((x) => x.id === id); return h ? { role: h.role, ch: this.level.ch, level: s.level, stars: s.stars.length, max: this.level.stars.length, out: h.out > 0, phase: s.phase, tip: s.tip } : null }
+  setOnline(id: string, on: boolean) { const q = this.inp.get(id); if (!q) return; q.off = !on; if (!on && this.level.ch === 4 && this.state.phase === 'play') this.team() }
+  /** Đưa cả hai về điểm lưu để máy chơi tiếp từ đầu chặng. */
+  private team() { for (const h of this.state.heroes) if (h.out <= 0) { h.out = 0.6; h.act = false; h.mv = 0; this.ev.push('pull', { x: round(h.x), y: round(h.y), z: round(h.z), a: h.role }) } }
+  hud(id: string) { const s = this.state, h = s.heroes.find((x) => x.id === id); return h ? { role: h.role, ch: this.level.ch, level: s.level, stars: s.stars.length, max: this.level.stars.length, near: this.level.levers.some((l) => Math.hypot(l.x - h.x, l.z - h.z) < 1.8 && Math.abs(l.y - h.y) < 1), out: h.out > 0, phase: s.phase, tip: s.tip } : null }
   snapshot(): DuoGame { const s = this.state; return { ...s, t: round(s.t), time: round(s.time, 10), spin: round(s.spin, 1e3), heroes: s.heroes.map((h) => ({ ...h, x: round(h.x), y: round(h.y), z: round(h.z), h: round(h.h), mv: round(h.mv), em: round(h.em) })), ghosts: s.ghosts.map((g) => ({ ...g, x: round(g.x), z: round(g.z) })), mills: s.mills.map((m) => round(m)), near: round(s.near), ev: this.ev.list.slice(-20) } }
 
   /** Biểu thức cờ: | là hoặc, & là và. Chuỗi rỗng là luôn bật. */
@@ -67,6 +72,7 @@ export class DuoSim implements GameHost<DuoGame> {
     if (s.phase !== 'play') { for (const h of s.heroes) h.mv = 0; if (s.t > 3.2 && !this.ended) { this.ended = true; this.finish() } return }
     s.time += dt
     this.world(dt)
+    if (this.level.ch === 4) this.temple(dt)
     s.heroes.forEach((h, i) => this.move(h, i, dt))
     this.touch(dt)
     this.sync()
@@ -79,7 +85,7 @@ export class DuoSim implements GameHost<DuoGame> {
     // Nút bấm
     for (const p of L.plates) {
       if (p.latch && this.flags.has(p.f)) continue
-      const ok = s.heroes.some((h) => live(h) && Math.hypot(h.x - p.x, h.z - p.z) < 1.05 && h.y < p.y + 0.35 && h.y > p.y - 0.3 && (p.need === 'any' || (h.role === 1 && h.act && L.ch === 0)) && !(L.ch === 2 && h.role === 1 && h.act))
+      const ok = s.heroes.some((h) => live(h) && Math.hypot(h.x - p.x, h.z - p.z) < 1.05 && h.y < p.y + 0.35 && h.y > p.y - 0.3 && (p.need === 'any' || (h.role === 1 && h.act && L.ch === 0)) && !(L.ch === 2 && h.role === 1 && h.act)) || this.bodies.some((b) => b.push && Math.abs(b.px - p.x) < 0.8 && Math.abs(b.pz - p.z) < 0.7)
       if (ok !== this.flags.has(p.f)) { ok ? this.flags.add(p.f) : this.flags.delete(p.f); this.ev.push(ok ? 'press' : 'release', { x: p.x, y: p.y, z: p.z }) }
     }
     for (const l of L.latches) {
@@ -92,6 +98,7 @@ export class DuoSim implements GameHost<DuoGame> {
     L.mills.forEach((m, i) => {
       let blow = false
       if (L.ch === 0 && live(A) && A!.act) { const dx = m.x - A!.x, dz = m.z - A!.z, d = Math.hypot(dx, dz); blow = d < 7.5 && Math.abs(m.y - A!.y) < 2.5 && (dx * Math.sin(A!.h) + dz * Math.cos(A!.h)) / (d || 1) > 0.72 }
+      if (m.role !== undefined) { const h = this.hero(m.role); if (live(h) && h!.act) { const dx = m.x - h!.x, dz = m.z - h!.z, d = Math.hypot(dx, dz); blow = d < 4.4 && Math.abs(m.y - h!.y) < 1.5 && (dx * Math.sin(h!.h) + dz * Math.cos(h!.h)) / (d || 1) > 0.5 } }
       s.mills[i] = clamp(s.mills[i] + dt * (blow ? 2.2 : -0.42), 0, 1)
       s.mills[i] > 0.35 ? this.flags.add(m.f) : this.flags.delete(m.f)
     })
@@ -140,6 +147,36 @@ export class DuoSim implements GameHost<DuoGame> {
     void B
   }
 
+  /** Chương 5: cần gạt, hồ đổi dòng, vòi phun. */
+  private temple(dt: number) {
+    const s = this.state, L = this.level
+    s.heroes.forEach((h, i) => {
+      const tap = h.act && !this.act0[i]; this.act0[i] = h.act
+      if (!tap || h.out > 0) return
+      const l = L.levers.find((q) => Math.hypot(q.x - h.x, q.z - h.z) < 1.8 && Math.abs(q.y - h.y) < 1)
+      if (l) { this.flags.has(l.f) ? this.flags.delete(l.f) : this.flags.add(l.f); this.ev.push('lever', { x: l.x, y: l.y, z: l.z }) }
+    })
+    L.pools.forEach((p, i) => {
+      if (!p.f) return
+      const want = this.flags.has(p.f) ? 1 - p.el : p.el
+      if (s.pools[i] === want) return
+      if (s.pools[i] !== 3) { s.pools[i] = 3; this.turn[i] = 0.55; this.ev.push('turn', { x: p.x, y: p.y, z: p.z, a: want }); return }
+      if ((this.turn[i] -= dt) <= 0) s.pools[i] = want
+    })
+  }
+  /** Chỗ này có hại cho vai r không: hồ khác hệ hoặc nhựa độc. */
+  private bad(r: number, x: number, y: number, z: number, e = 0) {
+    return this.level.pools.some((p, i) => { const k = this.state.pools[i]; return k !== 3 && k !== r && x > p.x - p.w / 2 + (p.x - p.w / 2 < -5.2 ? -0.6 : e) && x < p.x + p.w / 2 - (p.x + p.w / 2 > 5.2 ? -0.6 : e) && Math.abs(z - p.z) < p.d / 2 - e && y < p.y + 0.14 && y > p.y - 0.5 })
+  }
+  /** Có người ngã thì cả hai về điểm lưu và chặng đang chơi dựng lại từ đầu, nên không bao giờ kẹt. */
+  private rewind() {
+    const L = this.level, z = L.checks[this.cp].z + 2.6, gone = new Set(L.secs.slice(this.cp).flat())
+    for (const f of gone) { this.flags.delete(f); this.lt.delete(f); delete this.state.prog[f] }
+    L.mills.forEach((m, i) => { if (gone.has(m.f)) this.state.mills[i] = 0 })
+    L.pools.forEach((p, i) => { if (p.f && gone.has(p.f)) this.state.pools[i] = p.el })
+    for (const b of this.bodies) if (b.z < z && (b.push || (b.mv && !b.mv.loop) || (b.mv && gone.has(b.mv.f)))) { b.px = b.ox = b.x; b.py = b.oy = b.y; b.pz = b.oz = b.z; b.p = 0; b.dir = 1; b.hold = 0 }
+  }
+
   /** Chương 4: người giữ giờ đang bấm thì mọi thứ tự chạy đều đứng yên. */
   private frozen() { const a = this.hero(0); return this.level.ch === 3 && !!a && a.out <= 0 && a.act }
   private solidFor(b: Body, h: Hero) { return b.vis && !(b.k === 'veil' && this.level.ch === 2 && h.role === 1 && h.act) }
@@ -171,6 +208,8 @@ export class DuoSim implements GameHost<DuoGame> {
     const hits = (y: number) => this.bodies.filter((b) => this.solidFor(b, h) && this.over(b, h.x, h.z) && y < b.py - 0.02 && y + 1.35 > b.py - b.h)
     const slide = (ax: 'x' | 'z', d: number) => {
       h[ax] += d
+      // Đẩy khối đá: chỉ đi tới theo rãnh, nặng nên chậm
+      if (ax === 'z' && d < 0 && h.gr) for (const b of hits(h.y)) if (b.push && b.pz < h.z && b.py - h.y > 0.4) { const go = Math.min(2.6 * dt, b.pz - b.push.end); if (go > 0) { b.pz -= go; if (b.pz <= b.push.end + 1e-4) this.ev.push('press', { x: b.px, y: h.y, z: b.pz }); else if ((this.idle -= dt) < 0) { this.idle = 0.4; this.ev.push('drag', { x: round(b.px), y: round(h.y), z: round(b.pz + 1) }) } } }
       for (const b of hits(h.y)) {
         if (h.gr && b.py - h.y < 0.36) { h.y = b.py; continue }
         const c = ax === 'x' ? b.px : b.pz, w = (ax === 'x' ? b.w : b.d) / 2 + RAD
@@ -198,9 +237,11 @@ export class DuoSim implements GameHost<DuoGame> {
     h.out = 1.3; h.act = false; h.mv = 0; this.state.falls++
     this.ev.push('out', { x: round(h.x), y: round(h.y), z: round(h.z), a: h.role })
     this.ctx.vibrate(h.id, 180)
+    if (this.level.ch === 4) for (const m of this.state.heroes) if (m !== h && m.out <= 0) { m.out = 1.3; m.act = false; m.mv = 0; this.ev.push('pull', { x: round(m.x), y: round(m.y), z: round(m.z), a: m.role }) }
   }
   private respawn(h: Hero, i: number) {
     const c = this.level.checks[this.cp], q = this.inp.get(h.id)!
+    if (this.level.ch === 4 && i === 0) this.rewind()
     h.out = 0; h.x = c.x + (h.role ? 1.4 : -1.4); h.y = c.y + 0.1; h.z = c.z; h.h = Math.PI; h.gr = false; h.act = false
     Object.assign(this.vel[i], { x: 0, y: 0, z: 0, on: null })
     q.n = c.at[h.role]; q.still = 0; q.act = false
@@ -221,14 +262,19 @@ export class DuoSim implements GameHost<DuoGame> {
         const a = Math.atan2(dx, dz)
         if (Math.min(Math.abs(wrapAngle(a - s.spin)), Math.abs(wrapAngle(a - s.spin - Math.PI))) * d < 0.42) this.fall(h)
       }
+      if (L.ch === 4) {
+        if (this.bad(h.role, h.x, h.y, h.z, 0.12)) { this.ev.push(h.role ? 'steam' : 'fizz', { x: round(h.x), y: round(h.y), z: round(h.z) }); this.fall(h) }
+        for (const j of L.jets) if (j.el !== h.role && h.out <= 0 && jetOn(j, s.time) && Math.abs(h.z - j.z) < 0.75 && Math.abs(h.x - j.x) < j.w / 2 && Math.abs(h.y - j.y) < 3) this.fall(h)
+        if (h.out > 0) continue
+      }
       s.ghosts.forEach((g) => { if (g.on && !g.ice && !(h.role === 1 && h.act) && Math.hypot(g.x - h.x, g.z - h.z) < 0.95 && Math.abs(h.y - g.y) < 1.4) this.fall(h) })
-      L.stars.forEach((q, i) => { if (!s.stars.includes(i) && Math.hypot(q.x - h.x, q.z - h.z) < 0.95 && Math.abs(q.y - h.y - 0.6) < 1.2) { s.stars.push(i); this.ev.push('star', { x: q.x, y: q.y, z: q.z }); this.ctx.sound(h.id, 'pickup') } })
+      L.stars.forEach((q, i) => { if (!s.stars.includes(i) && (q.el ?? h.role) === h.role && Math.hypot(q.x - h.x, q.z - h.z) < 0.95 && Math.abs(q.y - h.y - 0.6) < 1.2) { s.stars.push(i); this.ev.push('star', { x: q.x, y: q.y, z: q.z, a: q.el ?? 2 }); this.ctx.sound(h.id, 'pickup') } })
     }
     const all = s.heroes.every((h) => h.out <= 0)
     for (let c = this.cp + 1; c < L.checks.length; c++) if (all && s.heroes.every((h) => h.z < L.checks[c].z + 2.6 && Math.abs(h.y - L.checks[c].y) < 2)) { this.cp = c; this.ev.push('check', { x: 0, y: L.checks[c].y, z: L.checks[c].z }) }
     const back = Math.max(...s.heroes.map((h) => h.z))
     s.tip = [...L.tips].reverse().find((t) => back < t.z)?.t ?? ''
-    const g = L.goal, inG = s.heroes.map((h) => h.out <= 0 && Math.hypot(h.x - g.x, h.z - g.z) < 2.2 && Math.abs(h.y - g.y) < 1.5)
+    const g = L.goal, inG = s.heroes.map((h) => h.out <= 0 && (L.ch === 4 ? Math.abs(h.x - g.x - (h.role ? 2.6 : -2.6)) < 1.5 && Math.abs(h.z - g.z) < 1.5 : Math.hypot(h.x - g.x, h.z - g.z) < 2.2) && Math.abs(h.y - g.y) < 1.5)
     s.near = clamp(s.near + (inG.every(Boolean) ? dt : -dt * 2), 0, 1)
     if (s.near >= 1) { s.phase = 'won'; s.t = 0; this.ev.push('win', { x: g.x, y: g.y, z: g.z }); this.ctx.setSave('m' + s.level, Math.max(1, s.stars.length), 'max') }
   }
@@ -240,7 +286,7 @@ export class DuoSim implements GameHost<DuoGame> {
   private finish() {
     const s = this.state, n = s.level, tm = `${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`
     this.ctx.end({
-      title: n === LEVELS ? msg('Hai đứa đã về tới nhà!') : msg('Qua màn {0}: {1}', n, msg(levelName(n))),
+      title: n === HOME ? msg('Hai đứa đã về tới nhà!') : n === LEVELS ? msg('Ngôi đền đã thức giấc!') : msg('Qua màn {0}: {1}', n, msg(levelName(n))),
       rows: s.heroes.map((h) => { const p = this.ctx.players.find((q) => q.id === h.id)!; return { id: h.id, name: p.name, color: p.color, rank: 1, detail: msg('{0}/{1} sao, {2}, ngã {3} lần', s.stars.length, this.level.stars.length, tm, s.falls) } }),
       next: n < LEVELS ? { mission: String(n + 1) } : undefined,
     })
@@ -264,6 +310,11 @@ export class DuoSim implements GameHost<DuoGame> {
       case 'past': return !!m && m.out <= 0 && m.gr && m.z < Number(a) - 0.4
       case 'stone': return !!m && m.act && m.gr && m.mv < 0.3 && m.z < h.z - 1
       case 'near': return !!m && m.out <= 0 && Math.hypot(m.x - h.x, m.z - h.z) < 2.6
+      case 'pushed': return Math.abs(b().pz - b().push!.end) < 0.02
+      case 'p0': return b().p <= 0.01
+      case 'p1': return b().p >= 0.99
+      case 'pool': return s.pools[Number(a)] === h.role && e.endsWith(String(h.role))
+      case 'jet': return jetRest(this.level.jets[Number(a)], s.time) > 1
       case 'lit': return !!m && m.act
       default: return this.flags.has(e)
     }
@@ -287,6 +338,13 @@ export class DuoSim implements GameHost<DuoGame> {
       if (st.face) { const a = Math.atan2(st.face[0] - h.x, st.face[1] - h.z); if (Math.abs(wrapAngle(a - h.h)) > 0.12) { q.mx = Math.sin(a) * 0.2; q.mz = Math.cos(a) * 0.2 } }
       else if (st.act === false) { const p = steps[q.n - 1]; if (p && 'go' in p && !this.vel[i].on?.mv && !this.vel[i].on?.cart) to(...p.go, 0.35) }
       this.dodge(h, q)
+    } else if ('flip' in st) {
+      if (this.flags.has(st.flip) === st.v) { q.n++; q.still = 0; return }
+      q.act = Math.floor(s.time * 4) % 2 === 0
+    } else if ('shove' in st) {
+      const b = this.bodies.find((x) => x.id === st.shove)!
+      if (this.cond('pushed:' + st.shove, h)) { q.n++; q.still = 0; return }
+      to(b.px, b.pz - 3)
     } else if ('follow' in st) {
       if (this.cond(st.until, h)) { q.n++; return }
       if (m && m.out <= 0 && Math.hypot(m.x - h.x, m.z - h.z) > st.follow) to(m.x, m.z + st.follow * 0.8, 0.12)
@@ -316,6 +374,8 @@ export class DuoSim implements GameHost<DuoGame> {
     const gap = this.floor(h, h.x + dx * 0.55, h.z + dz * 0.55) < h.y - 0.6
     const wall = this.bodies.some((b) => this.solidFor(b, h) && b.py > h.y + 0.36 && b.py < h.y + 2 && b.py - b.h < h.y + 1 && this.over(b, h.x + dx * 0.8, h.z + dz * 0.8, 0.2))
     const m = this.state.heroes[1 - i], rock = m && this.level.ch === 0 && m.role === 1 && m.act && Math.abs(h.y - m.y) < 0.5 && Math.hypot(m.x - h.x, m.z - h.z) < 2.1 && (m.x - h.x) * dx + (m.z - h.z) * dz > 0
-    if (gap || wall || rock) q.buf = 0.1
+    // Chương 5: thấy hồ có hại ngay trước mặt thì nhảy
+    const pit = this.level.ch === 4 && this.bad(h.role, h.x + dx * 0.6, h.y, h.z + dz * 0.6)
+    if (gap || wall || rock || pit) q.buf = 0.1
   }
 }

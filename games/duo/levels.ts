@@ -1,35 +1,52 @@
 /** Màn chơi ghép từ các câu đố. Mỗi câu đố sinh ra cả địa hình lẫn lời giải cho máy,
  *  nên máy vừa làm bạn chơi được vừa kiểm tra được là màn nào cũng qua được. Đi tới là -z. */
-export type Style = 'pad' | 'step' | 'wall' | 'gate' | 'bridge' | 'lift' | 'cart' | 'glow' | 'veil' | 'ledge'
+export type Style = 'pad' | 'step' | 'wall' | 'gate' | 'bridge' | 'lift' | 'cart' | 'glow' | 'veil' | 'ledge' | 'block'
 export interface Solid {
   id: string; k: Style; x: number; /** Mặt trên. */ y: number; z: number; w: number; h: number; d: number
   /** Trượt tới vị trí lệch khi cờ bật; loop thì chạy đi chạy lại. */
   mv?: { dx: number; dy: number; dz: number; f: string; sp: number; loop?: boolean; /** Giây nghỉ ở hai đầu, mặc định 1.6. */ wait?: number; /** Cờ này bật thì khối dừng hẳn ở tỉ lệ p. */ stop?: { f: string; p: number } }
   /** Khối kim loại trên ray, chịu lực hút và đẩy. */
   cart?: { ax: 'x' | 'z'; min: number; max: number; home: number }
+  /** Khối đá đẩy được theo rãnh dọc, từ z tới end. el là hệ của người đẩy, chỉ để tô màu. */
+  push?: { end: number; el: 0 | 1 }
 }
+/** Hồ trên mặt sàn. el: 0 lửa, 1 nước, 2 nhựa độc. Có cờ f thì khi cờ bật hồ đổi sang hệ kia. */
+export interface Pool { x: number; y: number; z: number; w: number; d: number; el: 0 | 1 | 2; f?: string }
+export interface Lever { x: number; y: number; z: number; f: string }
+/** Hàng vòi phun: phun per giây rồi nghỉ per giây, lệch pha ph. */
+export interface Jet { x: number; y: number; z: number; w: number; el: 0 | 1 | 2; per: number; ph: number }
+export const jetOn = (j: Jet, t: number) => (t + j.ph) % (2 * j.per) < j.per
+/** Còn bao nhiêu giây nữa vòi mới phun lại; đang phun thì là 0. */
+export const jetRest = (j: Jet, t: number) => { const k = (t + j.ph) % (2 * j.per); return k < j.per ? 0 : 2 * j.per - k }
 export interface Plate { x: number; y: number; z: number; need: 'any' | 'stone'; f: string; latch: boolean }
-export interface Mill { x: number; y: number; z: number; f: string }
+export interface Mill { x: number; y: number; z: number; f: string; /** Chương 5: vai nào làm nó chạy, 0 lửa nhóm lò, 1 nước tưới sen. */ role?: 0 | 1; /** Nồi hơi nhận cả hai bên, không vẽ riêng. */ pot?: boolean }
 export interface Flame { x: number; y: number; z: number; len: number; off: string }
 export interface Spinner { x: number; y: number; z: number; r: number; sp: number; off: string }
 export interface GhostAt { x: number; y: number; z: number; zone: string; z0: number; z1: number }
-export interface Star { x: number; y: number; z: number }
+export interface Star { x: number; y: number; z: number; /** Chương 5: chỉ vai này nhặt được. */ el?: 0 | 1 }
 export interface Check { x: number; y: number; z: number; at: [number, number] }
 export type Step =
   | { go: [number, number]; act?: boolean }
   | { hold: string; face?: [number, number]; act?: boolean }
   | { follow: number; until: string }
   | { hunt: string }
-export interface Level { n: number; ch: number; name: string; solids: Solid[]; plates: Plate[]; mills: Mill[]; flames: Flame[]; spins: Spinner[]; ghosts: GhostAt[]; stars: Star[]; checks: Check[]; latches: { f: string; out: string; t: number }[]; steps: [Step[], Step[]]; goal: { x: number; y: number; z: number }; tips: { z: number; t: string }[] }
+  | { flip: string; v: boolean }
+  | { shove: string }
+export interface Level { n: number; ch: number; name: string; solids: Solid[]; plates: Plate[]; mills: Mill[]; flames: Flame[]; spins: Spinner[]; ghosts: GhostAt[]; stars: Star[]; checks: Check[]; latches: { f: string; out: string; t: number }[]; steps: [Step[], Step[]]; goal: { x: number; y: number; z: number }; tips: { z: number; t: string }[]; pools: Pool[]; levers: Lever[]; jets: Jet[]; pots: { x: number; y: number; z: number; f: string }[]; /** Cờ của từng chặng giữa hai điểm lưu, để chương 5 dựng lại chặng khi có người ngã. */ secs: string[][] }
 
 export const CHAPTERS = [
   { name: 'Vườn sau nhà', a: 'Thổi gió', b: 'Hoá đá', ha: 'Giữ nút để thổi: quay chong chóng ở trước mặt', hb: 'Giữ nút để hoá đá: rất nặng, không sợ lửa, bạn nhảy lên đầu sẽ bật thật cao' },
   { name: 'Xưởng nam châm', a: 'Hút', b: 'Đẩy', ha: 'Giữ nút để hút khối kim loại về phía mình', hb: 'Giữ nút để đẩy khối kim loại ra xa mình' },
   { name: 'Gác mái đêm', a: 'Đèn lồng', b: 'Hoá bóng', ha: 'Giữ nút để thắp đèn: cầu sáng hiện ra, ma đứng im', hb: 'Giữ nút để hoá bóng: xuyên màn sương và đập tan con ma đang đứng im' },
   { name: 'Tháp đồng hồ trên mây', a: 'Ngưng giờ', b: 'Lướt gió', ha: 'Giữ nút để ngưng giờ: bệ chạy, cửa sập và kim quay đứng yên', hb: 'Nhảy rồi giữ nút để bung dù: rơi thật chậm, bay thật xa' },
+  { name: 'Đền Hai Dòng', a: 'Thổi lửa', b: 'Phun nước', ha: 'Lội được dung nham, nhặt ngọc đỏ, giữ nút để nhóm lò than. Chạm nước là tắt', hb: 'Lội được nước, nhặt ngọc xanh, giữ nút để tưới đài sen. Chạm dung nham là bốc hơi' },
 ] as const
-const NAMES = ['Bước chân đầu tiên', 'Người nặng, người nhẹ', 'Đường hầm lửa', 'Chuyến xe kim loại', 'Cửa hai chiều', 'Đĩa quay', 'Cây cầu ánh sáng', 'Căn phòng nhiều mắt', 'Về tới mái nhà', 'Chiếc đồng hồ lười', 'Gió trên tháp cao', 'Mười hai giờ đêm'] as const
+const NAMES = ['Bước chân đầu tiên', 'Người nặng, người nhẹ', 'Đường hầm lửa', 'Chuyến xe kim loại', 'Cửa hai chiều', 'Đĩa quay', 'Cây cầu ánh sáng', 'Căn phòng nhiều mắt', 'Về tới mái nhà', 'Chiếc đồng hồ lười', 'Gió trên tháp cao', 'Mười hai giờ đêm', 'Hai bờ nóng lạnh', 'Lò than và đài sen', 'Dòng chảy đổi màu', 'Nồi hơi ngủ quên', 'Chuyến bè qua hồ nhựa', 'Bậc đá gọi hơi nước', 'Hành lang vòi phun', 'Trái tim ngôi đền'] as const
 export const LEVELS = NAMES.length
+/** Màn mở sẵn, chưa chơi màn trước cũng vào được: mở đầu chương Lửa và Nước. */
+export const FREE = 13
+/** Màn cuối của chuyến về nhà; sau đó là chương Lửa và Nước. */
+export const HOME = 12
 export const levelName = (n: number) => NAMES[n - 1]
 
 class Build {
@@ -37,7 +54,7 @@ class Build {
   z = 0
   y = 0
   n = 0
-  constructor(n: number) { this.l = { n, ch: Math.floor((n - 1) / 3), name: NAMES[n - 1], solids: [], plates: [], mills: [], flames: [], spins: [], ghosts: [], stars: [], checks: [], latches: [], steps: [[], []], goal: { x: 0, y: 0, z: 0 }, tips: [] } }
+  constructor(n: number) { this.l = { n, ch: Math.min(4, Math.floor((n - 1) / 3)), name: NAMES[n - 1], solids: [], plates: [], mills: [], flames: [], spins: [], ghosts: [], stars: [], checks: [], latches: [], steps: [[], []], goal: { x: 0, y: 0, z: 0 }, tips: [], pools: [], levers: [], jets: [], pots: [], secs: [] } }
   id(p: string) { return p + ++this.n }
   solid(k: Style, x: number, y: number, z: number, w: number, h: number, d: number, o: Partial<Solid> = {}) { const s: Solid = { id: o.id ?? this.id(k), k, x, y, z, w, h, d, ...o }; this.l.solids.push(s); return s.id }
   a(...s: Step[]) { this.l.steps[0].push(...s) }
@@ -54,6 +71,7 @@ class Build {
   /** Tường ngang có cửa ở giữa; trả về mã của cửa. */
   door(z: number, f: string, gate = true) {
     for (const s of [-1, 1]) this.solid('wall', s * 3.6, this.y + 3.2, z, 3.8, 3.2, 0.8)
+    if (this.l.ch === 4) for (const s of [-1, 1]) this.solid('wall', s * 6.4, this.y + 3.2, z, 1.8, 3.2, 0.8)
     return gate ? this.solid('gate', 0, this.y + 3, z, 3.4, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f, sp: 4 } }) : ''
   }
 
@@ -305,7 +323,168 @@ class Build {
     this.b({ go: [0, e + 1.6] }, { hold: 'lit', act: false }, { go: [0, c], act: true }, { go: [0, this.z - 1.4], act: true }, { go: [0, this.z - 3] }, { go: [1.6, this.z - 4.4] })
     this.z -= 6
   }
+  // ---- Chương 5: vai 0 là lửa, vai 1 là nước
+  /** Lời giải cho vai r. */
+  s(r: number, ...s: Step[]) { this.l.steps[r].push(...s) }
+  pool(x: number, z: number, w: number, d: number, el: 0 | 1 | 2, f?: string) { this.l.pools.push({ x, y: this.y, z, w, d, el, f }) }
+  gem(el: 0 | 1, x: number, z: number, y = 1) { this.l.stars.push({ x, y: this.y + y, z, el }) }
+  /** Từng hàng ô: F dung nham, W nước, G nhựa độc. Mỗi người tìm đường theo ô của mình. */
+  tiles(rows: string[], len = 6.8) {
+    this.tip('Đỏ đi đường lửa, xanh đi đường nước, màu tím thì ai cũng phải tránh')
+    const dry = 2.8, d = dry + rows.length * (len + dry)
+    this.pad(d)
+    rows.forEach((row, i) => {
+      const w = 11 / row.length, z = this.z - dry - i * (len + dry) - len / 2
+      ;[...row].forEach((c, k) => {
+        const x = -5.5 + w * (k + 0.5), el = 'FWG'.indexOf(c) as 0 | 1 | 2
+        this.pool(x, z, w, len, el)
+        if (el < 2) { this.s(el, { go: [x, z + len / 2 + 1.3] }, { go: [x, z - len / 2 - 1.2] }); if (i === rows.length - 1 || i === 0) this.gem(el as 0 | 1, x, z) }
+      })
+    })
+    this.z -= d
+  }
+  /** Rãnh nhựa độc chắn ngang, ai cũng phải nhảy. */
+  goo(n = 2, wide = 2.4) {
+    const dry = 2.7, d = 2 + n * (wide + dry), z = this.z
+    this.tip('Nhựa tím hại cả hai, hãy nhảy qua')
+    this.pad(d)
+    for (let i = 0; i < n; i++) { const c = z - 2 - wide / 2 - i * (wide + dry); this.pool(0, c, 11, wide, 2); for (const r of [0, 1] as const) { this.s(r, { go: [r ? 2 : -2, c + wide / 2 + 1.2] }, { go: [r ? 2 : -2, c - wide / 2 - dry / 2] }); if (i === n - 1) this.gem(r, r ? 2 : -2, c, 1.9) } }
+    this.z -= d
+  }
+  /** Hồ lớn đổi dòng: người đi trước giẫm nút bên kia thì hồ hợp với người đi sau. */
+  swap(first: 0 | 1, len = 8) {
+    const f = this.id('f'), z = this.z, c = z - 2.6 - len / 2, e = z - 2.6 - len, next = (1 - first) as 0 | 1
+    this.tip('Qua được rồi thì giẫm nút để hồ đổi dòng cho bạn')
+    this.pad(len + 7.6)
+    this.pool(0, c, 11, len, first, f)
+    const i = this.l.pools.length - 1
+    this.l.plates.push({ x: 3.4, y: this.y, z: e - 2.6, need: 'any', f, latch: false })
+    this.gem(first, -2.4, c); this.gem(next, 0.6, c)
+    this.s(first, { go: [-2.4, z - 1.2] }, { go: [-2.4, e - 1.2] }, { go: [3.4, e - 2.6] }, { hold: 'past:' + (e - 0.6), act: false }, { go: [1.6, e - 4] })
+    this.s(next, { go: [0.6, z - 1.2] }, { hold: `pool:${i}:${next}`, act: false }, { go: [0.6, e - 1.4] }, { go: [-1.6, e - 4] })
+    this.z = e - 5
+  }
+  /** Hai hành lang song song, mỗi người giẫm nút mở đường cho người kia. kind: cửa đá hay hồ đổi dòng. */
+  relay(n = 2, kind: 'gate' | 'pool' = 'gate') {
+    const z = this.z, step = kind === 'gate' ? 7 : 9.8, d = (kind === 'gate' ? 11 : 12.6) + step * (n - 1) + (kind === 'gate' ? 0 : 0.8), X = [-2.9, 2.9]
+    this.tip(kind === 'gate' ? 'Đứng trên nút thì cửa bên kia mở, thay nhau mà tiến' : 'Đứng trên nút thì hồ bên kia đổi dòng, thay nhau mà tiến')
+    this.pad(d)
+    this.solid('wall', 0, this.y + 3, z - d / 2, 0.6, 3, d - 1)
+    for (let i = 0; i < n; i++) {
+      const g = z - 4.6 - i * step, pa = this.id('p'), pb = this.id('p'), far = kind === 'gate' ? g - 3.9 : g - 6.9
+      this.l.plates.push({ x: X[0], y: this.y, z: i ? g + 2.9 : z - 2.4, need: 'any', f: pa, latch: false }, { x: X[1], y: this.y, z: far, need: 'any', f: pb, latch: false })
+      const w = [0, 1].map((r) => {
+        const x = X[r], el = r as 0 | 1, f = r ? pa : pb
+        if (kind === 'gate') { this.pool(x, g - 1.7, 5.1, 2, el); this.gem(el, x + (r ? 1.5 : -1.5), g - 1.7); return 'at:' + this.solid('gate', x, this.y + 3, g, 5.1, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f, sp: 5 } }) }
+        this.pool(x, g - 2.4, 5.1, 6.4, (1 - r) as 0 | 1, f); this.gem(el, x, g - 2.4); return `pool:${this.l.pools.length - 1}:${r}`
+      })
+      if (kind === 'gate') for (const q of [-1, 1]) this.solid('wall', q * 6.4, this.y + 3.2, g, 1.9, 3.2, 0.8)
+      const wait = kind === 'gate' ? g + 1.2 : g + 1.6
+      this.a({ go: [X[0], i ? g + 2.9 : z - 2.4] }, { hold: 'past:' + (far + 1.4), act: false }, { go: [X[0], wait] }, { hold: w[0], act: false }, { go: [X[0], far] })
+      this.b({ go: [X[1], wait] }, { hold: w[1], act: false }, { go: [X[1], far] }, { hold: 'past:' + (far + 1.4), act: false })
+    }
+    this.z -= d
+  }
+  /** Vực có hai cầu: lò than nâng cầu bên này, đài sen nâng cầu bên kia. first là người qua trước. */
+  brazier(len = 9, first: 0 | 1 = 1) {
+    const m = this.id('m'), k = this.id('m'), z = this.z, e = z - 5, last = (1 - first) as 0 | 1
+    this.tip(first ? 'Nhóm lò than thì cầu nổi lên, bạn qua rồi tưới sen cho mình' : 'Tưới đài sen thì cầu nổi lên, bạn qua rồi nhóm lò cho mình')
+    this.pad(5)
+    const br = this.solid('bridge', 0, this.y - 7, e - len / 2, 3, 0.6, len, { mv: { dx: 0, dy: 7, dz: 0, f: `${m}|${k}`, sp: 9 } })
+    this.l.mills.push({ x: 4.3, y: this.y, z: z - 2.6, f: m, role: last })
+    this.gem(first, 0, e - len * 0.3); this.gem(last, 0, e - len * 0.7)
+    this.z = e - len
+    this.pad(6)
+    this.l.mills.push({ x: -4.3, y: this.y, z: this.z - 3, f: k, role: first })
+    this.s(last, { go: [1.6, z - 2.6] }, { hold: 'past:' + (this.z - 0.6), face: [4.3, z - 2.6] }, { go: [0, e + 0.9] }, { hold: 'lit', act: false }, { hold: 'at:' + br, act: false }, { go: [0, this.z - 1.6] }, { go: [1.4, this.z - 4.6] })
+    this.s(first, { go: [0, e + 0.9] }, { hold: 'at:' + br, act: false }, { go: [0, this.z - 1.6] }, { go: [-1.6, this.z - 3] }, { hold: 'past:' + (this.z - 0.6), face: [-4.3, this.z - 3] }, { go: [-1.4, this.z - 4.6] })
+    this.z -= 6
+  }
+  /** Một rãnh đá: hồ của ai người nấy đẩy. */
+  private block(x: number, z: number, end: number, el: 0 | 1, w = 4) {
+    this.pool(x, (z + 1.7 + end + 1.4) / 2, w, z + 1.7 - end - 1.4, el)
+    return this.solid('block', x, this.y + 1.5, z, 2, 1.5, 2, { push: { end, el } })
+  }
+  /** Mỗi người đẩy một khối đá qua hồ của mình, đè đủ hai nút thì cửa mở. */
+  blocks(len = 5) {
+    const p = this.id('p'), q = this.id('p'), k = this.id('k'), z = this.z, s = z - 3.6, e = s - len
+    this.tip('Đẩy khối đá theo rãnh tới đè lên nút')
+    this.pad(len + 10)
+    ;[p, q].forEach((f, r) => {
+      const x = r ? 3.3 : -3.3, id = this.block(x, s, e, r as 0 | 1)
+      this.l.plates.push({ x, y: this.y, z: e, need: 'any', f, latch: false })
+      this.gem(r as 0 | 1, r ? 0.7 : -0.7, e - 0.2, 1)
+      this.s(r, { go: [x, z - 1.2] }, { shove: id }, { go: [x, s - len + 2.2] }, { go: [r ? 0.8 : -0.8, e + 1.6] }, { hold: k, act: false })
+    })
+    this.l.latches.push({ f: `${p}&${q}`, out: k, t: 0.3 })
+    const g = this.door(e - 3, k)
+    this.a({ go: [-0.6, e - 1.4] }, { hold: 'at:' + g, act: false }, { go: [-0.6, e - 5] })
+    this.b({ go: [0.6, e - 1.4] }, { hold: 'at:' + g, act: false }, { go: [0.6, e - 5] })
+    this.z = e - 6.4
+  }
+  /** Bậc cao: người này đẩy đá làm bệ cho người kia trèo lên gọi thang. */
+  climb(el: 0 | 1, len = 4.4) {
+    const k = this.id('k'), z = this.z, up = 3, face = z - 2.8 - len - 1, up2 = (1 - el) as 0 | 1
+    this.tip('Đẩy khối đá sát vách để bạn trèo lên, rồi bạn thả thang xuống')
+    this.pad(len + 4)
+    const id = this.block(3.2, z - 2.8, face + 1, el, 4.4)
+    this.solid('ledge', 0, this.y + up, face - 5, 11, 6, 10)
+    const lift = this.solid('lift', -3.7, this.y + 0.12, face + 1.4, 2.4, 0.3, 2.4, { mv: { dx: 0, dy: up - 0.12, dz: 0, f: k, sp: 2.2, loop: true } })
+    this.gem(up2, 3.2, face + 1, 2.6); this.gem(el, 3.2, (z - 2.8 + face + 1) / 2 + 0.6)
+    this.y += up
+    this.l.plates.push({ x: 0, y: this.y, z: face - 4, need: 'any', f: k, latch: true })
+    this.s(el, { go: [3.2, z - 0.8] }, { shove: id }, { go: [3.2, face + 3.6] }, { go: [-1, face + 1.9] }, { hold: 'low:' + lift, act: false }, { go: [-3.7, face + 1.4] }, { hold: 'at:' + lift, act: false }, { go: [-3.7, face - 2] }, { go: [-1.4, face - 7.4] })
+    this.s(up2, { go: [0, face + 1] }, { hold: 'pushed:' + id, act: false }, { go: [3.2, face + 1] }, { go: [3.2, face - 2] }, { go: [0, face - 4] }, { go: [1.4, face - 7.4] })
+    this.z = face - 10
+  }
+  /** Bè đá trên hồ nhựa: hai cần gạt hai bờ gọi cùng một chiếc bè. */
+  ferry(len = 12, first: 0 | 1 = 1) {
+    const f = this.id('f'), z = this.z, e = z - 4, w = e - len, last = 1 - first
+    this.tip('Đứng cạnh cần gạt rồi bấm nút: bè chạy sang bờ kia')
+    this.pad(len + 9)
+    this.pool(0, e - len / 2, 11, len, 2)
+    const b = this.solid('lift', 0, this.y + 0.25, e - 1.2, 3.6, 0.3, 2.8, { mv: { dx: 0, dy: 0, dz: -(len - 2.4), f, sp: 4.2 } })
+    this.l.levers.push({ x: 4, y: this.y, z: e + 1.4, f }, { x: -4, y: this.y, z: w - 1.4, f })
+    this.gem(first, 0, e - len * 0.4, 1.3); this.gem(last as 0 | 1, 0, e - len * 0.62, 1.3)
+    this.s(last, { go: [2.9, e + 1.4] }, { hold: 'on:' + b, act: false }, { flip: f, v: true }, { hold: 'p1:' + b, act: false }, { go: [0, e + 1] }, { hold: 'p0:' + b, act: false }, { go: [0, e - 1.2] }, { hold: 'p1:' + b, act: false }, { go: [0, w - 1.6] }, { go: [1.6, w - 3.6] })
+    this.s(first, { go: [0, e + 1] }, { hold: 'p0:' + b, act: false }, { go: [0, e - 1.2] }, { hold: 'p1:' + b, act: false }, { go: [0, w - 1.4] }, { go: [-2.9, w - 1.4] }, { flip: f, v: false }, { hold: 'on:' + b, act: false }, { hold: 'p0:' + b, act: false }, { flip: f, v: true }, { go: [-1.6, w - 3.6] })
+    this.z = w - 5
+  }
+  /** Nồi hơi: lửa đun, nước châm cùng lúc thì hơi đẩy thang lên tầng trên. */
+  steam(t = 2.4) {
+    const a = this.id('m'), b = this.id('m'), k = this.id('k'), z = this.z, c = z - 5, up = 3.6
+    this.tip('Một người đun, một người châm nước, cùng lúc thì nồi hơi chạy')
+    this.pad(11)
+    this.l.mills.push({ x: 0, y: this.y, z: c, f: a, role: 0, pot: true }, { x: 0, y: this.y, z: c, f: b, role: 1, pot: true })
+    this.l.pots.push({ x: 0, y: this.y, z: c, f: k })
+    this.l.latches.push({ f: `${a}&${b}`, out: k, t })
+    this.solid('wall', 0, this.y + 2.6, c, 2.2, 2.6, 2.2, { id: this.id('pot') })
+    this.pool(-3.6, c, 3.4, 3, 0); this.pool(3.6, c, 3.4, 3, 1)
+    const lift = this.solid('lift', 0, this.y + 0.12, z - 9.4, 5, 0.3, 2.8, { mv: { dx: 0, dy: up - 0.12, dz: 0, f: k, sp: 2.2, loop: true, wait: 2 } })
+    this.solid('ledge', 0, this.y + up, z - 15.2, 11, 6.6, 8.6)
+    for (const r of [0, 1] as const) { const x = r ? 3 : -3; this.gem(r, x * 1.5, c); this.s(r, { go: [x, z - 1.4] }, { go: [x, c] }, { hold: k, face: [0, c] }, { go: [x, c - 2.4] }, { hold: 'low:' + lift, act: false }, { go: [r ? 1.3 : -1.3, z - 9.4] }, { hold: 'at:' + lift, act: false }, { go: [r ? 1.3 : -1.3, z - 13] }) }
+    this.y += up
+    this.z = z - 19.5
+  }
+  /** Các hàng vòi phun theo nhịp. Chữ F, W, G là loại vòi. */
+  vents(rows: string, per = 1.9) {
+    const z = this.z, step = 4.4, d = 3 + rows.length * step
+    this.tip('Vòi phun theo nhịp: vòi cùng hệ thì cứ đi, vòi khác hệ thì đợi tắt')
+    this.pad(d)
+    ;[...rows].forEach((c, i) => {
+      const y = z - 3 - i * step, el = 'FWG'.indexOf(c) as 0 | 1 | 2, n = this.l.jets.length
+      this.l.jets.push({ x: 0, y: this.y, z: y, w: 12.4, el, per, ph: (i * 1.3) % (2 * per) })
+      for (const r of [0, 1] as const) { const x = r ? 2 : -2; this.s(r, { go: [x, y + 1.7] }); if (el !== r) this.s(r, { hold: 'jet:' + n, act: false }); this.s(r, { go: [x, y - 1.7] }); if (i === rows.length - 1) this.gem(r, x * 1.9, y - 1.6) }
+    })
+    this.z -= d
+  }
   end() {
+    if (this.l.ch === 4) {
+      this.solid('pad', 0, this.y, this.z - 5, 11, 3, 10)
+      this.l.goal = { x: 0, y: this.y, z: this.z - 5 }
+      this.a({ go: [-2.6, this.z - 5] }); this.b({ go: [2.6, this.z - 5] })
+      return this.l
+    }
     this.solid('pad', 0, this.y, this.z - 5, 11, 3, 10)
     this.l.goal = { x: 0, y: this.y, z: this.z - 6 }
     this.a({ go: [-0.7, this.z - 6] }); this.b({ go: [0.7, this.z - 6] })
@@ -326,9 +505,18 @@ const PLAN: ((b: Build) => void)[][] = [
   [(b) => b.hop(3), (b) => b.glide(6.8), (b) => b.clockWalk(2), (b) => b.both(), (b) => b.clockGate()],
   [(b) => b.clockWalk(3), (b) => b.glide(7.4), (b) => b.clockHand(), (b) => b.hop(4, true), (b) => b.timeGlide()],
   [(b) => b.clockGate(), (b) => b.timeGlide(), (b) => b.clockHand(), (b) => b.glide(7.8), (b) => b.clockWalk(4), (b) => b.both()],
+  [(b) => b.tiles(['FW', 'WF']), (b) => b.goo(2), (b) => b.swap(0, 7.6), (b) => b.both()],
+  [(b) => b.brazier(9), (b) => b.tiles(['FGW', 'WFG']), (b) => b.blocks(5), (b) => b.brazier(11, 0)],
+  [(b) => b.swap(1), (b) => b.relay(2), (b) => b.goo(3), (b) => b.relay(1, 'pool'), (b) => b.swap(0, 11)],
+  [(b) => b.steam(2.4), (b) => b.vents('FWF'), (b) => b.climb(0), (b) => b.tiles(['WGF', 'GFW', 'FWG'])],
+  [(b) => b.ferry(12), (b) => b.blocks(6.5), (b) => b.relay(2, 'pool'), (b) => b.vents('WFWF', 1.7)],
+  [(b) => b.climb(1), (b) => b.steam(3), (b) => b.ferry(14, 0), (b) => b.vents('FGW', 1.7), (b) => b.climb(0, 5.4)],
+  [(b) => b.relay(3), (b) => b.vents('GFWG', 1.7), (b) => b.spinner(6, 1.7), (b) => b.brazier(13), (b) => b.tiles(['GFW', 'FWG', 'WGF'], 7)],
+  [(b) => b.swap(1, 11), (b) => b.steam(3.4), (b) => b.relay(3, 'pool'), (b) => b.ferry(16), (b) => b.climb(1, 5.4), (b) => b.vents('FWGFW', 1.55), (b) => b.blocks(7)],
 ]
 export function buildLevel(n: number): Level {
   const b = new Build(n)
-  for (const f of PLAN[n - 1]) { b.rest(6); f(b) }
+  const flags = () => [...new Set([...b.l.plates, ...b.l.levers, ...b.l.mills].map((q) => q.f).concat(b.l.latches.map((q) => q.out)))]
+  for (const f of PLAN[n - 1]) { b.rest(6); const old = flags(); f(b); b.l.secs.push(flags().filter((q) => !old.includes(q))) }
   return b.end()
 }

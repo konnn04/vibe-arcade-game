@@ -1,4 +1,4 @@
-.du { background: #b83a5e; color: var(--cream); } .du.r1 { background: #2f5aa0; }
+.du { background: #b83a5e; color: var(--cream); } .du.r1 { background: #2f5aa0; } .du.temple.r0 { background: #a83a1c; } .du.temple.r1 { background: #1d5f9a; }
 .du-info { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 10px; width: 41%; line-height: 1.2; } .du-info b { font-size: 24px; font-weight: 800; } .du-info p { font-size: 15px; margin: 0; }
 
 
