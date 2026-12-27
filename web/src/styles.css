@@ -70,7 +70,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .choose .picker { overflow: auto; padding: 6px 6px 10px; grid-auto-rows: max-content; } .lobby .choose { padding-top: 1.3em; gap: .5em; }
 .stage.demo .g-hud { display: none; }
 .gmenu { position: absolute; inset: 0; z-index: 3; display: grid; grid-template: 1fr auto / minmax(0, 42em) 1fr; gap: 1.2em 1.6em; padding: 1.8em; } .gmenu.flat { background: var(--accent); }
-.gmenu section { background: rgba(27,21,48,.86); border-radius: 1.6em; padding: 1.3em 1.6em 1.5em; display: flex; flex-direction: column; justify-content: center; gap: 1em; min-height: 0; overflow: auto; border-left: .7em solid var(--accent); }
+.gmenu section { background: rgba(27,21,48,.86); border-radius: 1.6em; padding: 1.3em 1.6em 1.5em; display: flex; flex-direction: column; justify-content: safe center; gap: 1em; min-height: 0; overflow: auto; border-left: .7em solid var(--accent); }
+.gmenu .startrow { position: sticky; bottom: -1.5em; margin: 0 -1.6em -1.5em; padding: .7em 1.6em 1em; background: linear-gradient(transparent, rgba(27,21,48,.96) 30%); }
 .gmenu h1 { font-size: 3.4em; } .gmenu .quiet { align-self: flex-start; padding: 0; } .gm-room { justify-self: end; align-self: start; margin-top: 2.6em; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 1em; padding: .2em 1em; } .gm-room b { font-size: 1.8em; font-weight: 800; letter-spacing: .1em; color: var(--red); vertical-align: middle; }
 .gmenu .slots li { background: rgba(27,21,48,.6); } .gmenu .slots .in { background: var(--c); }
 .opening { display: flex; align-items: center; gap: 1em; font-size: 1.4em; font-weight: 800; }
