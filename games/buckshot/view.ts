@@ -319,7 +319,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       cam.aspect = stage.W / stage.H
       cam.updateMatrixWorld()
       // Người ngồi chắn trước ống kính thì ẩn đi
-      seats.forEach((o, i) => { const d = Math.hypot(o.root.position.x - cam.position.x, o.root.position.z - cam.position.z); o.root.visible = d > 1.25 || (aiming && i === s.turn && d > 0.9) })
+      seats.forEach((o, i) => { const d = Math.hypot(o.root.position.x - cam.position.x, o.root.position.z - cam.position.z); const star = i === s.turn || i === s.target; o.root.visible = d > (star ? 0.9 : (aiming || frame) && n > 4 ? 2.7 : 1.25); o.cuffs.root.visible &&= o.root.visible })
       shade.rotation.z = Math.sin(time * 0.9) * 0.05
       lamp.target.position.set(Math.sin(time * 0.9) * 0.15, 0, 0)
       lamp.intensity = (aiming ? 95 : 150) * (Math.random() < 0.004 ? 0.4 : 1)
@@ -347,7 +347,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
         const kk = [o.hp, st.cuffed, o.live, s.turn === i, getLang()].join()
         if (kk !== o.key) { o.key = kk; o.el.className = `b-seat ${s.turn === i ? 'on' : ''} ${o.live ? '' : 'dead'}`; o.el.innerHTML = `<b></b><span class="hp">${Array.from({ length: s.maxHp }, (_, j) => `<i class="${j < o.hp ? '' : 'off'}"></i>`).join('')}</span>${st.cuffed ? `<em>${tr('bị còng')}</em>` : ''}`; o.el.querySelector('b')!.textContent = ctx.players[i].name }
         V.copy(o.root.position).setY(2.72 - o.fall * 1.5).project(cam)
-        const on = V.z < 1 && Math.abs(V.x) < 1.1 && o.root.visible && s.phase !== 'load'
+        const on = V.z < 1 && Math.abs(V.x) < 1.1 && o.root.visible && s.phase !== 'load' && (n < 5 || !aiming || i === s.turn || i === s.target)
         const close = i === s.turn && (!!frame?.eye || (aiming && s.target === s.turn))
         o.el.style.opacity = close || on ? '' : '0'
         o.el.style.left = (close ? 0.5 : (V.x + 1) / 2) * stage.W + 'px'
