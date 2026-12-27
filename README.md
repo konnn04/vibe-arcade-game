@@ -14,6 +14,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
+| Hầm Ngục Thú Bông | 1 đến 8 cùng đội: chuyến đi 3 hoặc 5 chương, hầm hôm nay, đấu trùm, xuống mãi; 51 vũ khí, 8 thú, 8 trùm | TV hoặc từng điện thoại |
 | Sân Lưới | 1 đến 8: cầu lông, pickleball, bóng chuyền; giao hữu, cúp, tiệc năm luật vui, đập thùng, giữ bóng lâu | TV |
 | Đồ Vật Trốn Tìm | 1 đến 8 (máy vào cho đủ 4): biến thành đồ vật mà trốn thợ săn; chợ quê, phố cổ, hẻm cơm tấm, nhà Tết, chợ nổi, trường làng; kinh điển, lây nhiễm, đảo vai | điện thoại; TV là góc thợ săn hoặc toàn cảnh, trưởng phòng chọn |
 | Quán Nói Xạo | 1 đến 8: mười trò nói dối bằng lá bài, xúc xắc, máy kéo, vòng quay; leo mười bàn | TV, đồ giấu trên điện thoại |

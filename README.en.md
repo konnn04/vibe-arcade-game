@@ -16,6 +16,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 
 | Game | Players | Picture on |
 |---|---|---|
+| Plushie Dungeon | 1 to 8 as a team: a 3- or 5-chapter run, daily dungeon, boss rush, endless; 51 weapons, 8 animals, 8 bosses | TV, or each phone |
 | Sân Lưới (net sports) | 1 to 8: badminton, pickleball, volleyball; friendly, cup, party rules, target smash, long rally | TV |
 | Object Hideaway (prop hunt) | 1 to 8, bots fill up to 4: turn into an everyday object and hide; six Vietnamese maps; classic, infection, swapped roles | phones; the TV shows the hunters' view or the whole map, the room owner decides |
 | Tall Tale Diner (bluffing) | 1 to 8: ten lying games with cards, dice, slots and a wheel; ten-table climb | TV, secrets stay on the phones |

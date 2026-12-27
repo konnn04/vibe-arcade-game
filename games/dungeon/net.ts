@@ -1,0 +1,6 @@
+import { lerp, lerpAngle, lerpList } from '@arcade/sdk'
+import { STRIDE, type Game } from './sim'
+/** Nội suy danh sách phẳng: cột 0 là id, 2 và 3 là toạ độ, `ang` là cột góc. */
+const flat = (a: number[], b: number[], n: number, t: number, ang = -1, more = -1) => { const at = new Map<number, number>(); for (let i = 0; i < a.length; i += n) at.set(a[i], i); const o = b.slice(); for (let i = 0; i < b.length; i += n) { const j = at.get(b[i]); if (j === undefined || Math.abs(a[j + 2] - b[i + 2]) + Math.abs(a[j + 3] - b[i + 3]) > 5) continue; o[i + 2] = lerp(a[j + 2], b[i + 2], t); o[i + 3] = lerp(a[j + 3], b[i + 3], t); if (ang > 0) o[i + ang] = lerpAngle(a[j + ang], b[i + ang], t); if (more > 0) o[i + more] = lerp(a[j + more], b[i + more], t) } return o }
+/** Loạt đạn bay theo công thức nên chỉ cần đồng hồ trôi đều, không phải nội suy từng viên. */
+export const interpolate = (a: Game, b: Game, t: number): Game => a.no !== b.no || a.fl.seed !== b.fl.seed ? b : ({ ...b, t: lerp(a.t, b.t, t), h: lerpList(a.h, b.h, t, ['x', 'y', 'cg', 'rv'], ['a']), m: flat(a.m, b.m, STRIDE.m, t, 4), j: flat(a.j, b.j, STRIDE.j, t, 4, 5), z: flat(a.z, b.z, STRIDE.z, t, 5, 7), a: flat(a.a, b.a, STRIDE.a, t, 4) })
