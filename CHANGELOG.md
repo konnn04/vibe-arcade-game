@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 0.6.3
+
+- Phòng chờ trên TV hiện đủ tên mọi game, thấy hết danh sách không phải cuộn ở hầu hết cỡ màn hình; nút góc phải không còn che bộ lọc.
+
 ## 0.6.2
 
 - Nhắc khi có bản mới, lấy từ GitHub Releases: hiện ở cửa sổ lệnh, ở trang web mở trên máy chủ và trong app Android (có nút tải thẳng APK). Không có internet thì bỏ qua; tắt bằng `--no-update-check`.
