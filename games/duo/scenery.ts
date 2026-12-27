@@ -3,6 +3,7 @@ import { Builder, canvasTex, mesh, paint, scatter, sky, tint } from '@arcade/kit
 import * as THREE from 'three'
 import { parts } from './parts'
 import type { Level, Solid } from './levels'
+import { templeSide } from './temple'
 
 type V3 = [number, number, number]
 const X: V3 = [Math.PI / 2, 0, 0], Z: V3 = [0, 0, Math.PI / 2]
@@ -12,6 +13,7 @@ export const LOOKS: Look[] = [
   { top: '#241c3a', mid: '#5a3a5c', low: '#e0894a', fog: '#4a3048', hs: '#ffe0c8', hg: '#5a4460', hk: 1.5, sun: '#ffd8a8', sk: 2.6, near: 34, far: 95, music: 'works' },
   { top: '#0c1036', mid: '#2c2a6e', low: '#7a4a9a', fog: '#231f56', hs: '#b8b8ff', hg: '#4a3a70', hk: 1.35, sun: '#c8d0ff', sk: 2, near: 28, far: 85, music: 'night' },
   { top: '#3a4a9a', mid: '#e88aa0', low: '#ffe0a0', fog: '#e8a8a8', hs: '#ffe4e8', hg: '#8a7aa8', hk: 1.55, sun: '#ffdca0', sk: 2.8, near: 42, far: 125, music: 'garden' },
+  { top: '#0c2230', mid: '#1f5458', low: '#e0a060', fog: '#1c4448', hs: '#d8f0e0', hg: '#6a5a48', hk: 1.5, sun: '#ffe2b0', sk: 2.7, near: 38, far: 115, music: 'works' },
 ]
 const mul = (c: string, k: number) => new THREE.Color(c).multiplyScalar(k)
 
@@ -36,6 +38,13 @@ export function solidGeo(b: Builder, s: Solid, ch: number, at: V3 = [0, 0, 0], r
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) b.bevel(w / nx - 0.04, 0.3, d / nz - 0.04, 0.05, (i + j) % 2 ? '#f2e2c4' : '#e6d0ac', P(-w / 2 + (w / nx) * (i + 0.5), -0.15, -d / 2 + (d / nz) * (j + 0.5)))
         b.box(w + 0.1, 0.16, d + 0.1, '#d8963a', P(0, -0.36, 0)).box(w - 0.3, Math.max(0.2, h - 0.4), d - 0.3, '#2f6a78', P(0, -0.4 - Math.max(0.2, h - 0.4) / 2, 0))
         if (h > 1.5) for (let i = -w / 2 + 1; i < w / 2 - 0.5; i += 1.8) b.cyl(0.42, 0.42, 0.1, '#ffe6a8', P(i, -h / 2 - 0.3, d / 2 - 0.12), X, 18).torus(0.44, 0.07, '#d8963a', P(i, -h / 2 - 0.3, d / 2 - 0.08))
+      } else if (ch === 4) {
+        // Phiến đá cổ so le, rêu bám mép
+        const nx = Math.max(1, Math.round(w / 2)), nz = Math.max(1, Math.round(d / 1.7))
+        for (let j = 0; j < nz; j++) { const o = j % 2 && nx > 1 ? w / nx / 2 : 0; for (let i = 0; i < nx + (o ? 1 : 0); i++) { const a = Math.max(-w / 2, -w / 2 + (w / nx) * i - o), e = Math.min(w / 2, -w / 2 + (w / nx) * (i + 1) - o); b.bevel(e - a - 0.04, 0.3, d / nz - 0.04, 0.05, ['#a3ad98', '#96a290', '#aeb59e', '#8b9889'][Math.floor(r() * 4)], P((a + e) / 2, -0.15, -d / 2 + (d / nz) * (j + 0.5))) } }
+        b.box(w - 0.16, Math.max(0.2, h - 0.3), d - 0.16, '#46605a', P(0, -0.3 - Math.max(0.2, h - 0.3) / 2, 0))
+        if (h > 1.5) { b.box(w - 0.1, 0.24, 0.06, '#e0b050', P(0, -1, d / 2 - 0.06)); for (let i = -w / 2 + 0.8; i < w / 2 - 0.4; i += 1.5) b.bevel(0.8, 0.8, 0.12, 0.04, '#6f8a7e', P(i, -1.9, d / 2 - 0.06)) }
+        for (let i = 0; i < (w + d) * 0.6; i++) { const u = r() * 2 - 1, s = r() > 0.5 ? 1 : -1, q = r() < w / (w + d); b.ball(0.2 + r() * 0.2, r() > 0.5 ? '#5f9a4a' : '#4a8444', P(q ? (u * w) / 2 : s * (w / 2 - 0.02), -0.14, q ? s * (d / 2 - 0.02) : (u * d) / 2), [1.2, 0.5, 1.2], 7) }
       } else {
         const n = Math.max(1, Math.round(d / 0.9))
         for (let i = 0; i < n; i++) b.bevel(w, 0.3, d / n - 0.03, 0.04, ['#8a5a3e', '#96643f', '#7e5038'][Math.floor(r() * 3)], P(0, -0.15, -d / 2 + (d / n) * (i + 0.5)))
@@ -46,17 +55,18 @@ export function solidGeo(b: Builder, s: Solid, ch: number, at: V3 = [0, 0, 0], r
     case 'wall': {
       if (ch === 0) { const n = Math.max(1, Math.round(Math.max(w, d) / 0.75)), along = w > d; for (let i = 0; i < n; i++) { const t = -Math.max(w, d) / 2 + (Math.max(w, d) / n) * (i + 0.5), q = 0.94 + r() * 0.06; b.bevel(along ? w / n - 0.06 : w * 0.7, h * q, along ? d * 0.5 : d / n - 0.06, 0.05, r() > 0.5 ? '#f4ead2' : '#e8dcc0', P(along ? t : 0, -h + (h * q) / 2, along ? 0 : t)) } b.box(along ? w : 0.2, 0.2, along ? 0.2 : d, '#d8c8a8', P(0, -h * 0.35, along ? d * 0.28 : 0)).box(along ? w : 0.2, 0.2, along ? 0.2 : d, '#d8c8a8', P(0, -h * 0.75, along ? d * 0.28 : 0)) }
       else if (ch === 1) { b.bevel(w, h, d, 0.06, '#6a6f86', P(0, -h / 2, 0)); for (let i = 0; i < Math.max(w, d); i += 1.1) { const t = i - Math.max(w, d) / 2 + 0.5; if (w > d) b.box(0.14, h - 0.3, 0.1, '#858ba2', P(t, -h / 2, d / 2)); else b.box(0.1, h - 0.3, 0.14, '#858ba2', P(w / 2, -h / 2, t)) } b.box(w + 0.1, 0.16, d + 0.1, '#e8b83a', P(0, -0.05, 0)) }
+      else if (ch === 4) { const n = Math.max(1, Math.round(h / 0.8)), al = w > d, L = Math.max(w, d); for (let j = 0; j < n; j++) { const m = Math.max(1, Math.round(L / 1.5)); for (let i = 0; i < m; i++) { const q = -L / 2 + (L / m) * (i + 0.5); b.bevel(al ? L / m - 0.04 : w, h / n - 0.04, al ? d : L / m - 0.04, 0.05, ['#8b9889', '#7f8f84', '#97a28f'][Math.floor(r() * 3)], P(al ? q : 0, -h + (h / n) * (j + 0.5), al ? 0 : q)) } } b.bevel(w + 0.14, 0.2, d + 0.14, 0.05, '#aab59c', P(0, -0.06, 0)).box(w + 0.05, 0.1, d + 0.05, '#e0b050', P(0, -0.42, 0)); for (let i = 0; i < L * 0.8; i++) { const q = (r() - 0.5) * L; b.ball(0.2 + r() * 0.16, '#5f9a4a', P(al ? q : (r() - 0.5) * w, 0.03, al ? (r() - 0.5) * d : q), [1.3, 0.5, 1.2], 7) } }
       else { b.bevel(w, h, d, 0.05, '#5a3a5e', P(0, -h / 2, 0)).box(w + 0.1, 0.18, d + 0.1, '#c89a5a', P(0, -0.08, 0)).box(w + 0.08, 0.3, d + 0.08, '#4a2c4a', P(0, -h + 0.15, 0)); if (w > 1.5) for (let i = 0; i < 3; i++) b.add(new THREE.OctahedronGeometry(0.17), '#ffd98a', { at: P(-w / 3 + (i * w) / 3, -h * 0.45, d / 2 + 0.01), scale: [1, 1, 0.3] }) }
       break
     }
     case 'gate': {
-      const c = ['#e0567a', '#e08a2a', '#7a5ac8', '#2a8a96'][ch], l = ['#ffd0dc', '#ffd98a', '#d8c8ff', '#ffd98a'][ch]
+      const c = ['#e0567a', '#e08a2a', '#7a5ac8', '#2a8a96', '#3a7a6a'][ch], l = ['#ffd0dc', '#ffd98a', '#d8c8ff', '#ffd98a', '#e0b050'][ch]
       b.bevel(w, h, d, 0.1, c, P(0, -h / 2, 0)).bevel(w - 0.7, h - 0.7, d + 0.1, 0.05, mul(c, 0.72), P(0, -h / 2, 0))
       for (const q of [-1, 1]) for (const e of [-1, 1]) b.ball(0.33, l, P(e * 0.21, -h / 2 + 0.16, q * (d / 2 + 0.04)), [1, 1, 0.35], 14).cone(0.44, 0.56, l, P(0, -h / 2 - 0.2, q * (d / 2 + 0.04)), [Math.PI, 0, 0], 16)
       break
     }
     case 'bridge': { const n = Math.round(d / 0.8); for (let i = 0; i < n; i++) b.bevel(w, 0.24, d / n - 0.08, 0.05, i % 2 ? '#d89a58' : '#c88848', P(0, -0.12, -d / 2 + (d / n) * (i + 0.5))); for (const q of [-1, 1]) b.cyl(0.09, 0.09, d, '#a86a34', P(q * (w / 2 - 0.2), -0.32, 0), X, 8); break }
-    case 'lift': { const c = ['#ff9ab8', '#ffb61e', '#8a7aff', '#e8a83a'][ch]; b.bevel(w, h, d, bev, c, P(0, -h / 2, 0)).bevel(w - 0.5, 0.05, d - 0.5, 0.02, '#fff4dc', P(0, 0.012, 0)); if (ch === 0) b.cyl(0.35, 0.5, 1.2, '#8ac05a', P(0, -h - 0.6, 0)); else b.cyl(0.24, 0.24, 1.4, '#aab2c0', P(0, -h - 0.7, 0)).cyl(0.4, 0.4, 0.14, c, P(0, -h - 0.1, 0)); break }
+    case 'lift': { const c = ['#ff9ab8', '#ffb61e', '#8a7aff', '#e8a83a', '#e0b050'][ch]; b.bevel(w, h, d, bev, c, P(0, -h / 2, 0)).bevel(w - 0.5, 0.05, d - 0.5, 0.02, '#fff4dc', P(0, 0.012, 0)); if (ch === 0) b.cyl(0.35, 0.5, 1.2, '#8ac05a', P(0, -h - 0.6, 0)); else b.cyl(0.24, 0.24, 1.4, '#aab2c0', P(0, -h - 0.7, 0)).cyl(0.4, 0.4, 0.14, c, P(0, -h - 0.1, 0)); break }
     case 'cart': {
       b.bevel(w, h, d, 0.1, '#c8ced8', P(0, -h / 2, 0))
       if (s.cart!.ax === 'z') { b.bevel(w - 0.6, 0.06, d - 0.6, 0.02, '#9aa4b4', P(0, 0.02, 0)); for (const q of [-1, 1]) b.box(w / 2, h * 0.5, 0.08, q > 0 ? '#e8352a' : '#2f6fe0', P(-q * (w / 4), -h / 2, d / 2)).box(w / 2, h * 0.5, 0.08, q > 0 ? '#e8352a' : '#2f6fe0', P(-q * (w / 4), -h / 2, -d / 2)) }
@@ -71,7 +81,7 @@ export function build(L: Level) {
   const g = new THREE.Group(), T = LOOKS[L.ch], r = rng(L.n * 7 + 3), vc = paint({ roughness: L.ch === 1 ? 0.45 : 0.78, metalness: L.ch === 1 ? 0.25 : 0 })
   g.add(sky(T.top, T.mid, T.low, L.ch === 2))
   const b = new Builder()
-  for (const s of L.solids) if (!s.mv && !s.cart && s.k !== 'glow' && s.k !== 'veil') solidGeo(b, s, L.ch, [s.x, s.y, s.z], r)
+  for (const s of L.solids) if (!s.mv && !s.cart && !s.push && !s.id.startsWith('pot') && s.k !== 'glow' && s.k !== 'veil') solidGeo(b, s, L.ch, [s.x, s.y, s.z], r)
   // Ray của xe kim loại
   for (const s of L.solids) if (s.cart) {
     const c = s.cart
@@ -119,7 +129,8 @@ export function build(L: Level) {
     }
     for (let i = 0; i < 9; i++) { const z = -4 - i * (Math.abs(zEnd) / 8); tower((i % 2 ? 1 : -1) * (17 + r() * 6), yAt(z) - 2 + r() * 4, z, 0.7 + r() * 0.5) }
     tower(0, yAt(zEnd) + 9, zEnd - 30, 3)
-  } else {
+  } else if (L.ch === 4) templeSide(g, L, r, side, glow, yAt, zEnd)
+  else {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(300, 480).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#191544' })); fl.position.set(0, -12, zEnd / 2); g.add(fl)
     for (const k of [0, 1, 2]) g.add(scatter(tint(parts['books_' + k]), vc, spots(8, 10, 22, 0)))
     g.add(scatter(tint(parts.crate), vc, spots(14, 11, 24, -4)))
@@ -129,7 +140,8 @@ export function build(L: Level) {
   }
   g.add(mesh(side.box(0.01, 0.01, 0.01, '#000').build(), vc, false), new THREE.Mesh(glow.box(0.01, 0.01, 0.01, '#000').build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })))
 
-  // Vòng đích
+  // Vòng đích, riêng ngôi đền có hai cửa
+  if (L.ch === 4) return g
   const gt = new Builder().torus(2.3, 0.16, '#ffd23f', [0, 0.1, 0], X)
   for (const s of [-1, 1]) gt.cyl(0.24, 0.3, 4.6, '#fff4dc', [s * 2.7, 2.3, -1.6]).ball(0.42, '#ffd23f', [s * 2.7, 4.8, -1.6])
   gt.box(5.4, 1, 0.24, ['#e0567a', '#e08a2a', '#7a5ac8', '#2a8a96'][L.ch], [0, 4.3, -1.6])

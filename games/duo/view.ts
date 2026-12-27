@@ -7,11 +7,12 @@ import { buildLevel, CHAPTERS, LEVELS, type Solid } from './levels'
 import { parts } from './parts'
 import { build, LOOKS, solidGeo } from './scenery'
 import { isDyn, type DuoGame } from './sim'
+import { makeTemple } from './temple'
 
 const X: [number, number, number] = [Math.PI / 2, 0, 0]
 /** Đồ nghề cầm tay của từng vai theo chương. */
-const TOOL = [['blower', ''], ['magnet_0', 'magnet_1'], ['lantern', ''], ['', '']]
-interface HV { g: THREE.Group; rig: THREE.Group; hero: Hero; mats: THREE.MeshStandardMaterial; stone: THREE.Mesh; lamp?: THREE.PointLight; dome?: THREE.Mesh; tag: THREE.Object3D; sq: number; vy: number; ly: number; run: number; em: HTMLElement }
+const TOOL = [['blower', ''], ['magnet_0', 'magnet_1'], ['lantern', ''], ['', ''], ['', '']]
+interface HV { g: THREE.Group; rig: THREE.Group; hero: Hero; mats: THREE.MeshStandardMaterial; stone: THREE.Mesh; lamp?: THREE.PointLight; dome?: THREE.Mesh; hat?: THREE.Object3D; tag: THREE.Object3D; sq: number; vy: number; ly: number; run: number; em: HTMLElement }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const stage = new Stage(el, { maxDpr: 1.6 })
@@ -32,7 +33,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const glowM = new THREE.MeshStandardMaterial({ color: '#ffe9a0', emissive: '#ffb84a', emissiveIntensity: 0.9, transparent: true, opacity: 0.95 }), offM = new THREE.MeshBasicMaterial({ color: '#8a8aff', transparent: true, opacity: 0.13, depthWrite: false })
   const dyn: { m: THREE.Mesh; s: Solid; a: number }[] = L.solids.filter(isDyn).map((s) => {
     let m: THREE.Mesh
-    if (s.k === 'glow') { m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d - 0.06).translate(0, -s.h / 2, 0), offM); m.receiveShadow = true } else { const b = new Builder(); solidGeo(b, s, ch); m = mesh(b.build(), vc) }
+    if (s.k === 'glow') { m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d - 0.06).translate(0, -s.h / 2, 0), offM); m.receiveShadow = true } else if (s.push) m = mesh(tint(parts.block, s.push.el ? '#4ab8ff' : '#ff7a3a'), vc)
+    else { const b = new Builder(); solidGeo(b, s, ch); m = mesh(b.build(), vc) }
     m.position.set(s.x, s.y, s.z); scene.add(m)
     return { m, s, a: 0 }
   })
@@ -48,7 +50,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     a.position.set(p.x, p.y, p.z); b.position.copy(a.position); scene.add(a, b)
     return { b, mt, p, k: 0 }
   })
-  const mills = L.mills.map((m) => {
+  const mills = L.mills.filter((m) => m.role === undefined).map((m) => {
     const s = new Builder().cyl(0.12, 0.18, 2.4, '#fff4dc', [0, 1.2, 0]).cyl(0.5, 0.6, 0.2, '#e0567a', [0, 0.1, 0], undefined, 18), w = new Builder().ball(0.2, '#ffd23f', [0, 0, 0.12])
     for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; w.add(new THREE.ConeGeometry(0.42, 1.25, 3), ['#ff6a8a', '#5ad0e0', '#ffd23f'][i % 3], { at: [Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0], rot: [0, 0.5, a + Math.PI / 2], scale: [1, 1, 0.24] }) }
     const g = new THREE.Group(), wm = mesh(w.build(), vc); wm.position.y = 2.3; g.add(mesh(s.build(), vc), wm); g.position.set(m.x, m.y, m.z); g.rotation.y = m.x > 0 ? -Math.PI / 2 : Math.PI / 2; wm.position.z = 0.2; scene.add(g)
@@ -58,7 +60,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   const spins = L.spins.map((q) => { const m = mesh(new Builder().cyl(0.17, 0.17, q.r * 2, '#ff4b3e', [0, 0.42, 0], X, 14).ball(0.3, '#fff4dc', [0, 0.42, q.r]).ball(0.3, '#fff4dc', [0, 0.42, -q.r]).cyl(0.55, 0.7, 0.9, '#5a5468', [0, 0.45, 0], undefined, 20).build(), vc); for (let i = -4; i <= 4; i++) if (i) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.4, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff4dc' })); s.position.set(0, 0.42, (i * q.r) / 5); m.add(s) } m.position.set(q.x, q.y, q.z); scene.add(m); return m })
   const sg = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283 + Math.PI / 2, r = i % 2 ? 0.2 : 0.44; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r) } return new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }).translate(0, 0, -0.05) })()
   const starM = new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#c07a00', emissiveIntensity: 0.7, roughness: 0.25, metalness: 0.3 })
-  const stars = L.stars.map((q) => { const m = mesh(sg, starM); m.position.set(q.x, q.y, q.z); scene.add(m); return m })
+  const stars = L.stars.map((q) => { const m = mesh(sg, starM); if (q.el !== undefined) m.scale.setScalar(0); m.position.set(q.x, q.y, q.z); scene.add(m); return m })
   const gg = tint(parts.ghost)
   const ghosts = L.ghosts.map(() => { const mt = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.85, emissive: '#5a4ac0', emissiveIntensity: 0.5 }), m = mesh(gg, mt); scene.add(m); return { m, mt, on: 1 } })
 
@@ -89,13 +91,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     if (ch === 2 && role === 0) { lamp = new THREE.PointLight('#ffd98a', 0, 13, 1.3); lamp.position.set(0, 1.4, 0.4); g.add(lamp) }
     scene.add(g)
     const em = document.createElement('div'); em.className = 'du-em'; stage.hud.append(em)
-    return { g, rig, hero, mats, stone, lamp, dome, tag, sq: 0, vy: 0, ly: 0, run: 0, em }
+    const hat = temple?.dress(rig, g, role); if (hat) tag.position.y = 2.8
+    return { g, rig, hero, mats, stone, lamp, dome, hat, tag, sq: 0, vy: 0, ly: 0, run: 0, em }
   }
   const lampR = new THREE.Mesh(new THREE.RingGeometry(5.05, 5.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.6, depthWrite: false })); lampR.visible = false; scene.add(lampR)
   // Dây lực từ
   const tie = [0, 1].map((r) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.22, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: r ? '#5a9aff' : '#ff6a5a', transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; scene.add(m); return m })
   const fx = new Particles(1500)
   scene.add(fx.points)
+  const temple = ch === 4 ? makeTemple(L, scene, fx) : null
 
   const hud = document.createElement('div')
   hud.className = 'du-hud'
@@ -132,11 +136,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
           case 'back': sfx('item', 0.6); fx.emit({ x, y: y + 0.8, z, n: 20, spread: 3, color: '#ffffff', size: 0.3, life: 0.5, glow: 0.6 }); break
           case 'win': sfx('win'); for (let i = 0; i < 6; i++) fx.emit({ x: x + (i - 2.5) * 1.6, y: y + 3, z, n: 34, spread: 6, vy: 5, color: ['#ff6a8a', '#ffd23f', '#5ad0e0'][i % 3], size: 0.32, life: 1.8, gravity: 7 }); break
           case 'wave': sfx('boing', 0.5); break
+          default: temple?.event(e.k, x, y, z, e.a ?? 0)
         }
       })
 
       s.dyn.forEach((q, i) => { const o = dyn[i]; if (!o) return; o.m.position.set(q[0], q[1], q[2]); if (o.s.k === 'glow') { o.a = damp(o.a, q[3], 14, dt); const m = q[3] ? glowM : offM; if (o.m.material !== m) { o.m.material = m; if (q[3]) fx.emit({ x: q[0], y: q[1], z: q[2], n: 6, spread: 2.4, color: '#ffe27a', size: 0.18, life: 0.5, glow: 1 }) } o.m.position.y = q[1] - (1 - o.a) * 0.5 } else o.m.visible = !(o.s.k === 'bridge' && q[1] < o.s.y + 0.2) })
       plates.forEach((q) => { const on = s.flags.includes(q.p.f); q.k = damp(q.k, on ? 1 : 0, 14, dt); q.b.position.y = q.p.y - q.k * 0.13; q.mt.color.set(on ? '#3fe07a' : q.p.need === 'stone' ? '#ffb61e' : '#ff6a5a'); q.mt.emissive.set(on ? '#0f7a34' : '#000') })
+      temple?.render(s, dt)
       mills.forEach((m, i) => (m.rotation.z += dt * (0.4 + s.mills[i] * 17)))
       ;(land.userData.gears as THREE.Object3D[] | undefined)?.forEach((g, i) => (g.rotation.z += (ice ? 0 : dt) * (i % 2 ? 0.35 : -0.35)))
       if (ch === 3) { cold = damp(cold, ice, 10, dt); veil.style.opacity = String(cold); veil.style.display = cold > 0.01 ? '' : 'none'; ice = 0 }
@@ -178,6 +184,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
         v.rig.rotation.x = h.gr ? Math.min(0.16, h.mv * 0.025) : 0
         for (const m of [v.mats, v.hero.mat]) { m.transparent = shade; m.opacity = shade ? 0.4 : 1 } v.mats.color.set(shade ? '#9a8aff' : '#ffffff')
         if (h.gr && h.mv > 4 && Math.random() < 0.2) fx.emit({ x: h.x, y: h.y + 0.1, z: h.z, n: 1, spread: 0.7, vy: 0.5, color: '#efe6d8', size: 0.24, grow: 0.9, life: 0.45 })
+        if (v.hat && h.out <= 0) temple!.hero(h, v.hat, time)
         const fxn = Math.sin(h.h), fz = Math.cos(h.h)
         if (h.act && ch === 0 && h.role === 0) { for (let i = 0; i < 2; i++) fx.emit({ x: h.x + fxn * 0.9, y: h.y + 0.8 + (Math.random() - 0.5) * 0.4, z: h.z + fz * 0.9, vx: fxn * 13, vz: fz * 13, n: 1, spread: 1.6, color: '#d8f8ff', size: 0.3, grow: 1.6, life: 0.5, glow: 0.35 }); if ((blow -= dt) < 0) { blow = 0.14; sfx('flame', 0.3) } }
         if (shade) fx.emit({ x: h.x, y: h.y + Math.random() * 1.6, z: h.z, n: 1, spread: 0.7, vy: 0.6, color: '#8a6aff', size: 0.34, grow: 0.8, life: 0.6, glow: 0.5 })
@@ -226,7 +233,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
       const tk = `${s.stars.length}${s.tip}${getLang()}${Object.values(s.prog).join()}`
       if (tk !== topKey) {
         topKey = tk
-        $('.du-top').innerHTML = `<b>${tr(L.name)}</b><span>${L.stars.map((_, i) => `<i class="${i < s.stars.length ? 'on' : ''}"></i>`).join('')}</span>`
+        $('.du-top').innerHTML = `<b>${tr(L.name)}</b><span>${L.stars.map((q, i) => (q.el === undefined ? `<i class="${i < s.stars.length ? 'on' : ''}"></i>` : `<i class="gem e${q.el} ${s.stars.includes(i) ? 'on' : ''}"></i>`)).join('')}</span>`
         const pr = Object.entries(s.prog).find(([k, v]) => v > 0 && v < 1 && !s.flags.includes(k))
         $('.du-tip').innerHTML = (s.tip ? `<span>${tr(s.tip)}</span>` : '') + (pr ? `<u style="--v:${pr[1] * 100}%"></u>` : '')
       }
