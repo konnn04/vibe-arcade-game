@@ -16,6 +16,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 
 | Game | Players | Picture on |
 |---|---|---|
+| Backyard Band | 1 to 6, free play with no score: 13 instruments such as piano, organ, violin, drums, brass, flutes and dan tranh; loops and auto accompaniment | the stage is on the TV, each phone is an instrument |
 | Plushie Dungeon | 1 to 8 as a team: a 3- or 5-chapter run, daily dungeon, boss rush, endless; 51 weapons, 8 animals, 8 bosses | TV, or each phone |
 | Sân Lưới (net sports) | 1 to 8: badminton, pickleball, volleyball; friendly, cup, party rules, target smash, long rally | TV |
 | Object Hideaway (prop hunt) | 1 to 8, bots fill up to 4: turn into an everyday object and hide; six Vietnamese maps; classic, infection, swapped roles | phones; the TV shows the hunters' view or the whole map, the room owner decides |
@@ -50,7 +51,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 
 Phone buttons can be moved, resized and mirrored with **Edit buttons** in the game menu or while paused. Each phone remembers its layout per game.
 
-Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels and art in every game are our own; sounds and music are CC0 recordings, listed in [CREDITS.md](packages/sdk/src/sound/CREDITS.md).
+Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels and art in every game are our own; sounds and music are CC0 recordings, listed in [CREDITS.md](packages/sdk/src/sound/CREDITS.md) and [the band's own list](games/band/assets/CREDITS.md).
 
 Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
 

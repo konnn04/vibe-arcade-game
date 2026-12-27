@@ -61,10 +61,12 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   )
 }
 export function Ranking({ st, me }: { st: RoomState; me?: string }) {
+  // Cùng đội hoặc không xếp hạng thì ai cũng hạng 1, hiện số chỉ gây rối
+  const rows = st.result?.rows ?? [], flat = rows.length > 1 && rows.every((r) => r.rank === rows[0].rank)
   return (
-    <ol className="ranking">
-      {st.result?.rows.map((r) => (
-        <li key={r.id} className={r.id === me ? 'mine' : ''}><i>{r.rank}</i><em style={{ background: r.color }} /><b>{r.name}</b><span>{tr(r.detail)}</span></li>
+    <ol className={flat ? 'ranking flat' : 'ranking'}>
+      {rows.map((r) => (
+        <li key={r.id} className={r.id === me ? 'mine' : ''}>{!flat && <i>{r.rank}</i>}<em style={{ background: r.color }} /><b>{r.name}</b><span>{tr(r.detail)}</span></li>
       ))}
     </ol>
   )

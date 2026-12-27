@@ -14,6 +14,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
+| Ban Nhạc Xóm | 1 đến 6, chơi tự do không điểm: 13 nhạc cụ như piano, organ, vĩ cầm, trống, kèn, sáo, đàn tranh; thu vòng lặp, đệm tự động | sân khấu trên TV, điện thoại là nhạc cụ |
 | Hầm Ngục Thú Bông | 1 đến 8 cùng đội: chuyến đi 3 hoặc 5 chương, hầm hôm nay, đấu trùm, xuống mãi; 51 vũ khí, 8 thú, 8 trùm | TV hoặc từng điện thoại |
 | Sân Lưới | 1 đến 8: cầu lông, pickleball, bóng chuyền; giao hữu, cúp, tiệc năm luật vui, đập thùng, giữ bóng lâu | TV |
 | Đồ Vật Trốn Tìm | 1 đến 8 (máy vào cho đủ 4): biến thành đồ vật mà trốn thợ săn; chợ quê, phố cổ, hẻm cơm tấm, nhà Tết, chợ nổi, trường làng; kinh điển, lây nhiễm, đảo vai | điện thoại; TV là góc thợ săn hoặc toàn cảnh, trưởng phòng chọn |
@@ -48,7 +49,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 Nút trên điện thoại kéo đổi chỗ, đổi cỡ, đổi tay được: bấm **Chỉnh nút** ở menu game hoặc lúc tạm dừng. Mỗi điện thoại nhớ riêng từng game.
 
-Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi và hình của mọi game đều tự làm; tiếng động và nhạc là bản thu CC0, ghi nguồn ở [CREDITS.md](packages/sdk/src/sound/CREDITS.md).
+Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi và hình của mọi game đều tự làm; tiếng động và nhạc là bản thu CC0, ghi nguồn ở [CREDITS.md](packages/sdk/src/sound/CREDITS.md) và [của Ban Nhạc Xóm](games/band/assets/CREDITS.md).
 
 Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
 

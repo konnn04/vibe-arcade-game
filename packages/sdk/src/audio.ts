@@ -25,7 +25,10 @@ export function unlockAudio() {
   else if (!playing) void startTrack()
 }
 export const audioReady = () => ac?.state === 'running'
-export function setMuted(m: boolean) { if (ac) master.gain.setTargetAtTime(m ? 0 : 0.55, ac.currentTime, 0.02) }
+let muted = false
+/** Người dùng đang tắt tiếng; game tự phát âm thanh riêng thì hỏi ở đây. */
+export const isMuted = () => muted
+export function setMuted(m: boolean) { muted = m; if (ac) master.gain.setTargetAtTime(m ? 0 : 0.55, ac.currentTime, 0.02) }
 
 function env(vol: number, at: number, dur: number, attack = 0.004) {
   const g = ac!.createGain()
