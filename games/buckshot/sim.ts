@@ -43,6 +43,8 @@ export const TABLES: LadderTable[] = [
   { foes: 2, skill: 1, note: 'Nhiều đồ, nhiều mạng', o: { hp: '7', foe: '3', gift: '4' } },
   { foes: 1, skill: 1, note: 'Vua Bàn, tám mạng', o: { hp: '6', foe: '8', gift: '4' } },
 ]
+/** Thời lượng động tác của từng món, giây. */
+export const USE: Record<Item, number> = { glass: 3.4, patch: 3.6, soda: 3.7, saw: 4.5, cuffs: 3.6, flip: 2.9, phone: 3.9, pill: 3.9, steal: 3.2 }
 export class BuckSim implements GameHost<BuckGame> {
   state: BuckGame
   private shells: boolean[] = []
@@ -237,7 +239,7 @@ export class BuckSim implements GameHost<BuckGame> {
     const s = this.state
     s.t += dt
     switch (s.phase) {
-      case 'load': if (s.t > 4.6 + s.show.length * 0.18) this.deal(); break
+      case 'load': if (s.t > 4.3 + s.show.length * 0.44) this.deal(); break
       case 'deal': if (s.t > (this.gift ? 1.8 : 0.4)) { s.show = []; const i = s.turn; s.seats[i].alive && !s.seats[i].cuffed ? this.beginTurn(i) : this.next(i) } break
       case 'turn': {
         const m = this.m.get(this.cur.id)!
@@ -245,14 +247,14 @@ export class BuckSim implements GameHost<BuckGame> {
         if (m.bot || m.auto) { if ((m.think -= dt) <= 0) this.act(this.brain()) } else if (s.time <= 0) this.act({ a: 'shoot', to: this.randomFoe() })
         break
       }
-      case 'use': if (s.t > (s.item === 'soda' ? 2.1 : 1.7)) {
+      case 'use': if (s.t > (s.item ? USE[s.item] : 1)) {
         s.item = null
         if (this.won()) break
         if (!this.cur.alive) { this.next(s.turn); break }
         if (!this.shells.length) { s.turn = this.after(s.turn); this.load() }
         else { this.go('turn'); s.result = null; s.target = -1; this.m.get(this.cur.id)!.think = 0.9 + this.r() * 0.8 }
       } break
-      case 'aim': if (s.t > (s.target === s.turn ? 2.1 : 1.7)) this.fire(); break
+      case 'aim': if (s.t > (s.target === s.turn ? 2.3 : 2.4)) this.fire(); break
       case 'shot': if (s.t > (s.result === 'live' ? (s.seats[s.target]?.alive ? 2.9 : 3.9) : 1.9)) {
         const again = s.result === 'blank' && s.target === s.turn
         if (this.won()) break

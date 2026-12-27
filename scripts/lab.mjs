@@ -10,7 +10,7 @@ export const shots = join(root, 'artifacts/tmp')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const chrome = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync)
 
-export async function lab({ phones = 2, port = 18080, bin, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi' } = {}) {
+export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi' } = {}) {
   mkdirSync(shots, { recursive: true })
   const data = mkdtempSync(join(tmpdir(), 'arcade-'))
   const args = ['--port', port, '--https-port', port + 400, '--data', data, '--no-open', '--no-update-check'].map(String)
