@@ -48,7 +48,14 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: '8.14.3' }
-      - run: gradle -p android testDebugUnitTest assembleDebug
+      - name: Dựng và thử app
+        shell: bash
+        run: gradle -p android testDebugUnitTest assembleDebug 2>&1 | tee gradle.log
+      - name: Nêu lỗi
+        if: failure()
+        run: |
+          grep -hE 'FAILED|error:|Exception|Error:|What went wrong|Could not|^> ' gradle.log | head -8 | sed 's/^/::error::/'
+          grep -rhoE '<failure message="[^"]{0,300}|<error message="[^"]{0,300}' android/app/build/test-results 2>/dev/null | head -5 | sed 's/^/::error::/' || true
 
   package:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
