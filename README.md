@@ -45,7 +45,9 @@ Nút trên điện thoại kéo đổi chỗ, đổi cỡ, đổi tay được: 
 
 Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi, hình và nhạc của mọi game đều tự làm.
 
-Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
+Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
+
+Máy có internet thì chương trình hỏi GitHub Releases và nhắc khi có bản mới; không có mạng vẫn chơi bình thường. Thêm `--no-update-check` để tắt.
 
 ## Phát triển
 

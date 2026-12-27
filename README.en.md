@@ -47,6 +47,8 @@ Phone buttons can be moved, resized and mirrored with **Edit buttons** in the ga
 
 Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels, art and music in every game are our own.
 
-Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open`.
+Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
+
+When the host has internet it asks GitHub Releases and tells you about a newer version; without internet everything still works. Add `--no-update-check` to turn it off.
 
 Developer docs are in Vietnamese: [README.md](README.md), [docs/ADD_GAME.md](docs/ADD_GAME.md), [docs/RELEASE.md](docs/RELEASE.md).

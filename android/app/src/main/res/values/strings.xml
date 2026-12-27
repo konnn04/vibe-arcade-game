@@ -25,4 +25,6 @@
     <string name="donate">Support the author</string>
     <string name="no_app">No app on this device can open the link</string>
     <string name="same_wifi">Friends must be on the same Wi-Fi as this device.</string>
+    <string name="update_new">Version %1$s is out</string>
+    <string name="update_get">Download it</string>
 </resources>

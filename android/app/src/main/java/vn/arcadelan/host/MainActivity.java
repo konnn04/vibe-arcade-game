@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private TextView status, address, hint;
     private GradientDrawable dot;
+    private LinearLayout update;
+    private TextView updateText;
     private Button toggle, screen, browser, share, copy;
     private final Runnable tick = new Runnable() { @Override public void run() { refresh(); h.postDelayed(this, 1000); } };
 
@@ -51,6 +53,10 @@ public class MainActivity extends Activity {
         LinearLayout page = column(), left = wide ? column() : page, right = wide ? column() : page;
 
         header(left);
+        update = card(left);
+        updateText = text(update, 17, CREAM, true);
+        button(update, getString(R.string.update_get), GOLD, 0, () -> { UpdateCheck u = UpdateCheck.found; if (u != null) open(u.url); });
+
         LinearLayout card = card(left);
         LinearLayout line = row(card);
         View d = new View(this);
@@ -171,6 +177,10 @@ public class MainActivity extends Activity {
     private void start(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show(); } }
 
     private void refresh() {
+        UpdateCheck.run();
+        UpdateCheck u = UpdateCheck.found;
+        update.setVisibility(u == null ? View.GONE : View.VISIBLE);
+        if (u != null) put(updateText, getString(R.string.update_new, u.version));
         boolean on = HostService.running;
         String url = link();
         put(status, getString(on ? R.string.on : R.string.off));

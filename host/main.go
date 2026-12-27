@@ -53,6 +53,7 @@ func main() {
 	data := flag.String("data", filepath.Join(cfg, "arcade-lan"), "thư mục lưu chứng chỉ / certificate folder")
 	ip := flag.String("ip", "", "ép địa chỉ LAN trên mã QR / force the LAN address in the QR code")
 	noOpen := flag.Bool("no-open", false, "không tự mở trình duyệt / do not open a browser")
+	noUpdate := flag.Bool("no-update-check", false, "không hỏi GitHub xem có bản mới / do not ask GitHub for a newer version")
 	showVer := flag.Bool("version", false, "in phiên bản / print version")
 	flag.Parse()
 	if *showVer {
@@ -81,6 +82,10 @@ func main() {
 	go sv.janitor()
 
 	banner(os.Stdout, version, about(), hp, lanIPs(*ip))
+	if !*noUpdate && semver.MatchString(version) {
+		src := about().Source
+		go watchUpdates(os.Stdout, version, releaseAPI(src), src, &sv.update)
+	}
 	if !*noOpen {
 		openBrowser(fmt.Sprintf("http://localhost:%d", hp))
 	}

@@ -13,7 +13,7 @@ const chrome = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Applicatio
 export async function lab({ phones = 2, port = 18080, bin, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi' } = {}) {
   mkdirSync(shots, { recursive: true })
   const data = mkdtempSync(join(tmpdir(), 'arcade-'))
-  const args = ['--port', port, '--https-port', port + 400, '--data', data, '--no-open'].map(String)
+  const args = ['--port', port, '--https-port', port + 400, '--data', data, '--no-open', '--no-update-check'].map(String)
   const exe = bin ?? join(root, 'release', process.platform === 'win32' ? 'arcade-lab.exe' : 'arcade-lab')
   let host
   const startHost = async () => {

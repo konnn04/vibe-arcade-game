@@ -11,6 +11,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -23,7 +24,8 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34)
 public class MainActivityTest {
-    @After public void off() { HostService.running = false; HostService.port = 8080; }
+    @Before public void on() { UpdateCheck.enabled = false; }
+    @After public void off() { UpdateCheck.found = null; HostService.running = false; HostService.port = 8080; }
 
     private static void walk(View v, List<TextView> out) {
         if (v.getVisibility() != View.VISIBLE) return;
@@ -41,6 +43,7 @@ public class MainActivityTest {
     /** Chữ không bị cắt ngang, không tràn khỏi màn hình ở mọi cỡ máy. */
     @Test public void fitsEveryScreen() {
         HostService.running = true;
+        UpdateCheck.found = new UpdateCheck("10.20.30", "https://example.com");
         for (String q : new String[] { "vi-w320dp-h568dp-port-xhdpi", "en-w320dp-h568dp-port-xhdpi", "vi-w412dp-h915dp-port-xxhdpi", "vi-w800dp-h360dp-land-xhdpi", "en-w960dp-h540dp-land-television-xhdpi" }) {
             RuntimeEnvironment.setQualifiers(q);
             List<TextView> l = open();
@@ -68,6 +71,23 @@ public class MainActivityTest {
         assertTrue(has(l, "Phiên bản " + BuildConfig.VERSION_NAME));
         assertTrue(has(l, BuildConfig.AUTHOR));
         assertEquals(!BuildConfig.DONATE.isEmpty(), has(l, "Ủng hộ tác giả"));
+    }
+    @Test public void showsUpdateOnlyWhenFound() {
+        RuntimeEnvironment.setQualifiers("vi");
+        assertFalse(has(open(), "Tải bản mới"));
+        UpdateCheck.found = new UpdateCheck("9.0.0", "https://example.com");
+        List<TextView> l = open();
+        assertTrue(has(l, "Có bản mới 9.0.0") && has(l, "Tải bản mới"));
+    }
+    @Test public void readsRelease() throws Exception {
+        String src = "https://github.com/a/b", apk = src + "/releases/download/v0.10.0/x.apk";
+        String json = "{\"tag_name\":\"v0.10.0\",\"assets\":[{\"browser_download_url\":\"" + apk + "\"},{\"browser_download_url\":\"https://evil.example/y.apk\"}]}";
+        assertEquals(apk, UpdateCheck.parse(json, "0.9.9", src).url);
+        assertEquals("0.10.0", UpdateCheck.parse(json, "0.9.9", src).version);
+        assertNull(UpdateCheck.parse(json, "0.10.0", src));
+        assertNull(UpdateCheck.parse(json, "0.10.0-build.4", src));
+        assertNull(UpdateCheck.parse(json, "0.11.0", src));
+        assertEquals(src + "/releases/latest", UpdateCheck.parse("{\"tag_name\":\"v1.0.0\"}", "0.9.9", src).url);
     }
     @Test public void shareTextHasLink() {
         RuntimeEnvironment.setQualifiers("vi");

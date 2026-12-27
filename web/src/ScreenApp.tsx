@@ -7,6 +7,7 @@ import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
 import { PetPic } from './Look'
+import { UpdateNote } from './UpdateNote'
 import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
 
 const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
@@ -151,6 +152,7 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
         <p className="code" aria-label={tr('Mã phòng')}>{s.room}</p>
         <p className="hint">{tr('Điện thoại phải dùng chung mạng Wi-Fi với máy này.')}</p>
         {info && info.ips.length > 1 && <button onClick={() => setIp(ipIx + 1)}>{tr('Không vào được? Thử địa chỉ khác')}</button>}
+        <UpdateNote />
       </aside>
       <section className="choose">
         <GameList nav={nav} disabled={!canEdit} />

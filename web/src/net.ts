@@ -164,6 +164,6 @@ export class Net {
   }
 }
 
-export interface Info { version: string; ips: string[]; httpPort: number; httpsPort: number }
+export interface Info { version: string; ips: string[]; httpPort: number; httpsPort: number; update?: { version: string; url: string } | null }
 export const getInfo = (): Promise<Info> => fetch('/api/info').then((r) => r.json())
 export const getRooms = (): Promise<{ code: string; players: number; screens: number }[]> => fetch('/api/rooms').then((r) => r.json())

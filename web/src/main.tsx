@@ -10,6 +10,7 @@ import './styles.css'
 import './en'
 import { isPhone, PlayerApp } from './PlayerApp'
 import { ScreenApp } from './ScreenApp'
+import { UpdateNote } from './UpdateNote'
 
 type Role = 'screen' | 'player' | null
 const q = new URLSearchParams(location.search)
@@ -40,6 +41,7 @@ function App() {
         </button>
       </div>
       <small className="ver">{tr('Phiên bản {0}', __VERSION__)}</small>
+      <UpdateNote />
       <LangButton />
     </main>
   )

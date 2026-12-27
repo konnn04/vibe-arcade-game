@@ -1,7 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
   'Đối thủ': 'Opponents',
-  'Thiết bị này là gì?': 'What is this device?', 'Màn hình': 'Screen', 'TV hoặc laptop, nơi hiện game': 'TV or laptop that shows the game', 'Tay cầm': 'Controller', 'Điện thoại, dùng để chơi': 'Phone you play with', 'Phiên bản {0}': 'Version {0}',
+  'Thiết bị này là gì?': 'What is this device?', 'Màn hình': 'Screen', 'TV hoặc laptop, nơi hiện game': 'TV or laptop that shows the game', 'Tay cầm': 'Controller', 'Điện thoại, dùng để chơi': 'Phone you play with', 'Phiên bản {0}': 'Version {0}', 'Có bản mới {0}, bấm để tải': 'Version {0} is out, click to download',
   '← Quay lại': '← Back', 'Quay lại': 'Back', 'Mở phòng mới': 'Open a new room', 'Hoặc làm màn hình thứ hai cho phòng đang mở': 'Or be the second screen of an open room', '{0} người chơi': 'Players: {0}', 'đủ 2 màn hình': 'has 2 screens already',
   'Mèo': 'Cat', 'Gấu trúc': 'Panda', 'Cáo': 'Fox', 'Thỏ': 'Rabbit', 'Cún': 'Dog', 'Trâu': 'Buffalo', 'Voi': 'Elephant', 'Cọp': 'Tiger', 'Màu {0}': 'Colour {0}', 'Người khác': 'Someone else', 'Đổi nhân vật': 'Change character',
   'Không mở được phòng': 'Could not open the room', 'Có lỗi xảy ra.': 'Something went wrong.', 'sẵn sàng': 'ready', 'đang tải…': 'loading…', 'Tạm dừng': 'Paused', 'Chơi tiếp': 'Resume', 'Chơi lại từ đầu': 'Restart', 'Menu game': 'Game menu', 'Màn tiếp theo': 'Next mission', '← Đổi game': '← Change game', 'Đang mở game…': 'Opening game…', 'Tối đa {0} người': 'Up to {0} players', 'Trưởng phòng đang thiết lập trận.': 'The room leader is setting up the match.', 'Chơi lại': 'Play again', 'Đổi game': 'Change game',

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
@@ -16,6 +17,7 @@ import (
 const maxMessage = 1 << 20
 
 type Server struct {
+	update    atomic.Pointer[Update] // bản mới hơn, nil khi chưa thấy
 	hub       *Hub
 	static    fs.FS
 	ip        string
@@ -36,6 +38,7 @@ func (sv *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{
 			"version": version, "ips": lanIPs(sv.ip), "httpPort": sv.httpPort, "httpsPort": sv.httpsPort,
+			"update": sv.update.Load(),
 		})
 	})
 	mux.HandleFunc("GET /api/rooms", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, sv.hub.list()) })

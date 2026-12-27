@@ -59,7 +59,7 @@ public class HostService extends Service {
         wifi.acquire();
         try {
             String exe = new File(getApplicationInfo().nativeLibraryDir, "libarcade.so").getPath();
-            final Process p = new ProcessBuilder(exe, "--no-open", "--data", getFilesDir().getPath(), "--ip", lanIp()).redirectErrorStream(true).start();
+            final Process p = new ProcessBuilder(exe, "--no-open", "--no-update-check", "--data", getFilesDir().getPath(), "--ip", lanIp()).redirectErrorStream(true).start();
             process = p;
             running = true;
             new Thread(() -> {
