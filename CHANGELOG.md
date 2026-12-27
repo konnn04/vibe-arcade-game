@@ -11,6 +11,7 @@
 - Âm thanh đổi hết sang bản thu thật, giấy phép CC0: 160 bản thu cho 57 loại tiếng và 14 bài nhạc nền. Nguồn ghi ở `packages/sdk/src/sound/CREDITS.md`.
 - Vòng Quay Đạn: trúng phát cuối thì ngửa người, ghế đổ, nằm sàn; trúng mà còn sống thì chao ghế.
 - Game mới Cờ Tướng Sân Đình: cờ mở, cờ úp, thế cờ đố, leo bậc với máy, chơi theo đội.
+- Hai Đứa: chương mới Lửa và Nước, tám màn trong Đền Hai Dòng: hồ dung nham và hồ nước đổi dòng, ngọc theo màu, đẩy đá, bè, nồi hơi, vòi phun. Màn đầu chương mở sẵn.
 - Game mới Bóng Phủi Xóm Mình: đá banh mini vài phút một trận, bốn sân, Cúp Xóm tám đối thủ, luân lưu, sút lửa, chiếu lại bàn thắng.
 - Game mới Bếp Xóm Đỏ Lửa: nấu món Việt cùng nhau qua 20 màn, năm khu bếp, thi bếp hai đội, ca không nghỉ, phụ bếp máy biết chia việc.
 - Game mới Caro Sân Trường: đấu X và O theo phe, mỗi người một nét, caro chớp tám người cùng đánh, 30 thế đố, mười bậc máy.
