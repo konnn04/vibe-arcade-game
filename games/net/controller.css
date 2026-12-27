@@ -1,0 +1,5 @@
+.np { background: color-mix(in srgb, var(--c) 30%, #10243a); color: var(--cream); }
+.np-top { position: absolute; left: 50%; top: 52px; translate: -50%; width: 44%; display: grid; justify-items: center; gap: 2px; text-align: center; pointer-events: none; font-size: 13px; line-height: 1.15; font-weight: 700; } .np-top b { font-size: 24px; line-height: 1; color: var(--gold); } .np-top .on { padding: 2px 10px; border-radius: 9px; background: var(--gold); color: var(--ink); }
+.np-a { --btn: #ffd23f; } .np-b { --btn: #ff6a4a; } .np-c { --btn: #7ad8ff; } .np-d { --btn: #8ee08a; } .np-e.pad-btn { background: linear-gradient(0deg, #ffb01f var(--v), #5a6480 var(--v)); } .np-e.full { animation: np-hot .35s infinite alternate; } .np-e.arm { outline: 4px solid #fff; } @keyframes np-hot { to { filter: brightness(1.35); } }
+.np .np-as.pad-btn { --btn: #46587a; --btn-ink: #fff; font-size: max(10px, calc(var(--d) * .17)); line-height: 1.15; } .np .np-as.on { --btn: #2fae6a; }
+.np-bench { display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; font-size: 18px; font-weight: 700; } .np-bench b { font-size: 42px; color: var(--gold); }

@@ -14,6 +14,10 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
+| Sân Lưới | 1 đến 8: cầu lông, pickleball, bóng chuyền; giao hữu, cúp, tiệc năm luật vui, đập thùng, giữ bóng lâu | TV |
+| Đồ Vật Trốn Tìm | 1 đến 8 (máy vào cho đủ 4): biến thành đồ vật mà trốn thợ săn; chợ quê, phố cổ, hẻm cơm tấm, nhà Tết, chợ nổi, trường làng; kinh điển, lây nhiễm, đảo vai | điện thoại; TV là góc thợ săn hoặc toàn cảnh, trưởng phòng chọn |
+| Quán Nói Xạo | 1 đến 8: mười trò nói dối bằng lá bài, xúc xắc, máy kéo, vòng quay; leo mười bàn | TV, đồ giấu trên điện thoại |
+| Poker | 1 đến 8: Texas Hold'em giải đấu hoặc bàn tự do, short deck, Omaha, leo mười bàn, chỉ chip ảo | TV, bài úp trên điện thoại |
 | Đua Kart | 1 đến 4 trên TV, tới 8 trên điện thoại, máy cho đủ 8: đua lẻ, giải đấu, hành trình 18 chặng | TV chia màn hình, hoặc từng điện thoại |
 | Đêm Zombie | 1 đến 8: chiến dịch 12 màn, sinh tồn theo đợt hoặc vô tận | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
 | Biệt Đội Phá Rào | 1 đến 8, cùng nhau qua 12 màn dài hoặc màn ngẫu nhiên | TV |
@@ -43,7 +47,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 Nút trên điện thoại kéo đổi chỗ, đổi cỡ, đổi tay được: bấm **Chỉnh nút** ở menu game hoặc lúc tạm dừng. Mỗi điện thoại nhớ riêng từng game.
 
-Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi, hình và nhạc của mọi game đều tự làm.
+Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi và hình của mọi game đều tự làm; tiếng động và nhạc là bản thu CC0, ghi nguồn ở [CREDITS.md](packages/sdk/src/sound/CREDITS.md).
 
 Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
 

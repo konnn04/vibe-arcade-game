@@ -16,6 +16,10 @@ The interface is in Vietnamese and English. Each device follows its own language
 
 | Game | Players | Picture on |
 |---|---|---|
+| Sân Lưới (net sports) | 1 to 8: badminton, pickleball, volleyball; friendly, cup, party rules, target smash, long rally | TV |
+| Object Hideaway (prop hunt) | 1 to 8, bots fill up to 4: turn into an everyday object and hide; six Vietnamese maps; classic, infection, swapped roles | phones; the TV shows the hunters' view or the whole map, the room owner decides |
+| Tall Tale Diner (bluffing) | 1 to 8: ten lying games with cards, dice, slots and a wheel; ten-table climb | TV, secrets stay on the phones |
+| Poker | 1 to 8: Texas Hold'em tournament or cash table, short deck, Omaha, ten-table climb, play chips only | TV, hole cards on the phones |
 | Kart Race | 1 to 4 on the TV, up to 8 on phones, bots fill up to 8: single race, cups, an 18-stage journey | TV split screen, or each phone |
 | Zombie Night | 1 to 8: a 12-mission campaign, wave survival or endless | Shared TV camera, TV split screen (4 players), or each phone |
 | Biệt Đội Phá Rào (co-op raid) | 1 to 8, 12 long missions together or random ones | TV |
@@ -45,7 +49,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 
 Phone buttons can be moved, resized and mirrored with **Edit buttons** in the game menu or while paused. Each phone remembers its layout per game.
 
-Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels, art and music in every game are our own.
+Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels and art in every game are our own; sounds and music are CC0 recordings, listed in [CREDITS.md](packages/sdk/src/sound/CREDITS.md).
 
 Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
 

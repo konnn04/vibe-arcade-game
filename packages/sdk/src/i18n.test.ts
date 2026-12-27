@@ -6,7 +6,7 @@ import '../../../web/src/en'
 
 const root = join(import.meta.dirname, '../../..')
 // Tên riêng của máy chơi cùng, và phần đuôi chỉ dùng để phân biệt khoá
-const names = ['Còi', 'Sún', 'Tẹt', 'Ròm', 'Cu Tỏi', 'Mập', 'Xoăn', 'Lùn', 'Hí', 'Tèo', 'Bông', 'Cà Pháo', 'Mít Ướt', 'Sấm Sét', 'Ốc Tiêu', 'Ba Khía', 'Lì Xì', ' (số)', 'Tiếng Việt']
+const names = ['Còi', 'Sún', 'Tẹt', 'Ròm', 'Cu Tỏi', 'Mập', 'Xoăn', 'Lùn', 'Hí', 'Tèo', 'Bông', 'Cà Pháo', 'Mít Ướt', 'Sấm Sét', 'Ốc Tiêu', 'Ba Khía', 'Lì Xì', 'Tí', 'Bơ', 'Mây', ' (số)', 'Tiếng Việt']
 const code = ['web/src', ...readdirSync(join(root, 'games')).map((g) => 'games/' + g)].flatMap((d) =>
   readdirSync(join(root, d)).filter((f) => /\.tsx?$/.test(f) && f !== 'en.ts' && !f.includes('.test.')).map((f) => join(d, f)))
 
