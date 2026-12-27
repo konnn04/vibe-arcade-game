@@ -7,7 +7,7 @@
     "dev": "pnpm --filter @arcade/web dev",
     "build:web": "pnpm --filter @arcade/web build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --testTimeout=30000",
+    "test": "vitest run --testTimeout=30000 --exclude \".claude/**\" --exclude \"**/node_modules/**\"",
     "build": "node scripts/build.mjs",
     "e2e": "node scripts/e2e.mjs"
   },

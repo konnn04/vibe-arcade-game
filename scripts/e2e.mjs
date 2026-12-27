@@ -14,7 +14,8 @@ const reach = async (l, ok, why, ms = 25000) => { let v; for (const t = Date.now
 const english = (games) => async (l) => {
     const left = new Set()
     const scan = async (where) => {
-      const names = await l.tv.evaluate(() => window.__host.st.players.map((p) => p.name).sort((a, b) => b.length - a.length))
+      // Tên riêng của người chơi và cầu thủ máy (Tẹt scores!) giữ nguyên ở mọi thứ tiếng
+      const names = [...await l.tv.evaluate(() => window.__host.st.players.map((p) => p.name).sort((a, b) => b.length - a.length)), 'Cu Tỏi', 'Còi', 'Sún', 'Tẹt', 'Ròm', 'Mập', 'Xoăn', 'Lùn', 'Hí']
       for (const [n, p] of [['tv', l.tv], ['phone1', l.pads[0]], ['phone2', l.pads[1]]]) {
         const all = await p.evaluate(() => [...document.body.innerText.split('\n'), ...[...document.querySelectorAll('[aria-label],[placeholder]')].flatMap((e) => [e.getAttribute('aria-label') ?? '', e.getAttribute('placeholder') ?? ''])])
         for (let t of all) { for (const x of names) t = t.split(x).join(''); t = t.replace('Tiếng Việt', ''); if (/[à-ỹđ]/i.test(t)) left.add(`${where} ${n}: ${t.trim()}`) }
@@ -212,6 +213,8 @@ const S = {
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
   'english-9': [19240, 2, english(['fish']), 'en'],
+  'english-13': [19400, 2, english(['ball']), 'en'],
+  'full-13': [19420, 2, full([['ball', { mode: 'match', time: '120', size: '3' }], ['ball', { mode: 'pen' }]])],
   'english-12': [19360, 2, english(['cook']), 'en'],
   'full-12': [19380, 2, full([['cook', { mode: 'duel', map: '0' }], ['cook', { mode: 'coop', stage: '1' }]])],
   'english-11': [19320, 2, english(['caro']), 'en'],
