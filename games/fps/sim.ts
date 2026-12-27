@@ -1,0 +1,135 @@
+import { clamp, EventLog, msg, rng, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
+import { Brain } from './bot'
+import { CUP, GUNS, MAIN, MAXHP, NADES, PISTOL, TEAM, TOAD } from './kit'
+import { EYE, EYELOW, MAPS, mapNo, walk, worldOf, type Body, type World } from './world'
+
+/** st: 0 đang đánh, 1 dính sơn chờ vào lại. sp: đếm lần vào sân. gl: đang được che chở. rl: phần trăm nạp đạn. */
+export interface Man { id: string; i: number; slot: number; name: string; col: string; t: number; x: number; y: number; z: number; yaw: number; pitch: number; mv: number; hp: number; st: number; cr: number; ads: number; w: number; rl: number; sp: number; gl: number; gr: number; k: number; d: number }
+export interface Shell { id: number; k: 'nade' | 'coc'; o: number; x: number; y: number; z: number }
+export interface FpsGame { mode: 'tdm' | 'ffa' | 'zone'; map: number; phase: 'ready' | 'play' | 'over'; t: number; left: number; goal: number; m: Man[]; sh: Shell[]; it: number[]; score: [number, number]; name: [Text, Text]; col: [string, string]; zone: { k: number; own: number; left: number } | null; note: Text; win: number; ev: GameEvent[] }
+export interface In { mx: number; my: number; f: boolean; a: boolean; c: boolean; j: number; r: number; g: number; w: number }
+export interface Self extends Body { inp: In; last: In; mag: number[]; main: number; next: number; toad: number; nade: number; cd: number; rel: number; hot: number; hurt: number; dead: number; safe: number; fuse: number; lj: number; from: number }
+interface Fly extends Shell { vx: number; vy: number; vz: number; t: number }
+const { hypot, sin, cos, sqrt, max, min, abs, atan2 } = Math, blank = (): In => ({ mx: 0, my: 0, f: false, a: false, c: false, j: 0, r: 0, g: 0, w: 0 }), SPEED = 5.5, LAG = 7, HIST = 16
+const NPC = ['Bi', 'Su', 'Ken', 'Mun', 'Tom', 'Lem', 'Nu', 'Zin', 'Bo', 'Rit', 'Cola', 'Na']
+export const eyeOf = (m: { cr: number }) => (m.cr ? EYELOW : EYE)
+
+export class FpsSim implements GameHost<FpsGame> {
+  state: FpsGame; me: Self[] = []; W: World; r: Rng; brains: (Brain | null)[] = []
+  private ev = new EventLog(); private born = new Map<number, number>(); private clock = 0; private off = new Set<string>(); private fly: Fly[] = []; private ids = 0; private itT: number[]; private hist: Float32Array[] = []; private tick = 0; private ended = false; private chain: { n: number; t: number }[] = []; private arms: string; private frac = [0, 0]
+  constructor(private ctx: HostCtx) {
+    const o = ctx.options, P = ctx.players, cup = o.mode === 'cup' ? CUP[clamp((Number(o.cup) || 1) - 1, 0, CUP.length - 1)] : null; this.r = rng(ctx.seed)
+    const mode = cup ? cup.mode : (['tdm', 'ffa', 'zone'].includes(o.mode) ? o.mode : 'tdm') as FpsGame['mode'], map = cup ? cup.map : mapNo(o.map), sk = cup ? cup.sk : ({ easy: 0.08, mid: 0.42, hard: 0.95 }[o.level ?? 'mid'] ?? 0.42); this.W = worldOf(map); this.arms = cup ? cup.arms : o.arms ?? 'all'
+    for (const p of P) if (!p.online) this.off.add(p.id)
+    const m: Man[] = [], add = (id: string, slot: number, name: string, t: number, col: string, k: number) => { const i = m.length; m.push({ id, i, slot, name, col, t, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, mv: 0, hp: MAXHP, st: 0, cr: 0, ads: 0, w: 0, rl: 0, sp: 0, gl: 1, gr: 1, k: 0, d: 0 }); this.brains.push(new Brain(k, this.r)) }
+    if (cup) {
+      // Người thật và đồng đội máy một phe; đối thủ mang tên trong danh sách
+      const us = P.filter((p) => !p.bot), foe = P.filter((p) => p.bot), n = us.length, need = n > 4 ? Math.ceil(n * 0.8) : 4; us.forEach((p) => add(p.id, p.slot, p.name, 0, TEAM[0], 0.5)); if (!n) add('', 0, NPC[0], 0, TEAM[0], 0.5)
+      for (let i = m.length; i < 4; i++) add('', (i * 3 + 1) % 8, NPC[i], 0, TEAM[0], 0.45); for (let i = 0; i < need; i++) add(foe[i]?.id ?? '', (i * 3 + 2) % 8, foe[i]?.name ?? NPC[i + 4], 1, cup.col, clamp(cup.sk + (n > 4 ? 0.15 : 0), 0, 1))
+    } else if (mode === 'ffa') P.forEach((p, i) => add(p.id, p.slot, p.name, i, p.color, sk))
+    else { const cnt = [0, 0]; for (const p of [...P.filter((q) => !q.bot), ...P.filter((q) => q.bot)]) { const coop = o.side === 'coop', hum = P.filter((q) => !q.bot).length, t = coop && !p.bot ? 0 : coop && cnt[1] < max(hum, cnt[0]) ? 1 : cnt[1] < cnt[0] ? 1 : 0; cnt[t]++; add(p.id, p.slot, p.name, t, TEAM[t], sk) } for (let k = 0; cnt[0] !== cnt[1]; k++) { const t = cnt[0] < cnt[1] ? 0 : 1; cnt[t]++; add('', (m.length * 3 + 1) % 8, NPC[k], t, TEAM[t], sk) } }
+    const team = mode !== 'ffa', time = cup ? 210 : clamp(Number(o.time) || 240, 60, 900); this.itT = this.W.map.item.map(() => 0)
+    this.state = { mode, map, phase: 'ready', t: 0, left: time, goal: mode === 'zone' ? Math.round(time / 3.6) : Math.round((time / 60) * (team ? 3.2 * sqrt(m.length) : 3.6)), m, sh: [], it: this.itT.map(() => 1), score: [0, 0], name: cup ? [msg('Phe Mình'), msg(cup.name)] : [msg('Đội Đỏ'), msg('Đội Xanh')], col: cup ? [TEAM[0], cup.col] : [TEAM[0], TEAM[1]], zone: mode === 'zone' ? { k: 0, own: -1, left: 40 } : null, note: cup ? cup.tip : MAPS[map].name, win: -1, ev: this.ev.list }
+    this.me = m.map((q) => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7, inp: blank(), last: blank(), mag: GUNS.map((g) => g.mag), main: 1, next: this.gunFor(q.i), toad: 0, nade: NADES, cd: 0, rel: 0, hot: 0, hurt: 9, dead: 0, safe: 0, fuse: 0, lj: 0, from: -1 })); this.chain = m.map(() => ({ n: 0, t: 0 })); this.hist = m.map(() => new Float32Array(HIST * 4)); for (const q of m) this.spawn(q)
+  }
+  bot(m: Man) { return !m.id || this.off.has(m.id) || !!this.ctx.players.find((p) => p.id === m.id)?.bot }
+  private gunFor(_: number) { const w = this.arms; return w === 'snipe' ? 3 : w === 'close' ? 2 : w === 'pistol' || w === 'boom' ? PISTOL : MAIN[Math.floor(this.r() * MAIN.length)] }
+  private pickable() { return this.arms === 'all' }
+  private log(k: string, e: Omit<GameEvent, 'i' | 'k'> = {}) { this.ev.push(k, e); this.born.set(this.ev.list[this.ev.list.length - 1].i, this.clock) }
+  setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); const m = this.state.m.find((q) => q.id === id); if (m) this.me[m.i].inp = { ...this.me[m.i].last } }
+  input(id: string, d: any) {
+    const m = this.state.m.find((q) => q.id === id); if (!m || !d || typeof d !== 'object' || this.off.has(id)) return; const n = (v: any) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0), c = (v: any, o: number) => (Number.isSafeInteger(v) && v >= 0 ? v : o), s = this.me[m.i], q = s.inp
+    Object.assign(q, { mx: n(d.mx), my: n(d.my), f: !!d.f, a: !!d.a, c: !!d.c, j: c(d.j, q.j), r: c(d.r, q.r), g: c(d.g, q.g), w: c(d.w, q.w) }); if (this.pickable() && MAIN.includes(d.m)) s.next = d.m
+    if (d.sp === m.sp && m.st === 0 && Number.isFinite(d.y) && Number.isFinite(d.p)) { m.yaw = wrapAngle(d.y % 1000); m.pitch = clamp(d.p, -1.45, 1.45) }
+    // Gói đầu tiên chỉ để biết các bộ đếm đang ở đâu
+    if (s.fuse === 0) { s.fuse = 1; s.last = { ...q } }
+  }
+  snapshot(): FpsGame { const s = this.state; return { ...s, m: s.m.map((m) => ({ ...m, x: round(m.x), y: round(m.y), z: round(m.z), yaw: round(m.yaw, 1000), pitch: round(m.pitch, 1000), mv: round(m.mv, 10), rl: round(m.rl) })), sh: s.sh.map((q) => ({ ...q, x: round(q.x), y: round(q.y), z: round(q.z) })), t: round(s.t), left: round(s.left), score: [Math.floor(s.score[0]), Math.floor(s.score[1])], ev: s.ev.filter((e) => this.clock - (this.born.get(e.i) ?? 0) < 0.45) } }
+  hud(id: string) { const s = this.state, m = s.m.find((q) => q.id === id); if (!m) return null; const q = this.me[m.i], g = GUNS[m.w]; return { ph: s.phase, hp: Math.ceil(m.hp), w: m.w, main: q.main, next: q.next, mag: m.w === TOAD ? q.toad : q.mag[m.w], max: m.w === TOAD ? 3 : g.mag, rl: q.rel > 0, toad: q.toad, nade: q.nade, st: m.st, wait: m.st ? Math.ceil(q.dead) : s.phase === 'ready' ? Math.ceil(5 - s.t) : 0, pick: this.pickable() } }
+
+  private spawn(m: Man) {
+    const s = this.state, q = this.me[m.i], S = this.W.map.spawn, all: [number, number, number][] = [...S.map(([x, z]): [number, number, number] => [x, z, 0]), ...S.map(([x, z]): [number, number, number] => [-x, -z, 1])]; let best = -1e9, at = all[0]
+    for (const a of all) { if (s.mode !== 'ffa' && s.phase === 'ready' && a[2] !== m.t) continue; let v = this.r() * 4 + (s.mode !== 'ffa' && a[2] === m.t ? 9 : 0); for (const o of s.m) { if (o === m || o.st || (!o.sp && s.phase === 'ready')) continue; const l = hypot(o.x - a[0], o.z - a[1]); if (l < 1.2) v -= 60; if (o.t !== m.t) { v += min(l, 22) * 0.9; if (l < 26 && this.W.sees(o.x, o.y + 1.4, o.z, a[0], 1.2, a[1])) v -= 14 } } if (v > best) { best = v; at = a } }
+    Object.assign(q, { x: at[0], y: 0, z: at[1], vx: 0, vy: 0, vz: 0, gr: true, h: 1.7, cd: 0, rel: 0, hot: 0, hurt: 9, nade: NADES, toad: this.arms === 'boom' ? 3 : 0, safe: 2, from: -1 }); q.main = this.arms === 'lucky' ? this.gunFor(m.i) : this.pickable() && !this.bot(m) ? q.next : this.pickable() ? (this.r() < 0.4 ? this.gunFor(m.i) : q.next) : this.gunFor(m.i); q.next = q.main; q.mag = GUNS.map((g) => g.mag)
+    m.x = q.x; m.y = 0; m.z = q.z; m.yaw = atan2(-at[0], -at[1] * 0.3); m.pitch = 0; m.hp = MAXHP; m.st = 0; m.cr = m.ads = m.rl = m.mv = 0; m.w = this.arms === 'boom' ? TOAD : q.main; m.gl = 1; m.sp++; this.brains[m.i]?.reset(); this.hist[m.i]?.fill(-99); this.log('spawn', { a: m.i })
+  }
+  step(dt: number) {
+    const s = this.state; s.t += dt; this.clock += dt; this.tick++; if (this.born.size > 200) for (const [k, v] of this.born) if (this.clock - v > 1) this.born.delete(k)
+    if (s.phase === 'ready') { for (const m of s.m) if (this.me[m.i].next !== this.me[m.i].main && this.pickable()) { const q = this.me[m.i]; q.main = q.next; m.w = q.main } if (s.t >= 5) { s.phase = 'play'; s.t = 0; s.note = ''; this.log('go'); for (const q of this.me) q.last = { ...q.inp } } return }
+    if (s.phase === 'over') { for (const m of s.m) m.mv *= 0.9; if (s.t > 5 && !this.ended) { this.ended = true; this.finish() } return }
+    s.left -= dt; for (const m of s.m) this.drive(m, dt)
+    for (const a of s.m) for (const b of s.m) if (a.i < b.i && !a.st && !b.st && abs(a.y - b.y) < 1.2) { const dx = b.x - a.x, dz = b.z - a.z, l = hypot(dx, dz); if (l < 0.62 && l > 1e-3) { const k = ((0.62 - l) / l) * 3; this.me[a.i].vx -= dx * k; this.me[a.i].vz -= dz * k; this.me[b.i].vx += dx * k; this.me[b.i].vz += dz * k } }
+    for (const m of s.m) { const h = this.hist[m.i], k = (this.tick % HIST) * 4; h[k] = m.x; h[k + 1] = m.y; h[k + 2] = m.z; h[k + 3] = m.cr }
+    this.shells(dt); this.items(dt); this.hold(dt)
+    const top = s.mode === 'ffa' ? max(...s.m.map((m) => m.k)) : max(...s.score); if (top >= s.goal || s.left <= 0) this.over()
+  }
+  private over() { const s = this.state; s.phase = 'over'; s.t = 0; s.sh = []; const d = Math.floor(s.score[0]) - Math.floor(s.score[1]), top = [...s.m].sort((a, b) => b.k - a.k || a.d - b.d)[0]; s.win = s.mode === 'ffa' ? top.i : d > 0 ? 0 : d < 0 ? 1 : -1; s.note = s.mode === 'ffa' ? msg('{0} vô địch!', top.name) : s.win < 0 ? 'Hoà nhau!' : msg('{0} thắng!', s.name[s.win]); this.log('over', { a: s.win }) }
+  private finish() {
+    const s = this.state, o = this.ctx.options, n = Number(o.cup) || 1, cup = o.mode === 'cup', sort = s.m.filter((m) => m.id).sort((a, b) => (s.mode !== 'ffa' && a.t !== b.t && s.win >= 0 ? (a.t === s.win ? -1 : 1) : 0) || b.k - a.k || a.d - b.d), won = s.win === 0
+    const rows = sort.map((m, i) => ({ id: m.id, name: m.name, color: this.ctx.players.find((p) => p.id === m.id)!.color, rank: s.mode === 'ffa' ? 1 + sort.findIndex((q) => q.k === m.k && q.d === m.d) : s.win < 0 || m.t === s.win ? 1 : 2, detail: msg('{0} hạ, {1} lần dính sơn', m.k, m.d), i })).map(({ i: _, ...r }) => r)
+    const st = won ? 1 + (s.score[1] < s.score[0] * 0.75 ? 1 : 0) + (s.score[1] < s.score[0] * 0.5 ? 1 : 0) : 0; if (cup && won) this.ctx.setSave('c' + n, st, 'max')
+    this.ctx.end({ title: s.mode === 'ffa' ? s.note : msg('{0} {1} - {2} {3}', s.name[0], Math.floor(s.score[0]), Math.floor(s.score[1]), s.name[1]), rows, ...(cup ? (won ? (n < CUP.length ? { next: { cup: String(n + 1) }, nextText: 'Trận kế tiếp' } : {}) : { next: { cup: String(n) }, nextText: 'Đánh lại' }) : {}) })
+  }
+  private hold(dt: number) {
+    const s = this.state, z = s.zone; if (!z) return; const Z = this.W.map.zone[z.k], inn = [0, 0]; for (const m of s.m) if (!m.st && hypot(m.x - Z.x, m.z - Z.z) < Z.r && abs(m.y - Z.y) < 1.7) inn[m.t]++
+    const own = inn[0] && inn[1] ? 2 : inn[0] ? 0 : inn[1] ? 1 : -1; if (own !== z.own) { z.own = own; if (own >= 0) this.log('zone', { a: own }) } if (own === 0 || own === 1) { s.score[own] = min(s.goal, s.score[own] + dt) }
+    z.left -= dt; if (z.left <= 0) { z.k = (z.k + 1) % this.W.map.zone.length; z.left = 40; z.own = -1; this.log('move', { a: z.k }) }
+  }
+  private items(dt: number) {
+    const s = this.state, L = this.W.map.item; L.forEach((it, i) => {
+      if (this.itT[i] > 0) { this.itT[i] -= dt; if (this.itT[i] <= 0) { s.it[i] = 1; if (it.k === 'coc') this.log('toad') } return }
+      for (const m of s.m) if (!m.st && hypot(m.x - it.x, m.z - it.z) < 0.95 && abs(m.y - it.y) < 1) { const q = this.me[m.i]; if (it.k === 'med' ? m.hp >= MAXHP : it.k === 'nade' ? q.nade >= 3 : q.toad >= 3) continue; if (it.k === 'med') m.hp = min(MAXHP, m.hp + 60); if (it.k === 'nade') q.nade = min(3, q.nade + 2); if (it.k === 'coc') { q.toad = 3; m.w = TOAD; q.rel = 0; q.cd = 0.4 } s.it[i] = 0; this.itT[i] = it.k === 'coc' ? 45 : 18; this.log('pick', { a: m.i, b: it.k }); if (!this.bot(m)) this.ctx.vibrate(m.id, 25); break }
+    })
+  }
+  private drive(m: Man, dt: number) {
+    const s = this.state, q = this.me[m.i], c = this.chain[m.i]; c.t -= dt
+    if (m.st) { q.dead -= dt; q.last = { ...q.inp }; if (q.dead <= 0) this.spawn(m); return }
+    if (this.bot(m)) this.brains[m.i]!.think(this, m, q, dt)
+    const n = q.inp, o = q.last, g = GUNS[m.w]; q.cd -= dt; q.hurt += dt; q.hot = max(0, q.hot - dt * (g.auto ? 0.09 : 0.14)); if (q.safe > 0) { q.safe -= dt; if (n.f) q.safe = 0 } m.gl = q.safe > 0 ? 1 : 0; if (q.hurt > 4.5 && m.hp < MAXHP) m.hp = min(MAXHP, m.hp + 14 * dt)
+    if (n.w !== o.w) { const l = [q.main, PISTOL, ...(q.toad ? [TOAD] : [])].filter((v, i, a) => a.indexOf(v) === i), k = l.indexOf(m.w); if (l.length > 1) { m.w = l[(k + 1) % l.length]; q.rel = 0; q.cd = max(0, 0.32); q.hot = 0; this.log('swap', { a: m.i }) } }
+    m.ads = n.a && q.rel <= 0 ? 1 : 0; const spd = SPEED * GUNS[m.w].walk * (n.c ? 0.48 : m.ads ? 0.62 : 1) * (n.f && !n.c ? 0.9 : 1); q.lj -= dt; if (n.j !== o.j) q.lj = 0.14; const jump = q.lj > 0 && q.gr; if (jump) { q.lj = 0; this.log('jump', { a: m.i }) }
+    const air = !q.gr, vy = q.vy; walk(this.W, q, n.mx, n.my, m.yaw, spd, jump, n.c, dt); if (air && q.gr && vy < -6) this.log('land', { a: m.i }); m.x = q.x; m.y = q.y; m.z = q.z; m.cr = q.h < 1.5 ? 1 : 0; m.gr = q.gr ? 1 : 0; m.mv = hypot(q.vx, q.vz); if (m.y < -6) this.kill(m, m, -1, false)
+    const w = m.w, G = GUNS[w]
+    if (q.rel > 0) { q.rel -= dt; m.rl = clamp(1 - q.rel / G.load, 0.01, 1); if (q.rel <= 0) { q.mag[w] = G.mag; m.rl = 0 } } else m.rl = 0
+    if (w !== TOAD && q.rel <= 0 && ((n.r !== o.r && q.mag[w] < G.mag) || q.mag[w] <= 0) && q.cd <= 0.05) { q.rel = G.load; this.log('load', { a: m.i, b: w }) }
+    if (n.g !== o.g && q.nade > 0 && q.cd <= 0.1) { q.nade--; q.cd = max(q.cd, 0.45); q.rel = 0; this.toss(m, 'nade', 13.5, 0.22); this.log('toss', { a: m.i }) }
+    if (n.f && q.cd <= 0 && q.rel <= 0) { if (w === TOAD) { if (q.toad > 0) { q.toad--; q.cd = 1 / G.rate; this.toss(m, 'coc', 27, 0.04); this.log('shot', { a: w, x: m.i, b: [] }); if (!q.toad) { m.w = q.main; q.cd = 0.5 } } } else if (q.mag[w] > 0) this.shoot(m, q) }
+    q.last = { ...n }; void s
+  }
+  /** Lệch tâm hiện tại, radian. Điện thoại dùng cùng công thức để vẽ hồng tâm. */
+  spread(m: Man, q: Self) { const g = GUNS[m.w]; return (m.ads ? g.ads : g.spr) * (m.gr ? 1 : 2.2) * (m.cr ? 0.7 : 1) * (1 + (m.mv / SPEED) * (m.ads ? 0.35 : 0.5)) + q.hot * (m.ads ? 0.55 : 1) }
+  private shoot(m: Man, q: Self) {
+    const g = GUNS[m.w], s = this.state; q.cd = 1 / g.rate; q.mag[m.w]--; const sp = this.spread(m, q), ey = m.y + eyeOf(m), out: number[] = [], hurt = new Map<number, [number, boolean]>(), back = this.bot(m) ? 0 : LAG, R = this.bot(m) ? 0.36 : 0.44
+    for (let k = 0; k < g.pel; k++) {
+      const a = this.r() * 6.283, e = sqrt(this.r()) * sp, yaw = m.yaw + cos(a) * e, p = m.pitch + sin(a) * e, dx = sin(yaw) * cos(p), dy = sin(p), dz = cos(yaw) * cos(p), hit = this.W.ray(m.x, ey, m.z, dx, dy, dz, 70); let T = hit.t, who: Man | null = null, head = false
+      for (const o of s.m) {
+        if (o === m || o.st || (s.mode !== 'ffa' && o.t === m.t)) continue; const h = this.hist[o.i], i = ((this.tick - 1 - back + HIST * 4) % HIST) * 4, old = back && h[i] > -90, ox = old ? h[i] : o.x, oy = old ? h[i + 1] : o.y, oz = old ? h[i + 2] : o.z, cr = old ? h[i + 3] : o.cr
+        // Đầu là quả cầu, thân là ống đứng
+        const hy = oy + (cr ? 0.95 : 1.4), rx = ox - m.x, ry = hy - ey, rz = oz - m.z, along = rx * dx + ry * dy + rz * dz; if (along < 0) continue; const d2 = rx * rx + ry * ry + rz * rz - along * along, hr = R * 0.92; if (d2 < hr * hr) { const t = along - sqrt(hr * hr - d2); if (t < T) { T = max(0.05, t); who = o; head = true } }
+        const A = dx * dx + dz * dz, B = rx * dx + rz * dz, C = rx * rx + rz * rz - R * R, D = B * B - A * C; if (A > 1e-6 && D > 0) { const t = max(0, (B - sqrt(D)) / A), y = ey + dy * t - oy; if (t < T && y > 0 && y < (cr ? 0.72 : 1.08)) { T = max(0.05, t); who = o; head = false } }
+      }
+      out.push(round(m.x + dx * T, 50), round(ey + dy * T, 50), round(m.z + dz * T, 50), who ? 9 : hit.n); if (who) { const v = hurt.get(who.i) ?? [0, false]; v[0] += g.dmg * (head ? g.head : 1) * (T > g.far ? max(0.45, 1 - ((T - g.far) / g.far) * 0.6) : 1); v[1] ||= head; hurt.set(who.i, v) }
+    }
+    q.hot = min(0.06, q.hot + g.grow); if (this.bot(m)) { const br = this.brains[m.i]!; br.kick(g.kick) } this.log('shot', { a: m.w, x: m.i, b: out }); for (const [i, [d, h]] of hurt) this.damage(s.m[i], m, d, m.w, h)
+  }
+  private toss(m: Man, k: Shell['k'], v: number, up: number) { const p = m.pitch + up, y = m.yaw, q = this.me[m.i], c = cos(p), x = m.x - cos(y) * 0.2 + sin(y) * 0.3, z = m.z + sin(y) * 0.2 + cos(y) * 0.3, clear = !this.W.hit(x, m.y + 1.2, z, 0.2, 0.1); this.fly.push({ id: ++this.ids, k, o: m.i, x: clear ? x : m.x, y: m.y + eyeOf(m) - 0.05, z: clear ? z : m.z, vx: sin(y) * c * v + q.vx * 0.5, vy: sin(p) * v, vz: cos(y) * c * v + q.vz * 0.5, t: 0 }) }
+  private shells(dt: number) {
+    const s = this.state; this.fly = this.fly.filter((f) => {
+      f.t += dt; f.vy -= (f.k === 'coc' ? 6 : 15) * dt; const l = hypot(f.vx, f.vy, f.vz), far = l * dt, h = l > 0.01 ? this.W.ray(f.x, f.y, f.z, f.vx / l, f.vy / l, f.vz / l, far + 0.12) : { n: -1, t: 0 }
+      if (f.k === 'coc') { const on = s.m.some((o) => !o.st && o.i !== f.o && (s.mode === 'ffa' || o.t !== s.m[f.o].t) && hypot(o.x - f.x, o.z - f.z) < 0.6 && f.y > o.y && f.y < o.y + 1.8); if (h.n >= 0 || on || f.t > 4) { this.blast(f, 3.4, GUNS[TOAD].dmg, TOAD); return false } }
+      else { if (h.n >= 0) { const a = h.n >> 1; if (a === 0) f.vx *= -0.45; else if (a === 1) f.vy *= abs(f.vy) < 1.5 ? 0 : -0.38; else f.vz *= -0.45; f.vx *= 0.72; f.vz *= 0.72; if (l > 3) this.log('bounce', { x: f.x, y: f.y, z: f.z }); if (a === 1 && abs(f.vy) < 0.1) { f.vy = 0; f.y += 0.001 } } if (f.t > 1.7) { this.blast(f, 4.4, 110, -2); return false } }
+      const k = h.n >= 0 ? 0.2 : 1; f.x += f.vx * dt * k; f.y += f.vy * dt * k; f.z += f.vz * dt * k; return f.y > -9
+    }); s.sh = this.fly.map(({ id, k, o, x, y, z }) => ({ id, k, o, x, y, z }))
+  }
+  private blast(f: Fly, R: number, dmg: number, w: number) {
+    const s = this.state, by = s.m[f.o]; this.log('boom', { x: round(f.x), y: round(f.y), z: round(f.z), a: f.o, b: R })
+    for (const o of s.m) { if (o.st || (o !== by && s.mode !== 'ffa' && o.t === by.t)) continue; const l = hypot(o.x - f.x, o.y + 0.8 - f.y, o.z - f.z); if (l > R || !this.W.sees(f.x, f.y + 0.15, f.z, o.x, o.y + 1, o.z)) continue; const q = this.me[o.i]; if (l > 0.1) { q.vx += ((o.x - f.x) / l) * 5; q.vz += ((o.z - f.z) / l) * 5; q.vy = max(q.vy, 3.5); q.gr = false } this.damage(o, by, dmg * (1 - (l / R) * 0.72) * (o === by ? 0.5 : 1), w, false) }
+  }
+  private damage(o: Man, by: Man, d: number, w: number, head: boolean) {
+    const q = this.me[o.i]; if (o.st || q.safe > 0 || this.state.phase !== 'play') return; o.hp -= d; q.hurt = 0; q.from = by.i; this.log('hit', { x: by.i, y: o.i, a: Math.round(d), b: head ? 1 : 0 }); this.brains[o.i]?.hurt(by); if (!this.bot(o)) this.ctx.vibrate(o.id, 40); if (o.hp <= 0) this.kill(o, by, w, head)
+  }
+  private kill(o: Man, by: Man, w: number, head: boolean) {
+    const s = this.state, q = this.me[o.i]; o.hp = 0; o.st = 1; o.d++; o.ads = 0; o.rl = 0; q.rel = 0; q.dead = 3.5; q.vx = q.vz = 0; this.chain[o.i].n = 0; if (by !== o) { by.k++; const c = this.chain[by.i]; c.n = c.t > 0 ? c.n + 1 : 1; c.t = 4.5; if (s.mode === 'tdm') s.score[by.t]++; if (c.n > 1) this.log('multi', { a: by.i, b: c.n }) } else if (s.mode === 'tdm') s.score[o.t] = max(0, s.score[o.t] - 1)
+    this.log('kill', { x: by.i, y: o.i, a: w, b: head ? 1 : 0 }); if (!this.bot(o)) this.ctx.vibrate(o.id, [80, 40, 120])
+  }
+}
