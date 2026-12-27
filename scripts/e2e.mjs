@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { run, sleep } from './lab.mjs'
 
 /** Tua nhanh luật chơi trên màn hình chính tới khi hết trận. */
-const finish = (l, max = 900) => l.tv.evaluate((m) => { const h = window.__host; for (const p of h.st.players) if (!p.bot) h.game.setOnline(p.id, false); for (let t = 0; t < m && h.st.phase === 'playing'; t += 1 / 60) h.game.step(1 / 60); return h.st.phase }, max)
+const finish = (l, max = 1800) => l.tv.evaluate((m) => { const h = window.__host; for (const p of h.st.players) if (!p.bot) h.game.setOnline(p.id, false); for (let t = 0; t < m && h.st.phase === 'playing'; t += 1 / 60) h.game.step(1 / 60); return h.st.phase }, max)
 const has = (p, text) => p.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 15000 }, text)
 
 /** Đợi trạng thái đạt điều kiện. Máy không có GPU chạy chậm hơn nhiều nên không đếm giây cố định. */
@@ -112,7 +112,7 @@ const S = {
     assert.equal((await st()).phase, 'shop'); await p.waitForSelector('.tc-shop .ups button'); await sleep(300); await l.shot(p, 'tank-chon'); await l.shot(l.tv, 'tank-chon-tv')
     const id = await l.tv.evaluate(() => window.__host.st.players[0].id)
     await p.click('.tc-shop .ups button'); await sleep(500); assert.equal(Object.keys((await st()).ups[id] ?? {}).length, 1, 'bấm phải nhận được nâng cấp')
-    await p.waitForSelector('.tc-move', { timeout: 20000 }); assert.equal((await st()).round, 3)
+    await p.waitForSelector('.tc-mine', { timeout: 20000 }); assert.equal((await st()).round, 3)
   }],
   // Zombie sinh tồn: hết đợt thì chọn kỹ năng trên điện thoại
   perks: [19240, 1, async (l) => {
@@ -213,6 +213,8 @@ const S = {
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
   'english-9': [19240, 2, english(['fish']), 'en'],
+  'english-14': [19440, 2, english(['moba']), 'en'],
+  'full-14': [19460, 2, full([['moba', { mode: 'quick', size: '2' }], ['moba', { mode: 'full', size: '3', side: 'one' }]])],
   'english-15': [22460, 2, english(['fps']), 'en'],
   'full-15': [22480, 2, full([['fps', { mode: 'ffa', map: '1' }], ['fps', { mode: 'zone', map: '2' }]])],
   'english-13': [19400, 2, english(['ball']), 'en'],

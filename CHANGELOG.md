@@ -1,6 +1,6 @@
 # Nhật ký thay đổi
 
-## 0.6.0 (đang làm)
+## 0.6.0
 
 - Nút trên điện thoại xếp lại theo thế tay cầm máy chơi game và game bắn súng di động: nút đánh to dưới ngón cái phải, nút phụ xếp vòng quanh. Giữ nút đánh rồi kéo để ngắm.
 - Chỉnh nút: kéo đổi chỗ, đổi cỡ, độ rõ, đổi tay trái phải; mỗi máy nhớ riêng từng game.
@@ -11,6 +11,7 @@
 - Âm thanh đổi hết sang bản thu thật, giấy phép CC0: 160 bản thu cho 57 loại tiếng và 14 bài nhạc nền. Nguồn ghi ở `packages/sdk/src/sound/CREDITS.md`.
 - Vòng Quay Đạn: trúng phát cuối thì ngửa người, ghế đổ, nằm sàn; trúng mà còn sống thì chao ghế.
 - Game mới Cờ Tướng Sân Đình: cờ mở, cờ úp, thế cờ đố, leo bậc với máy, chơi theo đội.
+- Game mới Trống Đồng Đại Chiến: đấu tướng ngay trên điện thoại, 8 tướng, tới 4 đấu 4, máy chơi ba mức. TV là màn tường thuật tự tìm giao tranh.
 - Game mới Đấu Trường Sơn Màu: bắn súng sơn góc nhìn thứ nhất ngay trên điện thoại, 3 sân, 7 súng, bốn kiểu chơi. TV là khán đài, máy quay tự tìm chỗ đang đánh nhau.
 - Hai Đứa: chương mới Lửa và Nước, tám màn trong Đền Hai Dòng: hồ dung nham và hồ nước đổi dòng, ngọc theo màu, đẩy đá, bè, nồi hơi, vòi phun. Màn đầu chương mở sẵn.
 - Game mới Bóng Phủi Xóm Mình: đá banh mini vài phút một trận, bốn sân, Cúp Xóm tám đối thủ, luân lưu, sút lửa, chiếu lại bàn thắng.

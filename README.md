@@ -23,6 +23,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Người Que Ẩu Đả | 1 đến 8, ván vài giây trên 16 sàn, súng rơi từ trời, khiên bật đạn, leo tháp 20 tầng cùng nhau | TV |
 | Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
 | Cờ Tướng Sân Đình | 1 đến 8 người, chia hai bên: cờ mở, cờ úp, thế cờ đố, leo bậc với máy | điện thoại hoặc TV |
+| Trống Đồng Đại Chiến | 1 đến 8: đấu tướng hai làng tới 4 đấu 4, 8 tướng, bản đồ hai đường hoặc một đường | điện thoại, TV tường thuật |
 | Đấu Trường Sơn Màu | 1 đến 8: bắn súng sơn góc nhìn thứ nhất, 3 sân, 7 súng, đấu đội, giữ vòng chiếm, cúp 8 trận | điện thoại, TV là khán đài |
 | Bóng Phủi Xóm Mình | 1 đến 8: đá banh mini 3 đến 5 người mỗi đội, Cúp Xóm 8 trận, luân lưu | TV |
 | Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |

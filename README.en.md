@@ -25,6 +25,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Người Que Ẩu Đả (stickman scrap) | 1 to 8, seconds-long rounds on 16 boards, weapons from the sky, a 20-floor co-op tower | TV |
 | Bom Nước Xóm Nhỏ (water bombs) | 1 to 8, trap rivals in bubbles, teams, 20 co-op stages | TV |
 | Cờ Tướng Sân Đình (Chinese chess) | 1 to 8 players in two camps: open chess, hidden chess, puzzles, a ladder of computer rivals | phone or TV |
+| Trống Đồng Đại Chiến (MOBA) | 1 to 8: up to 4v4, 8 heroes, two-lane or one-lane map | phone, the TV is a live broadcast |
 | Paint Arena | 1 to 8: first-person paint shooter, 3 maps, 7 guns, team match, hold the zone, an 8-round cup | phone, the TV is the grandstand |
 | Bóng Phủi Xóm Mình (mini football) | 1 to 8: 3 to 5 a side, an 8-match cup, penalty shoot-outs | TV |
 | Bếp Xóm Đỏ Lửa (co-op cooking) | 1 to 8: 20 co-op levels, two-team cook-off, endless shift | TV |
