@@ -213,6 +213,8 @@ const S = {
   }],
   'english-8': [19200, 2, english(['stick', 'bomb']), 'en'],
   'english-9': [19240, 2, english(['fish']), 'en'],
+  'english-15': [22460, 2, english(['fps']), 'en'],
+  'full-15': [22480, 2, full([['fps', { mode: 'ffa', map: '1' }], ['fps', { mode: 'zone', map: '2' }]])],
   'english-13': [19400, 2, english(['ball']), 'en'],
   'full-13': [19420, 2, full([['ball', { mode: 'match', time: '120', size: '3' }], ['ball', { mode: 'pen' }]])],
   'english-12': [19360, 2, english(['cook']), 'en'],
