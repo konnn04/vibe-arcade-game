@@ -199,7 +199,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TankGame> {
         const x = e.x ?? 0, z = e.z ?? 0
         switch (e.k) {
           case 'go': sfx('go'); break
-          case 'fire': { sfx(e.b === 'rocket' ? 'launch' : 'pistol', 0.7); const a = e.a as number; fx.emit({ x, y: 1, z, vx: Math.sin(a) * 4, vz: Math.cos(a) * 4, n: 7, spread: 1.6, color: '#ffd27a', size: 0.5, grow: 0.8, life: 0.22, glow: 1 }); fx.emit({ x, y: 1, z, n: 5, spread: 1.2, vy: 1, color: '#e8e0d8', size: 0.5, grow: 1.4, life: 0.6 }); let b: TV | null = null, bd = 9; for (const t of tanks.values()) { const d = Math.hypot(t.g.position.x - x, t.g.position.z - z); if (d < bd) { bd = d; b = t } } if (b) b.rec = 1; break }
+          case 'fire': { sfx(e.b === 'rocket' ? 'launch' : 'cannon', 0.7); const a = e.a as number; fx.emit({ x, y: 1, z, vx: Math.sin(a) * 4, vz: Math.cos(a) * 4, n: 7, spread: 1.6, color: '#ffd27a', size: 0.5, grow: 0.8, life: 0.22, glow: 1 }); fx.emit({ x, y: 1, z, n: 5, spread: 1.2, vy: 1, color: '#e8e0d8', size: 0.5, grow: 1.4, life: 0.6 }); let b: TV | null = null, bd = 9; for (const t of tanks.values()) { const d = Math.hypot(t.g.position.x - x, t.g.position.z - z); if (d < bd) { bd = d; b = t } } if (b) b.rec = 1; break }
           case 'ping': sfx('empty', 0.5); fx.emit({ x, y: 1, z, n: 8, spread: 4, color: '#ffe6a0', size: 0.2, life: 0.3, glow: 1 }); break
           case 'puff': fx.emit({ x, y: 1, z, n: 7, spread: 2.2, vy: 1, color: '#d8d0c8', size: 0.45, grow: 1.4, life: 0.5 }); break
           case 'crack': wob.set(e.a as number, 1); debris(x, z, th.brick, 6); sfx('hit', 0.35); break

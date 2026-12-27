@@ -78,14 +78,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BrawlGame> {
         const x = e.x ?? 0, y = e.y ?? 0
         switch (e.k) {
           case 'hit': { const v = hv.get(e.b); if (v) v.fl = 0.6; sfx(e.a > 25 ? 'hit' : 'cue', 0.8); shake = Math.max(shake, Math.min(0.35, e.a * 0.007)); fx.emit({ x, y, z: 0.6, n: 6 + Math.min(16, e.a / 3), spread: 4 + e.a * 0.08, color: '#ffe08a', size: 0.17, life: 0.35, glow: 1, drag: 3 }); break }
-          case 'shot': { const w = e.a as Wp, dx = Math.cos(e.b), dy = Math.sin(e.b); sfx(({ pistol: 'pistol', shotgun: 'shotgun', smg: 'smg', rail: 'zap', rocket: 'launch', nade: 'pot', bubble: 'jump', hook: 'launch' } as Record<string, string>)[w], w === 'smg' ? 0.5 : 0.75); fx.emit({ x: x + dx * 0.5, y: y + dy * 0.5, z: 0.1, vx: dx * 4, vy: dy * 4, n: w === 'shotgun' ? 14 : 5, spread: 2, color: GUNS[w].col, size: 0.24, life: 0.2, glow: 1 }); if (w === 'shotgun' || w === 'rail' || w === 'rocket') shake = Math.max(shake, 0.16); break }
+          case 'shot': { const w = e.a as Wp, dx = Math.cos(e.b), dy = Math.sin(e.b); sfx(({ pistol: 'pistol', shotgun: 'shotgun', smg: 'smg', rail: 'sniper', rocket: 'launch', nade: 'pot', bubble: 'jump', hook: 'launch' } as Record<string, string>)[w], w === 'smg' ? 0.5 : 0.75); fx.emit({ x: x + dx * 0.5, y: y + dy * 0.5, z: 0.1, vx: dx * 4, vy: dy * 4, n: w === 'shotgun' ? 14 : 5, spread: 2, color: GUNS[w].col, size: 0.24, life: 0.2, glow: 1 }); if (w === 'shotgun' || w === 'rail' || w === 'rocket') shake = Math.max(shake, 0.16); break }
           case 'boom': sfx('boom', 0.8); shake = Math.max(shake, 0.6); boomT = 1; flash.position.set(x, y, 2.5); fx.emit({ x, y, z: 0, n: 34, spread: e.a * 3.6, color: '#ffa63a', size: 0.6, grow: -0.4, life: 0.45, glow: 1, drag: 4 }); fx.emit({ x, y, z: 0, n: 18, spread: e.a * 1.7, vy: 1, color: '#6a5a68', size: 0.85, grow: 1.4, life: 0.9, drag: 3 }); fx.emit({ x, y, z: 0, n: 16, spread: 9, vy: 5, color: '#ff5a4a', size: 0.16, life: 0.9, gravity: 18 }); break
           case 'jump': sfx('jump', 0.4); fx.emit({ x, y: y + 0.05, z: 0, n: e.a ? 9 : 5, spread: 1.6, color: e.a ? '#ffffff' : L.dust, size: 0.26, grow: 0.5, life: 0.3 }); break
           case 'dash': sfx('spin', 0.4); break
           case 'land': fx.emit({ x, y: y + 0.05, z: 0, n: 7, spread: 2, color: L.dust, size: 0.28, grow: 0.6, life: 0.35 }); break
           case 'bounce': { sfx('boing', 0.7); const i = map.blocks.findIndex((b, i) => b.k === 'bounce' && Math.abs(s.bl[i][0] - x) < b.w / 2 + 0.5); if (i >= 0) S!.blocks[i].scale.y = 0.55; break }
-          case 'swing': sfx('jump', 0.22); break
-          case 'parry': sfx('rail'); fx.emit({ x, y, z: 0.5, n: 14, spread: 5, color: '#ffffff', size: 0.2, life: 0.3, glow: 1 }); break
+          case 'swing': sfx('swish', 0.8); break
+          case 'parry': sfx('clash'); fx.emit({ x, y, z: 0.5, n: 14, spread: 5, color: '#ffffff', size: 0.2, life: 0.3, glow: 1 }); break
           case 'get': sfx('rack', 0.7); break
           case 'heal': sfx('heal'); fx.emit({ x, y, z: 0.4, n: 14, spread: 1.6, vy: 2, color: '#7aff9a', size: 0.25, life: 0.7, glow: 0.8 }); break
           case 'break': case 'crack': sfx('splat', 0.6); fx.emit({ x, y, z: 0.4, n: 18, spread: 4, color: L.body[0], size: 0.3, life: 0.6, gravity: 14 }); break

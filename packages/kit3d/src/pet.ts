@@ -75,5 +75,5 @@ export function rig(slot: number, color: THREE.ColorRepresentation, shadow: bool
   BIND.forEach(([, up], i) => { const l = up < 0 ? W[i].clone() : W[up].clone().invert().multiply(W[i]); l.decompose(bones[i].position, bones[i].quaternion, bones[i].scale); (up < 0 ? root : bones[up]).add(bones[i]) })
   const mat = petMat(slot, color), sk = new THREE.SkinnedMesh(p.geo, mat); sk.boundingSphere = p.geo.boundingSphere!.clone(); sk.castShadow = shadow; sk.receiveShadow = true; sk.bind(new THREE.Skeleton(bones, W.map((w) => w.clone().invert())), new THREE.Matrix4()); root.add(sk)
   const f = face(p); f.g.position.y = NECK - 1.06; bones[2].add(f.g)
-  return { root, bones, mat, eyes: f.e, eyeY: f.e.scale }
+  return { root, bones, mat, eyes: f.e, eyeY: f.e.scale, inv: sk.skeleton.boneInverses }
 }

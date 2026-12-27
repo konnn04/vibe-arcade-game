@@ -95,12 +95,12 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
         switch (e.k) {
           case 'hit': { const i = Math.abs((s.f[0]?.x ?? 0) - x) < Math.abs((s.f[1]?.x ?? 0) - x) ? 0 : 1, v = hv[i]; if (v) { v.flash = 0.5; v.fc = '#ffffff' } sfx(e.a > 1 ? 'hit' : 'cue', 0.9); if (e.a > 1) sfx('splat', 0.6); shake = Math.max(shake, e.a > 1 ? 0.3 : 0.1); fx.emit({ x, y, z: 0.5, n: e.a > 1 ? 24 : 12, spread: e.a > 1 ? 8 : 5, color: e.b.c, size: 0.17, life: 0.35, glow: 1, drag: 4 }); fx.emit({ x, y, z: 0.5, n: 1, color: '#ffffff', size: e.a > 1 ? 1 : 0.6, life: 0.1, glow: 1 }); if (e.a > 1) ring(x, y, 1.7, e.b.c); flash.position.set(x, y, 2); flash.color.set(e.b.c); flashT = e.a > 1 ? 1 : 0.4
             if (e.b.co > 1 || e.b.cr) { const c = $$('.fi-co')[1 - i]; c.innerHTML = `${e.b.co > 1 ? `<b>${e.b.co}</b> ${tr('liên hoàn')}` : ''}${e.b.cr ? `<i>${tr('Phản đòn!')}</i>` : ''}`; coT[1 - i] = 1.1 } break }
-          case 'block': sfx('rail', 0.8); fx.emit({ x, y, z: 0.4, n: 9, spread: 4, color: '#9ad0ff', size: 0.2, life: 0.25, glow: 1 }); ring(x, y, 0.7, '#9ad0ff'); break
-          case 'swing': sfx('jump', 0.25); break
+          case 'block': sfx('clash', 0.7); fx.emit({ x, y, z: 0.4, n: 9, spread: 4, color: '#9ad0ff', size: 0.2, life: 0.25, glow: 1 }); ring(x, y, 0.7, '#9ad0ff'); break
+          case 'swing': sfx('swish', 0.8); break
           case 'spec': sfx('launch', 0.55); $('.fi-mv').textContent = tr(e.b); $('.fi-mv').style.color = e.a; mvT = 1; break
-          case 'super': sfx('zap'); sfx('boost', 0.8); zoom = 0.62; zx = x; $('.fi-mv').textContent = tr(e.b); $('.fi-mv').style.color = '#ffd23f'; mvT = 1.7; ring(x, y, 3.4, '#ffd23f'); fx.emit({ x, y, z: 0, n: 44, spread: 7, color: '#ffd23f', size: 0.4, life: 0.7, glow: 1, drag: 3 }); break
+          case 'super': sfx('thunder', 0.7); sfx('boost', 0.8); zoom = 0.62; zx = x; $('.fi-mv').textContent = tr(e.b); $('.fi-mv').style.color = '#ffd23f'; mvT = 1.7; ring(x, y, 3.4, '#ffd23f'); fx.emit({ x, y, z: 0, n: 44, spread: 7, color: '#ffd23f', size: 0.4, life: 0.7, glow: 1, drag: 3 }); break
           case 'slam': sfx('boom', 0.6); shake = Math.max(shake, 0.4); ring(x, 0.06, e.b, e.a, true); fx.emit({ x, y: 0.1, z: 0, n: 30, spread: 5, vy: 4, color: '#c8b498', size: 0.42, grow: 0.8, life: 0.6, gravity: 9 }); break
-          case 'blink': sfx('spin', 0.5); fx.emit({ x, y, z: 0, n: 26, spread: 3, color: e.a, size: 0.55, grow: 0.6, life: 0.5, glow: 0.6 }); break
+          case 'blink': sfx('warp', 0.5); fx.emit({ x, y, z: 0, n: 26, spread: 3, color: e.a, size: 0.55, grow: 0.6, life: 0.5, glow: 0.6 }); break
           case 'pop': sfx('pot', 0.7); fx.emit({ x, y, z: 0, n: 20, spread: 5, color: e.a, size: 0.3, life: 0.4, glow: 1 }); break
           case 'jump': sfx('jump', 0.6); fx.emit({ x, y: 0.1, z: 0, n: 7, spread: 1.6, color: '#d8ccc0', size: 0.3, grow: 0.6, life: 0.35 }); break
           case 'land': fx.emit({ x, y: 0.1, z: 0, n: 6, spread: 1.8, color: '#d8ccc0', size: 0.28, grow: 0.6, life: 0.3 }); break

@@ -91,11 +91,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
       reader.read(s.ev, (e) => {
         const x = e.x ?? 0, y = e.y ?? 0, vol = clamp(1.2 - Math.abs(x - s.cx) / 26, 0, 1)
         switch (e.k) {
-          case 'shot': sfx(({ smg: 'smg', shotgun: 'shotgun', rocket: 'launch', rail: 'zap', nade: 'pot' } as Record<string, string>)[e.a], (e.a === 'smg' ? 0.4 : 0.6) * vol); fx.emit({ x: x + Math.cos(e.b) * 0.4, y: y + Math.sin(e.b) * 0.4, z: 0.2, n: 3, spread: 2, color: '#ffe08a', size: 0.22, life: 0.12, glow: 1 }); break
+          case 'shot': sfx(({ smg: 'smg', shotgun: 'shotgun', rocket: 'launch', rail: 'sniper', nade: 'pot' } as Record<string, string>)[e.a], (e.a === 'smg' ? 0.4 : 0.6) * vol); fx.emit({ x: x + Math.cos(e.b) * 0.4, y: y + Math.sin(e.b) * 0.4, z: 0.2, n: 3, spread: 2, color: '#ffe08a', size: 0.22, life: 0.12, glow: 1 }); break
           case 'eshot': sfx('pistol', 0.35 * vol); fx.emit({ x, y, z: 0.2, n: 3, spread: 1.4, color: '#ff6a3a', size: 0.24, life: 0.14, glow: 1 }); break
           case 'hit': { const v = ev.get(e.a); if (v) v.fl = v.h > 2.15 ? 0.16 : 0.6; fx.emit({ x, y, z: 0.4, n: 4, spread: 3.4, color: '#ffd28a', size: 0.14, life: 0.25, glow: 1, gravity: 8 }); break }
           case 'spark': fx.emit({ x, y, z: 0.4, n: 3, spread: 2.6, color: '#ffe0a0', size: 0.12, life: 0.2, glow: 1 }); break
-          case 'block': case 'parry': sfx('rail', 0.6 * vol); fx.emit({ x, y, z: 0.4, n: 7, spread: 4, color: '#c8e8ff', size: 0.17, life: 0.25, glow: 1 }); break
+          case 'block': case 'parry': sfx('clash', 0.6 * vol); fx.emit({ x, y, z: 0.4, n: 7, spread: 4, color: '#c8e8ff', size: 0.17, life: 0.25, glow: 1 }); break
           case 'dig': { const c = tileColor(e.a, w.th); sfx('splat', 0.22 * vol); fx.emit({ x, y, z: 0.4, n: 6, spread: 3, vy: 1, color: c, size: 0.26, life: 0.55, gravity: 16 }); break }
           case 'fall': { for (const [a, b, t] of e.a as [number, number, number][]) fx.emit({ x: a + 0.5, y: b + 0.5, z: 0.2, n: 3, spread: 1.6, vy: -1, color: tileColor(t, w.th), size: 0.5, life: 0.9, gravity: 20 }); if (e.a.length > 5) { sfx('boom', 0.5 * vol); shake = Math.max(shake, 0.4) } break }
           case 'boom': sfx('boom', 0.7 * vol); shake = Math.max(shake, Math.min(0.7, 0.2 + e.a * 0.12) * vol); boomT = 1; flash.position.set(x, y, 3); fx.emit({ x, y, z: 0.2, n: 20, spread: e.a * 3.6, color: '#ffa63a', size: 0.6, grow: -0.4, life: 0.4, glow: 1, drag: 4 }); fx.emit({ x, y, z: 0, n: 10, spread: e.a * 1.6, vy: 1, color: '#5a4c58', size: 0.8, grow: 1.3, life: 0.8, drag: 3 }); break
@@ -103,7 +103,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<RaidGame> {
           case 'alert': { const v = ev.get(e.a); if (v && !v.ex) { v.ex = document.createElement('div'); v.ex.className = 'ra-ex'; v.ex.textContent = '!'; tags.append(v.ex); const q = v.ex; setTimeout(() => { q.remove(); v.ex = null }, 700) } break }
           case 'jump': sfx('jump', 0.3 * vol); fx.emit({ x, y: y + 0.05, z: 0.2, n: 5, spread: 1.4, color: e.a ? '#ffffff' : L.dust, size: 0.25, grow: 0.5, life: 0.3 }); break
           case 'land': fx.emit({ x, y: y + 0.05, z: 0.2, n: 6, spread: 1.8, color: L.dust, size: 0.28, grow: 0.5, life: 0.35 }); break
-          case 'swing': sfx('jump', 0.2 * vol); fx.emit({ x, y, z: 0.4, n: 5, spread: 1.6, color: '#fff4dc', size: 0.3, life: 0.14, glow: 0.7 }); break
+          case 'swing': sfx('swish', 0.8 * vol); fx.emit({ x, y, z: 0.4, n: 5, spread: 1.6, color: '#fff4dc', size: 0.3, life: 0.14, glow: 0.7 }); break
           case 'spec': case 'perk': sfx('boost', 0.7); fx.emit({ x, y, z: 0.4, n: 24, spread: 4, color: '#ffd23f', size: 0.3, life: 0.6, glow: 1, drag: 2 }); break
           case 'hurt': { const v = hv.get(e.a); if (v) v.fl = 0.7; sfx('hurt'); shake = Math.max(shake, 0.3); break }
           case 'down': case 'heart': sfx('down', 0.6); break

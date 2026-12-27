@@ -47,7 +47,7 @@ export const POSES = {
 }
 export type PoseName = keyof typeof POSES
 
-const V = new THREE.Vector3()
+const V = new THREE.Vector3(), R = new THREE.Vector3(), P = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion()
 /** Con thú có xương, chân ở gốc toạ độ, mặt nhìn +z, đỉnh đầu cao khoảng 1.8. Tai và đuôi tự đung đưa theo chuyển động. */
 export class Hero {
   root: THREE.Group
@@ -58,12 +58,14 @@ export class Hero {
   /** Gắn vũ khí hay đồ cầm: hướng -y dọc theo cẳng tay. */
   hand = [new THREE.Group(), new THREE.Group()]
   mat: THREE.MeshStandardMaterial
+  /** Ma trận đưa hình ở tư thế dựng về hệ của từng xương. */
+  private inv: THREE.Matrix4[]
   private b: THREE.Bone[]; private eyes: THREE.Mesh; private blink = Math.random() * 3; private shut = 0; private t0 = Math.random() * 9
   private c = new Float32Array(19); private t = new Float32Array(19); private first = true
   /** Lò xo cho tai, đuôi: [góc, vận tốc] theo chiều trước sau và hai bên. */
   private sx = 0; private vx = 0; private sz = 0; private vz = 0; private last = new THREE.Vector3(); private lv = new THREE.Vector3(); private ly = 0
   constructor(public slot: number, public color: string, o: { shadow?: boolean } = {}) {
-    const r = rig(slot, color, o.shadow ?? true), b = (this.b = r.bones); this.root = r.root; this.mat = r.mat; this.eyes = r.eyes; this.body = b[0]; this.head = b[2]; this.tail = b[5]
+    const r = rig(slot, color, o.shadow ?? true), b = (this.b = r.bones); this.root = r.root; this.mat = r.mat; this.inv = r.inv; this.eyes = r.eyes; this.body = b[0]; this.head = b[2]; this.tail = b[5]
     for (const s of [0, 1]) { this.hand[s].position.y = -0.26; b[s ? 11 : 8].add(this.hand[s]) }
   }
   /** Chuyển dần sang dáng mới. fast càng lớn càng dứt khoát. */
@@ -83,6 +85,21 @@ export class Hero {
     this.sway(dt); this.first = false
     this.blink -= dt; if (this.blink < -0.12) this.blink = 1.5 + Math.random() * 3.5
     this.eye(this.blink < 0)
+  }
+  /** Gắn một hình dựng ở tư thế gốc (băng gạc, áo...) vào xương để nó đi theo cơ thể. */
+  attach(bone: number, m: THREE.Object3D) { m.matrixAutoUpdate = true; this.inv[bone].decompose(m.position, m.quaternion, m.scale); this.b[bone].add(m) }
+  /** Đưa bàn tay (0 trái, 1 phải) tới một điểm trong thế giới, khuỷu chĩa xuống và ra ngoài. Gọi sau set(). w: mức bám 0..1. Trả về khoảng còn hụt. */
+  reach(s: 0 | 1, at: THREE.Vector3, w = 1, flare = 0.55) {
+    const b = this.b, up = b[7 + s * 3], lo = b[8 + s * 3], q = s ? -1 : 1, L1 = 0.215, L2 = 0.26
+    lo.position.y = -L1; lo.scale.y = 1; if (w <= 0.001) return 9
+    b[1].updateWorldMatrix(true, false); const n = R.copy(at); b[1].worldToLocal(n).sub(up.position); const d0 = n.length() || 1e-4; n.divideScalar(d0)
+    // Với quá tầm thì tay dài ra chút, kiểu hoạt hình
+    const k = 1 + (min(1.35, max(1, d0 / ((L1 + L2) * 0.985))) - 1) * w, a = L1 * k, c = L2 * k, d = max(abs(a - c) + 0.02, min(d0, (a + c) * 0.999))
+    const cu = (a * a + d * d - c * c) / (2 * a * d), su = Math.sqrt(max(0, 1 - cu * cu)), pole = P.set(q * flare, -1, -0.35); pole.addScaledVector(n, -pole.dot(n)).normalize()
+    const y = Y.copy(n).multiplyScalar(-cu).addScaledVector(pole, -su), z = Z.copy(n).addScaledVector(y, -n.dot(y)); if (z.lengthSq() < 1e-6) z.copy(pole).negate(); z.normalize(); M.makeBasis(X.crossVectors(y, z), y, z); Q.setFromRotationMatrix(M)
+    const ce = max(-1, min(1, (a * a + c * c - d * d) / (2 * a * c))), bend = -(Math.PI - Math.acos(ce))
+    up.quaternion.slerp(Q, w); lo.rotation.x += (bend - lo.rotation.x) * w; lo.position.y = -a; lo.scale.y = k; b[9 + s * 3].rotation.x *= 1 - w
+    return max(0, d0 - a - c)
   }
   private eye(shut: boolean) { this.shut += ((shut ? 1 : 0) - this.shut) * 0.55; this.eyes.scale.y = max(0.1, 1 - this.shut) }
   private sway(dt: number) {

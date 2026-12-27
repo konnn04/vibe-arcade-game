@@ -220,14 +220,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
           case 'dead': sfx('lose', 0.6); break
           case 'saved': say(tr('{0} đứng dậy!', esc(e.a)), 1.4); sfx('heal'); fx.emit({ x, y: 1, z, n: 20, spread: 2, vy: 2, color: '#22e37b', size: 0.24, life: 0.8, glow: 1 }); break
           case 'loot': sfx(e.a === 'med' ? 'heal' : 'pickup', near(x, z, 25)); break
-          case 'wave': { const sp = eventOf(e.a as number); say(e.a === s.waves ? tr('Đợt cuối!') : sp ? tr('Đợt {0}', e.a) + '<br>' + tr(sp.name) : tr('Đợt {0}', e.a)) } sfx('wave'); break
+          case 'wave': { const sp = eventOf(e.a as number); say(e.a === s.waves ? tr('Đợt cuối!') : sp ? tr('Đợt {0}', e.a) + '<br>' + tr(sp.name) : tr('Đợt {0}', e.a)) } sfx('wave'); playMusic('siege'); break
           case 'clear': playMusic('horror'); say(tr('Xong đợt {0}', e.a), 2); sfx('win', 0.6); break
           case 'goal': if (mission) say(tr(mission.stages[(e.a as number) - 1].t), 2.8); sfx('wave', 0.7); break
           case 'more': say(tr('Đợt nữa tới!'), 1.6); sfx('wave'); break
           case 'got': sfx('item'); fx.emit({ x, y: 1, z, n: 18, spread: 2.4, vy: 2, color: '#ffd23f', size: 0.24, life: 0.7, glow: 1 }); break
           case 'done': say(tr('Xong! Đã lưu điểm'), 2.2); sfx('win', 0.6); break
           case 'retry': say(tr('Làm lại từ điểm lưu, còn {0} lượt', e.a), 3.4); sfx('lose', 0.7); break
-          case 'bang': sfx('hit', near(x, z, 30) * 0.4); fx.emit({ x, y: 1.1, z, n: 5, spread: 2, vy: 1, color: '#ffce7a', size: 0.16, life: 0.35, glow: 0.8, gravity: 8 }); break
+          case 'bang': sfx('graze', near(x, z, 30) * 0.4); fx.emit({ x, y: 1.1, z, n: 5, spread: 2, vy: 1, color: '#ffce7a', size: 0.16, life: 0.35, glow: 0.8, gravity: 8 }); break
           case 'roar': shake = Math.max(shake, 0.35); sfx('roar', 1.2); sfx('down', 0.5); fx.emit({ x, y: 2.4, z, n: 26, spread: 6, color: '#ff4b3e', size: 0.4, life: 0.5, glow: 0.8 }); break
           case 'won': say(tr('Sống sót!'), 9); playMusic(null); sfx('win'); break
           case 'lost': say(tr('Thất thủ…'), 9); playMusic(null); sfx('lose'); break

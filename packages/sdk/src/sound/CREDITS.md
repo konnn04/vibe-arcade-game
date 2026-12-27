@@ -23,21 +23,95 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 | Applause in a large hall, Crowd shouting ambience, Well Done, OoOoO | xem trang từng tiếng | [1](https://opengameart.org/content/applause-in-a-large-hall-or-church), [2](https://opengameart.org/content/crowd-shoutingspeaking-ambience), [3](https://opengameart.org/content/well-done), [4](https://opengameart.org/content/oooooooooooooo) |
 | Freesound 127197, 830856, 393811, 786514, 258269, 447910 | xem trang từng tiếng | [freesound.org](https://freesound.org) |
 
+| Phép lửa, băng, đất, bóng tối, hồi máu, dịch chuyển, kiếm, đại bác, nổ lớn, lên đạn | xem trang từng tệp, tìm theo tên gốc trong `tools/sound/spec.mjs` | [opengameart.org](https://opengameart.org) |
+
+## Tiếng thu từ Freesound (CC0)
+
+| Mã | Tên | Người thu |
+|---|---|---|
+| [85568](https://freesound.org/s/85568/) | DRAGON_ROAR.wav | JoelAudio |
+| [108793](https://freesound.org/s/108793/) | shell load.ogg | CeebFrack |
+| [133974](https://freesound.org/s/133974/) | Horrific Zombie Growl | MrPokephile |
+| [136542](https://freesound.org/s/136542/) | ELECTRIC_ZAP_001.wav | JoelAudio |
+| [136765](https://freesound.org/s/136765/) | Explode001 | mitchelk |
+| [139001](https://freesound.org/s/139001/) | Revolver Chamber Spin (Ratchet Sound) | jhka |
+| [148840](https://freesound.org/s/148840/) | ricochet.mp3 | cedarstudios |
+| [162402](https://freesound.org/s/162402/) | M203 Grenade Launcher 1 | qubodup |
+| [163458](https://freesound.org/s/163458/) | Grenade Launcher | LeMudCrab |
+| [182429](https://freesound.org/s/182429/) | Explosion | qubodup |
+| [184285](https://freesound.org/s/184285/) | BottlePut.flac | qubodup |
+| [193058](https://freesound.org/s/193058/) | ratchet.wav | Nomadyag |
+| [195439](https://freesound.org/s/195439/) | strike 3 sec.wav | Littlebrojay |
+| [207779](https://freesound.org/s/207779/) | Gasp.wav | Dvideoguy |
+| [217805](https://freesound.org/s/217805/) | 9mm pistol shoot short reverb.wav | gattoangus |
+| [241809](https://freesound.org/s/241809/) | Magic SFX for Games  | suntemple |
+| [244345](https://freesound.org/s/244345/) | Musket Explosion | Willlewis |
+| [267887](https://freesound.org/s/267887/) | Short-Fireball-Woosh.flac | wjl |
+| [315836](https://freesound.org/s/315836/) | Pill Shake | gneube |
+| [323526](https://freesound.org/s/323526/) | Bloody Blade 2.wav | Kreastricon62 |
+| [323819](https://freesound.org/s/323819/) | zombie growl | adharca |
+| [330634](https://freesound.org/s/330634/) | Desert Eagle Gunshot | elliotlp |
+| [331646](https://freesound.org/s/331646/) | Bottle hitting a table | TheMikirog |
+| [361346](https://freesound.org/s/361346/) | slot machine payout.wav | jack126guy |
+| [384906](https://freesound.org/s/384906/) | Crossbow Fire 1 | Ali_6868 |
+| [392624](https://freesound.org/s/392624/) | Champagne Cork | KenRT |
+| [392975](https://freesound.org/s/392975/) | Ricochet 2.wav | morganpurkis |
+| [394185](https://freesound.org/s/394185/) | Arrow  Loose.wav | saturdaysoundguy |
+| [398283](https://freesound.org/s/398283/) | Explosion | FlashTrauma |
+| [411696](https://freesound.org/s/411696/) | Cuffing.wav | deoking |
+| [418988](https://freesound.org/s/418988/) | Open Soda can | Robotter112 |
+| [420674](https://freesound.org/s/420674/) | Deep Cut / Slash / Gash | SypherZent |
+| [427592](https://freesound.org/s/427592/) | 9mm pistol shot | michorvath |
+| [427595](https://freesound.org/s/427595/) | 20 gauge shotgun gunshot | michorvath |
+| [437667](https://freesound.org/s/437667/) | Gasp.mp3 | laft2k |
+| [441666](https://freesound.org/s/441666/) | sword slash.wav | ethanchase7744 |
+| [442774](https://freesound.org/s/442774/) | Magic Spell | qubodup |
+| [442903](https://freesound.org/s/442903/) | Slash | qubodup |
+| [443832](https://freesound.org/s/443832/) | 42 Disparar Flecha.wav | checholio |
+| [445967](https://freesound.org/s/445967/) | Sawing / Filing metal | Breviceps |
+| [445970](https://freesound.org/s/445970/) | Drink / Drinking liquid | Breviceps |
+| [447941](https://freesound.org/s/447941/) | Blast + Flamethrower cooldown | Breviceps |
+| [449614](https://freesound.org/s/449614/) | SXP_SHOTGUN_RACK_01 | dasBUTCHER84 |
+| [473846](https://freesound.org/s/473846/) | Shotgun Shot 03.wav | LilMati |
+| [475094](https://freesound.org/s/475094/) | thunder3.ogg | Josh74000MC |
+| [482663](https://freesound.org/s/482663/) | Roulette Wheel Spin Loop 1_1 | Joao_Janz |
+| [484036](https://freesound.org/s/484036/) | Rifle Gun Shot 02.wav | LilMati |
+| [489901](https://freesound.org/s/489901/) | Scary Monster Roar #2 | NicknameLarry |
+| [505197](https://freesound.org/s/505197/) | Double Action Revolver Being Cocked Manually2.wav | shelbyshark |
+| [512471](https://freesound.org/s/512471/) | Electric zap.wav | michael_grinnell |
+| [514228](https://freesound.org/s/514228/) | Sniper Rifle | SuperPhat |
+| [531755](https://freesound.org/s/531755/) | Gulp - Hard Swallow | magnuswaker |
+| [536419](https://freesound.org/s/536419/) | Pill Bottle Quick Shaking out Pills | Rudmer_Rotteveel |
+| [536741](https://freesound.org/s/536741/) | Zap.ogg | egomassive |
+| [562292](https://freesound.org/s/562292/) | Heal - Rpg | colorsCrimsonTears |
+| [563542](https://freesound.org/s/563542/) | Teleport - Rpg | colorsCrimsonTears |
+| [571145](https://freesound.org/s/571145/) | Metallsäge.WAV | ost-soundwerkstatt |
+| [574821](https://freesound.org/s/574821/) | Slash1.ogg | Wenpire |
+| [577965](https://freesound.org/s/577965/) | rpgPowerup.wav | colorsCrimsonTears |
+| [579531](https://freesound.org/s/579531/) | PPSh Shooting.wav | coolabc |
+| [584173](https://freesound.org/s/584173/) | Landing Forcefield | unfa |
+| [591195](https://freesound.org/s/591195/) | Cloth Rip Fast | Rudmer_Rotteveel |
+| [613801](https://freesound.org/s/613801/) | Shotgun Rack Sample.wav | Krovi |
+| [635110](https://freesound.org/s/635110/) | Crowd gasp.wav | RadioCounseling |
+| [660299](https://freesound.org/s/660299/) | Shotgun Fire | hyperix6 |
+| [666604](https://freesound.org/s/666604/) | cuffs locking.mp3 | Mbytemama93 |
+| [683179](https://freesound.org/s/683179/) | Fireball | NearTheAtmoshphere |
+| [702771](https://freesound.org/s/702771/) | Force Field 01.wav | LilMati |
+| [708223](https://freesound.org/s/708223/) | Arrow_Hit_1 | Mythmazter |
+| [709623](https://freesound.org/s/709623/) | Casino_RouletteSound_ball-damping | poenia |
+| [709888](https://freesound.org/s/709888/) | Ice Magic Arrow_type 01 | lotteria001 |
+| [718668](https://freesound.org/s/718668/) | Wrapping cloth | ChuckleNutsDev |
+| [728613](https://freesound.org/s/728613/) | shotgun reload | Siirxe |
+| [795313](https://freesound.org/s/795313/) | Revolver Cylinder Spin - Remington 1875 | Guy_Personface |
+| [800275](https://freesound.org/s/800275/) | Tape Bandages Rip | SecureSubset |
+| [816114](https://freesound.org/s/816114/) | FPS Sniper Shot | qubodup |
+| [831929](https://freesound.org/s/831929/) | Flamethrower | 1bob |
+| [855841](https://freesound.org/s/855841/) | An AK-47 being shot // has distinctive metallic kalashnikov-esque report | serøutōnin--deprivəd |
+| [855842](https://freesound.org/s/855842/) | An AK-47 being shot // has distinctive metallic kalashnikov-esque report // punchy sounding | serøutōnin--deprivəd |
+| [855843](https://freesound.org/s/855843/) | An AK-47 being shot // has distinctive metallic kalashnikov-esque report // punchy sounding w/ distant trailing reverb | serøutōnin--deprivəd |
+| [865984](https://freesound.org/s/865984/) | ak74m_fire | db465 |
+| [880760](https://freesound.org/s/880760/) | Ice Spell Freeze | Qvantor |
+
 ## Nhạc nền
 
-| Tệp | Bài | Tác giả |
-|---|---|---|
-| m_lobby | [Funky Menu Loop](https://opengameart.org/content/funky-menu-loop) | iamoneabe |
-| m_race | [rocky musicloop](https://opengameart.org/content/rocky-musicloop) | johndekale |
-| m_action | [Background Music (LOOP)](https://opengameart.org/content/background-music-loop) | Pro Sensory |
-| m_funk | [Funked Up](https://opengameart.org/content/funked-up) | Joth |
-| m_lounge | [Swinging Sweet](https://opengameart.org/content/short-loops-background-music-pack) | hernandack |
-| m_garden | [Town Theme RPG](https://opengameart.org/content/town-theme-rpg) | cynicmusic |
-| m_happy | [Happy Adventure (Loop)](https://opengameart.org/content/happy-adventure-loop) | TinyWorlds |
-| m_works | [Bamboo Blitz](https://opengameart.org/content/bamboo-blitz) | Tsorthan Grove |
-| m_night | [Jazz (flute)](https://opengameart.org/content/jazz-flute) | Pro Sensory |
-| m_horror | [Ambient Horror Track 01](https://opengameart.org/content/ambient-horror-track-01) | CleytonKauffman |
-| m_tense | [Insistent: background loop](https://opengameart.org/content/insistent-background-loop) | yd |
-| m_boss | [Boss Battle Music](https://opengameart.org/content/boss-battle-music) | SubspaceAudio (Juhani Junkala) |
-| m_court | [Oriental](https://opengameart.org/content/oriental) | Shadowfire452 |
-| m_arcade | [As fast as you can](https://opengameart.org/content/as-fast-as-you-can) | Centurion_of_war |
+Lấy từ [FreePD](https://freepd.com) (CC0), xem ngày 28/12/2026. Mỗi bài được cắt vòng lặp, trộn chéo chỗ nối và chỉnh âm lượng về cùng mức; bài nào vào tệp nào nằm ở `MUSIC` trong `tools/sound/spec.mjs`.

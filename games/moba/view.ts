@@ -77,35 +77,37 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<MobaGame> {
   hud.innerHTML = '<div class="mo-top"><div class="a"><b></b><span></span><i></i></div><time></time><div class="b"><b></b><span></span><i></i></div></div><div class="mo-note"></div><div class="mo-feed"></div><div class="mo-side l"></div><div class="mo-side r"></div><div class="mo-pops"></div><div class="mo-red"></div><div class="mo-cap"></div>'; hud.append(map)
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => hud.querySelector<T>(q)!, set = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t }, html = (e: HTMLElement, t: string) => { if ((e as any)._h !== t) { (e as any)._h = t; e.innerHTML = t } }, img = new Map<number, HTMLImageElement>(), face = (h: number) => { let i = img.get(h); if (!i && local.pics[h]) { i = new Image(); i.src = local.pics[h]; img.set(h, i) } return i }
   const off = onLang(() => { feedKey = ''; for (const e of hud.querySelectorAll<any>('*')) delete e._h }); let feed: { a: number; b: number; t: number; i: number }[] = [], feedKey = '', T = 0, mapT = 0, sideT = 0, shake = 0, view = { x: 0, y: 0 }, zoom = 1, myId = -1, last: MobaGame | null = null, winT = 0
-  const director = phone ? null : new Director(A, spots), v3 = new THREE.Vector3(); if (!phone) playMusic('arcade')
+  const director = phone ? null : new Director(A, spots), v3 = new THREE.Vector3(); if (!phone) playMusic('battle')
   const pops: { e: HTMLElement; t: number; x: number; y: number }[] = Array.from({ length: 8 }, () => { const e = document.createElement('span'); $('.mo-pops').append(e); return { e, t: 0, x: 0, y: 0 } }); let popI = 0
   const pop = (x: number, y: number, t: string) => { const p = pops[popI++ % 8]; p.e.textContent = t; p.t = 1; p.x = x; p.y = y }
   /** Tiếng nhỏ dần theo khoảng cách tới chỗ đang nhìn. */
   const say = (n: string, x: number, y: number, v = 1) => { const k = clamp(1.25 - hypot(x - view.x, y - view.y) / (phone ? 17 : 22), 0, 1); if (k > 0.05) sfx(n, k * v * (phone ? 0.75 : 0.9)) }
   const burst = (x: number, y: number, c: string, n: number, o: Partial<Parameters<Particles['emit']>[0]> = {}) => fx.emit({ x, y: 0.7, z: y, color: c, n, spread: 3, size: 0.35, life: 0.5, glow: 0.7, drag: 3, ...o })
-  const CAST: [string, number][] = [['jump', .7], ['shield', .6], ['zap', .8], ['toss', .8], ['shield', .8], ['heal', .8], ['flame', .7], ['lock', .6], ['flame', 1], ['launch', .6], ['jump', .8], ['rifle', .9], ['launch', .7], ['roar', .5], ['go', .7], ['dash', .8], ['metal', .7], ['roar', .8], ['splash', .9], ['splat', .9], ['splash', 1], ['saw', .4], ['jump', .9], ['roar', 1]]
+  /** Đòn đánh thường, rồi chiêu 1, 2, 3 của từng tướng. */
+  const ATK = ['slash', 'magic', 'fire', 'bow', 'hit', 'hit', 'drop', 'stab']
+  const CAST: [string, number][] = [['swish', 1], ['dark', .6], ['stab', 1], ['magic', .7], ['shield', .8], ['heal', .9], ['fire', .8], ['flame', .6], ['fire', 1], ['bow', .9], ['jump', .8], ['sniper', .8], ['swish', 1], ['roar', .5], ['wave', .6], ['quake', .8], ['metal', .7], ['roar', .8], ['splash', .9], ['splat', .9], ['splash', 1], ['slash', .9], ['swish', 1], ['roar', 1]]
   function events(S: MobaGame) {
     const at = (i: number) => S.h.find((h) => h.id === i)
     reader.read(S.ev, (e) => { const x = e.x ?? 0, y = e.y ?? 0, a = e.a as number, b = e.b as number
       switch (e.k) {
         case 'pick': sfx('click', 0.8); break; case 'start': sfx('wave', 1); break; case 'rally': sfx('wave', 1); shake = 0.4; break
-        case 'atk': say(HEROES[a]?.range > 3 ? 'launch' : 'hit', x, y, HEROES[a]?.range > 3 ? 0.28 : 0.4); break
-        case 'cast': { const [n, v] = CAST[a] ?? ['zap', 0.6]; say(n === 'toss' || n === 'dash' ? 'launch' : n, x, y, v); burst(x, y, HEROES[floor(a / 3)].col, 10, { spread: 2.4 }); if (a === 13) burst(x, y, '#ffd860', 40, { spread: 8, life: 0.35 }); if (a === 18) for (let k = 0; k < 26; k++) { const d = k * 0.31; fx.emit({ x: x + cos(b) * d, y: 0.7, z: y + sin(b) * d, vx: cos(b) * 8, vz: sin(b) * 8, vy: 1, color: k % 3 ? '#8ae0ff' : '#ffffff', size: 0.55, spread: 1, life: 0.45, gravity: 5 }) } if (a === 14) burst(x, y, '#ffd23a', 46, { spread: 9, vy: 3, life: 0.6 }); if (a === 8) burst(x, y, '#ff7a2a', 30, { spread: 6 }); break }
-        case 'slash': say('hit', x, y, 0.8); for (let k = 0; k < 9; k++) fx.emit({ x: x + (k - 4) * 0.2, y: 0.5 + k * 0.13, z: y, color: k % 2 ? '#fff' : '#c8a0ff', size: 0.34, life: 0.25, glow: 1, spread: 0.6 }); break
+        case 'atk': say(ATK[a] ?? 'hit', x, y, 0.4); break
+        case 'cast': { const [n, v] = CAST[a] ?? ['zap', 0.6]; say(n, x, y, v); burst(x, y, HEROES[floor(a / 3)].col, 10, { spread: 2.4 }); if (a === 13) burst(x, y, '#ffd860', 40, { spread: 8, life: 0.35 }); if (a === 18) for (let k = 0; k < 26; k++) { const d = k * 0.31; fx.emit({ x: x + cos(b) * d, y: 0.7, z: y + sin(b) * d, vx: cos(b) * 8, vz: sin(b) * 8, vy: 1, color: k % 3 ? '#8ae0ff' : '#ffffff', size: 0.55, spread: 1, life: 0.45, gravity: 5 }) } if (a === 14) burst(x, y, '#ffd23a', 46, { spread: 9, vy: 3, life: 0.6 }); if (a === 8) burst(x, y, '#ff7a2a', 30, { spread: 6 }); break }
+        case 'slash': say('stab', x, y, 0.9); for (let k = 0; k < 9; k++) fx.emit({ x: x + (k - 4) * 0.2, y: 0.5 + k * 0.13, z: y, color: k % 2 ? '#fff' : '#c8a0ff', size: 0.34, life: 0.25, glow: 1, spread: 0.6 }); break
         case 'bash': say('hurt', x, y, 1); burst(x, y, '#fff0b0', 18, { spread: 6 }); if (hypot(x - view.x, y - view.y) < 10) shake = 0.35; break
-        case 'pull': say('rail', x, y, 0.8); burst(x, y, '#ffd23a', 12); break
+        case 'pull': say('swish', x, y, 0.8); burst(x, y, '#ffd23a', 12); break
         case 'land': say('land', x, y, 1); burst(x, y, '#d8b078', 22, { spread: 6, glow: 0, size: 0.6, y: 0.2 }); shake = max(shake, 0.25); break
         case 'boom': if (a === 0) { say('boom', x, y, 0.7); burst(x, y, '#ff9a3a', 34, { spread: 6, vy: 3 }) } else if (a === 1) { say('boom', x, y, 1); burst(x, y, '#d8b078', 54, { spread: 11, glow: 0, size: 0.8, y: 0.2, vy: 2 }); if (hypot(x - view.x, y - view.y) < 14) shake = 0.8 } else { say('splash', x, y, 0.7); say('heal', x, y, 0.4); burst(x, y, '#8af060', 34, { spread: 5, vy: 2.5 }) } break
-        case 'puff': burst(x, y, a ? '#ff8a3a' : '#e8e4d8', a ? 14 : 6, { spread: a ? 4 : 2.4 }); if (a) say('flame', x, y, 0.35); break
+        case 'puff': burst(x, y, a ? '#ff8a3a' : '#e8e4d8', a ? 14 : 6, { spread: a ? 4 : 2.4 }); if (a) say('fire', x, y, 0.35); break
         case 'shield': say('shield', x, y, 0.6); burst(x, y, '#a8e8ff', 14); break
         case 'heal': say('heal', x, y, 0.7); burst(x, y, '#7af08a', 18, { vy: 3, spread: 1.4 }); break
-        case 'crit': say('hurt', x, y, 0.8); burst(x, y, '#d8a0ff', 16, { spread: 5 }); break
+        case 'crit': say('stab', x, y, 0.8); burst(x, y, '#d8a0ff', 16, { spread: 5 }); break
         case 'bite': say('hurt', x, y, 0.4); if (a === 2) { say('splash', x, y, 0.8); burst(x, y, '#8ae0ff', 16, { spread: 5, vy: 3, gravity: 9 }) } break
-        case 'tower': say('cue', x, y, 0.6); break
+        case 'tower': say('cannon', x, y, 0.5); break
         case 'mdie': say('wood', x, y, 0.3); burst(x, y, a === 2 ? '#e8d8b0' : '#e6c468', 9, { glow: 0, vy: 2, gravity: 8, size: 0.28 }); break
         case 'coin': if (phone && b === myId) { pop(x, y, '+' + a); sfx('pickup', 0.35) } break
         case 'level': if (!phone || a === myId) say('ok', x, y, phone ? 0.9 : 0.5); burst(x, y, '#ffe070', 22, { vy: 5, spread: 1.2, life: 0.8 }); break
-        case 'recall': say('beep', x, y, 0.4); break
+        case 'recall': say('warp', x, y, 0.4); break
         case 'home': case 'spawn': burst(x, y, '#c8e8ff', 20, { vy: 5, spread: 1.4 }); if (e.k === 'spawn' && a === myId) sfx('go', 0.7); break
         case 'boss': sfx('groan', 0.8); break; case 'bossdie': sfx('win', 0.7); burst(x, y, '#5af0c0', 70, { spread: 9, vy: 5, life: 1.1 }); break
         case 'fallt': say('brick', x, y, 1); sfx('down', 0.6); burst(x, y, '#d8c8a0', 70, { spread: 6, vy: 5, gravity: 9, glow: 0, size: 0.9, life: 1.1, y: 2 }); shake = max(shake, hypot(x - view.x, y - view.y) < 16 ? 0.7 : 0); break

@@ -1,5 +1,6 @@
 /** Âm thanh là bản thu CC0 đóng sẵn trong máy chủ (nguồn: sound/CREDITS.md), không cần internet. */
 import clips from './sound/sfx.json'
+import songs from './sound/music.json'
 
 let ac: AudioContext | null = null
 let master: GainNode
@@ -137,22 +138,12 @@ export class EngineSound {
   stop() { try { this.s?.stop() } catch { /* đã dừng */ } this.s = undefined; this.g?.disconnect() }
 }
 
-const tracks: Record<string, string> = {
-  lobby: new URL('./sound/m_lobby.mp3', import.meta.url).href,
-  race: new URL('./sound/m_race.mp3', import.meta.url).href,
-  action: new URL('./sound/m_action.mp3', import.meta.url).href,
-  funk: new URL('./sound/m_funk.mp3', import.meta.url).href,
-  lounge: new URL('./sound/m_lounge.mp3', import.meta.url).href,
-  garden: new URL('./sound/m_garden.mp3', import.meta.url).href,
-  happy: new URL('./sound/m_happy.mp3', import.meta.url).href,
-  works: new URL('./sound/m_works.mp3', import.meta.url).href,
-  night: new URL('./sound/m_night.mp3', import.meta.url).href,
-  horror: new URL('./sound/m_horror.mp3', import.meta.url).href,
-  tense: new URL('./sound/m_tense.mp3', import.meta.url).href,
-  boss: new URL('./sound/m_boss.mp3', import.meta.url).href,
-  court: new URL('./sound/m_court.mp3', import.meta.url).href,
-  arcade: new URL('./sound/m_arcade.mp3', import.meta.url).href,
-}
+/** Tên bài → [mốc quay về, mốc hết vòng], giây. Một không khí có thể có vài bài: action, action1… */
+const loops = songs as unknown as Record<string, [from: number, to: number]>
+const files = import.meta.glob('./sound/m_*.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const mood = (name: string) => Object.keys(loops).filter((k) => k.replace(/\d+$/, '') === name)
+let song = ''
+const heard: Record<string, string> = {}
 let current = ''
 let playing: { s: AudioBufferSourceNode; g: GainNode } | null = null
 function hush(sec: number) {
@@ -164,14 +155,16 @@ function hush(sec: number) {
   playing = null
 }
 async function startTrack() {
-  const name = current
-  if (!ac || ac.state !== 'running' || playing || !tracks[name]) return
+  const name = current, pick = mood(name), url = files[`./sound/m_${song}.mp3`]
+  if (!ac || ac.state !== 'running' || playing || !pick.length || !url) return
   try {
-    const b = await decode(tracks[name])
-    if (current !== name || playing) return
-    const s = ac.createBufferSource(), g = ac.createGain()
+    const track = song, b = await decode(url)
+    if (current !== name || song !== track || playing) return
+    const s = ac.createBufferSource(), g = ac.createGain(), [from, to] = loops[track]
     s.buffer = b
     s.loop = true
+    s.loopStart = from
+    s.loopEnd = Math.min(to, b.duration)
     g.gain.value = 0
     g.gain.setTargetAtTime(0.5, ac.currentTime, 0.3)
     s.connect(g).connect(master)
@@ -182,6 +175,10 @@ async function startTrack() {
 export function playMusic(name: string | null) {
   if ((name ?? '') === current) return
   current = name ?? ''
+  // Vào lại cùng một chỗ thì đổi bài cho đỡ nhàm
+  const pick = mood(current), other = pick.filter((k) => k !== heard[current])
+  song = (other.length ? other : pick)[Math.floor(Math.random() * (other.length || pick.length))] ?? ''
+  heard[current] = song
   hush(0.8)
   void startTrack()
 }

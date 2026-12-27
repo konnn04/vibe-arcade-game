@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { join } from 'node:path'
 const root = join(import.meta.dirname, '../..').replaceAll('\\', '/')
-const files = { moba: 'games/moba/assets/build.py', fps: 'games/fps/assets/build.py', temple: 'games/duo/assets/temple.py', cards: 'packages/cards/assets/build.py', arms: 'packages/kit3d/assets/arms.py', kart: 'games/kart/assets/build.py', tank: 'games/tank/assets/build.py', raid: 'games/raid/assets/build.py', dash: 'games/dash/assets/build.py', snake: 'games/snake/assets/build.py', ludo: 'games/ludo/assets/build.py', tycoon: 'games/tycoon/assets/build.py', dance: 'games/dance/assets/build.py', duo: 'games/duo/assets/build.py', cook: 'games/cook/assets/build.py', zombie: 'games/zombie/assets/build_models.py' }
+const files = { moba: 'games/moba/assets/build.py', fps: 'games/fps/assets/build.py', buckshot: 'games/buckshot/assets/build.py', temple: 'games/duo/assets/temple.py', cards: 'packages/cards/assets/build.py', arms: 'packages/kit3d/assets/arms.py', kart: 'games/kart/assets/build.py', tank: 'games/tank/assets/build.py', raid: 'games/raid/assets/build.py', dash: 'games/dash/assets/build.py', snake: 'games/snake/assets/build.py', ludo: 'games/ludo/assets/build.py', tycoon: 'games/tycoon/assets/build.py', dance: 'games/dance/assets/build.py', duo: 'games/duo/assets/build.py', cook: 'games/cook/assets/build.py', zombie: 'games/zombie/assets/build_models.py' }
 for (let i = 0; i < 8; i++) files['pet' + i] = 'packages/kit3d/assets/pets.py'
 const pick = process.argv.slice(2), list = Object.entries(files).filter(([k]) => !pick.length || pick.includes(k) || (pick.includes('pets') && /^pet\d/.test(k)))
 const one = ([k, f]) => new Promise((done) => {
