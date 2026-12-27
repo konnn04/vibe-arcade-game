@@ -21,6 +21,8 @@ export class Bot {
   private lane(k: number, x: number): Go { const L = this.S.A.lanes[k]; x = max(L[0].x, min(L[L.length - 1].x, x)); for (let i = 1; i < L.length; i++) if (x <= L[i].x) { const a = L[i - 1], b = L[i], f = (x - a.x) / (b.x - a.x || 1); return { x, y: a.y + (b.y - a.y) * f } } return L[L.length - 1] }
   private laneNo() {
     const S = this.S, h = this.h, n = S.A.lanes.length; if (n < 2) return 0; const T = S.heroes.filter((q) => q.t === h.t), i = T.indexOf(h)
+    // Một chọi một thì bám cùng đường với đối thủ, không thì hai người chẳng gặp nhau
+    if (T.length === 1) { const e = S.heroes.find((q) => q.t !== h.t)!; return !S.auto(e) && !e.dead && abs(e.y) > 8 && e.y > 0 ? 1 : 0 }
     // Trống thúc hoặc đường nào hở chòi thì tụ lại đẩy một đường
     if (S.clock > S.A.rally * 0.62) { const gap = [0, 1].map((l) => S.towers.filter((q) => q.t !== h.t && q.lane === l && !q.dead).reduce((a, q) => a + 1 + q.hp / q.mhp, 0)), own = [0, 1].map((l) => S.towers.filter((q) => q.t === h.t && q.lane === l && !q.dead).length); if (S.clock > S.A.rally * 0.85 || i % 3 !== 2) return gap[0] + own[0] * 0.05 <= gap[1] + own[1] * 0.05 ? 0 : 1 }
     return (i + (h.t ? 1 : 0)) % 2

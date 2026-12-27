@@ -50,7 +50,7 @@ export const FULL: Arena = {
   camps: flip([{ x: -21, y: -6.5, k: 0 as const }, { x: -21, y: 6.5, k: 1 as const }]), boss: { x: 0, y: 0 },
 }
 export const QUICK: Arena = {
-  HX: 42, HY: 12.5, core: 34, home: 39.5, rally: 210, sudden: 330,
+  HX: 42, HY: 12.5, core: 34, home: 39.5, rally: 180, sudden: 270,
   lanes: [[{ x: -34, y: 0 }, { x: 34, y: 0 }]], tw: [[{ x: -11, y: 0 }, { x: -23, y: 0 }]],
   rocks: four([[-6, 8.6, 1.7], [-15.5, 7.8, 1.9], [-24, 8.4, 2]]), bush: four([[-5, 4.8, 0], [-16, 4.6, 0]]).map(([x, y]) => [x, y]),
   camps: [{ x: 0, y: -9, k: 0 }, { x: 0, y: 9, k: 1 }], boss: null,

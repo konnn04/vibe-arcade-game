@@ -14,6 +14,8 @@ export interface HV { id: number; h: number; t: number; x: number; y: number; a:
 export interface MobaGame { ph: 'pick' | 'play' | 'over'; t: number; left: number; h: HV[]; /** Lính: id, loại + phe×3, x, y, %máu, góc. */ m: number[]; /** Thú: id, loại, x, y, %máu, góc. */ j: number[]; /** Chòi và trống: %máu từng cái, xếp cố định. */ s: number[]; /** Đạn: id, loại, x, y, góc. */ p: number[]; /** Vùng: id, loại, x, y, bán kính, tiến độ, phe. */ z: number[]; ks: [number, number]; g: [number, number]; ev: GameEvent[]; boss: number; note: Text; win: number; sud: number; pk: number[][] }
 export const STRIDE = { m: 6, j: 6, p: 5, z: 7 }
 const turn = (a: number, b: number) => ((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI, R1 = (v: number) => Math.round(v * 10) / 10, R2 = (v: number) => Math.round(v * 100) / 100
+/** Tên máy tự lấp được dịch, tên người chơi giữ nguyên. */
+const nm = (h: Hero): Text => (h.pid ? h.name : msg(h.name))
 const NPC = ['Còi', 'Sún', 'Bi', 'Tẹt', 'Ròm', 'Cu Tỏi', 'Mập', 'Xoăn']
 export const PICK = 30, SHOTS = { arrow: 0, fire: 1, bolt: 2, pebble: 3, marble: 4, hook: 5, wisp: 6, straw: 7, core: 8, leaf: 9, water: 10 }
 const BASIC = [0, SHOTS.leaf, SHOTS.wisp, SHOTS.pebble, 0, 0, SHOTS.water, 0]
@@ -248,20 +250,20 @@ export class MobaSim implements GameHost<MobaGame> {
   private reward(v: Unit, src: Unit | null) {
     const S = src?.kind === 'h' ? (src as Hero) : null, t = src ? src.t : 1 - v.t, near = this.heroes.filter((h) => h.t === t && h.respawn <= 0 && this.dist(h, v) < 11)
     if (v.kind === 'm') { const xp = [30, 28, 62][v.sub], g = [21, 18, 48][v.sub] + floor(this.clock / 60); for (const h of near) this.give(h, h === S ? 0 : g * 0.25, (xp / near.length) * (1 + (near.length - 1) * 0.35)); if (S) { this.give(S, g, 0); this.push('coin', { x: R1(v.x), y: R1(v.y), a: g, b: S.p }) } this.push('mdie', { x: R1(v.x), y: R1(v.y), a: v.t }) }
-    else if (v.kind === 'j') { const c = this.camps.find((q) => q.u === v)!; c.u = null; c.t = v.sub === 2 ? 130 : 55; if (v.sub === 2) { this.buffT[t] = 80; for (const h of this.heroes) if (h.t === t) this.give(h, 130, 120); this.say(msg('{0} hạ Thuồng Luồng!', TEAM_NAME[t])); this.push('bossdie', { x: v.x, y: v.y, a: t }) } else { for (const h of near) this.give(h, h === S ? 78 : 25, 95 / near.length); if (S) { if (v.sub) S.blue = 60; else S.red = 60; this.push('coin', { x: R1(v.x), y: R1(v.y), a: 78, b: S.p }) } this.push('mdie', { x: R1(v.x), y: R1(v.y), a: 2 }) } }
-    else if (v.kind === 't') { for (const h of this.heroes) if (h.t !== v.t) this.give(h, 110, 60); this.say(msg('{0} mất một chòi canh', TEAM_NAME[v.t])); this.push('fallt', { x: v.x, y: v.y, a: v.t }) }
-    else { this.win = 1 - v.t; this.phase = 'over'; this.say(msg('{0} thắng!', TEAM_NAME[this.win]), 99); this.push('over', { x: v.x, y: v.y, a: this.win }) }
+    else if (v.kind === 'j') { const c = this.camps.find((q) => q.u === v)!; c.u = null; c.t = v.sub === 2 ? 130 : 55; if (v.sub === 2) { this.buffT[t] = 80; for (const h of this.heroes) if (h.t === t) this.give(h, 130, 120); this.say(msg('{0} hạ Thuồng Luồng!', msg(TEAM_NAME[t]))); this.push('bossdie', { x: v.x, y: v.y, a: t }) } else { for (const h of near) this.give(h, h === S ? 78 : 25, 95 / near.length); if (S) { if (v.sub) S.blue = 60; else S.red = 60; this.push('coin', { x: R1(v.x), y: R1(v.y), a: 78, b: S.p }) } this.push('mdie', { x: R1(v.x), y: R1(v.y), a: 2 }) } }
+    else if (v.kind === 't') { for (const h of this.heroes) if (h.t !== v.t) this.give(h, 110, 60); this.say(msg('{0} mất một chòi canh', msg(TEAM_NAME[v.t]))); this.push('fallt', { x: v.x, y: v.y, a: v.t }) }
+    else { this.win = 1 - v.t; this.phase = 'over'; this.say(msg('{0} thắng!', msg(TEAM_NAME[this.win])), 99); this.push('over', { x: v.x, y: v.y, a: this.win }) }
   }
   private fall(v: Hero, src: Unit | null) {
     let S = src?.kind === 'h' ? (src as Hero) : null; const rec = [...v.by].filter(([, t]) => t > this.clock - 9).sort((a, b) => b[1] - a[1]); if (!S && rec.length) S = this.heroes[rec[0][0]]
     v.d++; v.respawn = 4 + v.lv * 0.9 + this.clock / 60 * 0.9; v.dead = true; v.dash = null; v.seq = null; v.aura = 0; v.rec = 0; v.red = v.blue = 0; if (v.rage > 0) { v.rage = 0; this.stats(v); v.hp = 0 } v.by.clear(); v.sh = 0; v.stun = 0
     const t = 1 - v.t; if (src?.kind !== 'j' || S) this.kills[t]++; const bounty = 150 + v.lv * 12 + min(5, v.spree) * 35 - min(80, max(0, v.d - v.k - 3) * 20); if (S) { S.k++; S.spree++; this.give(S, bounty, 70 + v.lv * 16); for (const [p] of rec) if (p !== S.p) { const h = this.heroes[p]; h.as2++; this.give(h, bounty * 0.5, 50 + v.lv * 9) } }
-    this.push('kill', { x: R1(v.x), y: R1(v.y), a: S ? S.p : -1, b: v.p }); if (!this.first && S) { this.first = true; this.give(S, 80, 0); this.say(msg('{0} mở hàng!', S.name)) } else if (S && S.spree >= 3) this.say(msg('{0} hạ {1} người liền!', S.name, S.spree)); if (v.pid && !this.auto(v)) this.ctx.vibrate(v.pid, [80, 40, 120]); v.spree = 0
+    this.push('kill', { x: R1(v.x), y: R1(v.y), a: S ? S.p : -1, b: v.p }); if (!this.first && S) { this.first = true; this.give(S, 80, 0); this.say(msg('{0} mở hàng!', nm(S))) } else if (S && S.spree >= 3) this.say(msg('{0} hạ {1} người liền!', nm(S), S.spree)); if (v.pid && !this.auto(v)) this.ctx.vibrate(v.pid, [80, 40, 120]); v.spree = 0
   }
   private finish() {
     const W = this.win, best = [...this.heroes].sort((a, b) => b.k * 3 + b.as2 * 1.5 - b.d + b.earn / 500 - (a.k * 3 + a.as2 * 1.5 - a.d + a.earn / 500))[0], P = this.ctx.players
     for (const h of this.heroes) if (h.pid && !this.auto(h) && h.t === W) this.ctx.setSave('w' + h.h, 1, 'max')
-    this.ctx.end({ title: msg('{0} thắng {1} - {2}', TEAM_NAME[W], this.kills[W], this.kills[1 - W]), rows: this.heroes.filter((h) => P.some((p) => p.id === h.pid)).sort((a, b) => (a.t === W ? 0 : 1) - (b.t === W ? 0 : 1) || b.k * 3 + b.as2 - b.d - (a.k * 3 + a.as2 - a.d)).map((h) => ({ id: h.pid, name: h.name, color: P.find((p) => p.id === h.pid)!.color, rank: h.t === W ? 1 : 2, detail: msg(h === best ? '{0} · {1}/{2}/{3} · hay nhất trận' : '{0} · {1}/{2}/{3}', msg(HEROES[h.h].name), h.k, h.d, h.as2) })) })
+    this.ctx.end({ title: msg('{0} thắng {1} - {2}', msg(TEAM_NAME[W]), this.kills[W], this.kills[1 - W]), rows: this.heroes.filter((h) => P.some((p) => p.id === h.pid)).sort((a, b) => (a.t === W ? 0 : 1) - (b.t === W ? 0 : 1) || b.k * 3 + b.as2 - b.d - (a.k * 3 + a.as2 - a.d)).map((h) => ({ id: h.pid, name: h.name, color: P.find((p) => p.id === h.pid)!.color, rank: h.t === W ? 1 : 2, detail: msg(h === best ? '{0} · {1}/{2}/{3} · hay nhất trận' : '{0} · {1}/{2}/{3}', msg(HEROES[h.h].name), h.k, h.d, h.as2) })) })
   }
 
   // ---- Gửi đi
@@ -274,7 +276,7 @@ export class MobaSim implements GameHost<MobaGame> {
   snapshot() { return this.state }
   hud(id: string) {
     const h = this.heroes.find((q) => q.pid === id); if (!h) return null
-    if (this.phase === 'pick') return { ph: 'pick', left: max(0, Math.ceil(PICK - this.pickT)), p: h.p, t: h.t, mine: this.picks[h.p].h, ok: this.picks[h.p].ok, team: this.heroes.filter((q) => q.t === h.t && q !== h).map((q) => [q.name, this.picks[q.p].h, this.picks[q.p].ok ? 1 : 0]), taken: this.picks.filter((p, i) => i !== h.p && this.heroes[i].t === h.t && p.h >= 0).map((p) => p.h) }
+    if (this.phase === 'pick') return { ph: 'pick', left: max(0, Math.ceil(PICK - this.pickT)), p: h.p, t: h.t, mine: this.picks[h.p].h, ok: this.picks[h.p].ok, team: this.heroes.filter((q) => q.t === h.t && q !== h).map((q) => [nm(q), this.picks[q.p].h, this.picks[q.p].ok ? 1 : 0]), taken: this.picks.filter((p, i) => i !== h.p && this.heroes[i].t === h.t && p.h >= 0).map((p) => p.h) }
     const D = HEROES[h.h]; return { ph: this.phase, p: h.p, t: h.t, h: h.h, lv: h.lv, xp: h.lv >= MAXLV ? 100 : floor((h.xp / xpNeed(h.lv)) * 20) * 5, gold: floor(h.gold / 5) * 5, sk: h.sk, up: h.pts > 0 ? [0, 1, 2].map((i) => (this.canRank(h, i) ? 1 : 0)) : [0, 0, 0], cd: h.cds.map((c) => Math.ceil(c)), heal: Math.ceil(h.heal), items: h.items, next: D.buy.find((i) => !h.items.includes(i)) ?? -1, rec: h.rec > 0 ? Math.ceil(h.rec) : 0, rs: Math.ceil(h.respawn), win: this.win, st: h.stun > 0 }
   }
 }

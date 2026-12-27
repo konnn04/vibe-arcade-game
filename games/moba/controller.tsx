@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { clamp, tr, type ControllerProps } from '@arcade/sdk'
+import { clamp, tr, type ControllerProps, type Text } from '@arcade/sdk'
 import { buzz, PadButton, Stick, useInput } from '@arcade/sdk/controls'
 import { MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
@@ -7,7 +7,7 @@ import { BAG, HEROES, ITEMS, TEAM } from './data'
 import { svg } from './icons'
 import { local, usePics } from './local'
 
-interface Hud { ph: 'pick' | 'play' | 'over'; t: number; left: number; mine: number; ok: boolean; team: [string, number, number][]; taken: number[]; h: number; lv: number; xp: number; gold: number; sk: number[]; up: number[]; cd: number[]; heal: number; items: number[]; next: number; rec: number; rs: number; win: number; st: boolean }
+interface Hud { ph: 'pick' | 'play' | 'over'; t: number; left: number; mine: number; ok: boolean; team: [Text, number, number][]; taken: number[]; h: number; lv: number; xp: number; gold: number; sk: number[]; up: number[]; cd: number[]; heal: number; items: number[]; next: number; rec: number; rs: number; win: number; st: boolean }
 const LAY = { move: MOVE, atk: { side: 'r', x: 22, y: 21, s: 33 }, s1: { side: 'r', x: 53, y: 14, s: 23 }, s2: { side: 'r', x: 49, y: 42, s: 23 }, s3: { side: 'r', x: 20, y: 56, s: 24 }, heal: { side: 'r', x: 79, y: 31, s: 16 }, home: { side: 'r', x: 81, y: 11, s: 16 } } satisfies Slots
 const r2 = (v: number) => Math.round(v * 100) / 100
 const Icon = ({ n }: { n: string }) => <i className="mc-ico" dangerouslySetInnerHTML={{ __html: svg(n) }} />
@@ -38,7 +38,7 @@ function Pick({ hud, pick, lock }: { hud: Hud; pick(h: number): void; lock(): vo
     <header><h2>{tr(hud.ok ? 'Đợi mọi người chọn xong' : 'Chọn tướng')}</h2><b>{hud.left}</b></header>
     <div className="mc-grid">{HEROES.map((q, i) => <button key={i} aria-label={tr(q.name)} disabled={hud.ok || hud.taken.includes(i)} className={i === h ? 'on' : ''} onClick={() => { setCur(i); pick(i) }}><img alt="" src={pics[i] || undefined} /><small>{tr(q.role)}</small></button>)}</div>
     <div className="mc-info">{D ? <><h3>{tr(D.name)}</h3><p>{tr(D.note)}</p>{D.sk.map((k) => <div key={k.name}><Icon n={k.ico} /><span><b>{tr(k.name)}</b>{tr(k.note)}</span></div>)}<button className="big" disabled={hud.ok || hud.mine !== h} onClick={lock}>{tr(hud.ok ? 'Đã khoá' : 'Chốt')}</button></> : <p>{tr('Chạm một tướng để xem chiêu. Hết giờ thì máy chọn giúp.')}</p>}</div>
-    {hud.team.length > 0 && <footer>{hud.team.map(([n, k, ok], i) => <span key={i} className={ok ? 'ok' : ''}>{k >= 0 && pics[k] ? <img alt="" src={pics[k]} /> : <i />}{n}</span>)}</footer>}
+    {hud.team.length > 0 && <footer>{hud.team.map(([n, k, ok], i) => <span key={i} className={ok ? 'ok' : ''}>{k >= 0 && pics[k] ? <img alt="" src={pics[k]} /> : <i />}{typeof n === 'string' ? n : tr(n)}</span>)}</footer>}
   </div>
 }
 function Shop({ hud, buy, close }: { hud: Hud; buy(i: number): void; close(): void }) {
@@ -58,9 +58,9 @@ export default function MobaPad({ send, hud }: ControllerProps<Hud>) {
   return (
     <PadArea id="moba" slots={LAY} className="mc">
       <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => inp.set({ mx: r2(x), my: r2(y) }, !x && !y)} />
-      <PadButton slot="atk" className="mc-atk" label={tr('Đánh')} onChange={(d) => { local.f = d; inp.set({ f: d ? 1 : 0 }, true) }}><Icon n="sword" /></PadButton>
+      <PadButton slot="atk" className="mc-atk" label={tr('Tung đòn')} onChange={(d) => { local.f = d; inp.set({ f: d ? 1 : 0 }, true) }}><Icon n="sword" /></PadButton>
       {[0, 1, 2].map((i) => <SkillBtn key={i} i={i} hud={hud} cast={(x, y) => cast(i, x, y)} rank={() => inp.set({ r: [++n.current, i] }, true)} />)}
-      {small('heal', 'heart', tr('Hồi máu'), hud.heal, () => inp.set({ e: ++n.current }, true))}
+      {small('heal', 'heart', tr('Hồi sức'), hud.heal, () => inp.set({ e: ++n.current }, true))}
       {small('home', 'home', tr('Về làng'), 0, () => inp.set({ k: ++n.current }, true), hud.rec > 0 ? <b>{hud.rec}</b> : null)}
       <div className="mc-gold"><button aria-label={tr('Cửa hàng')} onClick={() => setShop(true)}><Icon n="coin" />{hud.gold}</button>{next >= 0 && !shop && <button className="mc-next" aria-label={tr('Mua {0}', tr(ITEMS[next].name))} onClick={() => buy(next)}><Icon n={ITEMS[next].ico} />{tr('Mua')}</button>}</div>
       <div className="mc-lv"><b>{hud.lv}</b><i><u style={{ width: `${hud.xp}%` }} /></i></div>
