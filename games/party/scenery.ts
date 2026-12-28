@@ -34,6 +34,17 @@ export function scenery(theme: Theme): Scene {
     for (const [x, z] of [[-12.5, -5], [12.5, -4], [-13, 4.5], [13.5, 5]]) put(model('hay'), x, z, r() * 6, 0.9 + r() * 0.3)
     trees(5, -18.5, 46); flags()
     if (theme === 'hill') { for (const [x, z, s, c] of [[-20, -34, 14, '#6aa850'], [8, -40, 19, '#5a9a58'], [28, -32, 12, '#74b05a']] as [number, number, number, string][]) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ color: c, roughness: 1 })); m.position.set(x, -0.5, z); m.scale.set(s, s * 0.45, s * 0.6); g.add(m) } sk = ['#3a8ad8', '#a8dcf4', '#fce8c0'] }
+  } else if (theme === 'cave') {
+    const rock = paintTex('#4a3c5c', (c, q) => { for (let i = 0; i < 90; i++) { c.fillStyle = ['#5a4a70', '#3c3050', '#64527c', '#443858'][(q() * 4) | 0]; c.beginPath(); c.ellipse(q() * 256, q() * 256, 8 + q() * 26, 5 + q() * 16, q() * 3, 0, PI * 2); c.fill() } }, 1); rock.repeat.set(5, 9)
+    const geo = new THREE.CylinderGeometry(1, 1, 110, 22, 40, true).rotateX(PI / 2), p = geo.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), k = 1 + sin(a * 5) * 0.05 + sin(a * 9 + 1) * 0.04; p.setXYZ(i, p.getX(i) * 10.5 * k, p.getY(i) * 6 * k + 3.4, p.getZ(i) - 40) } geo.computeVertexNormals()
+    const tube = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rock, side: THREE.BackSide, roughness: 1 })); g.add(tube); ticks.push((t) => (rock.offset.y = (t * 1.05) % 1))
+    const lamps = [...Array(12)].map((_, i) => { const m = model('lantern', ['#ffb02a', '#e85a8a', '#5ac0ff'][i % 3], 0.9), s = i % 2 ? 1 : -1; m.material = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: '#ffa04a', emissiveIntensity: 0.8 }); m.position.set(s * 7.6, 5.6, 0); g.add(m); return m }); ticks.push((t) => lamps.forEach((m, i) => (m.position.z = ((t * 13 + i * 6) % 72) - 62)))
+    sk = ['#120c20', '#2a1c3c', '#3a2a50']; sun = 1.5; amb = 1.5
+  } else if (theme === 'slope') {
+    const tex = grass('#7ab848', '#5c9c34'); tex.repeat.set(6, 14); const m = new THREE.Mesh(new THREE.PlaneGeometry(19, 60).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })); m.position.z = -20; m.receiveShadow = true; g.add(m); ticks.push((t) => (tex.offset.y = (t * 0.55) % 1))
+    g.add(solid('ditch', (B) => { for (const s of [-1, 1]) for (let i = 0; i < 16; i++) { B.cyl(0.1, 0.1, 1.2, '#8a6a3a', [s * 8.9, 0.5, 8 - i * 3]); B.box(0.08, 0.14, 3, '#a8804a', [s * 8.9, 0.85, 6.5 - i * 3]) } }))
+    const side = [...Array(14)].map((_, i) => { const m = i % 3 ? model('tree', '#ffffff', 0.9) : model('hay', '#ffffff', 1.1), s = i % 2 ? 1 : -1; m.position.set(s * (11.5 + (i % 4)), -0.4, 0); g.add(m); return m }); ticks.push((t) => side.forEach((m, i) => (m.position.z = ((t * 2.4 + i * 4) % 56) - 44)))
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(160, 90).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: '#5c9c3c', roughness: 1 })); far.position.set(0, -1, -30); g.add(far); put(model('dinh'), 0, -47, 0, 1.4)
   } else if (theme === 'river') {
     const water = paintTex('#3aa0b8', (c, q) => { c.strokeStyle = 'rgba(220,255,250,.5)'; c.lineWidth = 3; for (let i = 0; i < 40; i++) { const x = q() * 256, y = q() * 256; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 5, x + 24, y); c.stroke() } }, 10)
     g.add(ground(water, -0.35)); ticks.push((t) => water.offset.set(t * 0.012, sin(t * 0.3) * 0.02))

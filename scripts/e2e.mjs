@@ -46,7 +46,7 @@ const S = {
   // Trưởng phòng điều khiển mọi thứ từ điện thoại
   flow: [18700, 2, async (l) => {
     const [a, b] = l.pads
-    await l.click(a, 'Đua Kart'); await l.until('menu'); await has(b, 'Trưởng phòng đang thiết lập'); await l.click(a, 'Phố Đêm'); await l.click(a, 'Bắt đầu')
+    await l.click(a, 'Đua Kart'); await l.click(a, 'Chơi game này'); await l.until('menu'); await has(b, 'Trưởng phòng đang thiết lập'); await l.click(a, 'Đường đua'); await l.click(a, 'Phố Đêm'); await l.click(a, 'Bắt đầu')
     await l.until('playing'); for (const p of l.pads) await l.click(p, 'Xong'); await a.waitForSelector('.kc')
     const x0 = (await reach(l, (v) => v.karts[0].sp > 3, 'xe phải tự chạy sau khi đếm ngược')).karts[0]
     await l.press(a, 'Rẽ trái', true)
@@ -225,6 +225,8 @@ const S = {
   'full-20': [22680, 2, full([['draw', {}], ['draw', { mode: 'doan' }], ['draw', { mode: 'gian' }]])],
   'english-21': [22700, 2, english(['goose']), 'en'],
   'full-21': [22720, 2, full([['goose', { mode: 'quick' }]])],
+  'english-27': [22940, 2, english(['party', 'fps']), 'en'],
+  'full-27': [22960, 2, full([['party', { mode: 'board', turns: '8' }], ['party', { mode: 'tour' }]])],
   'english-22': [22740, 2, english(['party']), 'en'],
   'full-22': [22760, 2, full([['party', { mode: 'quick' }]])],
   'english-14': [19440, 2, english(['moba']), 'en'],

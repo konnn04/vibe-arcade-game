@@ -4,7 +4,7 @@ import { buzz, PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/contro
 import { MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
 import { GUNS, MAIN, PISTOL, TOAD } from './kit'
-import { pad } from './look'
+import { pad, XHAIR, XKIND, XSIZE } from './look'
 
 interface Hud { ph: string; hp: number; w: number; main: number; next: number; mag: number; max: number; rl: boolean; toad: number; nade: number; st: number; wait: number; pick: boolean }
 /** Xếp theo thói quen của game bắn súng trên điện thoại; người chơi vẫn dời được. */
@@ -54,6 +54,10 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
       <button className="fc-gear" aria-label={tr('Chỉnh cách ngắm')} onClick={() => setGear(!gear)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="3.500" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100" /></svg></button>
       {gear && <div className="fc-set"><p><span>{tr('Tốc độ xoay')}</span><button aria-label={tr('Chậm hơn')} onClick={() => num('sens', pad.sens - 1, 1, 10)}>−</button><b>{pad.sens}</b><button aria-label={tr('Nhanh hơn')} onClick={() => num('sens', pad.sens + 1, 1, 10)}>+</button></p>
         <button aria-pressed={pad.auto} onClick={() => { pad.auto = !pad.auto; pad.save(); redraw((n) => n + 1) }}>{tr(pad.auto ? 'Tự bắn khi đúng tâm: bật' : 'Tự bắn khi đúng tâm: tắt')}</button>
+        <div className="fc-x"><i className={`fc-xp k-${pad.xs}`} style={{ ['--k' as any]: pad.xk, ['--x' as any]: XHAIR[pad.xc] }} aria-hidden><i /><i /><i /><i /><u /></i>
+          <div><span>{tr('Kiểu tâm')}</span>{XKIND.map((k, i) => <button key={k} aria-pressed={pad.xs === k} onClick={() => { pad.xs = k; pad.save(); redraw((n) => n + 1) }}>{tr(['Chữ thập', 'Chấm', 'Vòng'][i])}</button>)}</div>
+          <div><span>{tr('Cỡ tâm')}</span>{XSIZE.map((k, i) => <button key={k} aria-pressed={pad.xk === k} onClick={() => num('xk', k, 0.7, 1.6)}>{tr(['Nhỏ', 'Vừa', 'Lớn'][i])}</button>)}</div>
+          <div><span>{tr('Màu tâm')}</span>{XHAIR.map((c, i) => <button key={c} className="fc-dot" aria-label={tr('Màu tâm {0}', i + 1)} aria-pressed={pad.xc === i} style={{ background: c }} onClick={() => num('xc', i, 0, 4)} />)}</div></div>
         {caps.gyro && <button aria-pressed={gyro} onClick={() => setGyro(!gyro)}>{tr(gyro ? 'Ngắm bằng nghiêng máy: bật' : 'Ngắm bằng nghiêng máy: tắt')}</button>}
         <button onClick={() => setGear(false)}>{tr('Xong')}</button></div>}
       {choose && !gear && <div className="fc-pick"><h2>{h.st ? tr('Vào lại sau {0}', Math.max(0, h.wait)) : tr('Chọn súng')}</h2><div>{MAIN.map((w) => <button key={w} aria-pressed={h.next === w} onPointerDown={() => { buzz(12); inp.set({ m: w }, true) }}><GunPic w={w} /><b>{tr(GUNS[w].name)}</b></button>)}</div><p>{tr(GUNS[h.next].note)}</p><ul>{statsOf(h.next).map(([n, v]) => <li key={n}><span>{tr(n)}</span><i><u style={{ width: `${Math.round(v * 100)}%` }} /></i></li>)}</ul></div>}

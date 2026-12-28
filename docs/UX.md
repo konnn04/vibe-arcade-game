@@ -22,3 +22,4 @@ Menu:
 - Mục `mode` (hoặc mục đầu tiên) hiện thành thẻ lớn, lựa chọn nào cũng phải có lời giải thích; `web/src/help.test.ts` kiểm việc này.
 - Nhiều công tắc cùng loại thì đặt cùng `group` để gom vào một ô.
 - Ảnh lựa chọn: `pics/<mục>-<giá trị>.webp`, chụp bằng `scripts/pics.mjs`.
+- Clip giới thiệu: `clip.mp4` trong thư mục game, 7 giây, quay bằng `node scripts/clips.mjs <game>` khi máy tự chơi. Thiếu clip thì hiện ảnh bìa.

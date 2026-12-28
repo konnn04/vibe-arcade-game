@@ -25,7 +25,7 @@ test.each(BOARDS.map((b) => b.id))('bàn %s: máy chơi hết hội', (board) =>
     const { s, out } = make(0, n, { mode: 'board', board, turns, level }, 3 + n)
     const t = run(s, out, 3000)
     expect(out.r, `${board} ${n}`).toBeTruthy(); expect(out.r!.rows).toHaveLength(n)
-    console.log(board, n, turns, 'lượt', (t / 60).toFixed(1), 'phút', s.board!.s.seats.map((q) => `${q.flags}c${q.coins}`).join(' '))
+    console.log(board, n, turns, 'lượt', (t / 60).toFixed(1), 'phút', s.board!.s.seats.map((q) => `${q.cups}c${q.coins}x k${q.kills}`).join(' '))
   }
 }, 200000)
 test('chớp nhoáng, giải đấu và hợp sức đều kết thúc', () => {

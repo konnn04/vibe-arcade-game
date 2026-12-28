@@ -12,7 +12,7 @@ export const clean = (d: any): Inp => {
   return { x: num(o.x, -1, 1), y: num(o.y, -1, 1), a: num(o.a, 0, 1e9) | 0, b: num(o.b, 0, 1e9) | 0, h: !!o.h, s: pair(o.s, 0, 3, [0, 0]), p: pair(o.p, -1, 40, [0, -1]), d: Array.isArray(o.d) ? [num(o.d[0], 0, 1, 0.5), num(o.d[1], 0, 1, 0.5), o.d[2] ? 1 : 0] : [0.5, 0.5, 0], k: num(o.k, 0, 1e9) | 0 }
 }
 
-export type PoseName = 'idle' | 'run' | 'cheer' | 'sad' | 'jab' | 'jump' | 'sit' | 'dizzy' | 'crouch' | 'smash' | 'throwIt' | 'flail' | 'hang' | 'limp'
+export type PoseName = 'idle' | 'run' | 'cheer' | 'sad' | 'jab' | 'jump' | 'sit' | 'dizzy' | 'crouch' | 'smash' | 'throwIt' | 'flail' | 'hang' | 'limp' | 'dive' | 'aim'
 export interface AI { t: number; tx: number; ty: number; n: number; m: number }
 export interface Pl {
   id: string; name: string; color: string; slot: number; bot: boolean; /** Dân làng vào cho đủ người. */ npc: boolean; off: boolean
@@ -26,18 +26,18 @@ export const newPlayer = (id: string, name: string, color: string, slot: number,
 })
 
 /** Vật trong sân. k là kiểu dáng, c màu, s cỡ, r góc quay, t chữ treo trên đầu. */
-export interface Obj { id: number; k: string; x: number; y: number; z: number; r: number; s: number; c: string; t?: Text; v?: number }
+export interface Obj { id: number; k: string; x: number; y: number; z: number; r: number; s: number; c: string; t?: Text; v?: number; /** Vệt sáng hoặc trạng thái từng ô sàn. */ pts?: number[] }
 
 /** Giao diện tay cầm, sim mô tả còn điện thoại chỉ việc vẽ. */
 export type PadKind = 'stick' | 'tap' | 'two' | 'swipe' | 'pick' | 'drag' | 'tilt' | 'shake' | 'wait'
-export interface Btn { t: Text; c?: string; off?: boolean; on?: boolean; big?: string }
+export interface Btn { t: Text; c?: string; off?: boolean; on?: boolean; big?: string; /** Dòng giải thích nhỏ. */ sub?: Text }
 export interface Dot { x: number; y: number; k: 'dot' | 'ring' | 'line' | 'text' | 'box'; c?: string; t?: Text; s?: number; x2?: number; y2?: number }
-export interface Pad { ui: PadKind; hint?: Text; big?: Text; a?: Text; b?: Text; items?: Btn[]; cols?: number; draw?: Dot[]; meter?: number; zone?: [number, number] }
+export interface Pad { ui: PadKind; /** Đồ đang có, chỉ để xem. */ bag?: Btn[]; /** Chữ dưới cần gạt. */ st?: Text; hint?: Text; big?: Text; a?: Text; b?: Text; items?: Btn[]; cols?: number; draw?: Dot[]; meter?: number; zone?: [number, number] }
 
 export type Icon = 'stick' | 'tap' | 'two' | 'swipe' | 'pick' | 'drag' | 'trace' | 'tilt' | 'shake' | 'hold' | 'circle' | 'eye'
 export type Kind = 'ffa' | 'one' | 'team' | 'coop' | 'duel'
 export const KIND_NAME: Record<Kind, string> = { ffa: 'Ai nấy lo', one: 'Một chọi cả làng', team: 'Hai đội', coop: 'Cả làng góp sức', duel: 'Đấu tay đôi' }
-export type Theme = 'yard' | 'field' | 'river' | 'night' | 'hill' | 'dark'
+export type Theme = 'yard' | 'field' | 'river' | 'night' | 'hill' | 'dark' | 'cave' | 'slope'
 export interface Mini {
   id: string; name: string; rule: string; icon: Icon; kind: Kind; time: number; look: Theme
   /** Ống kính: độ cao, khoảng lùi, điểm nhìn z. */ cam?: [number, number, number]

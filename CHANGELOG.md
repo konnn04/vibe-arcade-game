@@ -1,5 +1,15 @@
 # Nhật ký thay đổi
 
+## 0.8.0
+
+- Hội Làng Trăm Trò làm lại phần bàn hội thành Hội choảng: năm bàn 3D nhiều tầng, đi từng người, có máu và 16 món đồ nghề để đấm, bắn, cho nổ, tráo chỗ, gọi ma. Mang xu tới rương vàng đổi cúp, chiếm đất trống thu xu, đấu tay đôi, đoán trúng hay trượt khi người khác ra đòn. Mỗi bàn có tai hoạ riêng: trâu lồng, nước dâng, rồng phun lửa, Ông Kẹ, thiên thạch.
+- Hội Làng có thêm 8 trò hành động: Đèn Kéo Quân, Chày Quay, Sàn Sập, Bay Qua Hang Dơi, Đạn Phấn, Dưa Nổ, Cầu Đá Bí Mật, Dốc Dưa Lăn.
+- Bấm vào game nào thì hiện bảng giới thiệu có clip chơi thật rồi mới vào.
+- Thêm 24 bài nhạc nền, mỗi không khí có từ hai tới bốn bài và tự đổi bài khi nghe lâu. Tạm dừng thì nhạc nhỏ lại chứ không mất.
+- Đấu Trường Sơn Màu: tâm ngắm nhỏ gọn, chọn được kiểu, cỡ và màu.
+- Nút ngôn ngữ, âm thanh, toàn màn hình thành biểu tượng, rê chuột vào thì hiện chữ. Tay cầm có nút toàn màn hình.
+- Mục nào bấm ra bảng chọn đều có mũi tên.
+
 ## 0.7.6
 
 - Game mới Chuyển Nhà Cấp Tốc: cùng nhau khiêng, ném, kéo đồ ra xe cho kịp giờ. 24 màn qua 8 vùng, 56 món đồ có món phải hai người khiêng; thêm đấu hai đội, dọn vào nhà mới, nhà hôm nay, ca không nghỉ và 4 trò nhỏ.

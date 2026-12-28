@@ -1,13 +1,32 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { clamp, wrapAngle } from './math'
-import { getLang, onLang, setLang } from './i18n'
+import { getLang, onLang, setLang , tr } from './i18n'
 import { Ico, useSlot } from './layout'
 import './controls.css'
 
 export const useLang = () => useSyncExternalStore(onLang, getLang)
+const ICONS = {
+  lang: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
+  sound: <><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor" /><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" /></>,
+  mute: <><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor" /><path d="M16 9.500l5 5M21 9.500l-5 5" /></>,
+  full: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  exit: <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />,
+}
+/** Nút chỉ có hình; rê chuột hoặc dùng bàn phím tới thì mở rộng ra hiện chữ. */
+export function IconButton({ icon, label, tag, onClick, lang }: { icon: keyof typeof ICONS; label: string; tag?: string; onClick(): void; lang?: string }) {
+  return <button className="icon-btn" lang={lang} aria-label={label} onClick={onClick}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[icon]}</svg>{tag && <i>{tag}</i>}<span><em>{label}</em></span></button>
+}
 export function LangButton() {
-  const l = useLang()
-  return <button className="lang-btn" lang={l === 'vi' ? 'en' : 'vi'} onClick={() => setLang(l === 'vi' ? 'en' : 'vi')}>{l === 'vi' ? 'English' : 'Tiếng Việt'}</button>
+  const l = useLang(), to = l === 'vi' ? 'en' : 'vi'
+  return <IconButton icon="lang" tag={l.toUpperCase()} lang={to} label={to === 'en' ? 'English' : 'Tiếng Việt'} onClick={() => setLang(to)} />
+}
+export function toggleFull() { if (document.fullscreenElement) void document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}) }
+const onFull = (f: () => void) => { document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f) }
+/** iPhone không cho trang web phóng to toàn màn hình nên ẩn nút, đỡ bấm mà không có gì xảy ra. */
+export function FullButton() {
+  const on = useSyncExternalStore(onFull, () => !!document.fullscreenElement)
+  if (!document.documentElement.requestFullscreen) return null
+  return <IconButton icon={on ? 'exit' : 'full'} label={tr(on ? 'Thu nhỏ' : 'Toàn màn hình')} onClick={toggleFull} />
 }
 
 export function buzz(p: number | number[]) {

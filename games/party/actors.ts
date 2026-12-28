@@ -30,14 +30,14 @@ export function makeActor(a: Actor, tags: HTMLElement): View {
   return { h, g, tag, hat: -1, car: '', hatO: null, carO: null, ph: 0, px: a.x, pz: a.z, html: '', dz }
 }
 /** Cập nhật dáng và vị trí; vx, vz suy ra từ hai khung hình nên máy xem lại cũng chạy chân đúng. */
-export function moveActor(v: View, a: Actor, t: number, dt: number) {
+export function moveActor(v: View, a: Actor, t: number, dt: number, k?: number) {
   const sp = Math.hypot(a.x - v.px, a.z - v.pz) / Math.max(dt, 1e-3); v.px = a.x; v.pz = a.z
   v.g.position.set(a.x, a.y, a.z); v.h.root.rotation.y += Math.atan2(Math.sin(a.ry - v.h.root.rotation.y), Math.cos(a.ry - v.h.root.rotation.y)) * Math.min(1, dt * 14)
   v.ph += dt * (6 + Math.min(8, sp * 1.6))
   const p = a.pose as Hp
   if (p === 'run') v.h.pose('run', v.ph, dt, Math.min(1, Math.max(0.35, sp / 5)))
-  else if (p === 'jab' || p === 'smash' || p === 'throwIt') v.h.pose(p, t, dt, (t * 2.2) % 1)
-  else v.h.pose(p, t + a.slot, dt, 0.5)
+  else if (p === 'jab' || p === 'cross' || p === 'smash' || p === 'throwIt') v.h.pose(p, t, dt, k ?? (t * 2.2) % 1)
+  else v.h.pose(p, t + a.slot, dt, k ?? 0.5)
   v.dz.visible = p === 'dizzy'; if (v.dz.visible) v.dz.position.x = Math.sin(t * 8) * 0.3
   if (v.hat !== a.hat) { v.hat = a.hat; v.hatO?.removeFromParent(); v.hatO = hat(a.hat, a.c); if (v.hatO) { v.hatO.position.y = 0.74; v.h.head.add(v.hatO) } }
   if (v.car !== a.car) { v.car = a.car; v.carO?.removeFromParent(); v.carO = carried[a.car]?.() ?? null; if (v.carO) { v.carO.position.y = a.car === 'blind' ? 0.74 : 0.9; v.h.head.add(v.carO) } }

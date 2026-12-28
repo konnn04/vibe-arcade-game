@@ -19,7 +19,7 @@ export interface MicroState { n: number; say: string; icon: string; step: 'say' 
 export interface PartyGame {
   mode: string; phase: 'intro' | 'count' | 'play' | 'result' | 'board' | 'micro' | 'over'; t: number; left: number
   mini: string; theme: Theme; who: string[]; p: Actor[]; o: Obj[]; note: Text; big: Text; bars: [Text, number, string][] | null; dark: boolean; rain: boolean; red: boolean
-  ready: string[]; table: Row[]; hearts: number; stage: number; stages: number; goal: Text; board: BoardState | null; micro: MicroState | null; ev: GameEvent[]
+  ready: string[]; table: Row[]; hearts: number; stage: number; stages: number; goal: Text; /** Ống kính riêng của trò: vị trí rồi điểm nhìn. */ view?: number[] | null; board: (BoardState & { look?: [number, number] }) | null; micro: MicroState | null; ev: GameEvent[]
 }
 export class PartySim implements GameHost<PartyGame> {
   state: PartyGame
@@ -47,8 +47,8 @@ export class PartySim implements GameHost<PartyGame> {
     const mode = ['board', 'free', 'tour', 'coop', 'quick'].includes(o.mode) ? o.mode : 'board'
     this.state = { mode, phase: 'intro', t: 0, left: 0, mini: '', theme: 'yard', who: [], p: [], o: [], note: '', big: '', bars: null, dark: false, rain: false, red: false, ready: [], table: [], hearts: 3, stage: 0, stages: 0, goal: '', board: null, micro: null, ev: this.ev.list }
     if (mode === 'board') {
-      this.fill(2)
-      this.board = new BoardGame(this.p, o.board ?? 'lang', Number(o.turns) || 8, this.r, this.lvl, this.ev, (p, v) => this.buzz(p, v))
+      this.fill(4)
+      this.board = new BoardGame(this.p, o.board ?? 'lang', Number(o.turns) || 8, Number(o.goal) || 0, this.r, this.lvl, this.ev, (p, v) => this.buzz(p, v))
       this.state.phase = 'board'; this.state.board = this.board.s; this.state.theme = 'field'
     } else if (mode === 'quick') this.startQuick()
     else {
@@ -143,6 +143,7 @@ export class PartySim implements GameHost<PartyGame> {
     }
   }
   private boardStep(dt: number) {
+    const cur = this.board!.s.cur; if (cur >= 0) this.board!.roam(dt, this.p[cur])
     const q: Request = this.board!.step(dt, this.p)
     if (!q) return
     if (q.mini === 'end') return this.end()
@@ -184,10 +185,10 @@ export class PartySim implements GameHost<PartyGame> {
         const a = L[0], b = L[1], w = a.score === b.score ? -1 : a.score > b.score ? this.p.indexOf(a) : this.p.indexOf(b)
         this.board.duelDone(w)
         for (const [id, side] of this.bets) if (w >= 0 && this.p.indexOf(L[side]) === w) this.board.coins(this.p.findIndex((p) => p.id === id), 3)
-        L.forEach((p, i) => (add[i] = rank[i] === 1 && !draw ? msg('{0} xu', '+10') : ''))
+        L.forEach((p, i) => (add[i] = rank[i] === 1 && !draw ? this.board!.staked ? msg('+1 cúp') : msg('{0} xu', '+14') : ''))
       } else {
-        const coins = this.p.map((p) => { const i = L.indexOf(p); if (m.kind === 'coop') return coopWin ? 7 : 2; if (m.kind === 'team') return rank[i] === 1 ? 8 : 3; if (m.kind === 'one') return rank[i] === 1 ? (p.tm ? 14 : 6) : 2; return [10, 7, 5, 4, 3, 2, 2, 2][rank[i] - 1] ?? 2 })
-        this.board.reward(coins)
+        const coins = this.p.map((p) => { const i = L.indexOf(p); if (m.kind === 'coop') return coopWin ? 9 : 3; if (m.kind === 'team') return rank[i] === 1 ? 10 : 4; if (m.kind === 'one') return rank[i] === 1 ? (p.tm ? 14 : 6) : 2; return [12, 9, 7, 6, 5, 4, 3, 3][rank[i] - 1] ?? 3 })
+        this.board.reward(this.p.map((p) => rank[L.indexOf(p)] ?? 9), coins)
         L.forEach((p, i) => { const k = this.p.indexOf(p); add[i] = k >= 0 ? msg('+{0} xu', coins[k]) : '' })
       }
     }
@@ -219,7 +220,7 @@ export class PartySim implements GameHost<PartyGame> {
     const champ = (rows: ResultRow[]) => { const w = rows.filter((r) => r.rank === 1); for (const r of w) { const p = this.p.find((q) => q.id === r.id)!; if (!p.bot && humans.length > 1) this.put('w:' + p.name, this.wins(p) + 1) } return w.length > 1 && w.length === rows.length ? 'Hoà!' : msg('{0} vô địch hội làng!', w.map((r) => r.name).join(', ')) }
     let rows: ResultRow[], title: Text
     if (this.board) {
-      const b = this.board; rows = rankBy((p) => b.standing(this.p.indexOf(p)), (p) => { const q = b.s.seats[this.p.indexOf(p)]; return msg('{0} cờ, {1} xu', q.flags, q.coins) }); title = champ(rows)
+      const b = this.board; rows = rankBy((p) => b.standing(this.p.indexOf(p)), (p) => { const q = b.s.seats[this.p.indexOf(p)]; return msg('{0} cúp, {1} xu', q.cups, q.coins) }); title = champ(rows)
       this.put('boards', (this.save.boards ?? 0) + 1); this.put('b_' + b.B.id, 1)
     } else if (s.mode === 'tour') { rows = rankBy((p) => this.pts.get(p.id) ?? 0, (p) => msg('{0} điểm', this.pts.get(p.id) ?? 0)); title = champ(rows) }
     else if (s.mode === 'coop') {
@@ -291,19 +292,19 @@ export class PartySim implements GameHost<PartyGame> {
 
   private sync() {
     const s = this.state, G = this.G, live = s.phase !== 'board'
-    if (this.board) s.board = this.board.s
+    if (this.board) { s.board = this.board.s; s.board.look = [this.board.look.x, this.board.look.z] }
     // TV của chủ phòng vẽ thẳng từ state, nên danh sách người phải luôn nằm sẵn trong đó
     s.p = [...this.p, ...this.who.filter((p) => !this.p.includes(p))].map((p) => this.actor(p))
     s.who = live ? this.who.map((p) => p.id) : []
-    if (!G || !live) { s.o = []; s.bars = null; s.big = ''; s.dark = s.rain = s.red = false; s.left = 0; if (s.phase === 'board') s.note = ''; return }
+    if (!G || !live) { s.view = null; s.o = []; s.bars = null; s.big = ''; s.dark = s.rain = s.red = false; s.left = 0; if (s.phase === 'board') s.note = ''; return }
     if (s.phase !== 'result') { s.note = G.note; s.big = G.big }
-    s.o = G.o; s.left = Math.ceil(G.left); s.bars = G.d.bars ?? null; s.dark = !!G.d.dark && s.phase === 'play'; s.rain = !!G.d.rain; s.red = !!G.d.red
+    s.view = G.d.view ?? null; s.o = G.o; s.left = Math.ceil(G.left); s.bars = G.d.bars ?? null; s.dark = !!G.d.dark && s.phase === 'play'; s.rain = !!G.d.rain; s.red = !!G.d.red
   }
 
   private actor(p: Pl): Actor { const r = (v: number) => Math.round(v * 100) / 100; return { id: p.id, n: p.name, c: p.color, slot: p.slot, x: r(p.x), y: r(p.y), z: r(p.z), ry: r(p.ry), pose: p.pose, score: r(p.score), tm: p.tm, out: r(p.out), txt: p.txt, car: p.car, hat: p.hat } }
   snapshot(): PartyGame {
     const s = this.state, r = (v: number) => Math.round(v * 100) / 100
-    const b = s.board && s.phase === 'board' ? { ...s.board, t: r(s.board.t), seats: s.board.seats.map((q) => ({ ...q, hop: r(q.hop), prompt: q.prompt ? { ...q.prompt, opts: [], vals: [] } : null })) } : null
+    const b = s.board && s.phase === 'board' ? { ...s.board, t: r(s.board.t), clock: r(s.board.clock), seats: s.board.seats.map((q) => ({ ...q, hop: r(q.hop), items: [...q.items] })), aim: s.board.aim ? { ...s.board.aim, a: r(s.board.aim.a), x: r(s.board.aim.x), z: r(s.board.aim.z) } : null, act: s.board.act ? { ...s.board.act, t: r(s.board.act.t) } : null, look: [r(this.board!.look.x), r(this.board!.look.z)] as [number, number] } : null
     return { ...s, t: r(s.t), p: s.p.map((a) => ({ ...a })), o: s.o.map((o) => ({ ...o, x: r(o.x), y: r(o.y), z: r(o.z), r: r(o.r), s: r(o.s), v: o.v === undefined ? undefined : r(o.v) })), bars: s.bars?.map(([a, v, c]) => [a, r(v), c]) ?? null, ready: [...s.ready], table: [...s.table], board: b, micro: s.micro ? { ...s.micro, t: r(s.micro.t), lives: [...s.micro.lives], res: [...s.micro.res], done: [...s.micro.done] } : null, ev: [...s.ev] }
   }
 
@@ -311,7 +312,7 @@ export class PartySim implements GameHost<PartyGame> {
     const s = this.state, p = this.p.find((q) => q.id === id)
     const base: Hud = { phase: s.phase, pad: { ui: 'wait' }, score: 0, ready: s.ready.includes(id), hat: p?.hat ?? 0, wins: p ? this.wins(p) : 0, key: s.mini + s.phase }
     if (!p) return base
-    if (s.phase === 'board') { const i = this.p.indexOf(p); return { ...base, pad: this.board!.pad(i), key: 'b' + this.board!.s.turn + this.board!.s.sub + (this.board!.s.seats[i].prompt?.k ?? '') } }
+    if (s.phase === 'board') { const i = this.p.indexOf(p); return { ...base, pad: this.board!.pad(i), key: 'b' + this.board!.s.round + this.board!.s.sub + this.board!.s.cur + this.board!.s.map } }
     if (s.phase === 'micro') {
       const M = s.micro!, i = this.p.indexOf(p), q = this.micro
       const out = M.lives[i] <= 0

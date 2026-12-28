@@ -1,12 +1,13 @@
 import QRCode from 'qrcode'
+import { FullButton, IconButton, LangButton, toggleFull } from '@arcade/sdk/controls'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { getLang, setLang, tr } from '@arcade/sdk'
-import { audioReady, playMusic, setMuted, sfx, unlockAudio } from '@arcade/sdk/audio'
+import { tr } from '@arcade/sdk'
+import { audioReady, duckMusic, playMusic, setMuted, sfx, unlockAudio } from '@arcade/sdk/audio'
 import { HostSession } from './host'
 import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
-import { GuideButton, OptionRows } from './Settings'
+import { Clip, GuideButton, OptionRows } from './Settings'
 import { PetPic } from './Look'
 import { UpdateNote } from './UpdateNote'
 import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
@@ -83,7 +84,8 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
   useEffect(() => {
     if (phase === 'lobby') playMusic('lobby')
     if (phase === 'results') { playMusic(null); sfx('win') }
-    if (phase === 'paused' || phase === 'loading' || phase === 'opening') playMusic(null)
+    if (phase === 'loading' || phase === 'opening') playMusic(null)
+    duckMusic(phase === 'paused')
   }, [phase])
   useEffect(() => () => playMusic(null), [])
   useEffect(() => {
@@ -105,7 +107,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
       {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
       {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
       {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} />}
-      {phase === 'opening' && g && <div className="loading" style={{ background: g.accent }}><h1>{tr(g.title)}</h1><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></div>}
+      {phase === 'opening' && g && <div className="loading" style={{ background: g.accent }}><h1>{tr(g.title)}</h1><div className="ld-row"><Clip id={g.id} /><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></div><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></div>}
       {phase === 'loading' && st && g && (
         <div className="loading" style={{ background: g.accent }}>
           <h1>{tr(g.title)}</h1>
@@ -120,16 +122,15 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
       {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
       {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ Arcade LAN còn đang mở không.')}</p></Veil>}
       <div className="corner">
-        <button onClick={() => setLang(getLang() === 'vi' ? 'en' : 'vi')}>{getLang() === 'vi' ? 'English' : 'Tiếng Việt'}</button>
-        {!sound && <button onClick={unlockAudio}>{tr('Bật tiếng')}</button>}
-        {sound && <button onClick={() => { setMuted(!muted); mute(!muted) }}>{tr(muted ? 'Mở tiếng' : 'Tắt tiếng')}</button>}
-        <button onClick={toggleFull}>{tr('Toàn màn hình')}</button>
+        <LangButton />
+        {!sound && <IconButton icon="mute" label={tr('Bật tiếng')} onClick={unlockAudio} />}
+        {sound && <IconButton icon={muted ? 'mute' : 'sound'} label={tr(muted ? 'Mở tiếng' : 'Tắt tiếng')} onClick={() => { setMuted(!muted); mute(!muted) }} />}
+        <FullButton />
       </div>
     </div>
   )
 }
 const Veil = ({ children }: { children: React.ReactNode }) => <div className="veil"><div className="veil-in">{children}</div></div>
-function toggleFull() { if (document.fullscreenElement) void document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}) }
 
 function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a: string, v?: unknown): void; quit(): void }) {
   const s = useSyncExternalStore(net.subscribe, net.get)

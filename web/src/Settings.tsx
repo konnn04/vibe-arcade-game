@@ -2,8 +2,10 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { tr, type GameOption } from '@arcade/sdk'
 import type { RoomState } from './net'
-import { gameById, helpOf, picOf } from './registry'
+import { clipOf, coverOf, gameById, helpOf, picOf } from './registry'
 
+/** Mũi tên báo ô này bấm vào sẽ mở bảng chọn. */
+const Caret = () => <svg className="gs-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 5.500 8 10.500 13 5.500" /></svg>
 type Nav = (a: string, v?: unknown) => void
 const ON = ['on', '1'], OFF = ['off', '0']
 /** Hai lựa chọn bật và tắt thì chạm là đổi, khỏi mở bảng. */
@@ -28,12 +30,31 @@ function Sheet({ title, note, close, children }: { title: string; note?: string;
   return host ? createPortal(body, host) : body
 }
 
+/** Clip chơi thử, lặp lại và không tiếng. Chưa có clip hoặc không phát được thì hiện ảnh bìa. */
+export function Clip({ id }: { id: string }) {
+  const src = clipOf(id), [bad, setBad] = useState(false)
+  return src && !bad ? <video className="gs-clip" key={id} src={src} poster={coverOf(id)} autoPlay muted loop playsInline disablePictureInPicture onError={() => setBad(true)} aria-hidden /> : <img className="gs-clip" src={coverOf(id)} alt="" />
+}
+/** Giới thiệu một game trước khi vào: xem clip, đọc luật nhanh rồi mới chọn. */
+export function IntroSheet({ id, players, close, play }: { id: string; players: number; close(): void; play?(): void }) {
+  const g = gameById(id)!
+  return (
+    <Sheet title={tr(g.title)} note={tr(g.tagline)} close={close}>
+      <div className="gs-intro" style={{ ['--accent' as any]: g.accent }}>
+        <Clip id={id} />
+        <ul className="howto">{g.howto.slice(0, 5).map((x) => <li key={x}>{tr(x)}</li>)}</ul>
+        <div className="row"><button className="big" disabled={!play} onClick={play}>{tr('Chơi game này')}</button><GuideButton id={id} /><small>{tr('Tối đa {0} người', players)}</small></div>
+      </div>
+    </Sheet>
+  )
+}
 /** Hướng dẫn đầy đủ: luật nhanh, từng phần của game và ý nghĩa mọi chế độ. */
 export function GuideSheet({ id, close }: { id: string; close(): void }) {
   const g = gameById(id)!, h = helpOf(id), main = mainOf(g.options), modes = main?.choices.filter((c) => h.opts[main.id]?.[c.value]) ?? []
   return (
     <Sheet title={tr('Cách chơi {0}', tr(g.title))} close={close}>
       <div className="gs-guide">
+        <Clip id={id} />
         {!h.guide.length && <section><ul className="howto">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul></section>}
         {h.guide.map((s) => <section key={s.title}><h3>{tr(s.title)}</h3><ul>{s.lines.map((l) => <li key={l}>{tr(l)}</li>)}</ul></section>)}
         {modes.length > 1 && <section><h3>{tr(main.label)}</h3><dl>{modes.map((c) => <div key={c.value}><dt>{tr(c.label)}</dt><dd>{tr(h.opts[main.id][c.value])}</dd></div>)}</dl></section>}
@@ -59,7 +80,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   const tile = (o: GameOption) => {
     const c = now(st, o), pic = picOf(g.id, o.id, c.value)
     if (isSwitch(o)) return <button key={o.id} className="gs-tile gs-sw" disabled={!nav} aria-pressed={isOn(st, o)} title={about(o)} onClick={() => nav?.('option', flip(st, o))}><span>{tr(o.label)}</span><b>{tr(c.label)}</b><i /></button>
-    return <button key={o.id} className={pic ? 'gs-tile gs-haspic' : 'gs-tile'} disabled={!nav} onClick={() => setOpen(o.id)}>{pic && <img src={pic} alt="" />}<span>{tr(o.label)}</span><b>{tr(c.label)}</b></button>
+    return <button key={o.id} className={pic ? 'gs-tile gs-pop gs-haspic' : 'gs-tile gs-pop'} disabled={!nav} aria-haspopup="dialog" onClick={() => setOpen(o.id)}>{pic && <img src={pic} alt="" />}<span>{tr(o.label)}</span><b>{tr(c.label)}</b>{nav && <Caret />}</button>
   }
   const seenGroup = new Set<string>()
   const chosen = shown.find((o) => o.id === open), group = open.startsWith('g:') ? rest.filter((o) => o.group === open.slice(2)) : []
@@ -68,7 +89,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
       {main && <button className="gs-modecard" disabled={!nav} onClick={() => setOpen(main.id)}>
         {picOf(g.id, main.id, now(st, main).value) && <img src={picOf(g.id, main.id, now(st, main).value)} alt="" />}
         <span>{tr(main.label)}</span><b>{tr(now(st, main).label)}</b>{about(main, now(st, main).value) && <p>{about(main, now(st, main).value)}</p>}
-        {nav && main.choices.length > 1 && <em>{tr('Đổi')}</em>}
+        {nav && main.choices.length > 1 && <em>{tr('Đổi')}<Caret /></em>}
       </button>}
       <div className="gs-tiles">
         {rest.map((o) => {
@@ -76,7 +97,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
           if (seenGroup.has(o.group)) return null
           seenGroup.add(o.group)
           const all = rest.filter((x) => x.group === o.group)
-          return <button key={'g:' + o.group} className="gs-tile" onClick={() => setOpen('g:' + o.group)}><span>{tr(o.group)}</span><b>{tr('Đang bật {0} trên {1}', all.filter((x) => isOn(st, x)).length, all.length)}</b></button>
+          return <button key={'g:' + o.group} className="gs-tile gs-pop" aria-haspopup="dialog" onClick={() => setOpen('g:' + o.group)}><span>{tr(o.group)}</span><b>{tr('Đang bật {0} trên {1}', all.filter((x) => isOn(st, x)).length, all.length)}</b><Caret /></button>
         })}
         {cast ? <div className="gs-tile gs-flat"><span>{tr('Đối thủ')}</span><b>{cast.map((n) => tr(n)).join(', ')}</b></div> : <div className="gs-tile gs-flat gs-step"><span>{tr('Máy chơi cùng')}</span><b>{st.bots}</b>
           {nav && <><button aria-label={tr('Bớt máy')} disabled={st.bots < 1} onClick={() => nav('bots', st.bots - 1)}>−</button><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button></>}</div>}

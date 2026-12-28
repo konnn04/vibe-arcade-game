@@ -114,7 +114,8 @@ export const ENGINE = 'eng/loop_3_0'
 export const DRIVE = new Set(['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'boom', 'cannon'])
 /** Nhạc nền, lấy từ kho FreePD (CC0): mỗi không khí có một vài bài, lúc chơi chọn ngẫu nhiên. */
 export const MUSIC = {
-  lobby: ['Funshine', 'City Sunshine'], race: ['Driving Concern', 'Take the Ride'], action: ['Action Strike', 'Spec Ops'], battle: ['Video Game Blockbuster', 'Battle Ready'],
-  siege: ['Behind Enemy Lines'], funk: ['Funkeriffic'], lounge: ['Martini Sunset', 'Flutey Jazz'], garden: ['Happy Whistling Ukulele'], happy: ['Advertime', 'Going Bananas'],
-  works: ['Rush'], night: ['Magic in the Garden'], horror: ['Dawn of the Apocalypse'], tense: ['Guerilla Tactics'], boss: ['Epic Boss Battle', 'Hit n Smash'], court: ['Coy Koi'], arcade: ['Fireworks'], saloon: ['Patron Saint of Heists', 'Satin Danger'],
+  lobby: ['Funshine', 'City Sunshine', 'Sunny Rasta'], race: ['Driving Concern', 'Take the Ride', 'Funky Energy Loop'], action: ['Action Strike', 'Spec Ops', 'Uberpunch', 'Drop Point'], battle: ['Video Game Blockbuster', 'Battle Ready', 'Beginning of Conflict', 'The Vikings'],
+  siege: ['Behind Enemy Lines', 'Black Knight'], funk: ['Funkeriffic', 'Be Jammin'], lounge: ['Martini Sunset', 'Flutey Jazz'], garden: ['Happy Whistling Ukulele', 'Dancing at the Inn', 'Inventing Flight'], happy: ['Advertime', 'Going Bananas', 'Cumbish'],
+  works: ['Rush', 'Travelers Notebook'], night: ['Magic in the Garden', 'Aquatic City Vanished'], horror: ['Dawn of the Apocalypse', 'Creepy Hallow', 'Horror Suspense', 'The Land of the Dead'], tense: ['Guerilla Tactics', 'Night Attack'], boss: ['Epic Boss Battle', 'Hit n Smash', 'Epic Blockbuster 2', 'Behind the Sword'],
+  court: ['Coy Koi', 'Ancient Rite'], arcade: ['Fireworks', 'Bit Bit Loop', 'Shenzhen Nightlife'], saloon: ['Patron Saint of Heists', 'Satin Danger', 'Land of Pirates'],
 }

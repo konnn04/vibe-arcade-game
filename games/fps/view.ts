@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import './hud.css'
 import { Director } from './director'
 import { GUNS, TOAD } from './kit'
-import { pad } from './look'
+import { XHAIR, pad } from './look'
 import { parts } from './models'
 import { buildWorld, mapTex } from './scenery'
 import { eyeOf, type FpsGame, type Man } from './sim'
@@ -120,7 +120,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
     pad.slow = close < 1.7 ? 0.5 : close < 3 ? 0.72 : 1; pad.hot = aimAt >= 0 && (!scoped || ads > 0.8) && (g.pel < 2 || hypot(s.m[aimAt].x - ex, s.m[aimAt].z - ez) < 9)
     if (vw !== m.w || !vm) setVm(m.w, m); if (!pad.pics.length) snapGuns(m.col); raise = max(0, raise - dt * 3.6); relA = damp(relA, m.rl > 0 ? 1 : 0, 9, dt); const v = vm!, rr = m.rl > 0 ? sin(m.rl * PI * 3) * 0.05 : 0, H = sightOf(m.w); swX = damp(swX, clamp(wrapAngle(pad.yaw - py) / max(dt, 0.005) * 0.012, -0.05, 0.05), 10, dt); swY = damp(swY, clamp((pad.pitch - pp) / max(dt, 0.005) * 0.012, -0.04, 0.04), 10, dt); py = pad.yaw; pp = pad.pitch
     v.visible = !(scoped && ads > 0.75); v.position.set((0.19 + swX) * (1 - ads) + cos(bob) * 0.012 * bk, (-0.215 * (1 - ads) - H * ads) - abs(sin(bob)) * 0.014 * bk + swY * (1 - ads) - raise * 0.35 - relA * 0.09 + rr, -0.56 + ads * 0.1 + kick * 0.05); v.rotation.set((-0.02 - relA * 0.5 - raise * 0.5) * -1 + -kick * 0.05, PI + 0.05 * (1 - ads) + relA * 0.25, relA * 0.35)
-    const spr = ((ads > 0.5 ? g.ads : g.spr) * (m.gr ? 1 : 2.2) * (low ? 0.7 : 1) * (1 + (sp2 / 5.5) * (ads > 0.5 ? 0.35 : 0.5)) + hot * (ads > 0.5 ? 0.55 : 1)), gap = (Math.tan(spr) / Math.tan((cam.fov * PI) / 360)) * (st.H / 2); eCross.style.setProperty('--g', `${max(3, gap).toFixed(1)}px`); eCross.classList.toggle('red', aimAt >= 0); eCross.classList.toggle('dot', ads > 0.6); eCross.style.opacity = scoped && ads > 0.3 ? '0' : s.phase === 'over' ? '0' : '1'; eScope.style.opacity = scoped && ads > 0.75 ? '1' : '0'; set(eWho, aimAt >= 0 ? `<b style="color:${s.m[aimAt].col}">${esc(s.m[aimAt].name)}</b><i><u style="width:${s.m[aimAt].hp}%"></u></i>` : '')
+    const spr = ((ads > 0.5 ? g.ads : g.spr) * (m.gr ? 1 : 2.2) * (low ? 0.7 : 1) * (1 + (sp2 / 5.5) * (ads > 0.5 ? 0.35 : 0.5)) + hot * (ads > 0.5 ? 0.55 : 1)), gap = (Math.tan(spr) / Math.tan((cam.fov * PI) / 360)) * (st.H / 2); eCross.style.setProperty('--g', `${min(20 * pad.xk, max(3, gap * 0.6)).toFixed(1)}px`); eCross.style.setProperty('--k', String(pad.xk)); eCross.style.setProperty('--x', XHAIR[pad.xc] ?? '#fff'); eCross.className = `f-cross k-${pad.xs}${aimAt >= 0 ? ' red' : ''}${ads > 0.6 ? ' dot' : ''}`; eCross.style.opacity = scoped && ads > 0.3 ? '0' : s.phase === 'over' ? '0' : '1'; eScope.style.opacity = scoped && ads > 0.75 ? '1' : '0'; set(eWho, aimAt >= 0 ? `<b style="color:${s.m[aimAt].col}">${esc(s.m[aimAt].name)}</b><i><u style="width:${s.m[aimAt].hp}%"></u></i>` : '')
     if (m.hp < 35) { beat -= dt; if (beat <= 0) { beat = 0.9; sfx('heart', 0.7) } }
   }
   let mapT = 0, eyeH = 1.42, py = 0, pp = 0

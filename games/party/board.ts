@@ -1,274 +1,363 @@
-/** Hội chợ bàn cờ: đi cùng lúc, mua cờ hội, dùng bảo bối, mỗi lượt một trò chơi. */
+/**
+ * Hội choảng: đi từng người trên bàn, dùng đồ nghề đánh nhau, mang xu tới rương đổi cúp.
+ * Mỗi vòng kết thúc bằng một trò, hạng của trò quyết định ai đi trước ở vòng sau.
+ */
 import { clamp, msg, type EventLog, type Rng, type Text } from '@arcade/sdk'
-import { boardById, type Board, type Tile } from './boards'
+import { boardById, type Board } from './boards'
 import type { Btn, Pad, Pl } from './core'
+import { COMMON, RARE, W, WEAPONS } from './weapons'
 
-const { max, min, floor, abs } = Math
-export const ITEMS: { n: string; d: string; e: string; price: number; target?: boolean }[] = [
-  { n: 'Giày rơm', d: 'Đi thêm 3 bước', e: '👟', price: 6 },
-  { n: 'Xúc xắc đôi', d: 'Đổ hai hột lượt này', e: '🎲', price: 9 },
-  { n: 'Xúc xắc vàng', d: 'Tự chọn số bước', e: '🎯', price: 10 },
-  { n: 'Đò ngang', d: 'Chèo tới chỗ người bạn chọn', e: '⛵', price: 7, target: true },
-  { n: 'Kiệu rước', d: 'Rước tới sát lá cờ', e: '🏮', price: 18 },
-  { n: 'Bùa hộ mệnh', d: 'Tự chặn một lần xui', e: '🧿', price: 7 },
-  { n: 'Bẫy chuột', d: 'Đặt tại chỗ, ai qua mất xu cho bạn', e: '🪤', price: 6 },
-  { n: 'Pháo tép', d: 'Một người rơi 8 xu', e: '🧨', price: 6, target: true },
-  { n: 'Dây thừng', d: 'Một người chỉ đi 1 tới 3 bước', e: '🪢', price: 5, target: true },
-  { n: 'Tay khéo', d: 'Mượn đỡ 7 xu của người khác', e: '🤏', price: 8, target: true },
-  { n: 'Đổi chỗ', d: 'Tráo chỗ đứng với một người', e: '🔀', price: 9, target: true },
-  { n: 'Loa làng', d: 'Dời lá cờ đi nơi khác', e: '📣', price: 6 },
-  { n: 'Phiếu nửa giá', d: 'Lá cờ kế tiếp giảm một nửa', e: '🎫', price: 8 },
-  { n: 'Lộc đôi', d: 'Trò chơi lượt này được gấp đôi xu', e: '🧧', price: 7 },
-]
-export const DICE = [{ n: 'Xúc xắc tre', d: '1 tới 8', f: [1, 2, 3, 4, 5, 6, 7, 8] }, { n: 'Xúc xắc rùa', d: '1 tới 4, thêm 3 xu', f: [1, 2, 3, 4] }, { n: 'Xúc xắc hổ', d: 'Được ăn cả, ngã về không', f: [0, 0, 7, 9, 10, 12] }]
-export interface Seat { at: number; from: number; hop: number; coins: number; flags: number; items: number[]; die: number; roll: number; steps: number; done: boolean; prompt: Prompt | null; bonus: number; slow: boolean; double: boolean; half: boolean; extra: number; twice: boolean; games: number; walked: number; bad: number; bought: number; duels: number; note: Text }
-interface Prompt { k: 'branch' | 'buy' | 'shop' | 'target' | 'exact' | 'duel'; till: number; opts: Btn[]; vals: number[]; hint: Text; item?: number; def: number; wait: number }
-export interface BoardState { id: string; turn: number; turns: number; sub: 'open' | 'choose' | 'roll' | 'move' | 'land' | 'duel' | 'bonus'; t: number; flag: number; price: number; night: boolean; tide: number; dragon: number; traps: [number, string][]; seats: Seat[]; note: Text; last: boolean; awards: { name: string; who: string[]; text: Text }[] }
+const { max, min, floor, ceil, hypot, atan2, cos, sin, PI, abs, round } = Math
+export const HP = 30, BAG = 5, HOP = 0.2
+export interface Seat {
+  at: number; from: number; hop: number; coins: number; cups: number; hp: number; items: number[]; rom: boolean; stink: number;
+  steps: number; skip: boolean; /** Hạng trò vừa rồi. */ rank: number; dmg: number; games: number; kills: number; got: number; hurt: number
+}
+export type Sub = 'open' | 'order' | 'menu' | 'aim' | 'act' | 'dice' | 'move' | 'ask' | 'land' | 'event' | 'ghost' | 'night' | 'bonus' | 'end'
+export interface AimState { k: number; /** Góc ngắm, radian, 0 là +z. */ a: number; who: number; x: number; z: number; list: number[] }
+export interface ActState { k: number; by: number; to: number[]; a: number; x: number; z: number; t: number; /** Lúc gây đòn. */ hit: number; dur: number; done: boolean; note: Text }
+export interface BoardState {
+  id: string; seed: number; round: number; rounds: number; goal: number; sub: Sub; t: number; clock: number; cur: number; order: number[]; chests: number[]; caches: [number, number][]; seats: Seat[]
+  owned: [node: number, seat: number, kind: 0 | 1][]; piles: [node: number, coins: number][]; ghost: { at: number; by: number } | null; ke: number
+  aim: AimState | null; act: ActState | null; roll: number; zone: number[]; note: Text; ask: { k: Prompt['k']; hint: Text; at: number[] } | null; map: boolean; last: boolean; awards: { name: string; who: string[]; text: Text }[]
+}
 export type Request = { mini: 'duel'; who: Pl[] } | { mini: 'any' } | { mini: 'end' } | null
+interface Prompt { k: 'branch' | 'chest' | 'shop' | 'land' | 'exact'; opts: Btn[]; vals: number[]; hint: Text; def: number; wait: number }
 
-const PRICE = 20
 export class BoardGame {
   s: BoardState
   B: Board
-  private clock = 0
+  private q: Prompt | null = null
+  private used = false
+  private think = 0
   private duel: { a: number; b: number } | null = null
-  private moveT = 0
   private awards: BoardState['awards'] = []
-  constructor(private p: Pl[], id: string, turns: number, private r: Rng, private lvl: number, private ev: EventLog, private buzz: (p: Pl, v: number | number[]) => void) {
-    this.B = boardById(id)
-    const seat = (): Seat => ({ at: 0, from: 0, hop: 1, coins: 10, flags: 0, items: [], die: 0, roll: 0, steps: 0, done: false, prompt: null, bonus: 0, slow: false, double: false, half: false, extra: 0, twice: false, games: 0, walked: 0, bad: 0, bought: 0, duels: 0, note: '' })
-    this.s = { id: this.B.id, turn: 1, turns, sub: 'open', t: 3.5, flag: 0, price: PRICE, night: false, tide: 0, dragon: -1, traps: [], seats: p.map(seat), note: msg(this.B.about), last: false, awards: [] }
-    p.forEach((_, i) => this.give(i, this.int(0, 13), true))
-    this.moveFlag()
+  private bets = new Map<number, boolean>()
+  private queue: number[] = []
+  private endNow = false
+  constructor(private p: Pl[], id: string, rounds: number, goal: number, private r: Rng, private lvl: number, private ev: EventLog, private buzz: (p: Pl, v: number | number[]) => void) {
+    const seed = floor(r() * 1e6); this.B = boardById(id, seed)
+    const seats = p.map((): Seat => ({ at: 0, from: 0, hop: 1, coins: 10, cups: 0, hp: HP, items: [], rom: false, stink: 0, steps: 0, skip: false, rank: 0, dmg: 0, games: 0, kills: 0, got: 0, hurt: 0 }))
+    this.s = { id: this.B.id, seed, round: 1, rounds, goal, sub: 'open', t: 6, clock: 0, cur: -1, order: p.map((_, i) => i), chests: [], caches: this.B.nodes.map((n, i): [number, number] => [n.k === 'cache' ? i : -1, 0]).filter(([i]) => i >= 0), seats, owned: [], piles: [], ghost: null, ke: -1, aim: null, act: null, roll: 0, zone: [], note: msg(this.B.about), ask: null, map: false, last: false, awards: [] }
+    if (this.B.id === 'ma') this.s.ke = floor(this.B.nodes.length / 2)
+    for (let i = 0; i < this.B.chests; i++) this.addChest()
+    const o = this.s.order; for (let i = o.length - 1; i > 0; i--) { const j = this.int(0, i); [o[i], o[j]] = [o[j], o[i]] }
+    // Người đi sau được bù thêm chút xu và đồ
+    o.forEach((i, k) => { seats[i].coins += k; this.give(i, this.pick(COMMON), true); if (k >= o.length / 2) this.give(i, this.pick(COMMON), true) })
   }
   private int(a: number, b: number) { return a + floor(this.r() * (b - a + 1)) }
-  private name(i: number) { return this.p[i].name }
-  private sfx(k: string) { this.ev.push('s', { a: k }) }
-  private pop(i: number, t: Text, c = '#ffd23f') { const n = this.B.nodes[this.s.seats[i].at]; this.ev.push('pop', { a: t, b: c, x: n.x, y: 1.5, z: n.z }) }
+  private pick<T>(l: readonly T[]) { return l[floor(this.r() * l.length)] }
+  name(i: number) { return this.p[i].name }
   private isBot(i: number) { return this.p[i].bot || this.p[i].off }
-  /** Cộng trừ xu, bùa chặn được một lần mất. */
-  coins(i: number, n: number, guard = false) {
-    const q = this.s.seats[i]
-    if (n < 0 && guard) { const k = q.items.indexOf(5); if (k >= 0) { q.items.splice(k, 1); this.pop(i, 'Bùa đỡ!', '#7ae0ff'); this.sfx('shield'); return 0 } }
-    const d = max(-q.coins, n); q.coins += d; if (d) this.pop(i, (d > 0 ? '+' : '') + d, d > 0 ? '#ffd23f' : '#ff6a5a'); return d
-  }
-  give(i: number, item: number, quiet = false) { const q = this.s.seats[i]; if (q.items.length >= 3) { if (!quiet) this.coins(i, 3); return } q.items.push(item); if (!quiet) { this.pop(i, msg(ITEMS[item].n), '#a8ff9a'); this.sfx('item') } }
-  /** Cách đi từ a tới b, tính cả cầu đang đóng. */
-  dist(a: number, b: number) { const seen = new Set([a]); let q = [a], d = 0; while (q.length && d < 80) { if (q.includes(b)) return d; const nq: number[] = []; for (const x of q) for (const y of this.open(x)) if (!seen.has(y)) { seen.add(y); nq.push(y) } q = nq; d++ } return 99 }
-  open(a: number) { const l = this.B.nodes[a].next, o = l.filter((n) => { const t = this.B.nodes[n].tide; return t === undefined || t === this.s.tide }); return o.length ? o : l }
-  private moveFlag() { const s = this.s, l = this.B.spots.filter((n) => n !== s.flag && s.seats.every((q) => this.dist(q.at, n) >= 3)); const all = l.length ? l : this.B.spots.filter((n) => n !== s.flag); s.flag = all[this.int(0, all.length - 1)] }
-  cost(i: number) { const q = this.s.seats[i]; return q.half ? floor(this.s.price / 2) : this.s.price }
-  /** Thứ hạng hiện tại: cờ trước, xu sau. */
-  standing(i: number) { const q = this.s.seats[i]; return q.flags * 1000 + q.coins }
-  private order() { return this.s.seats.map((_, i) => i).sort((a, b) => this.standing(b) - this.standing(a)) }
-  private ask(i: number, k: Prompt['k'], opts: Btn[], vals: number[], hint: Text, sec: number, def: number, item?: number) { this.s.seats[i].prompt = { k, opts, vals, hint, till: this.clock + sec, def, item, wait: this.clock + (this.isBot(i) ? [1.4, 0.9, 0.6][this.lvl] * (0.6 + this.r()) : 0) }; this.buzz(this.p[i], 60) }
-  private others(i: number) { const l = this.p.map((_, j) => j).filter((j) => j !== i); return { opts: l.map((j) => ({ t: this.name(j) as Text, c: this.p[j].color, big: `${this.s.seats[j].coins}` })), vals: l } }
+  node(i: number) { return this.B.nodes[this.s.seats[i].at] }
+  private sfx(k: string, i = -1) { const n = i >= 0 ? this.node(i) : null; this.ev.push('s', { a: k, x: n?.x, y: n?.y, z: n?.z }) }
+  private pop(i: number, t: Text, c = '#ffd23f') { const n = this.node(i); this.ev.push('pop', { a: t, b: c, x: n.x, y: n.y + 0.9, z: n.z }) }
+  /** Sự kiện để màn hình diễn: x là số ghế. */
+  private fx(k: string, i: number, e: { a?: any; b?: any; z?: number } = {}) { this.ev.push(k, { x: i, ...e }) }
 
-  private startTurn() {
-    const s = this.s; s.sub = 'choose'; s.t = 14
-    s.last = s.turn > s.turns - 3
-    s.night = s.id === 'lang' && floor((s.turn - 1) / 2) % 2 === 1
-    s.tide = s.id === 'song' ? (s.turn - 1) % 2 : 0
-    s.price = s.night ? 15 : PRICE
-    if (s.id === 'nui') s.dragon = s.turn % 2 === 0 ? this.int(0, 2) : -1
-    s.note = s.last && s.turn === s.turns - 2 ? 'Ba lượt cuối: ô lộc và ô xui đều gấp đôi!' : s.dragon >= 0 ? msg('Rồng sắp phun lửa {0}!', ['sườn trái', 'giữa núi', 'sườn phải'].map((x) => msg(x))[s.dragon]) : s.night ? 'Đêm xuống: cờ rẻ, ô xui mất gấp đôi' : msg('Lượt {0}/{1}: chọn xúc xắc', s.turn, s.turns)
-    for (const q of s.seats) { q.done = false; q.die = 0; q.roll = 0; q.steps = 0; q.slow = false; q.extra = 0; q.twice = false; q.prompt = null; q.note = '' }
-    this.sfx('bell')
+  // ---------- của cải, máu ----------
+  coins(i: number, n: number) { const q = this.s.seats[i], d = max(-q.coins, round(n)); q.coins += d; if (d > 0) q.got += d; if (d) this.pop(i, (d > 0 ? '+' : '') + d + ' 🪙', d > 0 ? '#ffd23f' : '#ff8a7a'); return d }
+  give(i: number, k: number, quiet = false) { const q = this.s.seats[i]; if (q.items.length >= BAG) { if (!quiet) this.coins(i, 4); return } q.items.push(k); if (!quiet) { this.pop(i, `${WEAPONS[k].e}`, '#a8ff9a'); this.fx('got', i, { a: k }); this.sfx('item', i); this.buzz(this.p[i], 40) } }
+  heal(i: number, n: number) { const q = this.s.seats[i], d = min(HP - q.hp, n); q.hp += d; this.pop(i, `+${d} ♥`, '#7dff9a'); this.sfx('heal', i); this.fx('heal', i) }
+  /** Càng về cuối, chết càng mất nhiều xu. */
+  private lossRate() { return 0.4 + 0.4 * (this.s.round / max(1, this.s.rounds)) }
+  /** by là người gây đòn, -1 là bẫy hay quái. a là hướng văng. */
+  hurt(i: number, n: number, by = -1, a = this.r() * 6.28, drop = true) {
+    const s = this.s, q = s.seats[i]; if (q.hp <= 0) return 0
+    if (q.rom) { q.rom = false; this.pop(i, 'Bù nhìn đỡ!', '#7ae0ff'); this.sfx('shield', i); this.fx('block', i); return 0 }
+    const d = min(q.hp, n); q.hp -= d; q.hurt += d; if (by >= 0 && by !== i) s.seats[by].dmg += d
+    this.pop(i, `-${d} ♥`, '#ff6a5a'); this.buzz(this.p[i], q.hp > 0 ? 180 : [200, 80, 300])
+    const dead = q.hp <= 0, lost = drop || dead ? min(q.coins, dead ? max(8, ceil(q.coins * this.lossRate())) : ceil(d * 0.4)) : 0
+    if (lost > 0) { q.coins -= lost; this.pile(q.at, lost) }
+    this.fx(dead ? 'die' : 'hurt', i, { a, b: d, z: lost }); this.sfx(dead ? 'down' : 'hit', i)
+    if (dead) { if (by >= 0 && by !== i) { s.seats[by].kills++; s.note = msg('{0} hạ gục {1}!', this.name(by), this.name(i)) } else s.note = msg('{0} đo ván!', this.name(i)) }
+    return d
   }
-  private useItem(i: number, k: number, target = -1) {
-    const s = this.s, q = s.seats[i], at = q.items.indexOf(k); if (at < 0) return
-    const t = target >= 0 ? s.seats[target] : null
-    if (ITEMS[k].target && !t) { const o = this.others(i); if (o.vals.length) this.ask(i, 'target', o.opts, o.vals, msg(ITEMS[k].d), 8, -1, k); return }
-    if (k === 2) { if (target < 0) { this.ask(i, 'exact', [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ t: String(n) })), [1, 2, 3, 4, 5, 6, 7, 8], 'Chọn số bước', 8, -1, k); return } }
-    if (k === 5) return
-    q.items.splice(at, 1); this.sfx('pickup'); q.note = msg(ITEMS[k].n)
-    this.pop(i, `${ITEMS[k].e}`, '#ffffff')
-    const block = () => { const g = t!.items.indexOf(5); if (g >= 0) { t!.items.splice(g, 1); this.pop(target, 'Bùa đỡ!', '#7ae0ff'); this.sfx('shield'); return true } return false }
-    if (k === 0) q.extra += 3
-    else if (k === 1) q.twice = true
-    else if (k === 2) { q.roll = target; q.die = -1; q.done = true }
-    else if (k === 3 && t) this.jump(i, t.at)
-    else if (k === 4) { const before = this.B.nodes.findIndex((n) => n.next.includes(s.flag)); this.jump(i, max(0, before)) }
-    else if (k === 6) { s.traps = s.traps.filter(([n]) => n !== q.at); s.traps.push([q.at, this.p[i].id]) }
-    else if (k === 7 && t) { if (!block()) this.coins(target, -8) }
-    else if (k === 8 && t) { if (!block()) { t.slow = true; this.pop(target, '🪢') } }
-    else if (k === 9 && t) { if (!block()) { const n = -this.coins(target, -7); this.coins(i, n) } }
-    else if (k === 10 && t) { if (!block()) { const a = q.at; this.jump(i, t.at); this.jump(target, a) } }
-    else if (k === 11) this.moveFlag()
-    else if (k === 12) q.half = true
-    else if (k === 13) q.double = true
-  }
-  private jump(i: number, to: number) { const q = this.s.seats[i]; q.from = q.at; q.at = to; q.hop = 0; this.sfx('warp') }
+  private pile(at: number, n: number) { const o = this.s.piles.find(([k]) => k === at); if (o) o[1] += n; else this.s.piles.push([at, n]) }
+  private respawn(i: number) { const s = this.s, q = s.seats[i], g = this.B.nodes.map((n, k) => (n.grave ? k : -1)).filter((k) => k >= 0); const free = g.filter((k) => !s.seats.some((o, j) => j !== i && o.at === k)), l = free.length ? free : g; q.at = q.from = l.sort((a, b) => this.dist(b, s.chests[0]) - this.dist(a, s.chests[0]))[this.int(0, l.length - 1)]; q.hop = 1; q.hp = HP; q.stink = 0; q.steps = 0; this.fx('back', i); this.sfx('warp', i) }
 
-  /** Xúc xắc nên chọn: máy khôn nhắm đúng tầm lá cờ. */
-  private botChoose(i: number) {
-    const s = this.s, q = s.seats[i], d = this.dist(q.at, s.flag)
-    if (q.items.length && this.r() < [0.25, 0.45, 0.7][this.lvl]) {
-      const lead = this.order().find((j) => j !== i) ?? 0
-      for (const k of [...q.items]) {
-        if (k === 5 || (k === 4 && (q.coins < this.cost(i) || d < 5)) || (k === 2 && (d > 8 || q.coins < this.cost(i))) || (k === 12 && q.coins < 10)) continue
-        if (k === 3 && this.dist(s.seats[lead].at, s.flag) >= d) continue
-        if (k === 10 && this.dist(s.seats[lead].at, s.flag) + 3 >= d) continue
-        if (k === 11 && this.dist(s.seats[lead].at, s.flag) > 6) continue
-        this.useItem(i, k, ITEMS[k].target ? lead : k === 2 ? clamp(d, 1, 8) : -1); break
-      }
+  // ---------- đường đi ----------
+  dist(a: number, b: number) { if (a === b) return 0; const seen = new Uint8Array(this.B.nodes.length); seen[a] = 1; let q = [a], d = 0; while (q.length) { d++; const nq: number[] = []; for (const x of q) for (const y of this.B.nodes[x].next) { if (y === b) return d; if (!seen[y]) { seen[y] = 1; nq.push(y) } } q = nq } return 99 }
+  near(a: number) { return min(...this.s.chests.map((c) => this.dist(a, c) || 99)) }
+  private addChest() { const s = this.s, l = this.B.spots.filter((n) => !s.chests.includes(n) && s.seats.every((q) => { const d = this.dist(q.at, n); return d >= 6 && d < 99 })), all = l.length ? l : this.B.spots.filter((n) => !s.chests.includes(n) && s.seats.every((q) => q.at !== n)); const c = this.pick(all.length ? all : this.B.spots); s.chests.push(c); return c }
+  /** Cúp càng nhiều thì cúp sau càng đắt, để ai dẫn trước cũng còn phải lo. */
+  cost(i: number) { return 30 + this.s.seats[i].cups * 6 }
+  standing(i: number) { const q = this.s.seats[i]; return q.cups * 1000 + q.coins }
+  ranking() { return this.s.seats.map((_, i) => i).sort((a, b) => this.standing(b) - this.standing(a)) }
+  private flat(i: number, j: number) { const a = this.node(i), b = this.node(j); return hypot(a.x - b.x, a.z - b.z) }
+  private bearing(i: number, j: number) { const a = this.node(i), b = this.node(j); return atan2(b.x - a.x, b.z - a.z) }
+  private foes(i: number) { return this.s.seats.map((_, j) => j).filter((j) => j !== i && this.s.seats[j].hp > 0) }
+  /** Ai nằm trong tầm vũ khí khi ngắm hướng a. */
+  inCone(i: number, k: number, a: number) { const w = WEAPONS[k]; return this.foes(i).filter((j) => { const d = this.flat(i, j); if (d > w.range!) return false; if (d < 1.2) return true; const e = this.bearing(i, j) - a; return abs(atan2(sin(e), cos(e))) < max(w.cone!, 0.75 / d) }).sort((x, y) => this.flat(i, x) - this.flat(i, y)) }
+
+  // ---------- lượt ----------
+  private set(sub: Sub, t: number) { this.s.sub = sub; this.s.t = t }
+  private startRound() { const s = this.s; s.last = s.round > s.rounds - 2; s.note = s.round === s.rounds ? 'Vòng cuối! Ô lộc và bẫy đều gấp đôi' : msg('Vòng {0}/{1}: thứ tự đi', s.round, s.rounds); this.queue = [...s.order]; s.cur = -1; this.set('order', 2.4); this.sfx('bell'); for (const c of s.caches) if (c[1] > 0) c[1]-- }
+  private nextSeat() {
+    const s = this.s; s.aim = null; s.act = null; s.zone = []; s.ask = null; this.q = null; s.map = false; s.roll = 0
+    s.seats.forEach((q, i) => { if (q.hp <= 0) this.respawn(i) })
+    const i = this.queue.shift(); if (i === undefined) { s.cur = -1; return this.monsters() }
+    s.cur = i; const q = s.seats[i]; this.used = false; q.steps = 0
+    if (q.stink > 0) { q.stink--; this.hurt(i, 4, -1, undefined, false); if (q.hp <= 0) { this.set('land', 2.4); return } }
+    if (q.skip) { q.skip = false; s.note = msg('{0} bị nhốt trong hộp quà, mất lượt', this.name(i)); this.set('land', 1.8); return }
+    s.note = msg('Lượt của {0}', this.name(i)); this.set('menu', 20); this.think = [1.3, 1, 0.8][this.lvl] + this.r() * 0.5; this.buzz(this.p[i], [60, 40, 60]); this.fx('turn', i)
+  }
+  private use(k: number) {
+    const s = this.s, i = s.cur, q = s.seats[i], w = WEAPONS[k], at = q.items.indexOf(k); if (at < 0 || this.used || q.stink > 0) return
+    if (k === W.vang) { this.askNow('exact', [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ t: String(n), big: n === this.near(q.at) ? '🏆' : '' })), [1, 2, 3, 4, 5, 6, 7, 8, 9], 'Muốn đi mấy bước?', 0); return }
+    if (w.aim === 'now') { q.items.splice(at, 1); this.fire(k, 0, []); return }
+    const f = this.foes(i); if (!f.length) return
+    const n = this.node(i), list = f.sort((a, b) => this.standing(b) - this.standing(a)), near = [...f].sort((a, b) => this.flat(i, a) - this.flat(i, b))[0]
+    s.aim = { k, a: w.aim === 'dir' ? this.bearing(i, near) + (this.isBot(i) ? 0.9 : 0.5) : 0, who: 0, x: n.x, z: n.z + 1.2, list }; this.bets.clear(); this.set('aim', w.aim === 'drive' ? 11 : 12); this.think = 0.7 + this.r() * 0.5; s.note = msg('{0} rút {1} ra…', this.name(i), msg(w.n)); this.sfx('pickup', i); this.fx('draw', i, { a: k })
+  }
+  private release() {
+    const s = this.s, a = s.aim!, i = s.cur, q = s.seats[i], w = WEAPONS[a.k]; q.items.splice(q.items.indexOf(a.k), 1); s.aim = null
+    let to: number[]
+    if (w.aim === 'dir') { to = this.inCone(i, a.k, a.a); if (a.k !== W.nam) to = to.slice(0, 1) }
+    else if (w.aim === 'who') to = [a.list[a.who]]
+    else { const all = s.seats.map((_, j) => j).filter((j) => s.seats[j].hp > 0); to = all.filter((j) => hypot(this.node(j).x - a.x, this.node(j).z - a.z) < w.range!) }
+    this.fire(a.k, a.a, to, a.x, a.z)
+    // Người ngoài đoán trúng hay trượt
+    const hit = to.some((j) => j !== i); if (w.aim !== 'who') for (const [j, yes] of this.bets) if (yes === hit) this.coins(j, 2)
+  }
+  private fire(k: number, a: number, to: number[], x = 0, z = 0) {
+    const s = this.s, T: Record<number, [number, number]> = { [W.dam]: [0.45, 1.9], [W.bap]: [0.25, 1.8], [W.pho]: [0.9, 1.6], [W.ong]: [0.8, 2.2], [W.nam]: [0.8, 1.9], [W.mit]: [0.05, 1.9], [W.trao]: [0.8, 1.7], [W.chay]: [1.1, 2.6], [W.phao]: [0.7, 9], [W.rom]: [0.5, 1.2], [W.qua]: [1.4, 2.8], [W.ma]: [1.2, 2.4], [W.loi]: [1.5, 3], [W.mam]: [0.8, 2], [W.dau]: [1.2, 1.8] }
+    const [hit, dur] = T[k] ?? [0.5, 1.5]; this.used = true; s.act = { k, by: s.cur, to, a, x, z, t: 0, hit, dur, done: false, note: '' }; this.set('act', dur); s.note = msg('{0} dùng {1}', this.name(s.cur), msg(WEAPONS[k].n)); this.fx('fire', s.cur, { a: k })
+  }
+  /** Khoảnh khắc món đồ có tác dụng. */
+  private effect(A: ActState) {
+    const s = this.s, i = A.by, q = s.seats[i], w = WEAPONS[A.k], ang = (j: number) => (this.flat(i, j) < 0.3 ? A.a : this.bearing(i, j))
+    if (A.k === W.dam || A.k === W.bap) { if (!A.to.length) { this.pop(i, 'Trượt!', '#ffffff'); this.sfx('wave', i) } for (const j of A.to) this.hurt(j, w.dmg!, i, ang(j)) }
+    else if (A.k === W.pho) this.heal(i, 20)
+    else if (A.k === W.ong) { const l = this.foes(i).filter((j) => this.flat(i, j) < w.range!); A.to = l; for (const j of l) this.hurt(j, w.dmg!, i, ang(j), false); if (!l.length) this.pop(i, 'Không có ai ở gần', '#ffffff') }
+    else if (A.k === W.nam) { if (!A.to.length) this.pop(i, 'Trượt!', '#ffffff'); for (const j of A.to) { const o = s.seats[j], n = -this.coins(j, -max(6, ceil(o.coins * 0.25))); if (n) this.coins(i, n); if (o.items.length) { const [it] = o.items.splice(this.int(0, o.items.length - 1), 1); this.give(i, it) } } }
+    else if (A.k === W.mit) { this.ev.push('blast', { x: A.x, z: A.z, a: w.range }); if (!A.to.length) this.pop(i, 'Nổ hụt!', '#ffffff'); for (const j of A.to) this.hurt(j, w.dmg!, i, atan2(this.node(j).x - A.x, this.node(j).z - A.z)) }
+    else if (A.k === W.trao) { const j = A.to[0], o = s.seats[j], a = q.at; if (o.rom) { o.rom = false; this.fx('block', j); this.pop(j, 'Bù nhìn đỡ!', '#7ae0ff') } else { q.at = q.from = o.at; o.at = o.from = a; q.hop = o.hop = 1; this.fx('warp', i); this.fx('warp', j); this.sfx('warp', i) } }
+    else if (A.k === W.chay || A.k === W.loi) this.hurt(A.to[0], w.dmg!, i)
+    else if (A.k === W.phao) { q.steps = 10; this.hopAlong(i) }
+    else if (A.k === W.rom) { q.rom = true; this.sfx('shield', i) }
+    else if (A.k === W.qua) {
+      const v = this.r()
+      if (v < 0.42) { const c = [...s.chests].sort((a, b) => this.dist(q.at, a) - this.dist(q.at, b))[0], b = this.B.nodes.findIndex((n) => n.next.includes(c)); q.at = q.from = max(0, b); q.hop = 1; this.fx('warp', i); this.sfx('warp', i); s.note = 'Ông Bụt đưa tới sát rương cúp!' }
+      else if (v < 0.75) { this.give(i, this.pick(RARE)); this.coins(i, 8); s.note = 'Ông Bụt cho đồ xịn!' }
+      else { this.used = true; q.skip = true; A.note = 'skip'; s.note = msg('{0} bị hút vào hộp!', this.name(i)); this.sfx('down', i); this.fx('warp', i) }
+    } else if (A.k === W.ma) { s.ghost = { at: this.ahead(q.at, 3), by: i }; s.note = 'Con ma bắt đầu đi tuần…'; this.sfx('roar', i) }
+    else if (A.k === W.mam) { const j = A.to[0], o = s.seats[j]; if (o.rom) { o.rom = false; this.fx('block', j) } else { o.stink = 3; this.pop(j, 'Hôi quá!', '#c8a0ff'); this.sfx('splat', j) } }
+    else if (A.k === W.dau) this.duel = { a: i, b: A.to[0] }
+  }
+  private ahead(at: number, n: number) { for (let k = 0; k < n; k++) at = this.B.nodes[at].next[0]; return at }
+  /** Bước kế trên đường ngắn nhất tới rương. */
+  private towards(at: number) { return [...this.B.nodes[at].next].sort((a, b) => (this.s.chests.includes(a) ? 0 : this.near(a)) - (this.s.chests.includes(b) ? 0 : this.near(b)))[0] }
+  private hopAlong(i: number) { const s = this.s, q = s.seats[i]; if (q.steps <= 0) return; this.go(i, this.towards(q.at), true) }
+  private go(i: number, to: number, rocket = false) {
+    const s = this.s, q = s.seats[i]; q.from = q.at; q.at = to; q.hop = 0; q.steps--; this.sfx(rocket ? 'swish' : 'tick', i)
+    const c = s.piles.findIndex(([n]) => n === to); if (c >= 0) { this.coins(i, s.piles[c][1]); s.piles.splice(c, 1); this.sfx('pickup', i) }
+    const h = s.caches.find(([n, r]) => n === to && r === 0); if (h) { h[1] = 4; this.give(i, this.pick(RARE)); s.note = msg('{0} mở được hòm báu!', this.name(i)); this.sfx('win', i) }
+    if (rocket) s.seats.forEach((o, j) => { if (j !== i && o.at === to && o.hp > 0) this.hurt(j, WEAPONS[W.phao].dmg!, i, atan2(this.B.nodes[to].x - this.B.nodes[q.from].x, this.B.nodes[to].z - this.B.nodes[q.from].z)) })
+  }
+  private roll(n = 0) { const s = this.s, q = s.seats[s.cur], turbo = this.p.length > 2 && this.ranking().at(-1) === s.cur && s.round > 2 ? 1 : 0; s.roll = n || this.int(1, 9) + turbo; q.steps = s.roll; s.map = false; this.set('dice', n ? 0.6 : 1.3); s.note = msg('{0} đi {1} bước', this.name(s.cur), s.roll); this.fx('dice', s.cur, { a: s.roll }); this.sfx('dice', s.cur) }
+  private askNow(k: Prompt['k'], opts: Btn[], vals: number[], hint: Text, def: number, sec = 9) { const s = this.s; this.q = { k, opts, vals, hint, def, wait: 0 }; s.ask = { k, hint, at: k === 'branch' ? vals : [] }; this.think = [1.1, 0.8, 0.6][this.lvl]; this.set('ask', sec); this.buzz(this.p[s.cur], 40) }
+  private arrow(a: number, b: number) { const A = this.B.nodes[a], C = this.B.nodes[b], dx = C.x - A.x, dz = C.z - A.z; return abs(dx) > abs(dz) * 2 ? (dx > 0 ? '→' : '←') : abs(dz) > abs(dx) * 2 ? (dz > 0 ? '↓' : '↑') : dx > 0 ? (dz > 0 ? '↘' : '↗') : dz > 0 ? '↙' : '↖' }
+  /** Đang đứng ở ô vừa tới: có gì phải hỏi không. */
+  private stop(i: number) {
+    const s = this.s, q = s.seats[i], n = this.B.nodes[q.at]
+    if (s.chests.includes(q.at)) { const c = this.cost(i); if (q.coins >= c) { this.askNow('chest', [{ t: msg('Mở rương, {0} xu', c), big: '🏆', c: '#ffd23f' }, { t: 'Đi tiếp' }], [1, 0], 'Rương cúp ngay đây!', 1); return true } this.pop(i, msg('Rương cần {0} xu', c), '#ffffff') }
+    if (n.k === 'shop' && q.items.length < BAG) {
+      const off = this.ranking().at(-1) === i && this.p.length > 2 ? 2 : 0, pool = [...COMMON, ...COMMON, ...RARE], l: number[] = []; for (let t = 0; t < 20 && l.length < 4; t++) { const k = this.pick(pool); if (!l.includes(k)) l.push(k) }
+      if (l.some((k) => WEAPONS[k].price - off <= q.coins)) { this.askNow('shop', [...l.map((k) => ({ t: msg('{0}: {1} xu', msg(WEAPONS[k].n), WEAPONS[k].price - off), big: WEAPONS[k].e, off: WEAPONS[k].price - off > q.coins })), { t: 'Đi tiếp' }], [...l.map((k) => k * 100 + off), -1], 'Hàng xén bán đồ nghề', -1, 12); return true }
     }
-    if (q.done) return
-    let die = 0; if (this.lvl && q.coins >= this.cost(i)) die = d <= 4 ? 1 : d >= 9 ? 2 : 0; else if (this.r() < 0.25) die = this.int(1, 2)
-    q.die = die; q.done = true
+    return false
   }
-  private rollAll() {
-    const s = this.s, low = this.order().at(-1)!
-    s.sub = 'roll'; s.t = 2.2
-    s.seats.forEach((q, i) => {
-      const prompt = q.prompt; q.prompt = null; void prompt
-      if (q.die !== -1) { const f = q.slow ? DICE[1].f : DICE[q.die].f, one = () => f[this.int(0, f.length - 1)]; q.roll = one() + (q.twice ? one() : 0); if (q.die === 1 && !q.slow) this.coins(i, 3) }
-      q.roll += q.extra + (this.p.length > 2 && i === low && s.turn > 2 ? 1 : 0)
-      q.steps = q.roll; q.walked += q.roll; this.pop(i, msg('{0} bước', q.roll), '#ffffff')
-    })
-    this.sfx('dice'); s.note = 'Cả làng cùng đi!'
+  private walkOn() {
+    const s = this.s, i = s.cur, q = s.seats[i]
+    if (q.steps <= 0) return this.land(i)
+    const l = this.B.nodes[q.at].next
+    if (l.length > 1) { this.askNow('branch', l.map((n) => ({ t: s.chests.includes(n) || this.near(n) < 99 ? msg('Cách rương {0} ô', s.chests.includes(n) ? 1 : 1 + this.near(n)) : 'Đường vòng', big: this.arrow(q.at, n) })), l, msg('Ngã rẽ, còn {0} bước', q.steps), this.towards(q.at)); return }
+    this.go(i, l[0]); this.set('move', HOP)
   }
-  private arrive(i: number) {
-    const s = this.s, q = s.seats[i]
-    const trap = s.traps.find(([n, who]) => n === q.at && who !== this.p[i].id)
-    if (trap) { s.traps.splice(s.traps.indexOf(trap), 1); const o = this.p.findIndex((p) => p.id === trap[1]), n = -this.coins(i, -8, true); if (n && o >= 0) this.coins(o, n); q.bad++; this.sfx('hit'); this.buzz(this.p[i], 200) }
-    if (q.at === s.flag) {
-      if (q.coins >= this.cost(i)) this.ask(i, 'buy', [{ t: msg('Mua ({0} xu)', this.cost(i)), big: '🚩' }, { t: 'Thôi' }], [1, 0], 'Lá cờ hội đang ở ngay đây!', 7, 1)
-      else this.pop(i, msg('Cần {0} xu', this.cost(i)), '#ffffff')
+  private answer(v: number) {
+    const s = this.s, i = s.cur, q = s.seats[i], m = this.q!; this.q = null; s.ask = null
+    if (m.k === 'exact') { if (v > 0) { q.items.splice(q.items.indexOf(W.vang), 1); this.roll(v) } else this.set('menu', 12); return }
+    if (m.k === 'branch') { this.go(i, v); this.set('move', HOP); return }
+    if (m.k === 'land') { if (v >= 0) { s.owned.push([q.at, i, v as 0 | 1]); s.note = msg(v ? '{0} đặt miệng hút máu ở đây' : '{0} dựng trạm thu xu ở đây', this.name(i)); this.sfx('brick', i); this.fx('own', i) } this.set('land', 1); return }
+    if (m.k === 'chest' && v === 1 && q.coins >= this.cost(i)) {
+      q.coins -= this.cost(i); q.cups++; s.chests = s.chests.filter((c) => c !== q.at); s.note = msg('{0} giành được cúp thứ {1}!', this.name(i), q.cups); this.sfx('win', i); this.buzz(this.p[i], [80, 40, 200]); this.fx('cup', i)
+      if (s.goal && q.cups >= s.goal) { this.endNow = true; this.set('land', 3); q.steps = 0; return }
+      this.fx('chest', i, { a: this.addChest() }); this.set('move', 2.6); return
     }
-    if (this.B.nodes[q.at].k === 'shop') {
-      // Người đứng cuối được giá mềm
-      const off = this.order().at(-1) === i ? 2 : 0, stock = [0, 1, 2].map(() => this.int(0, 13)).filter((k, j, a) => a.indexOf(k) === j && q.coins >= ITEMS[k].price - off)
-      if (stock.length && q.items.length < 3) this.ask(i, 'shop', [...stock.map((k) => ({ t: msg('{0}: {1} xu', msg(ITEMS[k].n), ITEMS[k].price - off), big: ITEMS[k].e })), { t: 'Thôi' }], [...stock.map((k) => k * 10 + off), -1], 'Hàng xén ghé làng', 8, -1)
+    if (m.k === 'shop' && v >= 0) { const k = floor(v / 100), c = WEAPONS[k].price - (v % 100); if (q.coins >= c) { this.coins(i, -c); this.give(i, k); } }
+    this.set('move', 0.25)
+  }
+  private askedShop = -1
+  private land(i: number) {
+    const s = this.s, q = s.seats[i], n = this.B.nodes[q.at], x2 = s.round === s.rounds ? 2 : 1; this.set('land', 1.1)
+    if (n.k === 'plus' || n.k === 'start') { this.coins(i, 4 * x2); this.sfx('pickup', i) }
+    else if (n.k === 'heal') this.heal(i, 8)
+    else if (n.k === 'trap') { this.fx('spike', i); this.hurt(i, 7 * x2); s.t = 1.7 }
+    else if (n.k === 'item') this.give(i, this.pick(COMMON))
+    else if (n.k === 'event') this.danger(i)
+    else if (n.k === 'duel' && this.p.length > 1 && this.foes(i).length) { const f = this.foes(i).sort((a, b) => this.standing(b) - this.standing(a)); this.duel = { a: i, b: f[0] }; s.note = msg('{0} thách {1} tay đôi, ăn 12 xu!', this.name(i), this.name(f[0])); this.stake = false; this.sfx('clash', i); this.set('land', 2.2) }
+    else if (n.k === 'land') {
+      const o = s.owned.find(([k]) => k === q.at)
+      if (!o) this.askNow('land', [{ t: 'Trạm thu xu: khách nộp 6 xu', big: '🪙' }, { t: 'Miệng hút máu: khách mất 6 máu', big: '🩸' }], [0, 1], 'Đất trống! Chiếm làm gì?', 0)
+      else if (o[1] !== i) { if (o[2]) { const d = this.hurt(i, 6, o[1], undefined, false); if (d && s.seats[o[1]].hp > 0) this.heal(o[1], d) } else { const d = -this.coins(i, -6); if (d) this.coins(o[1], d) } s.t = 1.6 } else { this.coins(i, 3) }
     }
   }
-  private buy(i: number) { const s = this.s, q = s.seats[i], c = this.cost(i); if (q.coins < c || q.at !== s.flag) return; q.coins -= c; q.flags++; q.bought++; q.half = false; this.sfx('win'); this.buzz(this.p[i], [80, 40, 200]); this.ev.push('flag', { a: i }); s.note = msg('{0} giành được cờ hội!', this.name(i)); this.moveFlag() }
-  private answer(i: number, v: number) {
-    const q = this.s.seats[i], m = q.prompt!; q.prompt = null
-    if (m.k === 'buy') { if (v === 1) this.buy(i) }
-    else if (m.k === 'shop') { if (v >= 0) { const k = floor(v / 10), price = ITEMS[k].price - (v % 10); if (q.coins >= price) { q.coins -= price; this.give(i, k) } } }
-    else if (m.k === 'branch') { const n = this.B.nodes[v]; if (n.toll) this.coins(i, -n.toll); this.go(i, v) }
-    else if (m.k === 'target') { if (v >= 0) this.useItem(i, m.item!, v) }
-    else if (m.k === 'exact') { if (v >= 0) this.useItem(i, 2, v) }
-    else if (m.k === 'duel') this.duel = { a: i, b: v }
+  private stake = false
+  get staked() { return this.stake }
+  /** Mối nguy riêng của bàn: báo vùng đỏ trước rồi mới giáng xuống. */
+  private danger(i: number) {
+    const s = this.s, B = this.B, id = B.id; let z: number[] = []
+    if (id === 'lang') { let a = s.seats[i].at; for (let k = 0; k < 13; k++) { a = B.nodes[a].next[0]; z.push(a) } }
+    else if (id === 'song') z = B.nodes.map((n, k) => (n.y < 0.75 ? k : -1)).filter((k) => k >= 0)
+    else if (id === 'ma') { z = [] ; const lead = this.ranking().find((j) => j !== i && s.seats[j].hp > 0) ?? i, back = B.nodes.findIndex((n) => n.next.includes(s.seats[lead].at)); s.ke = max(0, back); this.ev.push('ke', { a: s.ke }); s.note = 'Ông Kẹ hiện hình sau lưng người dẫn đầu!'; this.sfx('roar'); this.set('land', 2); return }
+    else { const c: number[] = []; if (id === 'nui') { const l = [...s.seats.keys()].filter((j) => s.seats[j].hp > 0); c.push(s.seats[this.pick(l)].at) } else for (let k = 0; k < 6; k++) c.push(this.int(0, B.nodes.length - 1)); const R = id === 'nui' ? 7 : 3.4; z = B.nodes.map((n, k) => (c.some((o) => hypot(n.x - B.nodes[o].x, n.z - B.nodes[o].z, (n.y - B.nodes[o].y) * 2) < R) ? k : -1)).filter((k) => k >= 0) }
+    s.zone = z; s.note = msg(B.danger); this.sfx('roar'); this.set('event', 2.9); this.fx('warn', i); this.struck = false
   }
-  private go(i: number, to: number) { const q = this.s.seats[i]; q.from = q.at; q.at = to; q.hop = 0; q.steps--; this.sfx('tick'); this.arrive(i) }
-  private prompts(all: Pl[]) {
-    this.s.seats.forEach((q, i) => {
-      const m = q.prompt; if (!m) return
-      const p = all[i]
-      if (this.isBot(i) && this.clock >= m.wait) {
-        let v = m.def
-        if (m.k === 'buy') v = 1
-        else if (m.k === 'shop') v = this.r() < 0.6 ? m.vals[this.int(0, m.vals.length - 1)] : -1
-        else if (m.k === 'branch') { const sorted = [...m.vals].sort((a, b) => this.dist(a, this.s.flag) - this.dist(b, this.s.flag)); v = this.lvl && q.coins >= this.cost(i) - 4 ? sorted[0] : m.vals[this.int(0, m.vals.length - 1)] }
-        else v = m.vals[this.lvl === 2 ? m.vals.reduce((best, j, k) => (this.standing(j) > this.standing(m.vals[best]) ? k : best), 0) : this.int(0, m.vals.length - 1)]
-        if (m.k === 'exact') v = clamp(this.dist(q.at, this.s.flag), 1, 8)
-        this.answer(i, v); return
-      }
-      if (p.pk >= 0 && p.pk < m.vals.length && !m.opts[p.pk].off) { this.answer(i, m.vals[p.pk]); p.pk = -1 } else if (this.clock >= m.till) this.answer(i, m.k === 'duel' ? m.vals[0] : m.def)
-    })
+  private struck = false
+  private strike() { const s = this.s, me = s.cur; this.struck = true; this.ev.push('strike', {}); this.sfx('boom'); s.seats.forEach((q, i) => { if (s.zone.includes(q.at)) this.hurt(i, 12, i === me ? -1 : me) }) }
+  /** Cuối vòng: ma đi tuần và Ông Kẹ săn người. */
+  private monsters() {
+    const s = this.s; s.cur = -1
+    if (s.ghost) { const g = s.ghost; let best = -1, bd = 99; s.seats.forEach((q, i) => { if (i === g.by || q.hp <= 0) return; const d = q.at === g.at ? 0 : this.dist(g.at, q.at); if (d < bd) { bd = d; best = i } }); if (best >= 0) { g.at = s.seats[best].at; s.note = msg('Con ma vồ lấy {0}!', this.name(best)); this.ghostPrey = best; this.set('ghost', 3.2); this.sfx('roar'); return } }
+    this.night()
   }
-  private land() {
-    const s = this.s, k2 = s.last ? 2 : 1; s.sub = 'land'; s.t = 3.6; s.note = 'Xem ô mình đứng'
-    let duelist = -1
-    s.seats.forEach((q, i) => {
-      const k: Tile = this.B.nodes[q.at].k
-      if (k === 'plus' || k === 'start') { this.coins(i, 4 * k2); this.sfx('item') }
-      else if (k === 'minus') { q.bad++; this.coins(i, -4 * k2 * (s.night ? 2 : 1), true); this.sfx('down') }
-      else if (k === 'item') this.give(i, this.int(0, 13))
-      else if (k === 'event') this.event(i)
-      else if (k === 'duel' && duelist < 0 && this.p.length > 1) duelist = i
-    })
-    if (s.dragon >= 0) s.seats.forEach((q, i) => { const x = this.B.nodes[q.at].x, side = x < -4 ? 0 : x > 4 ? 2 : 1; if (side === s.dragon) { q.bad++; this.coins(i, -8, true); this.pop(i, '🔥', '#ff6a2a'); this.sfx('flame') } })
-    if (duelist >= 0) { const o = this.others(duelist); this.ask(duelist, 'duel', o.opts, o.vals, 'Thách đấu ai? Thắng lấy 10 xu', 7, o.vals[0]); s.sub = 'duel'; s.note = msg('{0} thách đấu!', this.name(duelist)); this.sfx('clash') }
+  private ghostPrey = -1
+  private night() {
+    const s = this.s
+    if (s.ke >= 0) { let best = -1, bd = 1e9; const K = this.B.nodes[s.ke]; s.seats.forEach((q, i) => { if (q.hp <= 0) return; const n = this.node(i), d = hypot(n.x - K.x, n.z - K.z); if (d < bd) { bd = d; best = i } }); if (best >= 0) { s.ke = s.seats[best].at; this.kePrey = best; s.note = msg('Ông Kẹ vồ {0}!', this.name(best)); this.set('night', 3); this.sfx('roar'); return } }
+    this.toMini()
   }
-  private event(i: number) {
-    const s = this.s, q = s.seats[i], k = this.int(0, 9), low = this.order().at(-1)!
-    const say = (t: Text) => { s.note = t; this.sfx('wave') }
-    if (k === 0) { say('Hội mở: cả làng được 3 xu'); s.seats.forEach((_, j) => this.coins(j, 3)) }
-    else if (k === 1) { say(msg('{0} trúng lộc lớn', this.name(i))); this.coins(i, 10) }
-    else if (k === 2) { say(msg('{0} đánh rơi túi tiền', this.name(i))); q.bad++; this.coins(i, -6, true) }
-    else if (k === 3) { say(msg('Lá lành đùm lá rách: {0} được giúp', this.name(low))); if (low !== i) { const n = -this.coins(i, -5); this.coins(low, n) } else this.coins(low, 6) }
-    else if (k === 4) { say(msg('{0} nhặt được bảo bối', this.name(i))); this.give(i, this.int(0, 13)) }
-    else if (k === 5) { say('Gió cuốn lá cờ sang nơi khác'); this.moveFlag() }
-    else if (k === 6) { const j = (i + this.int(1, max(1, this.p.length - 1))) % this.p.length; say(msg('Lốc xoáy tráo chỗ {0} và {1}', this.name(i), this.name(j))); const a = q.at; this.jump(i, s.seats[j].at); this.jump(j, a) }
-    else if (k === 7) { say(msg('Mừng tuổi: ai cũng lì xì {0}', this.name(i))); s.seats.forEach((_, j) => { if (j !== i) { const n = -this.coins(j, -2); this.coins(i, n) } }) }
-    else if (k === 8) { say(msg('Trâu lạc đường chở {0} về đình', this.name(i))); this.jump(i, 0); this.coins(i, 5) }
-    else { say('Mưa xu: người ít xu nhất nhặt được nhiều'); s.seats.forEach((o, j) => this.coins(j, o.coins < 12 ? 7 : 2)) }
+  private kePrey = -1
+  private toMini() { const s = this.s; s.note = 'Hết vòng, vào trò chơi!'; s.cur = -1; this.set('end', 1.2) }
+
+  /** Thưởng sau trò chơi, rồi xếp lượt vòng sau theo hạng. ranks: 1 là nhất. */
+  reward(ranks: number[], pay: number[]) {
+    const s = this.s; pay.forEach((v, i) => { const q = s.seats[i]; this.coins(i, v); q.rank = ranks[i]; if (ranks[i] === 1) q.games++ })
+    s.order = s.seats.map((_, i) => i).sort((a, b) => ranks[a] - ranks[b] || this.standing(a) - this.standing(b))
+    // Nhất trò được đồ, và người đang chót bảng cũng được để còn gỡ
+    const low = this.ranking().at(-1)!; s.seats.forEach((_, i) => { if (ranks[i] === 1 || i === low || this.r() < 0.35) this.give(i, this.pick(COMMON), true) })
   }
-  private endTurn() {
-    const s = this.s, o = this.order(), low = o.at(-1)!, top = o[0]
-    // Lộc làng cho người đứng cuối, cách càng xa càng được thêm bảo bối
-    if (this.p.length > 1) { const gap = s.seats[top].flags - s.seats[low].flags; this.coins(low, 3 + min(4, gap * 2)); if (gap >= 2) this.give(low, this.int(0, 13)) }
-    if (s.turn >= s.turns) return this.finish()
-    s.turn++; this.startTurn(); return null
-  }
-  private finish(): Request {
-    const s = this.s; s.sub = 'bonus'; s.t = 2; s.note = 'Cuối hội: xét giải thưởng thêm'
-    const cats: [string, (q: Seat) => number, string][] = [['Vua trò chơi', (q) => q.games, '{0} xu từ trò chơi'], ['Đôi chân vạn dặm', (q) => q.walked, '{0} bước'], ['Số nhọ', (q) => q.bad, '{0} lần xui'], ['Tay chơi hàng xén', (q) => q.items.length, 'còn {0} bảo bối'], ['Vua thách đấu', (q) => q.duels, 'thắng {0} lần']]
-    for (let i = cats.length - 1; i > 0; i--) { const j = this.int(0, i); [cats[i], cats[j]] = [cats[j], cats[i]] }
-    this.awards = cats.map(([name, f, text]) => { const v = max(...s.seats.map(f)); return { name, v, who: s.seats.map((q, i) => (f(q) === v ? this.p[i].id : '')).filter(Boolean), text: msg(text, v) } }).filter((a) => a.v > 0).slice(0, 3).map(({ name, who, text }) => ({ name, who, text }))
-    return null
-  }
-  /** Xu thưởng sau trò chơi. rank 1 là nhất. */
-  reward(n: number[]) { n.forEach((v, i) => { const q = this.s.seats[i], k = v * (q.double ? 2 : 1); q.double = false; q.games += k; this.coins(i, k) }) }
   duelDone(winner: number) {
-    const d = this.duel; this.duel = null; if (!d) return
-    if (winner >= 0) { const w = winner === d.a ? d.a : d.b, l = winner === d.a ? d.b : d.a, n = -this.coins(l, -10, true); this.coins(w, n); this.s.seats[w].duels++; this.s.note = msg('{0} thắng trận thách đấu', this.name(w)) } else this.s.note = 'Hai bên bất phân thắng bại'
-    this.s.sub = 'land'; this.s.t = 2.5
+    const s = this.s, d = this.duel; this.duel = null; if (!d) return
+    if (winner >= 0) { const w = winner === d.a ? d.a : d.b, l = winner === d.a ? d.b : d.a; if (this.stake) { s.seats[w].cups++; this.fx('cup', w); s.note = msg('{0} thắng chiến thư, thêm một cúp!', this.name(w)); if (s.goal && s.seats[w].cups >= s.goal) this.endNow = true } else { const n = -this.coins(l, -12); this.coins(w, n + 2); s.note = msg('{0} thắng trận thách đấu', this.name(w)) } } else s.note = 'Hai bên bất phân thắng bại'
+    if (this.stake) { this.stake = false; this.set(this.endNow ? 'land' : 'menu', this.endNow ? 2.5 : 15); this.think = 1 } else this.set('land', 2)
   }
-  /** Sau trò chơi của lượt thì sang lượt mới. */
-  afterMini(): Request { return this.endTurn() ?? null }
+  afterMini(): Request { const s = this.s; if (s.round >= s.rounds) this.finish(); else { s.round++; this.startRound() } return null }
+  private finish() {
+    const s = this.s; this.set('bonus', 2.4); s.cur = -1; s.note = 'Hết hội! Trao cúp thưởng'
+    const cats: [string, (q: Seat) => number, string][] = [['Nắm Đấm Thép', (q) => q.dmg, 'gây {0} sát thương'], ['Vua Trò Chơi', (q) => q.games, 'thắng {0} trò'], ['Đại Gia Làng', (q) => q.got, 'kiếm được {0} xu'], ['Bao Cát', (q) => q.hurt, 'ăn {0} sát thương']]
+    const i = this.int(2, 3); cats.splice(i, 1)
+    this.awards = cats.map(([name, f, text]) => { const v = max(...s.seats.map(f)); return { name, v, who: s.seats.map((q, j) => (f(q) === v ? this.p[j].id : '')).filter(Boolean), text: msg(text, v) } }).filter((a) => a.v > 0 && a.who.length < max(2, this.p.length)).map(({ name, who, text }) => ({ name, who, text }))
+  }
 
   step(dt: number, all: Pl[]): Request {
-    const s = this.s; this.clock += dt; s.t -= dt
-    for (const q of s.seats) q.hop = min(1, q.hop + dt / 0.24)
-    if (s.sub === 'open') { if (s.t <= 0) this.startTurn(); return null }
-    if (s.sub === 'choose') {
-      s.seats.forEach((q, i) => {
-        if (this.isBot(i)) { if (!q.done && s.t < 13 - this.p[i].slot * 0.25) this.botChoose(i); if (q.prompt) this.prompts(all); return }
-        const p = all[i]
-        if (!q.done && !q.prompt && p.pk >= 0) { if (p.pk < 3) { q.die = p.pk; q.done = true; this.sfx('click') } else { const k = q.items[p.pk - 3]; if (k !== undefined) this.useItem(i, k) } p.pk = -1 }
-      })
-      this.prompts(all)
-      if (s.t <= 0 || s.seats.every((q) => q.done && !q.prompt)) this.rollAll()
-      return null
-    }
-    if (s.sub === 'roll') { if (s.t <= 0) { s.sub = 'move'; this.moveT = 0 } return null }
-    if (s.sub === 'move') {
-      this.prompts(all); this.moveT -= dt
-      if (this.moveT <= 0) {
-        this.moveT = 0.3
-        s.seats.forEach((q, i) => {
-          if (q.steps <= 0 || q.prompt) return
-          const next = this.open(q.at).filter((n) => !this.B.nodes[n].toll || q.coins >= this.B.nodes[n].toll!)
-          const l = next.length ? next : this.open(q.at)
-          if (l.length === 1) this.go(i, l[0])
-          else this.ask(i, 'branch', l.map((n) => { const a = this.B.nodes[q.at], b = this.B.nodes[n], dx = b.x - a.x, dz = b.z - a.z, arrow = abs(dx) > abs(dz) ? (dx > 0 ? '→' : '←') : dz > 0 ? '↓' : '↑'; return { t: b.toll ? msg('Cáp treo ({0} xu)', b.toll) : msg('Cách cờ {0} bước', 1 + this.dist(n, s.flag)), big: arrow } }), l, msg('Ngã rẽ! Còn {0} bước', q.steps), 6, l[0])
-        })
+    const s = this.s, slow = s.sub === 'act' && s.act?.k === W.phao; s.t -= dt; s.clock += dt; this.think -= dt
+    for (const q of s.seats) { q.hop = min(1, q.hop + dt / HOP) }
+    const i = s.cur, me = i >= 0 ? all[i] : null, bot = i >= 0 && this.isBot(i), q = i >= 0 ? s.seats[i] : null
+    if (s.sub === 'open') { if (s.t <= 0) this.startRound() }
+    else if (s.sub === 'order') { if (s.t <= 0) this.nextSeat() }
+    else if (s.sub === 'menu') {
+      if (bot) { if (this.think <= 0) this.botMenu() }
+      else if (me!.pk >= 0) { const v = me!.pk; me!.pk = -1; if (v === 0) this.roll(); else if (v === 1) { s.map = !s.map; if (s.map) s.t = max(s.t, 10) } else { const k = [...new Set(q!.items)][v - 2]; if (k !== undefined) this.use(k) } }
+      if (s.sub === 'menu' && s.t <= 0) this.roll()
+    } else if (s.sub === 'aim') this.aimStep(dt, all)
+    else if (s.sub === 'act') {
+      const A = s.act!; A.t += dt
+      if (!A.done && A.t >= A.hit) { A.done = true; this.effect(A) }
+      if (slow && A.done && q!.hop >= 1) { if (q!.steps > 0) this.hopAlong(i); else s.t = min(s.t, 0.5) }
+      if (s.t <= 0) {
+        if (this.duel) { this.stake = true; s.act = null; const d = this.duel; return { mini: 'duel', who: [all[d.a], all[d.b]] } }
+        const over = A.note === 'skip' || A.k === W.trao; s.act = null
+        if (A.note === 'skip') q!.skip = false
+        if (q!.hp <= 0 || over) this.set('land', 0.8); else { s.note = msg('Lượt của {0}', this.name(i)); this.set('menu', 12); this.think = 0.7 }
       }
-      if (s.seats.every((q) => q.steps <= 0 && !q.prompt && q.hop >= 1)) this.land()
-      return null
-    }
-    if (s.sub === 'duel') {
-      this.prompts(all)
-      const d = this.duel as { a: number; b: number } | null
-      if (d && s.t <= 2) return { mini: 'duel', who: [all[d.a], all[d.b]] }
-      return null
-    }
-    if (s.sub === 'land') { if (s.t <= 0) return { mini: 'any' }; return null }
-    if (s.sub === 'bonus' && s.t <= 0) {
-      const a = this.awards.shift()
-      if (a) { s.awards.push(a); s.t = 3.2; this.p.forEach((p, i) => { if (a.who.includes(p.id)) { s.seats[i].flags++; this.buzz(p, 200) } }); s.note = msg('{0}: thêm một cờ', msg(a.name)); this.sfx('win') } else return { mini: 'end' }
-    }
+    } else if (s.sub === 'dice') { if (s.t <= 0) this.walkOn() }
+    else if (s.sub === 'move') { if (s.t <= 0 && q!.hop >= 1) { if (this.askedShop !== q!.at && this.stop(i)) { this.askedShop = q!.at; return null } this.askedShop = -1; this.walkOn() } }
+    else if (s.sub === 'ask') {
+      const m = this.q!
+      if (bot) { if (this.think <= 0) this.answer(this.botAnswer(m)) }
+      else if (me!.pk >= 0 && me!.pk < m.vals.length && !m.opts[me!.pk].off) { const v = m.vals[me!.pk]; me!.pk = -1; this.answer(v) }
+      else if (s.t <= 0) this.answer(m.def)
+    } else if (s.sub === 'event') { if (!this.struck && s.t <= 1.5) this.strike(); if (s.t <= 0) this.nextSeat() }
+    else if (s.sub === 'land') {
+      if (s.t <= 0) { if (this.endNow) { this.finish(); return null } if (this.duel) { const d = this.duel; return { mini: 'duel', who: [all[d.a], all[d.b]] } } this.nextSeat() }
+    } else if (s.sub === 'ghost') { if (this.ghostPrey >= 0 && s.t <= 1.8) { this.hurt(this.ghostPrey, HP, s.ghost!.by); this.ghostPrey = -1 } if (s.t <= 0) this.night() }
+    else if (s.sub === 'night') { if (this.kePrey >= 0 && s.t <= 1.7) { this.hurt(this.kePrey, 16); this.kePrey = -1 } if (s.t <= 0) this.toMini() }
+    else if (s.sub === 'end') { if (s.t <= 0) { s.seats.forEach((o, j) => { if (o.hp <= 0) this.respawn(j) }); s.t = 99; return { mini: 'any' } } }
+    else if (s.sub === 'bonus' && s.t <= 0) { const a = this.awards.shift(); if (a) { s.awards.push(a); s.t = 3.4; this.p.forEach((p, j) => { if (a.who.includes(p.id)) { s.seats[j].cups++; this.fx('cup', j); this.buzz(p, 200) } }); s.note = msg('{0}: thêm một cúp', msg(a.name)); this.sfx('win') } else return { mini: 'end' } }
     return null
   }
-  pad(i: number): Pad {
-    const s = this.s, q = s.seats[i], m = q.prompt
-    const head = msg('{0} xu · {1} cờ', q.coins, q.flags)
-    if (m) return { ui: 'pick', cols: m.opts.length > 4 ? 4 : m.opts.length, hint: m.hint, big: head, items: m.opts }
-    if (s.sub === 'choose' && !q.done) return { ui: 'pick', cols: 3, big: head, hint: q.items.length ? 'Dùng bảo bối trước, rồi chọn xúc xắc' : 'Chọn xúc xắc', items: [...DICE.map((d) => ({ t: msg('{0}: {1}', msg(d.n), msg(d.d)), big: '🎲', c: '#bfe0ff' })), ...q.items.map((k) => ({ t: msg('{0}: {1}', msg(ITEMS[k].n), msg(ITEMS[k].d)), big: ITEMS[k].e, off: k === 5 }))] }
-    return { ui: 'wait', big: head, hint: s.sub === 'choose' ? 'Chờ mọi người chọn' : q.steps ? msg('Còn {0} bước', q.steps) : 'Xem bàn cờ trên TV' }
+  private aimStep(dt: number, all: Pl[]) {
+    const s = this.s, a = s.aim!, i = s.cur, w = WEAPONS[a.k], p = all[i], bot = this.isBot(i)
+    all.forEach((o, j) => { if (j !== i && j < s.seats.length && w.aim !== 'who' && !this.bets.has(j)) { if (this.isBot(j)) { if (this.r() < dt) this.bets.set(j, this.r() < 0.6) } else if (o.pk === 0 || o.pk === 1) { this.bets.set(j, o.pk === 0); o.pk = -1 } } })
+    if (w.aim === 'dir') {
+      let go = false
+      if (bot) { const t = [...this.foes(i)].sort((x, y) => this.flat(i, x) - this.flat(i, y))[0], want = t === undefined ? 0 : this.bearing(i, t) + sin(s.clock * 2.3) * [0.42, 0.2, 0.06][this.lvl], e = atan2(sin(want - a.a), cos(want - a.a)); a.a += clamp(e, -2.6 * dt, 2.6 * dt); go = this.think <= -0.7 }
+      else { if (hypot(p.in.x, p.in.y) > 0.3) { const e = atan2(p.in.x, p.in.y) - a.a; a.a += atan2(sin(e), cos(e)) * min(1, dt * 12) } go = p.da > 0 }
+      if (go || s.t <= 0) this.release()
+    } else if (w.aim === 'who') {
+      if (bot) { if (this.think <= -0.4) { a.who = this.lvl === 0 ? this.int(0, a.list.length - 1) : 0; this.release(); return } }
+      else if (p.pk >= 0 && p.pk < a.list.length) { a.who = p.pk; p.pk = -1; this.release(); return }
+      if (s.t <= 0) this.release()
+    } else {
+      let mx = p.in.x, my = p.in.y, go = p.da > 0
+      if (bot) { const t = [...this.foes(i)].sort((x, y) => this.flat(i, x) - this.flat(i, y))[0], n = this.node(t ?? i), d = hypot(n.x - a.x, n.z - a.z); mx = (n.x - a.x) / (d || 1); my = (n.z - a.z) / (d || 1); const me = this.node(i); go = d < 1 && hypot(me.x - a.x, me.z - a.z) > w.range! + 0.3 }
+      const m = hypot(mx, my), k = m > 1 ? 1 / m : 1; a.x = clamp(a.x + mx * k * 8.5 * dt, -30, 30); a.z = clamp(a.z + my * k * 8.5 * dt, -22, 22); if (m > 0.2) a.a = atan2(mx, my)
+      if (go || s.t <= 0) this.release()
+    }
   }
+  /** Máy xem món nào có lợi nhất; càng khó càng ít bỏ lỡ và càng nhắm người dẫn đầu. */
+  private botMenu() {
+    const s = this.s, i = s.cur, q = s.seats[i], f = this.foes(i), lead = [...f].sort((a, b) => this.standing(b) - this.standing(a))[0], d = this.near(q.at)
+    if (!this.used && q.stink <= 0 && q.items.length && this.r() < [0.45, 0.8, 1][this.lvl]) {
+      const v = (k: number): number => {
+        const w = WEAPONS[k], close = f.filter((j) => this.flat(i, j) < (w.range ?? 0) * 0.92)
+        if (k === W.pho) return q.hp <= 14 ? 9 : 0
+        if (k === W.rom) return q.rom ? 0 : 3
+        if (k === W.vang) return d <= 9 && q.coins >= this.cost(i) ? 11 : 0
+        if (k === W.dam) return close.length ? 10 : 0
+        if (k === W.bap) return close.length ? 6 + (close.some((j) => s.seats[j].hp <= 15) ? 3 : 0) : 0
+        if (k === W.nam) return close.some((j) => s.seats[j].coins > 10) ? 7 : 0
+        if (k === W.ong) return close.length * 3.5
+        if (k === W.mit) return f.some((j) => this.flat(i, j) < 24 && this.flat(i, j) > 4) ? 6 : 0
+        if (k === W.trao) return lead !== undefined && q.coins >= this.cost(i) && this.near(s.seats[lead].at) + 4 < d ? 8 : 0
+        if (k === W.phao) return d <= 12 && q.coins >= this.cost(i) ? 9 : 4
+        if (k === W.qua) return d > 10 ? 4 : 1
+        if (k === W.chay) return 5; if (k === W.mam) return 5; if (k === W.loi) return 9; if (k === W.dau) return 7; if (k === W.ma) return s.ghost ? 0 : 7
+        return 0
+      }
+      const best = [...new Set(q.items)].map((k) => [k, v(k) + this.r()] as const).sort((a, b) => b[1] - a[1])[0]
+      if (best && best[1] > 3.5) { this.use(best[0]); if ((s.sub as Sub) !== 'menu') return }
+    }
+    this.roll()
+  }
+  private botAnswer(m: Prompt) {
+    const s = this.s, i = s.cur, q = s.seats[i]
+    if (m.k === 'exact') return clamp(this.near(q.at), 1, 9)
+    if (m.k === 'chest') return 1
+    if (m.k === 'land') return this.r() < 0.6 ? 0 : 1
+    if (m.k === 'branch') return this.lvl === 0 && this.r() < 0.5 ? this.pick(m.vals) : this.towards(q.at)
+    // Giữ đủ tiền mở rương rồi mới sắm đồ
+    const l = m.vals.filter((v, k) => v >= 0 && !m.opts[k].off && q.coins - WEAPONS[floor(v / 100)].price >= (this.near(q.at) < 14 ? this.cost(i) : 4)); return l.length ? this.pick(l) : -1
+  }
+
+  pad(i: number): Pad {
+    const s = this.s, q = s.seats[i], mine = i === s.cur, head = msg('♥ {0} · {1} xu · {2} cúp', q.hp, q.coins, q.cups), bag: Btn[] = [...new Set(q.items)].map((k) => { const n = q.items.filter((x) => x === k).length; return { t: WEAPONS[k].n, sub: WEAPONS[k].d, big: WEAPONS[k].e + (n > 1 ? `×${n}` : '') } })
+    if (mine && s.sub === 'ask' && this.q) return { ui: 'pick', cols: this.q.opts.length > 6 ? 5 : this.q.opts.length, hint: this.q.hint, big: head, items: this.q.opts }
+    if (mine && s.sub === 'menu') {
+      if (s.map) return { ui: 'stick', st: 'Gạt để xem', big: 'Đang xem bàn', hint: 'Gạt để lia ống kính', a: 'Đóng' }
+      return { ui: 'pick', cols: min(4, 2 + bag.length), big: head, hint: q.stink > 0 ? 'Dính mắm tôm, không dùng được đồ' : this.used ? 'Đã dùng đồ, giờ đổ xúc xắc' : bag.length ? 'Dùng một món đồ, rồi đổ xúc xắc' : 'Đổ xúc xắc để đi', items: [{ t: 'Đổ xúc xắc', big: '🎲', c: '#ffd23f' }, { t: 'Xem cả bàn', big: '🗺️', c: '#bfe0ff' }, ...bag.map((b) => ({ ...b, off: this.used || q.stink > 0 }))] }
+    }
+    if (s.sub === 'aim' && s.aim) {
+      const w = WEAPONS[s.aim.k]
+      if (mine) { if (w.aim === 'who') return { ui: 'pick', cols: min(4, s.aim.list.length), big: head, hint: msg('{0}: chọn người', msg(w.n)), items: s.aim.list.map((j) => ({ t: msg('{0} · ♥ {1} · {2} cúp', this.name(j), s.seats[j].hp, s.seats[j].cups), c: this.p[j].color })) }; return { ui: 'stick', st: w.aim === 'drive' ? 'Gạt để lái' : 'Gạt để ngắm', big: msg(w.n), hint: w.aim === 'drive' ? 'Lái tới gần người khác rồi cho nổ' : 'Gạt để ngắm, bấm nút để ra đòn', a: w.aim === 'drive' ? 'Nổ!' : 'Ra đòn!' } }
+      if (w.aim !== 'who') { const b = this.bets.get(i); return { ui: 'pick', cols: 2, big: head, hint: msg('{0} sắp ra đòn. Đoán đúng được 2 xu', this.name(s.cur)), items: [{ t: 'Trúng', big: '🎯', on: b === true, off: b !== undefined }, { t: 'Trượt', big: '💨', on: b === false, off: b !== undefined }] } }
+    }
+    const turn = this.queue.indexOf(i)
+    return { ui: 'wait', big: head, hint: q.hp <= 0 ? 'Bị hạ rồi, sắp hồi sinh ở miếu' : mine ? (q.steps > 0 ? msg('Còn {0} bước', q.steps) : 'Xem trên TV') : turn >= 0 && s.cur >= 0 ? (turn ? msg('Còn {0} người nữa tới lượt bạn', turn + 1) : 'Kế tiếp là bạn!') : 'Xem trên TV', bag }
+  }
+  /** Ống kính tự do khi xem bàn. */
+  look = { x: 0, z: 0 }
+  roam(dt: number, p: Pl) { const s = this.s; if (!s.map) { const n = s.cur >= 0 ? this.node(s.cur) : null; if (n) { this.look.x = n.x; this.look.z = n.z } return } this.look.x = clamp(this.look.x + p.in.x * dt * 18, -24, 24); this.look.z = clamp(this.look.z + p.in.y * dt * 18, -18, 18); if (p.da) s.map = false }
 }

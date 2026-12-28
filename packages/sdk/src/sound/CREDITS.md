@@ -114,4 +114,4 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 
 ## Nhạc nền
 
-Lấy từ [FreePD](https://freepd.com) (CC0), xem ngày 28/12/2026. Mỗi bài được cắt vòng lặp, trộn chéo chỗ nối và chỉnh âm lượng về cùng mức; bài nào vào tệp nào nằm ở `MUSIC` trong `tools/sound/spec.mjs`.
+Lấy từ [FreePD](https://freepd.com) (CC0), xem ngày 28/12/2026. Mỗi bài được cắt vòng lặp, trộn chéo chỗ nối và chỉnh âm lượng về cùng mức; bài nào vào tệp nào nằm ở `MUSIC` trong `tools/sound/spec.mjs`, dựng lại bằng `node tools/sound/music.mjs <thư mục mp3>`.

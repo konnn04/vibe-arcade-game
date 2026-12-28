@@ -12,7 +12,7 @@ for (const id of ids) {
     if (!o.scene || (id === 'zombie' && o.id === 'mission') || !WANT.includes(o.id) || o.choices.length < 2 || o.choices.length > MAX) continue
     // Mục chỉ hiện ở một chế độ thì chuyển sang chế độ đó trước
     const set = o.when && !o.when(base) ? first.choices.map((c) => ({ ...base, [first.id]: c.value })).find((v) => o.when(v)) : base
-    if (set) jobs.push({ id, o: o.id, set, vals: o.choices.map((c) => c.value).filter((v) => !['mix', 'any', 'rand'].includes(v)) })
+    if (set) jobs.push({ id, o: o.id, set, vals: o.choices.map((c) => c.value).filter((v) => id === 'party' || !['mix', 'any', 'rand'].includes(v)) })
   }
 }
 await vite.close(); console.log(jobs.map((j) => `${j.id}.${j.o}×${j.vals.length}`).join(' '))

@@ -149,6 +149,10 @@ let song = ''
 const heard: Record<string, string> = {}
 let current = ''
 let playing: { s: AudioBufferSourceNode; g: GainNode } | null = null
+let low = false
+const level = () => (low ? 0.14 : 0.5)
+/** Tạm dừng thì nhạc nhỏ lại chứ không tắt, chơi tiếp là to lên đúng chỗ đang nghe. */
+export function duckMusic(on: boolean) { low = on; if (ac && playing) playing.g.gain.setTargetAtTime(level(), ac.currentTime, 0.25) }
 function hush(sec: number) {
   if (!ac || !playing) return
   const { s, g } = playing
@@ -169,20 +173,25 @@ async function startTrack() {
     s.loopStart = from
     s.loopEnd = Math.min(to, b.duration)
     g.gain.value = 0
-    g.gain.setTargetAtTime(0.5, ac.currentTime, 0.3)
+    g.gain.setTargetAtTime(level(), ac.currentTime, 0.3)
     s.connect(g).connect(master)
     s.start()
     playing = { s, g }
+    // Nghe đủ khoảng hai phút thì sang bài khác cùng không khí, chuyển đúng lúc hết vòng
+    if (pick.length > 1) { const lap = s.loopEnd - from, n = Math.max(1, Math.ceil((125 - from) / lap)); setTimeout(() => { if (playing?.s === s) swap(1.6) }, (from + n * lap - 0.8) * 1000) }
   } catch { /* mất mạng thì chơi không nhạc */ }
 }
 export function playMusic(name: string | null) {
   if ((name ?? '') === current) return
   current = name ?? ''
-  // Vào lại cùng một chỗ thì đổi bài cho đỡ nhàm
+  swap(0.8)
+}
+/** Chọn một bài khác bài vừa nghe trong cùng không khí. */
+function swap(fade: number) {
   const pick = mood(current), other = pick.filter((k) => k !== heard[current])
   song = (other.length ? other : pick)[Math.floor(Math.random() * (other.length || pick.length))] ?? ''
   heard[current] = song
-  hush(0.8)
+  hush(fade)
   void startTrack()
 }
 /** Cho game tự chơi nhạc theo giờ của mình: at tính theo audioNow(). */

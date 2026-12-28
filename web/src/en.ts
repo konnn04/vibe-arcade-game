@@ -1,5 +1,6 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Chơi game này': 'Play this game',
   'Đối thủ': 'Opponents',
   'Thiết bị này là gì?': 'What is this device?', 'Màn hình': 'Screen', 'TV hoặc laptop, nơi hiện game': 'TV or laptop that shows the game', 'Tay cầm': 'Controller', 'Điện thoại, dùng để chơi': 'Phone you play with', 'Phiên bản {0}': 'Version {0}', 'Có bản mới {0}, bấm để tải': 'Version {0} is out, click to download',
   '← Quay lại': '← Back', 'Quay lại': 'Back', 'Mở phòng mới': 'Open a new room', 'Hoặc làm màn hình thứ hai cho phòng đang mở': 'Or be the second screen of an open room', '{0} người chơi': 'Players: {0}', 'đủ 2 màn hình': 'has 2 screens already',
@@ -14,7 +15,7 @@ addEnglish({
   'Đã ngắt kết nối': 'Disconnected', 'Nhập mã khác': 'Enter another code', 'Vào lại': 'Rejoin', 'Đang vào phòng': 'Joining the room', 'Chờ trưởng phòng chọn ván tiếp theo.': 'Waiting for the room leader to pick what is next.', 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.': 'A match is on. You will join the next one.', 'Trưởng phòng đang chọn game.': 'The room leader is choosing a game.', 'Rời phòng': 'Leave room',
   'Tuỳ chọn': 'Options', 'Chỉ trưởng phòng mới tạm dừng được trận.': 'Only the room leader can pause the match.', 'Chờ trưởng phòng bấm chơi tiếp.': 'Waiting for the room leader to resume.', 'Chờ màn hình': 'Waiting for the screen', 'Giữ nguyên trang này, bạn vẫn còn chỗ trong trận.': 'Stay on this page, your place in the match is kept.', 'Màn hình chính vừa mất kết nối.': 'The main screen just lost connection.',
   'Tải tay cầm thất bại.': 'The controller failed to load.', 'Tải lại': 'Reload', 'Đang chờ người khác…': 'Waiting for others…', 'Đang tải tay cầm…': 'Loading controller…', 'Xoay ngang điện thoại': 'Turn your phone sideways', 'Dựng dọc điện thoại': 'Hold your phone upright', 'Máy này không chạy được đồ hoạ 3D.': 'This device cannot run 3D graphics.',
-  'Tìm game': 'Search games', 'Tất cả': 'All', 'Hành động': 'Action', 'Đua xe': 'Racing', 'Tiệc tùng': 'Party', 'Đồng đội': 'Co-op', 'Cờ và bàn': 'Board', 'Game bài': 'Cards', 'Không có game nào khớp.': 'No games match.', 'Xem tất cả': 'Show all',
+  'Thu nhỏ': 'Exit full screen', 'Tìm game': 'Search games', 'Tất cả': 'All', 'Hành động': 'Action', 'Đua xe': 'Racing', 'Tiệc tùng': 'Party', 'Đồng đội': 'Co-op', 'Cờ và bàn': 'Board', 'Game bài': 'Cards', 'Không có game nào khớp.': 'No games match.', 'Xem tất cả': 'Show all',
   'Chỉnh nút': 'Edit buttons', 'Kéo để dời, bấm + − để đổi cỡ': 'Drag to move, tap + − to resize', 'Chạm một nút rồi kéo tới chỗ dễ bấm': 'Tap a button and drag it where it feels right', 'Cỡ': 'Size', 'Nhỏ lại': 'Smaller', 'To ra': 'Bigger', 'Độ rõ': 'Opacity', 'Mờ đi': 'Fainter', 'Rõ lên': 'Clearer', 'Đổi tay': 'Swap hands', 'Mặc định': 'Default', 'Xong': 'Done',
   'Đóng': 'Close', 'Đổi': 'Change', 'Cách chơi': 'How to play', 'Cách chơi {0}': 'How to play {0}', 'Chưa mở': 'Locked', 'Máy chơi cùng': 'Bots', 'Đang bật {0} trên {1}': '{0} of {1} on',
   'Chọn game': 'Choose a game', 'Thêm máy chơi cùng': 'Add bots', 'Bớt máy': 'Fewer bots', 'Thêm máy': 'More bots',

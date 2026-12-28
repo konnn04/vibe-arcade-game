@@ -4,13 +4,14 @@ import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Particles, sky, Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { makeActor, moveActor, type View } from './actors'
-import { makeBoard, TILE, type BoardView } from './boardview'
-import { boardById } from './boards'
-import { ITEMS } from './board'
+import { makeBoard, TILE, tileIcon, type BoardView } from './boardview'
+import { boardById, type Tile } from './boards'
+import { HP } from './board'
+import { W, WEAPONS } from './weapons'
 import { KIND_NAME, TEAM, TEAM_C, type Theme } from './core'
 import { icon } from './icons'
 import { miniById } from './mini'
-import { prop, type Prop } from './props'
+import { model, prop, type Prop } from './props'
 import { scenery, type Scene } from './scenery'
 import { MEDAL, medalOf, type PartyGame } from './sim'
 import './hud.css'
@@ -28,7 +29,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
   sun.position.set(-9, 18, 11); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03
   Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 1, far: 60 }); sun.shadow.camera.updateProjectionMatrix()
   const fx = new Particles(1500)
-  scene.add(hemi, sun, fx.points)
+  let boxR = 15; const shadowBox = (R: number) => { if (R === boxR) return; boxR = R; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R * 0.87, bottom: -R * 0.87 }); sun.shadow.camera.updateProjectionMatrix() }
+  scene.add(hemi, sun, sun.target, fx.points)
   const hud = document.createElement('div'); hud.className = 'hv'; stage.hud.append(hud)
   hud.innerHTML = '<div class="hv-tags"></div><div class="hv-head"></div><div class="hv-clock"></div><div class="hv-note"></div><div class="hv-big"></div><div class="hv-bars"></div><div class="hv-chips"></div><div class="hv-side"></div><div class="hv-card"></div>'
   const $ = (c: string) => hud.querySelector('.hv-' + c) as HTMLElement
@@ -37,6 +39,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
   let wasBoard = false, theme: Theme | '' = '', sc: Scene | null = null, dome: THREE.Object3D | null = null, board: BoardView | null = null, boardId = '', t = 0, music = '', lastSec = -1
   const actors = new Map<string, View>()
   const props = new Map<number, { p: Prop; k: string; label?: HTMLElement }>()
+  /** Đang bị hất văng: giây đã trôi, hướng, có đo ván không. */
+  const knock = new Map<number, { t: number; a: number; dead: boolean }>(), cheer = new Map<number, number>()
   const pops: { e: HTMLElement; pos: THREE.Vector3; t: number }[] = []
   const events = new EventReader()
   const dice = [...Array(16)].map(() => { const e = document.createElement('div'); e.className = 'hv-die'; e.hidden = true; tags.append(e); return e })
@@ -45,7 +49,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
 
   const setScene = (s: Scene) => {
     if (dome) scene.remove(dome)
-    dome = sky(...s.sky, theme === 'night' || theme === 'dark'); scene.add(dome); sun.intensity = s.sun; hemi.intensity = s.amb
+    dome = sky(...s.sky, theme === 'night' || theme === 'dark'); scene.add(dome); sun.color.set('#fff0d8'); sun.intensity = s.sun; hemi.intensity = s.amb
     stage.ambient(s.sky[0], s.sky[1], s.sky[2], '#8a7a5a', 0.35); scene.fog = new THREE.Fog(s.sky[2], 45, 110)
   }
   /** Huỷ riêng phần cảnh vừa bỏ; hình mẫu dùng chung thì giữ lại. */
@@ -63,7 +67,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
       const o = v.p.o
       o.position.x = q.x; o.position.z = q.z
       if (q.k !== 'mouse' && q.k !== 'goldmouse' && q.k !== 'frog' && q.k !== 'chicken' && q.k !== 'duck' && q.k !== 'env' && q.k !== 'gold') o.position.y = o.userData.y + q.y
-      if (q.k === 'ring' || q.k === 'beam') { o.scale.set(q.s, 1, q.s) } else if (q.k !== 'bigdrum' && q.k !== 'tohe' && q.k !== 'cake' && q.k !== 'biglantern' && q.k !== 'tray' && q.k !== 'sign' && q.k !== 'startree' && q.k !== 'mill' && q.k !== 'mouse' && q.k !== 'goldmouse' && q.k !== 'frog' && q.k !== 'chicken' && q.k !== 'duck' && q.k !== 'stall') o.scale.setScalar(q.s || 1)
+      if (q.k === 'ring' || q.k === 'beam') { o.scale.set(q.s, 1, q.s) } else if (q.k !== 'bigdrum' && q.k !== 'tohe' && q.k !== 'cake' && q.k !== 'biglantern' && q.k !== 'tray' && q.k !== 'sign' && q.k !== 'startree' && q.k !== 'mill' && q.k !== 'floor' && q.k !== 'trail' && q.k !== 'mouse' && q.k !== 'goldmouse' && q.k !== 'frog' && q.k !== 'chicken' && q.k !== 'duck' && q.k !== 'stall') o.scale.setScalar(q.s || 1)
       if (q.k === 'stilts') o.rotation.x = q.r; else if (q.k === 'palanquin') o.rotation.y = q.r
       v.p.upd?.(q, t)
       const text = q.t !== undefined && q.k !== 'sign' && q.k !== 'biglantern' ? tr(q.t) : ''
@@ -77,21 +81,30 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
     const shown = inBoard ? s.p.filter((a) => s.board!.seats.length > s.p.indexOf(a)) : s.p.filter((a) => s.who.includes(a.id))
     for (const [id, v] of actors) if (!shown.some((a) => a.id === id)) { drop(v.g); v.tag.remove(); actors.delete(id) }
     for (const a0 of shown) {
-      let a = a0
+      let a = a0, pk: number | undefined, gone = false, rom = false
       if (inBoard) {
-        const b = s.board!, i = s.p.indexOf(a0), q = b.seats[i], u = min(1, q.hop), from = board!.pos(q.from), to = board!.pos(q.at)
-        const here = b.seats.map((o, j) => (o.at === q.at ? j : -1)).filter((j) => j >= 0), k = here.indexOf(i), n = here.length
-        const R = n > 4 ? 1.25 : 0.75, off = n > 1 ? [cos((k / n) * PI * 2) * R, sin((k / n) * PI * 2) * R * 0.75] : [0, 0]
-        const p = from.lerp(to, u)
-        a = { ...a0, x: p.x + off[0] * u, z: p.z + off[1] * u, y: 0.2 + sin(u * PI) * (q.hop < 1 ? 0.9 : 0), ry: u < 1 ? Math.atan2(to.x - board!.pos(q.from).x, to.z - board!.pos(q.from).z) : 0, pose: u < 1 ? 'jump' : 'idle', car: '', txt: '', out: 0 }
+        const b = s.board!, i = s.p.indexOf(a0), q = b.seats[i], u = min(1, q.hop), B = board!, to = B.spot(b, i), from = u < 1 ? B.pos(q.from) : to, p = from.clone().lerp(to, u), A = b.act?.by === i ? b.act : null, fly = b.act?.k === W.phao && A
+        let pose = 'idle', ry = u < 1 ? Math.atan2(to.x - from.x, to.z - from.z) : 0, y = p.y + (u < 1 && !fly ? sin(u * PI) * 0.95 : 0); pk = undefined
+        if (u < 1) pose = 'jump'
+        const g0 = b.cur === i ? b.aim : null
+        if (g0) { pose = WEAPONS[g0.k].aim === 'dir' ? 'aim' : 'idle'; ry = WEAPONS[g0.k].aim === 'dir' ? g0.a : 0 }
+        if (A) { pk = min(0.99, (A.t / A.hit) * 0.45); const to0 = A.to[0] !== undefined && A.to[0] !== i ? B.spot(b, A.to[0]) : null
+          if (A.k === W.dam) { pose = 'cross'; ry = A.a; if (A.done) pk = min(0.99, 0.45 + (A.t - A.hit) * 0.7) } else if (A.k === W.bap || A.k === W.nam) { pose = 'aim'; ry = A.a } else if (A.k === W.mam && to0) { pose = 'throwIt'; ry = Math.atan2(to0.x - p.x, to0.z - p.z); pk = min(0.99, A.t * 1.2) } else if (fly) { pose = 'sit'; y += A.done ? 1.5 : 1.15 } else if (A.k === W.loi || A.k === W.chay || A.k === W.ong) pose = 'cheer'; else if (A.k === W.pho) pose = 'table'; else pose = A.done ? 'cheer' : 'idle' }
+        if (q.stink > 0 && pose === 'idle') pose = 'sad'
+        if (b.sub === 'menu' && b.cur !== i && Math.sin(t * 0.7 + i * 2) > 0.95) pose = 'cheer'
+        const ch = cheer.get(i); if (ch !== undefined) { if (t - ch < 2.2) pose = 'cheer'; else cheer.delete(i) }
+        const kn = knock.get(i); if (kn) { kn.t += dt; const D = kn.dead ? 1.5 : 0.6, f = min(1, kn.t / D), R = kn.dead ? 5 : 1.6; if (!kn.dead && f >= 1) knock.delete(i); else { p.x += sin(kn.a) * R * (kn.dead ? f : sin(f * PI)); p.z += cos(kn.a) * R * (kn.dead ? f : sin(f * PI)); y += sin(f * PI) * (kn.dead ? 4.5 : 1); pose = kn.dead ? 'flail' : 'hurt'; pk = f; ry = kn.a + PI + (kn.dead ? kn.t * 9 : 0); if (kn.dead && f >= 1) gone = true } } else if (q.hp <= 0) gone = true
+        if (q.stink > 0 && Math.random() < dt * 5) fx.emit({ x: p.x, y: y + 1.6, z: p.z, vy: 1, color: '#b08ae0', size: 0.4, grow: 0.8, spread: 0.8, life: 0.9 })
+        a = { ...a0, x: p.x, z: p.z, y, ry, pose: pose as any, car: '', txt: '', out: 0 }
+        rom = q.rom
       }
       let v = actors.get(a.id); if (!v) { v = makeActor(a, tags); actors.set(a.id, v); scene.add(v.g); v.g.position.set(a.x, a.y, a.z); v.h.root.rotation.y = a.ry }
-      moveActor(v, a, t, dt)
-      v.g.scale.setScalar(inBoard ? 0.72 : 1)
-      v.g.visible = !(s.mini === 'soi' && a.y < -1.5)
+      moveActor(v, a, t, dt, pk)
+      v.g.visible = !gone && !(s.mini === 'soi' && a.y < -1.5); v.tag.hidden = gone
+      const sh = v.g.getObjectByName('rom'); if (rom && !sh) { const m = model('w9', '#ffffff', 0.62); m.name = 'rom'; m.position.set(-0.75, 0, -0.45); v.g.add(m) } else if (!rom && sh) sh.removeFromParent()
       const txt = a.txt ? tr(a.txt) : ''
       html(v.tag, `<b>${esc(a.n)}</b>${txt ? `<i>${esc(txt)}</i>` : ''}`)
-      place(v.tag, V.set(a.x, a.y + (inBoard ? 1.65 + (s.p.indexOf(a0) % 3) * 0.3 : 2.35), a.z).clone())
+      place(v.tag, V.set(a.x, a.y + 2.3, a.z).clone())
       v.tag.classList.toggle('off', a.out > 0)
     }
   }
@@ -120,14 +133,17 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
   }
 
   function boardHud(s: PartyGame) {
-    const b = s.board!, B = boardById(b.id)
-    html($('head'), `<b>${esc(tr(B.name))}</b><span>${esc(tr('Lượt {0}/{1}', b.turn, b.turns))}${b.night ? ' · 🌙' : b.id === 'lang' ? ' · ☀' : ''}</span>`)
-    html($('note'), esc(tr(b.note)))
-    html($('clock'), b.sub === 'choose' ? String(Math.ceil(max(0, b.t))) : '')
-    html($('big'), ''); html($('bars'), ''); html($('chips'), ''); html($('card'), b.sub === 'open' && b.turn === 1 ? `<div class="hv-legend">${(Object.keys(TILE) as (keyof typeof TILE)[]).filter((k) => k !== 'start').map((k) => `<span><i style="background:${TILE[k][0]}">${TILE[k][1]}</i>${esc(tr({ plus: 'Lộc: được xu', minus: 'Xui: mất xu', shop: 'Hàng xén', event: 'Chuyện làng', duel: 'Thách đấu', item: 'Nhặt bảo bối', start: '' }[k]))}</span>`).join('')}</div>` : '')
-    $('card').className = b.sub === 'open' && b.turn === 1 ? 'hv-card board' : 'hv-card'
-    const order = b.seats.map((q, i) => ({ q, a: s.p[i] })).sort((x, y) => y.q.flags - x.q.flags || y.q.coins - x.q.coins)
-    html($('side'), order.map(({ q, a }) => `<div style="--c:${a.c}"><b>${esc(a.n)}</b><span class="f">🚩${q.flags}</span><span>🪙${q.coins}</span><small>${q.items.map((k) => ITEMS[k].e).join('')}${q.done && b.sub === 'choose' ? ' ✔' : ''}${q.prompt ? ' 💬' : ''}${q.note && b.sub !== 'open' ? ' ' + esc(tr(q.note)) : ''}</small></div>`).join('') + (b.awards.length ? `<div class="aw">${b.awards.map((w) => `<p><b>${esc(tr(w.name))}</b> ${esc(tr(w.text))}: ${esc(w.who.map((id) => s.p.find((a) => a.id === id)!.n).join(', '))}</p>`).join('')}</div>` : ''))
+    const b = s.board!, B = boardById(b.id), last = b.round === b.rounds, menu = b.sub === 'menu' && b.cur >= 0
+    html($('head'), `<b>${esc(tr(last ? 'Vòng cuối!' : 'Vòng {0}/{1}', b.round, b.rounds))}</b><span>${esc(tr(b.goal ? 'Ai đủ {0} cúp trước là thắng' : 'Nhiều cúp nhất là thắng', b.goal))}</span>${b.order.length && b.sub !== 'open' ? `<div class="ord">${b.order.map((i) => `<i style="--c:${s.p[i].c}" class="${i === b.cur ? 'on' : b.order.indexOf(i) < b.order.indexOf(b.cur) ? 'past' : ''}">${esc(s.p[i].n.slice(0, 1))}</i>`).join('')}</div>` : ''}`)
+    html($('note'), b.sub === 'open' ? '' : esc(tr(b.ask ? b.ask.hint : b.note)))
+    html($('clock'), (menu || b.sub === 'aim' || b.sub === 'ask') && b.t < 10 ? String(Math.ceil(max(0, b.t))) : '')
+    html($('big'), b.sub === 'open' ? `<span class="say">${esc(tr(B.name))}</span>` : b.sub === 'event' && b.t > 1.4 ? `<span class="say red">${esc(tr(B.danger))}</span>` : '')
+    html($('bars'), ''); html($('chips'), '')
+    const legend = b.sub === 'open'
+    html($('card'), legend ? `<p>${esc(tr(B.about))}</p><div class="hv-legend">${(Object.keys(TILE) as Tile[]).filter((k) => k !== 'start').map((k) => `<span><img src="${tileIcon(k)}">${esc(tr(TILE[k][1]))}</span>`).join('')}</div>` : menu ? `<div class="mn" style="--c:${s.p[b.cur].c}"><b>${esc(s.p[b.cur].n)}</b><span>🎲 ${esc(tr('Đổ xúc xắc'))}</span><span class="${b.seats[b.cur].items.length && !b.seats[b.cur].stink ? '' : 'no'}">🎒 ${esc(tr('Dùng đồ'))} ${b.seats[b.cur].items.map((k) => WEAPONS[k].e).join(' ')}</span><span>🗺️ ${esc(tr('Xem bàn'))}</span></div>` : b.sub === 'aim' && b.aim ? `<div class="mn" style="--c:${s.p[b.cur].c}"><b>${WEAPONS[b.aim.k].e} ${esc(tr(WEAPONS[b.aim.k].n))}</b><span>${esc(tr(WEAPONS[b.aim.k].d))}</span></div>` : '')
+    $('card').className = legend ? 'hv-card board' : menu || b.sub === 'aim' ? 'hv-card menu' : 'hv-card'
+    const rank = b.seats.map((q, i) => ({ q, a: s.p[i], i })).sort((x, y) => y.q.cups - x.q.cups || y.q.coins - x.q.coins)
+    html($('side'), legend ? '' : rank.map(({ q, a, i }, k) => `<div style="--c:${a.c}" class="${i === b.cur ? 'on' : ''}${q.hp <= 0 ? ' ko' : ''}"><i>${k + 1}</i><b>${esc(a.n)}</b><span class="f">🏆${q.cups}</span><span>🪙${q.coins}</span><u><s style="width:${Math.round((q.hp / HP) * 100)}%"></s><em>${q.hp}</em></u><small>${q.rom ? '🛡️' : ''}${q.stink ? '🤢' : ''}${q.items.map((x) => WEAPONS[x].e).join('')}</small></div>`).join('') + (b.awards.length ? `<div class="aw">${b.awards.map((w) => `<p><b>🏆 ${esc(tr(w.name))}</b> ${esc(tr(w.text))}: ${esc(w.who.map((id) => s.p.find((a) => a.id === id)!.n).join(', '))}</p>`).join('')}</div>` : ''))
   }
 
   function miniHud(s: PartyGame) {
@@ -146,10 +162,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
   }
 
   function onEvent(k: string, e: any, s: PartyGame) {
+    if (s.phase === 'board' && s.board && board) {
+      board.event(k, e, s.board, fx)
+      if (k === 'hurt') knock.set(e.x, { t: 0, a: e.a, dead: false }); else if (k === 'die') knock.set(e.x, { t: 0, a: e.a, dead: true }); else if (k === 'back') knock.delete(e.x); else if (k === 'cup' || k === 'got') cheer.set(e.x, t); else if (k === 'turn') sfx('beep')
+    }
     if (k === 's') { sfx(e.a, 0.7); if (e.x !== undefined && (e.a === 'hit' || e.a === 'splat' || e.a === 'brick' || e.a === 'splash')) fx.emit({ x: e.x, y: (e.y ?? 0) + 0.8, z: e.z, color: e.a === 'splash' ? '#8ad8ff' : '#ffe8b0', n: 10, spread: 3, size: 0.3, life: 0.4, gravity: 8 }) }
     else if (k === 'pop') { const d = document.createElement('div'); d.className = 'hv-pop'; d.style.color = e.b; d.textContent = tr(e.a); tags.append(d); pops.push({ e: d, pos: new THREE.Vector3(e.x, (e.y ?? 0) + 1.6, e.z), t: 0 }) }
     else if (k === 'boom') { fx.emit({ x: e.x, y: e.y, z: e.z, color: '#ffb03a', n: 50, spread: 8, size: 0.7, life: 0.7, glow: 1, gravity: 6 }); sfx('boom') }
-    else if (k === 'flag') { const a = actors.get(s.p[e.a]?.id); if (a) for (const c of ['#ffd23f', '#ff5a4a', '#5ac0ff']) fx.emit({ x: a.g.position.x, y: 2, z: a.g.position.z, color: c, n: 25, spread: 5, vy: 5, size: 0.25, life: 1.4, gravity: 9 }) }
     else if (k === 'intro') sfx('bell')
     else if (k === 'count') sfx('beep')
     else if (k === 'go') sfx('go')
@@ -163,10 +182,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
       t += dt
       const inBoard = s.phase === 'board' || (s.phase === 'over' && s.mode === 'board')
       if (inBoard && s.board) {
-        if (!board || boardId !== s.board.id) { boardId = s.board.id; board = makeBoard(boardId) }
-        if (theme !== '' || !board.g.parent) { if (sc) drop(sc.g); sc = null; theme = ''; clearProps(); scene.add(board.g); setScene(board.scene) }
-        board.update(s.board, t); board.scene.tick(t)
-        sun.intensity = s.board.night ? 0.8 : board.scene.sun; hemi.intensity = s.board.night ? 0.7 : board.scene.amb
+        const key = s.board.id + s.board.seed
+        if (!board || boardId !== key) { if (board?.g.parent) drop(board.g); boardId = key; board = makeBoard(s.board.id, s.board.seed); knock.clear() }
+        if (theme !== '' || !board.g.parent) { if (sc) drop(sc.g); sc = null; theme = ''; clearProps(); scene.add(board.g); const L = board.look; if (dome) scene.remove(dome); dome = board.dome; scene.add(dome); stage.ambient(L.sky[0], L.sky[1], L.sky[2], '#8a7a5a', 0.35); scene.fog = new THREE.Fog(...L.fog); sun.color.set(L.sunC) }
+        board.update(s.board, (i) => s.p[i].c, t, dt, fx)
+        const L = board.look; sun.intensity = max(0.2, L.sun * (1 + board.flash)); hemi.intensity = max(0.25, L.amb * (1 + board.flash))
       } else {
         if (board?.g.parent) drop(board.g)
         if (theme !== s.theme) { if (sc) drop(sc.g); theme = s.theme; sc = scenery(s.theme); scene.add(sc.g); setScene(sc) }
@@ -174,22 +194,25 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
         sun.intensity = s.dark ? 0.12 : sc!.sun; hemi.intensity = s.dark ? 0.25 : sc!.amb
       }
       const m = s.mini && !inBoard && s.mode !== 'quick' ? miniById(s.mini) : null
-      // Bàn rộng thì lùi xa thêm; lệch sang phải để bảng điểm không che ô
-      const k = inBoard ? max(1, (board!.span + 2) / 24) : 1, bx = inBoard ? board!.cx + board!.span * 0.11 : 0
-      const [h, d, z] = inBoard ? [22.5 * k, 16 * k, 0.6] : s.mode === 'quick' ? [6.5, 11.5, -1.8] : m?.cam ?? [12.5, 13, -0.2]
-      camAt.set(bx, h, d + z); look.lerp(V.set(bx, 0, z), first ? 1 : min(1, dt * 4)); cam.position.lerp(camAt, first ? 1 : min(1, dt * 4)); cam.lookAt(look); cam.updateMatrixWorld(); first = false
+      if (inBoard && board) { if (s.board) board.camera(s.board, t, dt, cam); cam.updateMatrixWorld(); first = true; sun.target.position.copy(cam.position).add(V.set(0, 0, -9).setY(-cam.position.y)); sun.position.copy(sun.target.position).add(V.set(-9, 22, 11)); shadowBox(24) } else {
+        const W0 = s.view; if (W0 && m) { cam.position.lerp(camAt.set(W0[0], W0[1], W0[2]), first ? 1 : min(1, dt * 4)); look.lerp(V.set(W0[3], W0[4], W0[5]), first ? 1 : min(1, dt * 4)) } else {
+        const [h, d, z] = s.mode === 'quick' ? [6.5, 11.5, -1.8] : m?.cam ?? [12.5, 13, -0.2]
+        camAt.set(0, h, d + z); look.lerp(V.set(0, 0, z), first ? 1 : min(1, dt * 4)); cam.position.lerp(camAt, first ? 1 : min(1, dt * 4)) }
+        cam.lookAt(look); cam.updateMatrixWorld(); first = false
+        sun.target.position.set(0, 0, 0); sun.position.set(-9, 18, 11); shadowBox(15)
+      }
       if (!inBoard) syncProps(s)
       syncActors(s, dt)
       if (s.rain) fx.emit({ x: (Math.random() - 0.5) * 22, y: 9, z: (Math.random() - 0.5) * 14, vy: -16, color: '#a8d8ff', n: 6, spread: 1.5, size: 0.16, life: 0.55 })
       // Số xúc xắc hiện trên đầu từng người
-      dice.forEach((e, i) => { const q = inBoard && s.board && s.p[i] ? s.board.seats[i] : null, a = q && actors.get(s.p[i].id); const n = q && (s.board!.sub === 'roll' || s.board!.sub === 'move') ? (s.board!.sub === 'roll' ? q.roll : q.steps) : 0; e.hidden = !n; if (n && a) { html(e, String(n)); e.style.setProperty('--c', s.p[i].c); place(e, V.copy(a.g.position).setY(3).clone()) } })
+dice.forEach((e, i) => { const B = inBoard ? s.board : null, a = B && B.cur === i && actors.get(s.p[i].id), n = !a || !B ? 0 : B.sub === 'dice' ? (B.t > 0.55 ? 1 + Math.floor(t * 18) % 9 : B.roll) : B.sub === 'move' || (B.sub === 'ask' && B.ask?.k === 'branch') ? B.seats[i].steps : 0; e.hidden = !n; if (n && a) { html(e, String(n)); e.classList.toggle('roll', B!.sub === 'dice'); e.style.setProperty('--c', s.p[i].c); place(e, V.copy(a.g.position).setY(a.g.position.y + 3.4).clone()) } })
       // Đổi giữa bàn cờ và sân chơi thì xoá chữ nổi cũ cho khỏi lạc chỗ
       if (inBoard !== wasBoard) { wasBoard = inBoard; for (const p of pops) p.e.remove(); pops.length = 0 }
       events.read(s.ev, (e) => onEvent(e.k, e, s))
       for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t += dt; if (p.t > 1.1) { p.e.remove(); pops.splice(i, 1); continue } place(p.e, V.copy(p.pos).setY(p.pos.y + p.t * 1.2).clone()); p.e.style.opacity = String(1 - max(0, p.t - 0.7) * 2.5) }
       hud.dataset.lang = getLang()
       if (inBoard && s.board) boardHud(s); else if (s.mode === 'quick' && s.micro) microHud(s); else if (s.mini) miniHud(s)
-      const want = inBoard ? 'garden' : s.mode === 'quick' ? 'race' : s.phase === 'intro' ? 'lobby' : theme === 'night' || theme === 'dark' ? 'night' : theme === 'field' || theme === 'hill' ? 'happy' : 'action'
+      const want = inBoard ? (s.board?.id === 'ma' ? 'night' : s.board?.id === 'nui' ? 'siege' : s.board?.id === 'mix' ? 'arcade' : 'garden') : s.mode === 'quick' ? 'race' : s.phase === 'intro' ? 'lobby' : theme === 'night' || theme === 'dark' || theme === 'cave' ? 'night' : theme === 'field' || theme === 'hill' ? 'happy' : 'action'
       if (want !== music) { music = want; playMusic(want) }
       fx.update(dt)
       stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)

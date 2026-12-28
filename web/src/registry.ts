@@ -6,6 +6,7 @@ const manifests = import.meta.glob<GameManifest>('../../games/*/manifest.ts', { 
 const covers = import.meta.glob<string>('../../games/*/cover.svg', { eager: true, query: '?url', import: 'default' })
 const helps = import.meta.glob<Help>('../../games/*/help.ts', { eager: true, import: 'default' })
 const pics = import.meta.glob<string>('../../games/*/pics/*.webp', { eager: true, query: '?url', import: 'default' })
+const clips = import.meta.glob<string>('../../games/*/clip.mp4', { eager: true, query: '?url', import: 'default' })
 const screens = import.meta.glob<ScreenModule>('../../games/*/screen.ts')
 const pads = import.meta.glob<ControllerModule>('../../games/*/controller.tsx')
 
@@ -16,6 +17,8 @@ const dir = (id: string) => `../../games/${id}/`
 export const games = Object.values(manifests).sort((a, b) => rank(a.id) - rank(b.id))
 export const gameById = (id: string | null) => games.find((g) => g.id === id) ?? null
 export const coverOf = (id: string) => covers[dir(id) + 'cover.svg']
+/** Clip chơi thử ngắn, quay bằng scripts/clips.mjs. */
+export const clipOf = (id: string) => clips[dir(id) + 'clip.mp4'] as string | undefined
 export const helpOf = (id: string): Help => helps[dir(id) + 'help.ts'] ?? { opts: {}, guide: [] }
 /** Ảnh của một lựa chọn: games/<id>/pics/<mục>-<giá trị>.webp, chụp bằng scripts/pics.mjs. */
 export const picOf = (id: string, opt: string, value: string) => pics[`${dir(id)}pics/${opt}-${value}.webp`] as string | undefined

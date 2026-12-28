@@ -3,7 +3,7 @@ import { tr, type Kind } from '@arcade/sdk'
 import type { RoomState } from './net'
 import { coverOf, defaults, games } from './registry'
 import { findGames, KINDS } from './search'
-import { GuideButton } from './Settings'
+import { GuideButton, IntroSheet } from './Settings'
 
 export const ERRORS: Record<string, string> = {
   no_room: 'Không tìm thấy phòng này. Kiểm tra lại mã trên màn hình.',
@@ -16,25 +16,24 @@ export const ERRORS: Record<string, string> = {
 }
 type Nav = (a: string, v?: unknown) => void
 
-/** Danh sách game. Bấm là vào game luôn, thiết lập nằm trong menu của game đó. */
+/** Danh sách game. Bấm vào thì xem giới thiệu trước, thiết lập nằm trong menu của game đó. */
 export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
-  const [text, setText] = useState(''), [kind, setKind] = useState<Kind | ''>(''), list = findGames(games, text, kind, tr)
+  const [text, setText] = useState(''), [kind, setKind] = useState<Kind | ''>(''), [look, setLook] = useState(''), list = findGames(games, text, kind, tr)
+  const most = (id: string) => { const g = games.find((x) => x.id === id)!; return Math.max(g.maxPlayers(defaults(g)), ...g.options.flatMap((o) => o.choices.map((c) => g.maxPlayers({ ...defaults(g), [o.id]: c.value })))) }
   return (<>
+    {look && <IntroSheet id={look} players={most(look)} close={() => setLook('')} play={disabled ? undefined : () => { setLook(''); nav('game', look) }} />}
     <div className="finder">
       <input type="search" value={text} placeholder={tr('Tìm game')} aria-label={tr('Tìm game')} autoComplete="off" enterKeyHint="search" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
       <div className="kinds"><button aria-pressed={!kind} onClick={() => setKind('')}>{tr('Tất cả')}</button>{KINDS.map(([k, t]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(kind === k ? '' : k)}>{tr(t)}</button>)}</div>
     </div>
     {!list.length && <p className="none">{tr('Không có game nào khớp.')} <button onClick={() => { setText(''); setKind('') }}>{tr('Xem tất cả')}</button></p>}
     <div className="picker" aria-label={tr('Chọn game')}>
-      {list.map((g) => {
-        const most = Math.max(g.maxPlayers(defaults(g)), ...g.options.flatMap((o) => o.choices.map((c) => g.maxPlayers({ ...defaults(g), [o.id]: c.value }))))
-        return (
-          <button key={g.id} className="cover" disabled={disabled} style={{ ['--accent' as any]: g.accent }} onClick={() => nav('game', g.id)}>
-            <img src={coverOf(g.id)} alt="" />
-            <b>{tr(g.title)}</b><span>{tr(g.tagline)}</span><small>{tr('Tối đa {0} người', most)}</small>
-          </button>
-        )
-      })}
+      {list.map((g) => (
+        <button key={g.id} className="cover" disabled={disabled} style={{ ['--accent' as any]: g.accent }} onClick={() => setLook(g.id)}>
+          <img src={coverOf(g.id)} alt="" />
+          <b>{tr(g.title)}</b><span>{tr(g.tagline)}</span><small>{tr('Tối đa {0} người', most(g.id))}</small>
+        </button>
+      ))}
     </div>
   </>)
 }
