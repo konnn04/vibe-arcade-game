@@ -18,3 +18,4 @@
 .tw-tags b { font-size: 1em; font-weight: 800; } .tw-tags small { font-size: .82em; font-weight: 600; color: #e8dcc0; }
 .tw-tags .tw-spawn { background: rgba(150,28,30,.92); border-color: #ff8a6a; } .tw-tags .tw-spawn small { color: #ffe0a0; font-size: 1em; font-weight: 800; }
 .tw-tags .tw-hot { border-color: #7ae8ff; } .tw-tags .tw-alarm { background: #d8382c; border-color: #fff4dc; animation: tw-blink .5s infinite alternate; } @keyframes tw-blink { to { background: #7a1010; } }
+.tw-lives div, .tw-next h4 { background: rgba(27,21,48,.72); border-radius: .5em; padding: .08em .4em; text-shadow: none; }

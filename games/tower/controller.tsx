@@ -51,6 +51,8 @@ function useNotice(hud: Hud | null) {
   useEffect(() => () => { note.current?.dispose(); note.current = null }, [])
   useEffect(() => {
     if (!box.current || !hud) return
+    // Đổi từ màn chọn tướng sang màn chơi thì khung chứa cũng đổi
+    if (note.current && note.current.root.parentElement !== box.current) { note.current.dispose(); note.current = null }
     const n = (note.current ??= new Notice(box.current, true)), p = was.current
     was.current = hud
     if (hud.ph === 'pick' || hud.cls < 0) { n.goal(null); return }
@@ -106,7 +108,7 @@ export default function TowerPad({ send, hud }: ControllerProps<Hud>) {
     <PadArea id="tower" slots={LAY} className="tc">
       <div ref={notes} />
       <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => inp.set({ mx: r2(x), my: r2(y) }, !x && !y)}>{tr('Chạy')}</Stick>
-      <PadButton slot="atk" className="tc-atk" label={tr('Đánh')} onChange={(d) => inp.set({ a: d ? 1 : 0 }, true)}><Icon n="sword" /></PadButton>
+      <PadButton slot="atk" className="tc-atk" label={tr('Tấn công')} onChange={(d) => inp.set({ a: d ? 1 : 0 }, true)}><Icon n="sword" /></PadButton>
       {[0, 1, 2].map((i) => <PadButton key={i} slot={'s' + (i + 1)} className={`tc-sk ${i === 2 ? 'tc-ult' : ''} ${hud.cd[i] > 0 ? 'tc-cd' : ''}`} label={tr(D.sk[i].name)} disabled={hud.cd[i] > 0 || nope} onChange={(d) => d && cmd('skill', i)}><Icon n={D.sk[i].ico} />{hud.cd[i] > 0 ? <b>{hud.cd[i]}</b> : <small>{tr(D.sk[i].name)}</small>}</PadButton>)}
       <PadButton slot="build" className={`tc-build tc-on-${at?.k ?? 'none'}`} label={main.text} disabled={main.off || nope} onChange={(d) => d && main.go()}><Icon n={main.ico} /><small>{main.text}</small>{main.sub && <b>{main.sub}</b>}</PadButton>
       <div className="tc-top">
@@ -126,8 +128,8 @@ export default function TowerPad({ send, hud }: ControllerProps<Hud>) {
       </div> : !open && !hud.tal && <div className="tc-at"><p>{hint}{coming && <b>{tr('Sắp tới: {0}', coming)}</b>}</p></div>}
       {hud.pts > 0 && <div className="tc-pts">{[0, 1, 2].map((i) => hud.sk[i] < 4 && <button key={i} aria-label={tr('Nâng {0}', tr(D.sk[i].name))} onClick={() => cmd('rank', i)}><Icon n={D.sk[i].ico} /><em>{hud.sk[i]}</em>+</button>)}</div>}
       {hud.tal > 0 && !open && <div className="tc-tal">{(hud.tal === 4 ? D.t4 : D.t8).map((t, i) => <button key={i} onClick={() => cmd('tal', i)}><b>{tr(t.name)}</b><small>{tr(t.note)}</small></button>)}</div>}
-      {open === 'build' && at?.k === 'slot' && <Sheet title={tr('Xây tháp')} close={() => setOpen('')}><Tray items={hud.tw} coins={hud.coins} trap={false} put={(t) => { cmd('build', t); setOpen('') }} /></Sheet>}
-      {open === 'build' && at?.k === 'path' && <Sheet title={tr('Đặt bẫy')} close={() => setOpen('')}><Tray items={hud.tr} coins={hud.coins} trap put={(t) => { cmd('trap', t); setOpen('') }} /></Sheet>}
+      {open === 'build' && at?.k === 'slot' && <Sheet title={tr('Xây tháp')} close={() => setOpen('')} cls="tc-shop"><Tray items={hud.tw} coins={hud.coins} trap={false} put={(t) => { cmd('build', t); setOpen('') }} /></Sheet>}
+      {open === 'build' && at?.k === 'path' && <Sheet title={tr('Đặt bẫy')} close={() => setOpen('')} cls="tc-shop"><Tray items={hud.tr} coins={hud.coins} trap put={(t) => { cmd('trap', t); setOpen('') }} /></Sheet>}
       {open === 'more' && tower && <Sheet key={key} title={tr(C.TOWERS[tower.t].name)} close={() => setOpen('')} cls="tc-more">
         {tower.lv === 3 ? [C.TOWERS[tower.t].a, C.TOWERS[tower.t].b].map((b, i) => <button key={i} className="tc-br" disabled={hud.coins < tower.up} style={{ ['--c' as string]: b.col }} onClick={() => { cmd('up', i + 1); setOpen('') }}><Icon n={C.TOWERS[tower.t].key} /><b>{tr(b.name)}</b><small>{tr(b.note)}</small><em>{tower.up}</em></button>)
           : <p>{tr(tower.br ? (tower.br === 1 ? C.TOWERS[tower.t].a.note : C.TOWERS[tower.t].b.note) : C.TOWERS[tower.t].note)}</p>}

@@ -7,7 +7,7 @@ export const addMods = (a: Mods, b: Partial<Mods>, k = 1) => { for (const q in b
 
 // ---------------------------------------------------------------- Giặc
 export type Tag = 'fly' | 'stealth' | 'armor' | 'shield' | 'healer' | 'swarm' | 'tunnel' | 'siege' | 'fast' | 'fireproof' | 'water' | 'split' | 'boss'
-export const TAG_NAME: Record<Tag, string> = { fly: 'Bay', stealth: 'Tàng hình', armor: 'Giáp dày', shield: 'Khiên chắn', healer: 'Hồi máu', swarm: 'Bầy đàn', tunnel: 'Đào đất', siege: 'Phá tháp', fast: 'Chạy nhanh', fireproof: 'Kỵ lửa', water: 'Ở nước', split: 'Tách đôi', boss: 'Chúa trùm' }
+export const TAG_NAME: Record<Tag, string> = { fly: 'Bay', stealth: 'Tàng hình', armor: 'Giáp dày', shield: 'Khiên chắn', healer: 'Tự chữa lành', swarm: 'Bầy đàn', tunnel: 'Đào đất', siege: 'Phá tháp', fast: 'Chạy nhanh', fireproof: 'Kỵ lửa', water: 'Ở nước', split: 'Tách đôi', boss: 'Chúa trùm' }
 export const TAG_TIP: Record<Tag, string> = { fly: 'Cần Nỏ, Ong hoặc Đèn Trời', stealth: 'Cần Đèn Trời, Trống Đồng hoặc Thợ Săn soi ra', armor: 'Dùng xuyên giáp, sét, dầu sôi', shield: 'Đá tảng và gương đồng phá khiên nhanh', healer: 'Hạ trước, hoặc cho ong đốt', swarm: 'Đánh lan: đá, lửa, sét', tunnel: 'Rễ đa và trống ép chúng ngoi lên', siege: 'Chặn lại và hạ sớm kẻo mất tháp', fast: 'Làm chậm bằng nước, dầu, rào', fireproof: 'Đừng dùng lửa', water: 'Nước không làm chậm được', split: 'Chết thì đẻ ra hai con nhỏ', boss: 'Né vùng đỏ, chia nhau phá trụ' }
 export interface Foe { name: string; hp: number; spd: number; armor?: number; shield?: number; tags: Tag[]; threat: number; dmg: number; lives: number; size: number; col: string; fly?: number }
 export const FOES: Foe[] = [
@@ -132,7 +132,7 @@ export const HEROES: HeroDef[] = [
     sk: [{ name: 'Quăng Lưới', note: 'Trói chặt cả đám, kéo giặc bay xuống', cd: 12, ico: 'net' }, { name: 'Chó Săn', note: 'Gọi chó săn cắn giặc và đánh hơi giặc ẩn', cd: 20, ico: 'dog' }, { name: 'Thiên La Địa Võng', note: 'Rải pháo nổ khắp các đường', cd: 75, ico: 'mines' }],
     t4: [T('Bẫy Kép', 'Bẫy có thêm 60% lượt, rẻ hơn', { trap: 0.6 }), T('Dao Găm', 'Đánh mạnh hơn 35%, chí mạng 20%', { dmg: 0.35, crit: 0.2 })],
     t8: [T('Chân Gió', 'Chạy nhanh hơn 20%, hồi chiêu nhanh hơn', { speed: 0.2, cdr: 0.15 }), T('Tiền Thưởng', 'Nhận thêm 20% xu', { coin: 0.2 })] },
-  { name: 'Bà Lang', role: 'Hồi máu', note: 'Giữ cả đội sống, cứu người cực nhanh', col: '#2aa8a0', hp: 210, spd: 5.6, dmg: 22, rate: 1.2, range: 5, elem: 'poison', air: true, splash: 0,
+  { name: 'Bà Lang', role: 'Chữa thương', note: 'Giữ cả đội sống, cứu người cực nhanh', col: '#2aa8a0', hp: 210, spd: 5.6, dmg: 22, rate: 1.2, range: 5, elem: 'poison', air: true, splash: 0,
     sk: [{ name: 'Lá Thuốc Nam', note: 'Hồi máu cho đồng đội và tháp quanh mình', cd: 9, ico: 'leaf' }, { name: 'Khói Ngải', note: 'Làn khói độc làm chậm, chặn giặc hồi máu', cd: 13, ico: 'smoke' }, { name: 'Tiên Đan', note: 'Cả đội đầy máu, người gục đứng dậy, bất tử chốc lát', cd: 75, ico: 'pill' }],
     t4: [T('Y Đức', 'Cứu người nhanh gấp đôi, tự hồi máu', { revive: 1, regen: 5 }), T('Thuốc Độc', 'Đánh thường gây độc nặng', { poison: 22 })],
     t8: [T('Bài Thuốc Quý', 'Chiêu mạnh hơn 50%', { skill: 0.5 }), T('Phúc Lộc', 'Cả xu lẫn kinh nghiệm thêm 20%', { coin: 0.2, xp: 0.2 })] },

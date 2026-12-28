@@ -509,7 +509,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
       }
       if ((hudT -= dt) <= 0) { hudT = 0.12; drawHud(s); findTags(s) }
       placeTags()
-      if ((s.phase === 'won' || s.phase === 'lost') && over !== s.phase) { over = s.phase; say.clear(); say.big(s.phase === 'lost' ? 'Làng thất thủ' : s.mode === 'versus' ? 'Phân thắng bại!' : 'Giữ được làng!', undefined, { tone: s.phase === 'lost' ? 'bad' : 'gold', ms: 6000 }); sfx(s.phase === 'won' ? 'win' : 'lose', 1) }
+      if ((s.phase === 'won' || s.phase === 'lost') && over !== s.phase) { over = s.phase; say.clear(); sfx(s.phase === 'won' ? 'win' : 'lose', 1) }
     },
     resize() { stage.resize() },
     dispose() { off(); say.dispose(); playMusic(null); stage.dispose() },
