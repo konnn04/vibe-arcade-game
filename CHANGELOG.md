@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.7.1
+
+- Đồ Vật Trốn Tìm: cân lại hai phe theo số người và bản đồ. 5 người có hai thợ săn; thợ săn đi một mình được thêm giây mỗi lần bắt trúng; Trường làng huýt sáo dày hơn, Phố cổ và Nhà ba gian thưa hơn.
+- Hầm Ngục Thú Bông: nút ghép vũ khí ghi rõ giá và khoá lại khi thiếu xu.
+
 ## 0.7.0
 
 - Sáu game mới: Đồ Vật Trốn Tìm, Hầm Ngục Thú Bông, Sân Lưới (cầu lông, pickleball, bóng chuyền), Ban Nhạc Xóm, Quán Nói Xạo, Poker.

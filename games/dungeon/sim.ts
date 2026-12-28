@@ -5,7 +5,7 @@ import { CHARM_IDS, CHARMS, DIFF, GARDEN, lengthOf, PETS, QUESTS, STATUES, VARIA
 import { act, brain, stepZones } from './foeai'
 import { BOSS0, BOSS_OF, BOSSES, ELITES, FI, FOE_ALL, FOES, type Act, type Foe } from './foes'
 import { at, H, makeFloor, roomAt, solid, T, W, type Floor, type Spec } from './gen'
-import { dps, fuseOf, GI, GUNS, isMelee, lvMul, MAX_LV, STARTERS, type Elem } from './guns'
+import { dps, FUSE_COST, fuseOf, GI, GUNS, isMelee, lvMul, MAX_LV, STARTERS, type Elem } from './guns'
 import { bi, BULS, endOf, pack, spot, type BulName, type Pt, type Vol } from './pat'
 
 const { hypot, min, max, floor, ceil, sin, cos, atan2, PI, abs } = Math
@@ -171,7 +171,7 @@ export class DungeonSim implements GameHost<Game> {
   forge(h: HP, k: string, n: number) {
     if (h.st || !this.near(h, 'forge', 3.2)) return
     if (k === 'up') { const g = h.guns[n], c = g ? this.upCost(g) : -1; if (c < 0 || h.coins < c) return; h.coins -= c; g.lv++; this.say('forge', h, g.g, g.lv); this.tell(h, [30, 40, 60]) }
-    else { const f = h.guns.length > 1 ? fuseOf(h.guns[0].g, h.guns[1].g) : -1; if (f < 0 || h.coins < 20) return; h.coins -= 20; h.guns = [{ g: f, lv: min(MAX_LV, max(h.guns[0].lv, h.guns[1].lv)) }]; h.cur = 0; h.chg = 0; this.quest(3); this.say('fuse', h, f, h.i); this.tell(h, [60, 40, 120]) }
+    else { const f = h.guns.length > 1 ? fuseOf(h.guns[0].g, h.guns[1].g) : -1; if (f < 0 || h.coins < FUSE_COST) return; h.coins -= FUSE_COST; h.guns = [{ g: f, lv: min(MAX_LV, max(h.guns[0].lv, h.guns[1].lv)) }]; h.cur = 0; h.chg = 0; this.quest(3); this.say('fuse', h, f, h.i); this.tell(h, [60, 40, 120]) }
   }
   /** Chia năng lượng cho đồng đội đang cạn đứng gần. */
   private needy(h: HP) { return h.en > 45 ? this.hs.find((o) => o !== h && !o.st && o.en < o.me * 0.3 && hypot(o.x - h.x, o.y - h.y) < 3.5) : undefined }

@@ -127,6 +127,7 @@ addEnglish({
   'Màn chính': 'Main screen',
   'Góc thợ săn': 'Hunter view',
   'Toàn cảnh, lộ chỗ trốn': 'Full view, shows hiders',
+  '+{0} giây': '+{0} seconds',
   'Thời gian săn': 'Hunt time',
   '1 phút rưỡi': '1.5 minutes',
   '2 phút': '2 minutes',

@@ -79,6 +79,7 @@ export const FUSE: [string, string, string][] = [
   ['ong', 'may', 'bi'], ['na', 'cung', 'no'], ['choi', 'giao', 'gay'], ['nuoc', 'dep', 'ca'], ['ot', 'khoai', 'lan'], ['kiem', 'quat', 'trang'], ['trang', 'nuoc', 'guom'], ['set', 'nuoc', 'mua'], ['trong', 'ken', 'trongd'],
   ['phao', 'bap', 'coi'], ['kem', 'cao', 'cauv'], ['mam', 'bong', 'chum'], ['ga', 'khoai', 'nieu'], ['but', 'ken', 'dan'], ['ongm', 'quay', 'dieu'], ['dua', 'thuoc', 'phan'],
 ]
+export const FUSE_COST = 20
 export const fuseOf = (a: number, b: number) => { const p = GUNS[a]?.id, q = GUNS[b]?.id, f = FUSE.find(([x, y]) => (x === p && y === q) || (x === q && y === p)); return f ? GI[f[2]] : -1 }
 export const MAX_LV = 3
 /** Sát thương theo số sao đã nâng. */

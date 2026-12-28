@@ -28,3 +28,9 @@ export const HIDE = { morph: 3, decoy: 2, flour: 1, flourR: 5.4, blind: 2.6, das
 export const SPEED = 5.1, HMODE = ['co', 'lay', 'doi'] as const
 export type Mode = (typeof HMODE)[number]
 export const HIDET = 25, SHOWT = 7, CHASE = 30
+/** Cân hai phe, đo bằng máy đấu máy. Bản đồ dễ tìm (Phố cổ, Nhà ba gian) thì huýt thưa, Trường làng khó tìm nhất thì huýt dày. */
+const SCHOOL = 5, CALM = [1, 1.5, 1, 2, 1, 0.5]
+/** Nhịp tự huýt sáo. load: số người trốn trên mỗi thợ săn. */
+export const paceOf = (load: number, map: number) => clamp((1.8 / load) ** 1.3 * CALM[map], 0.25, 3)
+/** Số giây thợ săn được thêm mỗi lần bắt trúng: chỉ khi mỗi người phải tìm từ ba người trở lên, hoặc ở Trường làng. */
+export const moreOf = (hunters: number, hiders: number, map: number) => Math.round((hiders / hunters >= 3 ? Math.min(45, 32 * (hiders / hunters - 2)) : 0) / hunters ** 2 + (map === SCHOOL ? 20 / hunters : 0))

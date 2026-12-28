@@ -1,6 +1,6 @@
 import { clamp, EventLog, msg, rng, round, shuffle, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
 import { Hider, Seeker } from './bot'
-import { CHASE, COC, GUN, HIDE, HIDET, HMODE, KINDS, PHAT, RUA, SHOWT, SPEED, THUONG, TOOL, type Mode } from './kit'
+import { CHASE, COC, GUN, HIDE, HIDET, HMODE, KINDS, moreOf, paceOf, PHAT, RUA, SHOWT, SPEED, THUONG, TOOL, type Mode } from './kit'
 import { MAPS, type GameMap, type Obj } from './maps'
 import { body, deal, mapNo, navOf, R, rayObj, TALL, walk, worldOf, type Body, type Nav, type World } from './world'
 
@@ -26,11 +26,11 @@ const NPC = ['Cà Rốt', 'Su Su', 'Bí Ngô', 'Mắm Ruốc', 'Đậu Phộng',
 
 export class HideSim implements GameHost<HideGame> {
   state: HideGame; me: Self[]; W: World; N: Nav; map: GameMap; time: number; /** Mọi món đang bày, kể cả lúc thợ săn còn bịt mắt. */ all: Obj[] = []; block = new Set<number>(); seed = 0
-  private decoy = new Map<number, { i: number; t: number }>(); private r: Rng; private ev = new EventLog(); private born = new Map<number, number>(); private clock = 0; private seek: Seeker[]; private hide: Hider[]; private off = new Set<string>(); private turn: number[] = []; private want: number; private nades: { id: number; k: number; i: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number }[] = []; private late: { t: number; f(): void }[] = []; private ids = 0; private dirty = true; private still = new Map<number, { x: number; y: number; z: number; r: number; k: number; t: number }>(); private snaps = 0; private ended = false; private chase = false
+  private decoy = new Map<number, { i: number; t: number }>(); private r: Rng; private ev = new EventLog(); private born = new Map<number, number>(); private clock = 0; private seek: Seeker[]; private hide: Hider[]; private off = new Set<string>(); private turn: number[] = []; private want: number; /** Nhịp tự huýt sáo: một thợ săn phải tìm càng nhiều người, bản đồ càng rộng thì huýt càng dày. */ private pace = 1; private more = 0; private nades: { id: number; k: number; i: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number }[] = []; private late: { t: number; f(): void }[] = []; private ids = 0; private dirty = true; private still = new Map<number, { x: number; y: number; z: number; r: number; k: number; t: number }>(); private snaps = 0; private ended = false; private chase = false
   constructor(private ctx: HostCtx) {
     const o = ctx.options, P = ctx.players, mode = (HMODE as readonly string[]).includes(o.mode) ? (o.mode as Mode) : 'co', map = mapNo(o.map); this.r = rng(ctx.seed); this.map = MAPS[map]; this.W = worldOf(map); this.N = navOf(map); this.time = clamp(Number(o.time) || 120, 40, 400) * (mode === 'doi' ? 1.5 : 1)
     const who: Who[] = P.map((p, i) => ({ i, id: p.id, slot: p.slot, name: p.name, col: p.color, ro: 1, st: 0, pts: 0 })); for (let i = who.length; i < 4; i++) who.push({ i, id: '', slot: [0, 1, 2, 3, 4, 5, 6, 7].find((s) => !who.some((w) => w.slot === s))!, name: NPC[i], col: ['#ff8a3a', '#58c0a0', '#b08aff', '#f0c040'][i % 4], ro: 1, st: 0, pts: 0 })
-    const n = who.length, auto = mode === 'lay' ? (n > 6 ? 2 : 1) : max(1, Math.round(n / 3.6)); this.want = clamp(Number(o.hs) || auto, 1, max(1, n - 2)); const sk = { de: 0.2, vua: 0.5, kho: 0.85 }[o.sk] ?? 0.5
+    const n = who.length, auto = mode === 'lay' ? (n > 6 ? 2 : 1) : n > 4 ? 2 : 1; this.want = clamp(Number(o.hs) || auto, 1, max(1, n - 2)); const sk = { de: 0.2, vua: 0.5, kho: 0.85 }[o.sk] ?? 0.5
     this.seek = who.map(() => new Seeker(clamp(sk + (this.r() - 0.5) * 0.2, 0, 1), this.r)); this.hide = who.map(() => new Hider(sk, this.r))
     const rds = o.rds === 'du' ? Math.ceil(n / this.want) : clamp(Number(o.rds) || 3, 1, 8)
     this.me = who.map(() => ({ ...body(), inp: blank(), last: blank(), first: true, yaw: 0, pitch: 0, o: null, hp: 1, max: 1, morph: 0, dec: 0, flour: 0, dash: 0, wt: 0, tc: 0, net: 0, pep: 0, nom: 0, det: 0, dcd: 0, lv: 0, buzz: 0, cd: 0, lock: 0, bl: 0, wash: 0, back: 0, pts: 0, live: 0, got: 0, aid: new Map(), lj: 0, sp: 0, safe: 0 }))
@@ -53,12 +53,12 @@ export class HideSim implements GameHost<HideGame> {
   private round() {
     const s = this.state, n = s.who.length; s.rd++; s.phase = 'hide'; s.t = 0; s.left = this.time; s.note = ''; s.win = -1; s.rv = []; s.sh = []; s.h = []; s.objs = []; this.nades = []; this.late = []; this.decoy.clear(); this.still.clear(); this.chase = false
     // Ai săn ít nhất thì tới lượt; người thật được săn trước máy
-    if (!this.turn.length) this.turn = s.who.map((w) => (this.bot(w.i) ? 0.5 : 0) + this.r() * 0.3); const pick = [...s.who].sort((a, b) => this.turn[a.i] - this.turn[b.i]).slice(0, min(this.want, n - 1)); pick.forEach((w) => (this.turn[w.i] += 1))
+    if (!this.turn.length) this.turn = s.who.map((w) => (this.bot(w.i) ? 0.5 : 0) + this.r() * 0.3); const pick = [...s.who].sort((a, b) => this.turn[a.i] - this.turn[b.i]).slice(0, min(this.want, n - 1)); pick.forEach((w) => (this.turn[w.i] += 1)); this.more = moreOf(pick.length, n - pick.length, s.map); this.pace = s.mode === 'co' ? paceOf((n - pick.length) / pick.length, s.map) : 1
     this.seed = Math.floor(this.r() * 2 ** 31); this.all = deal(s.map, this.seed); this.dirty = true; this.jam()
     for (const w of s.who) { const hunt = pick.includes(w); w.st = 0; w.ro = hunt ? 0 : 1; const q = this.me[w.i]; this.fresh(q); this.hide[w.i].reset(); this.seek[w.i].reset(); if (hunt) this.hunter(w.i, 2); else { const c = this.N.main.filter((a) => !this.block.has(a) && this.N.y[a] < 1 && hypot(this.N.x[a] - this.map.base[0], this.N.z[a] - this.map.base[1]) < 8), a = c[Math.floor(this.r() * c.length)] ?? this.N.main[0]; this.place(q, this.N.x[a], this.N.y[a], this.N.z[a]); q.yaw = this.r() * 6 } }
     this.log('hide', { a: s.rd })
   }
-  private fresh(q: Self) { Object.assign(q, { o: null, r: R, tall: TALL, hp: 50, max: 50, morph: HIDE.morph, dec: HIDE.decoy, flour: HIDE.flour, dash: 0, wt: HIDE.whistle * (0.6 + this.r() * 0.5), tc: 0, net: 0, pep: TOOL.pep, nom: TOOL.net, det: 0, dcd: 4, lv: 0, cd: 0, lock: 0, bl: 0, wash: 0, back: 0, live: 0, safe: 0 }); q.aid.clear(); q.sp++ }
+  private fresh(q: Self) { Object.assign(q, { o: null, r: R, tall: TALL, hp: 50, max: 50, morph: HIDE.morph, dec: HIDE.decoy, flour: HIDE.flour, dash: 0, wt: HIDE.whistle * this.pace * (0.6 + this.r() * 0.5), tc: 0, net: 0, pep: TOOL.pep, nom: TOOL.net, det: 0, dcd: 4, lv: 0, cd: 0, lock: 0, bl: 0, wash: 0, back: 0, live: 0, safe: 0 }); q.aid.clear(); q.sp++ }
   private place(q: Self, x: number, y: number, z: number) { Object.assign(q, { x, y, z, vx: 0, vy: 0, vz: 0, gr: true }) }
   private hunter(i: number, st: number, at?: [number, number, number]) {
     const s = this.state, q = this.me[i], [bx, bz] = this.map.base; let x = bx, z = bz; if (!at) { const N = this.N, f = N.main.filter((a) => !this.block.has(a) && !s.h.some((h) => h.i !== i && hypot(h.x - N.x[a], h.z - N.z[a]) < 0.9)).sort((a, b) => hypot(N.x[a] - bx, N.z[a] - bz) - hypot(N.x[b] - bx, N.z[b] - bz))[0]; if (f !== undefined) { x = N.x[f]; z = N.z[f] } } q.o = null; q.r = R; q.tall = TALL
@@ -70,7 +70,7 @@ export class HideSim implements GameHost<HideGame> {
   private hunt() {
     const s = this.state; for (const w of s.who) if (w.ro && !this.me[w.i].o) this.auto(w.i)
     // Đánh số lại và xáo thứ tự, để danh sách không cho biết món nào vào sau
-    const pool = shuffle(this.r, [...this.all]); for (const o of pool) o.id = 0; for (const o of pool) o.id = this.newId(); this.all = pool; s.objs = this.all; this.still.clear(); this.snaps = 0; s.phase = 'hunt'; s.t = 0; this.dirty = true; for (const h of s.h) h.st = 0; for (const q of this.me) { q.wt = HIDE.whistle * (0.55 + this.r() * 0.6); q.last = { ...q.inp } } this.log('go')
+    const pool = shuffle(this.r, [...this.all]); for (const o of pool) o.id = 0; for (const o of pool) o.id = this.newId(); this.all = pool; s.objs = this.all; this.still.clear(); this.snaps = 0; s.phase = 'hunt'; s.t = 0; this.dirty = true; for (const h of s.h) h.st = 0; for (const q of this.me) { q.wt = HIDE.whistle * this.pace * (0.55 + this.r() * 0.6); q.last = { ...q.inp } } this.log('go')
   }
   /** Chưa kịp chọn hình thì mượn đại món gần nhất. */
   private auto(i: number) { const q = this.me[i]; let b: Obj | null = null, bd = 1e9; for (const o of this.all) if (!this.fakeId(o.id)) { const d = hypot(o.x - q.x, o.z - q.z) + abs(o.y - q.y) * 2; if (d < bd) { bd = d; b = o } } if (b) this.become(i, b.k, b.c) }
@@ -91,7 +91,7 @@ export class HideSim implements GameHost<HideGame> {
     if (s.phase === 'hide') { if (s.t >= HIDET) this.hunt() } else {
       s.left -= dt; for (const w of s.who) { const q = this.me[w.i]; if (w.ro && w.st) { q.tc -= dt; this.ghost(w.i) } if (q.back > 0 && (q.back -= dt) <= 0) this.turnHunter(w.i) } this.fly(dt)
       for (const [id, d] of this.decoy) if ((d.t -= dt) <= 0) { d.t = 17 + this.r() * 14; const o = this.all.find((q) => q.id === id); if (o) this.whistle(o.x, o.y, o.z, 1.6) }
-      if (!this.chase && s.left <= CHASE) { this.chase = true; this.log('chase'); for (const q of this.me) q.wt = min(q.wt, 2 + this.r() * HIDE.chase) }
+      if (!this.chase && s.left <= CHASE) { this.chase = true; this.log('chase'); for (const q of this.me) q.wt = min(q.wt, 2 + this.r() * HIDE.chase * min(1, this.pace)) }
       const alive = s.who.filter((w) => w.ro && !w.st).length; if (s.left <= 0 || (!alive && s.mode !== 'doi' && !this.me.some((q) => q.back > 0 && s.mode === 'doi'))) this.close(alive)
     }
     if (s.all) s.sec = { o: s.phase === 'hide' ? this.all : [], f: s.who.filter((w) => w.ro && !w.st).map((w) => { const q = this.me[w.i]; return { i: w.i, id: q.o?.id ?? 0, k: q.o?.k ?? -1, c: q.o?.c ?? 0, x: q.x, y: q.y, z: q.z, r: q.o?.r ?? 0, yaw: q.yaw, mv: hypot(q.vx, q.vz), hp: q.hp, max: q.max } }) }
@@ -114,8 +114,8 @@ export class HideSim implements GameHost<HideGame> {
     const K = q.o ? KINDS[q.o.k] : null, spd = (K ? K.spd : HIDE.animal) * (q.dash > 0 ? 1.45 : 1); this.W.skip = q.o?.id ?? -1; walk(this.W, q, still ? 0 : n.mx, still ? 0 : n.my, q.yaw, spd, jump, dt); this.W.skip = -1; if (still && q.gr) q.vx = q.vz = 0
     if (q.y < -4) this.place(q, ...this.far(0)); if (q.o) { if (!rooted && q.o.r !== n.r) { q.o.r = n.r; this.dirty = true } this.sync(q) }
     if (hunt && q.o) {
-      q.live += dt; q.pts += dt * (s.mode === 'doi' ? 0.33 : 0.2); q.wt -= dt; if (q.wt <= 0) { q.wt = s.left <= CHASE ? HIDE.chase : HIDE.whistle; this.whistle(q.x, q.y, q.z, 1.5); this.buzz(i, 40) }
-      if (n.t !== o.t && q.tc <= 0) { q.tc = HIDE.taunt; q.wt = max(q.wt, HIDE.whistle * 0.75); const d = min(...s.h.filter((h) => !h.st).map((h) => hypot(h.x - q.x, h.z - q.z)), 40), v = d < 6 ? 8 : d < 12 ? 5 : 3; q.pts += v; this.log('taunt', { x: round(q.x + (this.r() - 0.5) * 1.4), y: round(q.y + 0.5), z: round(q.z + (this.r() - 0.5) * 1.4) }); this.ears(q.x, q.y, q.z); this.say(i, v) }
+      q.live += dt; q.pts += dt * (s.mode === 'doi' ? 0.33 : 0.2); q.wt -= dt; if (q.wt <= 0) { q.wt = (s.left <= CHASE ? HIDE.chase * min(1, this.pace) : HIDE.whistle * this.pace); this.whistle(q.x, q.y, q.z, 1.5); this.buzz(i, 40) }
+      if (n.t !== o.t && q.tc <= 0) { q.tc = HIDE.taunt; q.wt = max(q.wt, HIDE.whistle * this.pace * 0.75); const d = min(...s.h.filter((h) => !h.st).map((h) => hypot(h.x - q.x, h.z - q.z)), 40), v = d < 6 ? 8 : d < 12 ? 5 : 3; q.pts += v; this.log('taunt', { x: round(q.x + (this.r() - 0.5) * 1.4), y: round(q.y + 0.5), z: round(q.z + (this.r() - 0.5) * 1.4) }); this.ears(q.x, q.y, q.z); this.say(i, v) }
       if (n.d !== o.d && q.dec > 0) { q.dec--; const id = this.newId(); this.all.push({ ...q.o, id }); this.decoy.set(id, { i, t: 6 + this.r() * 8 }); this.dirty = true; this.buzz(i, 25) }
       if (n.b !== o.b && q.flour > 0) { q.flour--; q.dash = HIDE.dash; q.net = 0; this.log('flour', { x: round(q.x), y: round(q.y + 0.6), z: round(q.z) }); for (const h of s.h) if (hypot(h.x - q.x, h.z - q.z) < HIDE.flourR && abs(h.y - q.y) < 2.2) { this.me[h.i].bl = HIDE.blind; this.buzz(h.i, [60, 40, 60]) } }
     }
@@ -158,8 +158,8 @@ export class HideSim implements GameHost<HideGame> {
   private wrong(h: Hunter) { h.hp = max(0, h.hp - PHAT); h.ht = min(1, h.ht + GUN.wrong); this.buzz(h.i, 70); if (h.hp <= 0) { h.st = 1; this.me[h.i].wash = RUA; h.ac = 0; this.log('wash', { a: h.i }) } }
   private wound(v: number, h: Hunter, d: number) {
     const s = this.state, q = this.me[v], o = q.o!; if (q.safe > 0) { this.log('wrong', { x: o.x, y: o.y + 0.3, z: o.z, a: h.i, b: o.id }); return } q.hp -= d; q.aid.set(h.i, (q.aid.get(h.i) ?? 0) + d); this.hide[v].hurt = 1.5; this.log('hit', { x: o.x, y: round(o.y + KINDS[o.k].h * 0.6), z: o.z, a: h.i, b: o.id }); this.tell(o.id, 6); this.buzz(v, 60); if (q.hp > 0) return
-    const w = s.who[v], g = this.me[h.i], at: [number, number, number] = [q.x, q.y, q.z]; g.got++; g.pts += s.mode === 'doi' ? 10 : 12; h.hp = min(COC, h.hp + THUONG); this.say(h.i, 12); for (const [i, x] of q.aid) if (i !== h.i && x >= 20) this.me[i].pts += 4
-    this.log('caught', { x: h.i, y: v, a: o.k * 8 + o.c, b: [round(q.x), round(q.y), round(q.z)] }); this.drop(o.id); this.still.delete(o.id); q.o = null; w.st = 1; q.tc = 3; q.sp++; this.buzz(v, [90, 50, 160]); this.buzz(h.i, [30, 30, 30, 30, 90]); q.r = R; q.tall = TALL
+    const w = s.who[v], g = this.me[h.i], at: [number, number, number] = [q.x, q.y, q.z]; g.got++; if (s.mode === 'co') s.left += this.more; g.pts += s.mode === 'doi' ? 10 : 12; h.hp = min(COC, h.hp + THUONG); this.say(h.i, 12); for (const [i, x] of q.aid) if (i !== h.i && x >= 20) this.me[i].pts += 4
+    this.log('caught', { x: h.i, y: v, a: o.k * 8 + o.c, b: [round(q.x), round(q.y), round(q.z), s.mode === 'co' ? this.more : 0] }); this.drop(o.id); this.still.delete(o.id); q.o = null; w.st = 1; q.tc = 3; q.sp++; this.buzz(v, [90, 50, 160]); this.buzz(h.i, [30, 30, 30, 30, 90]); q.r = R; q.tall = TALL
     if (s.mode === 'lay' && s.who.some((e) => e.ro && !e.st)) q.back = 4
     if (s.mode === 'doi') { q.back = 0; const f = this.far(h.i); s.who[h.i].ro = 1; s.who[h.i].st = 0; s.h = s.h.filter((e) => e !== h); this.fresh(g); this.place(g, ...f); g.yaw = this.r() * 6; g.safe = 4; this.auto(h.i); this.hide[h.i].reset(); this.turnHunter(v, at) }
   }

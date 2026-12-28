@@ -1,5 +1,5 @@
 import { at, H, roomAt, T, W } from './gen'
-import { dps, fuseOf, GUNS, isMelee } from './guns'
+import { dps, FUSE_COST, fuseOf, GUNS, isMelee } from './guns'
 import type { DungeonSim, HP, Item } from './sim'
 /** Máy chơi: né đạn bằng cách thử mười ba hướng, giữ tầm theo vũ khí, cứu bạn, nhặt đồ hợp tay, dẫn đường khi không có người. */
 const { hypot, min, max, sin, cos, atan2, PI, abs, floor } = Math, TAU = PI * 2
@@ -119,7 +119,7 @@ function chore(s: DungeonSim, h: HP): Job | null {
   for (const o of s.objs) {
     if (!close(o.x, o.y) || !reach(o.x, o.y)) continue
     if (o.k === 'chest' && !o.st) return { x: o.x, y: o.y, d: 0.6 }
-    if (o.k === 'forge' && hypot(o.x - h.x, o.y - h.y) < 14) { const i = mine[0] >= (mine[1] ?? 0) ? 0 : 1, f = h.guns.length > 1 ? fuseOf(h.guns[0].g, h.guns[1].g) : -1, c = s.upCost(h.guns[i]); if ((f >= 0 && h.coins >= 20 && dps(f, 0) > max(...mine)) || (c > 0 && h.coins >= c)) { if (hypot(o.x - h.x, o.y - h.y) < 2.8) s.forge(h, f >= 0 && dps(f, 0) > max(...mine) ? 'fuse' : 'up', i); else return { x: o.x, y: o.y + 1.8, d: 0.6 } } }
+    if (o.k === 'forge' && hypot(o.x - h.x, o.y - h.y) < 14) { const i = mine[0] >= (mine[1] ?? 0) ? 0 : 1, f = h.guns.length > 1 ? fuseOf(h.guns[0].g, h.guns[1].g) : -1, c = s.upCost(h.guns[i]); if ((f >= 0 && h.coins >= FUSE_COST && dps(f, 0) > max(...mine)) || (c > 0 && h.coins >= c)) { if (hypot(o.x - h.x, o.y - h.y) < 2.8) s.forge(h, f >= 0 && dps(f, 0) > max(...mine) ? 'fuse' : 'up', i); else return { x: o.x, y: o.y + 1.8, d: 0.6 } } }
     if (o.k === 'statue' && hypot(o.x - h.x, o.y - h.y) < 14 && h.god < 0 && h.coins >= s.price(h, o.cost) + 25) return { x: o.x, y: o.y + 1.5, d: 0.7, use: true }
     if (o.k === 'altar' && !o.st && !hum.length && s.hs[0] === h && h.hp > h.mh * 0.6) return { x: o.x, y: o.y + 1.4, d: 0.8, use: true }
   }

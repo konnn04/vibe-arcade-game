@@ -5,7 +5,7 @@ import { MOVE, PadArea, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
 import { CHARMS, GARDEN, PETS, QUESTS, SETS, STATUES, VARIANT_COST } from './data'
 import { makeFloor } from './gen'
-import { GI, GUNS, RARE, STARTERS } from './guns'
+import { FUSE_COST, GI, GUNS, RARE, STARTERS } from './guns'
 import { svg } from './icons'
 import { local } from './local'
 import { mini } from './map'
@@ -42,7 +42,7 @@ export default function DungeonPad({ send, hud, me, players }: ControllerProps<H
       {h && F && h.map && <div className="dc-map"><div dangerouslySetInnerHTML={{ __html: mini(F, h.map.rm, h.map.at, cols, h.i) }} /><small>{h.of ? tr('Tầng {0}/{1}', h.no, h.of) : tr('Tầng {0}', h.no)}{h.lives > 0 && ` · ${tr('{0} nến', h.lives)}`}</small></div>}
       {h && h.god >= 0 && play && <div className="dc-god" style={{ color: STATUES[h.god]?.col }}><I n="star" />{tr(STATUES[h.god]?.name ?? '')}</div>}
       {play && use && !h.forge && <div className="dc-tip"><b>{tr(use.t)}</b>{use.cmp && <><span>{tr(GUNS[use.cmp[0]].note)}</span><span className={use.cmp[2] >= use.cmp[3] ? 'up' : 'dn'}>{tr('Sát thương mỗi giây {0}, đang cầm {1}', Math.round(use.cmp[2]), Math.round(use.cmp[3]))}</span></>}{use.c > 0 && <em className={h.coin < use.c ? 'dn' : ''}><I n="coin" />{use.c}</em>}</div>}
-      {play && h.forge && <div className="dc-forge"><I n="anvil" />{h.g.map((s: number[], i: number) => <button key={i} disabled={!h.forge.up[i] || h.coin < h.forge.up[i]} onClick={() => cmd('up:' + i)}><Pic g={s[0]} /><b>{h.forge.up[i] ? tr('Nâng +{0}', s[1] + 1) : tr('Hết bậc')}</b>{h.forge.up[i] > 0 && <small>{h.forge.up[i]} {tr('xu')}</small>}</button>)}{h.forge.fuse >= 0 && <button className="fu" onClick={() => cmd('fuse:')}><Pic g={h.forge.fuse} /><b>{tr('Ghép hai món')}</b></button>}</div>}
+      {play && h.forge && <div className="dc-forge"><I n="anvil" />{h.g.map((s: number[], i: number) => <button key={i} disabled={!h.forge.up[i] || h.coin < h.forge.up[i]} onClick={() => cmd('up:' + i)}><Pic g={s[0]} /><b>{h.forge.up[i] ? tr('Nâng +{0}', s[1] + 1) : tr('Hết bậc')}</b>{h.forge.up[i] > 0 && <small>{h.forge.up[i]} {tr('xu')}</small>}</button>)}{h.forge.fuse >= 0 && <button className="fu" disabled={h.coin < FUSE_COST} onClick={() => cmd('fuse:')}><Pic g={h.forge.fuse} /><b>{tr('Ghép hai món')}</b><small>{FUSE_COST} {tr('xu')}</small></button>}</div>}
       {h?.st === 1 && <div className="dc-down"><b>{tr('Bạn gục rồi!')}</b><span>{tr('Chờ đồng đội tới đứng cạnh để cứu')}</span><i><u style={{ width: `${h.rev > 0 ? h.rev * 100 : (h.bleed / 18) * 100}%`, background: h.rev > 0 ? '#6ae08a' : undefined }} /></i></div>}
       {h?.st === 2 && <div className="dc-down"><b>{tr('Ngất rồi')}</b><span>{tr('Dọn xong phòng là bạn đứng dậy')}</span></div>}
       {h?.pick && <div className="dc-pick"><header><h2>{tr('Chọn bùa')}</h2><time>{h.pick.left}</time></header><div>{h.pick.l.length ? h.pick.l.map((id: keyof typeof CHARMS) => { const c = CHARMS[id], s = SETS[c.set], n = h.charms.filter((o: keyof typeof CHARMS) => CHARMS[o].set === c.set).length; return <button key={id} style={{ ['--s' as any]: s.col }} onClick={() => cmd(`pick:${id}:${h.pick.seq}`)}><I n={c.ico} /><b>{tr(c.name)}</b><span>{tr(c.note)}</span><small>{tr(s.name)} {Math.min(3, n)}/3</small></button> }) : <p>{tr('Chờ mọi người chọn xong')}</p>}</div>{h.pick.rr && h.pick.l.length > 0 && <footer><button disabled={h.coin < 20} onClick={() => cmd('rr:')}>{tr('Đổi ba lá khác, 20 xu')}</button><span><I n="coin" />{h.coin}</span></footer>}</div>}
