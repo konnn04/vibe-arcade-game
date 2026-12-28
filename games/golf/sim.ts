@@ -47,7 +47,7 @@ const { hypot, sin, cos, min, max, round: R, floor, PI } = Math
 export const INTRO = 3.2, END = 4.5, OVER = 9
 const DT = 1 / 60
 /** Số bước vật lý máy được nghĩ trong một nhịp, chia chung cho mọi máy. */
-const BRAIN = 1400
+const BRAIN = 700
 /** Cộng dồn trong phiên để mở khoá đồ, kể cả khi chưa quay về sảnh. */
 let bank: [number, number, number] = [0, 0, 0]
 type Tone = 'info' | 'good' | 'bad' | 'gold'

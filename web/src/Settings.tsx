@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { tr, type GameOption } from '@arcade/sdk'
 import type { RoomState } from './net'
 import { gameById, helpOf, picOf } from './registry'
@@ -14,7 +15,8 @@ export const mainOf = (l: GameOption[]) => l.find((o) => o.id === 'mode') ?? l[0
 const now = (st: RoomState, o: GameOption) => o.choices.find((c) => c.value === st.options[o.id]) ?? o.choices[0]
 
 function Sheet({ title, note, close, children }: { title: string; note?: string; close(): void; children: ReactNode }) {
-  return (
+  // Trên TV bảng phải nằm ngoài khung menu, vì khung đó cuộn và cắt mất phần tràn
+  const [host, setHost] = useState<Element | null | undefined>(), body = (
     <div className="gs-sheet" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
       <div className="gs-sheet-in" role="dialog" aria-label={title}>
         <header><div><h2>{title}</h2>{note && <p>{note}</p>}</div><button onClick={close}>{tr('Đóng')}</button></header>
@@ -22,6 +24,8 @@ function Sheet({ title, note, close, children }: { title: string; note?: string;
       </div>
     </div>
   )
+  if (host === undefined) return <i hidden ref={(e) => { if (e) setHost(e.closest('.screen')) }} />
+  return host ? createPortal(body, host) : body
 }
 
 /** Hướng dẫn đầy đủ: luật nhanh, từng phần của game và ý nghĩa mọi chế độ. */

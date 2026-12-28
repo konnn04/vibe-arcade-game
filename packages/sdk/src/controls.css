@@ -2,7 +2,7 @@
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
 .pad * { touch-action: none; }
 .pad-btn { display: grid; place-items: center; text-align: center; border: 3px solid var(--ink); border-radius: 22px; background: var(--btn, var(--cream)); color: var(--btn-ink, var(--ink));
-  font-weight: 800; line-height: 1.05; box-shadow: 0 6px 0 var(--ink); transition: transform .04s, box-shadow .04s; cursor: pointer; }
+  font-weight: 700; line-height: 1.05; box-shadow: 0 6px 0 var(--ink); transition: transform .04s, box-shadow .04s; cursor: pointer; }
 .pad-btn.is-down { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); filter: brightness(1.12); }
 .pad-btn.is-off { opacity: .45; }
 .pad-btn.round { border-radius: 50%; aspect-ratio: 1; }
@@ -19,7 +19,7 @@
 .pad-zone { position: absolute; top: 0; bottom: 0; } .pad-zone .pad-stick-knob, .pad-stick-edit .pad-stick-knob { width: 50%; height: 50%; }
 .pad-zone .pad-stick-hint { display: none; }
 .pad-ico { display: block; width: calc(var(--d) * .46); height: calc(var(--d) * .46); }
-.pad-face { display: grid; justify-items: center; pointer-events: none; } .pad-face small, .pad-aim-knob small { font-size: max(10px, calc(var(--d) * .155)); font-weight: 800; line-height: 1; white-space: nowrap; }
+.pad-face { display: grid; justify-items: center; pointer-events: none; } .pad-face small, .pad-aim-knob small { font-size: max(10px, calc(var(--d) * .155)); font-weight: 700; line-height: 1; white-space: nowrap; }
 .pad-aim { display: grid; place-items: center; border-radius: 50%; border: 3px solid rgba(255,244,220,.55); background: rgba(27,21,48,.35); color: #fff; }
 .pad-aim-ring { position: absolute; inset: 7%; border-radius: 50%; border: 2px dashed rgba(255,244,220,.35); }
 .pad-aim-knob { width: 70%; height: 70%; border-radius: 50%; border: 3px solid var(--ink); background: var(--btn, var(--red)); display: grid; align-content: center; justify-items: center; box-shadow: 0 calc(var(--d) * .035) 0 var(--ink); pointer-events: none; } .pad-aim.is-down { border-color: #fff; } .pad-aim.is-down .pad-aim-knob { filter: brightness(1.15); }

@@ -452,7 +452,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         Object.assign(pipEl.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderColor: ctx.players[who].color })
         html(pipEl.firstChild as HTMLElement, esc(ctx.players[who].name))
       }
-      stage.render(cams, rects, dt)
+      // Khung nhỏ quay sát bóng nên bỏ tên đi, kẻo chữ che hết
+      stage.render(cams, rects, dt, (i) => { for (const a of actors) if (a) a.name.material.opacity = i ? 0 : 1 })
     },
     resize: () => { stage.resize(); camInit = false },
     dispose() { playMusic(null); note?.dispose(); forget(); hud.remove(); stage.dispose() },

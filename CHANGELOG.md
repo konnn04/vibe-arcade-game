@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.7.4
+
+- Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
+- Chữ có hai dấu như ề, ế, ổ, ẩ được vẽ lại cho tách rõ ở mọi game; trước đây dấu huyền dính vào dấu mũ nên “Miền” nhìn thành “Miên”.
+- Bảng Cách chơi trên TV mở ra đúng chỗ.
+
 ## 0.7.3
 
 - Menu trận gọn lại: thẻ chế độ có lời giải thích, mục nào nhiều lựa chọn thì mở bảng riêng, bản đồ có hình. Game nào cũng có nút Cách chơi, mở được cả lúc tạm dừng.
