@@ -327,7 +327,8 @@ export class DuoSim implements GameHost<DuoGame> {
       if (s.chase === null) { if (live && s.heroes.length > 1 && s.heroes.every((h) => h.z < c.z0 && h.z > c.z1 && Math.abs(h.y - c.y) < 3)) { s.chase = c.z0 + 10; this.ev.push('roar', { x: 0, y: c.y, z: c.z0 + 10 }) } continue }
       // Chỉ khối của đoạn đang ở
       if (s.chase > c.z0 + 10 || s.chase < c.z1 - 0.01 || !live) continue
-      s.chase = Math.max(c.z1, s.chase - c.sp * dt)
+      // Chạy nhanh quá thì khối vẫn bám ngay sau lưng, lúc nào cũng nhìn thấy
+      s.chase = Math.max(c.z1, Math.min(s.chase - c.sp * dt, Math.max(...s.heroes.map((h) => h.z)) + 6.5))
       if (s.heroes.every((h) => h.z < c.z1 - 0.3)) { this.flags.add(c.f); s.chase = null; this.ev.push('open'); continue }
       const caught = s.heroes.find((h) => h.z > s.chase! - 0.5 && h.z < c.z0 + 12)
       if (caught) { s.chase = null; this.fall(caught) }

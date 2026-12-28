@@ -78,7 +78,7 @@ export function makeTemple(L: Level, scene: THREE.Scene, fx: Particles) {
       vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 u; uniform float t,k; uniform vec3 c; float h(vec2 a){ return fract(sin(dot(a,vec2(127.1,311.7)))*43758.5); } float n(vec2 a){ vec2 i=floor(a),f=fract(a); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
         void main(){ float a=abs(fract(u.x*9.)-.5)*2., q=n(vec2(u.x*46.,u.y*5.-t*9.)), top=.55+.45*n(vec2(u.x*14.,t*3.)); float v=(1.-smoothstep(.35,1.,a))*(.55+q*.7)+q*.25; v*=smoothstep(top*k,top*k*.55,u.y); gl_FragColor=vec4(mix(c,vec3(1.),q*q*(1.-u.y)*.8)*(1.1+q*.6),clamp(v,0.,1.)*.85); }` })
-    for (const dz of [-0.22, 0.22]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 3.4).translate(0, 1.7, 0), m); q.position.set(j.x, j.y + 0.05, j.z + dz); q.renderOrder = 3; scene.add(q) }
+    for (const dz of [-0.22, 0.22]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 2.3).translate(0, 1.15, 0), m); q.position.set(j.x, j.y + 0.05, j.z + dz); q.renderOrder = 3; scene.add(q) }
     return { j, k: m.uniforms.k, on: false }
   })
   const gem = [0, 1].map((e) => new THREE.MeshStandardMaterial({ color: e ? '#4ab8ff' : '#ff5a3a', emissive: e ? '#0a5ad0' : '#d02a08', emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.15, flatShading: true }))
