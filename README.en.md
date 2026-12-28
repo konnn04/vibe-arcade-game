@@ -32,7 +32,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Zombie Night | 1 to 8: a 12-mission campaign, wave survival or endless | Shared TV camera, TV split screen (4 players), or each phone |
 | Biệt Đội Phá Rào (co-op raid) | 1 to 8, 12 long missions together or random ones | TV |
 | Two of Us | exactly 2, a 20-level adventure in 5 chapters with a new ability pair each, including Fire and Water | TV, splits when the two walk apart |
-| Võ Đài Thú (fighting) | 1 to 8, king of the ring or a 10-floor tower | TV |
+| Võ Đài Thú (fighting) | 1 to 8, eight animals with their own styles: king of the ring, tag teams, a 10-floor tower, training with 32 challenges | TV |
 | Loạn Đả Mây (brawl) | 1 to 8, knock each other off the island, teams, or 10 waves together | TV |
 | Người Que Ẩu Đả (stickman scrap) | 1 to 8, seconds-long rounds on 16 boards, weapons from the sky, a 20-floor co-op tower | TV |
 | Bom Nước Xóm Nhỏ (water bombs) | 1 to 8, trap rivals in bubbles, teams, 20 co-op stages | TV |
