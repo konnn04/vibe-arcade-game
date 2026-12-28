@@ -43,7 +43,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Bếp Xóm Đỏ Lửa (co-op cooking) | 1 to 8: 20 co-op levels, two-team cook-off, endless shift | TV |
 | Caro Sân Trường (gomoku) | 1 to 8: X against O, own marks, real-time flash gomoku, 30 puzzles, a ladder | phone or TV |
 | Mùa Nước Nổi (Mekong fishing) | 1 to 8 boats with net guns: points race, teams, a 16-leg journey with four bosses | TV |
-| Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 14 courses, timed or knockout | TV |
+| Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 26 trials: races, survival, scoring and team events; a multi-round crown show, knockout or timed; unlockable outfits | TV |
 | Vườn Rắn Ham Ăn (snakes) | 1 to 8, survival, fruit feast or 20 co-op gardens | TV |
 | Vũ Hội Ngón Tay (finger dance) | 1 to 8, two fingers are your legs, 8 songs, a 12-night tour | TV, dance floor on the phones |
 | Tank Battle | 1 to 8, free for all, teams or 24 co-op stages with upgrades | TV |

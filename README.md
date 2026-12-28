@@ -41,7 +41,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |
 | Caro Sân Trường | 1 đến 8: đấu X và O, mỗi người một nét, caro chớp cùng đánh một lúc, 30 thế đố, leo bậc | điện thoại hoặc TV |
 | Mùa Nước Nổi | 1 đến 8 xuồng bắn cá miền Tây: đua điểm, chia đội, 16 chặng với bốn trùm | TV |
-| Vượt Ải Chợ Nổi | 1 đến 8, 14 bài thi chạy nhảy, tính giờ hoặc loại dần | TV |
+| Vượt Ải Chợ Nổi | 1 đến 8, 26 bài thi chạy nhảy: đua, sinh tồn, tranh điểm, đấu đội; đại hội vương miện, loại dần hoặc tính giờ; tủ đồ mở dần | TV |
 | Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
 | Vũ Hội Ngón Tay | 1 đến 8, hai ngón tay làm hai chân, 8 bài nhạc, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
 | Bắn Tăng | 1 đến 8, đấu đơn, chia đội hoặc hợp sức 24 ải có nâng cấp | TV |

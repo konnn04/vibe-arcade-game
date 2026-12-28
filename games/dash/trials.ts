@@ -283,13 +283,13 @@ export const TRIALS: Record<string, Trial> = {
         const log = s.o.find((o) => o.k === 'log' && o.v === b.a && abs(o.z - b.z) < 1.4 && abs(o.x - b.x) < 1.2); if (log) { s.o.splice(s.o.indexOf(log), 1); b.v *= 0.35; S.ev.push('crack', { x: log.x, y: 0.5, z: log.z }); for (const p of T) S.buzz(p, 150) }
         T.forEach((p, k) => { p.x = b.x + (k % 2 ? 0.35 : -0.35); p.z = b.z + (k - (T.length - 1) / 2) * 1.15; p.y = 0.35; p.vx = 0; p.vz = -b.v; p.ry = PI; p.g = true })
       }
-      // Bấm đúng nhịp: mỗi người một mái chèo mỗi nhịp
+      // Bấm đúng nhịp: mỗi người một mái chèo mỗi nhịp. Tay người tới trễ hơn trống vì Wi-Fi và màn hình, nên trễ được tha nhiều hơn sớm
       for (const p of P) {
-        const d = S.inpOf(p), b = s.o[p.tm], n = P.filter((q) => q.tm === p.tm).length, since = x[2] - x[0], near = since < x[0] ? x[1] : x[1] + 1, miss = min(since, x[0])
+        const d = S.inpOf(p), b = s.o[p.tm], n = P.filter((q) => q.tm === p.tm).length, since = x[2] - x[0], near = since < max(0.27, x[0]) && since < x[2] - 0.17 ? x[1] : x[1] + 1, good = since < 0.27 || x[0] < 0.17
         p.act = max(0, p.act)
         if (d.j && near !== p.beat) {
           p.beat = near
-          if (miss < 0.18 && near > 0) { b.v = min(9, b.v + 1.9 / n); p.con++; p.got++; p.act = 0.4; p.combo++; S.ev.push('row', { x: p.x, y: 0.2, z: p.z, a: p.id }) }
+          if (good && near > 0) { b.v = min(9, b.v + 1.9 / n); p.con++; p.got++; p.act = 0.4; p.combo++; S.ev.push('row', { x: p.x, y: 0.2, z: p.z, a: p.id }) }
           else { b.v = max(0.6, b.v - 0.45 / n); p.combo = 0; S.ev.push('miss', { x: p.x, y: 1.5, z: p.z, a: p.id }) }
         }
         p.kite = max(0, p.kite - dt)
