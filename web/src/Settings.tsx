@@ -30,7 +30,7 @@ export function GuideSheet({ id, close }: { id: string; close(): void }) {
   return (
     <Sheet title={tr('Cách chơi {0}', tr(g.title))} close={close}>
       <div className="gs-guide">
-        <section><ul className="howto">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul></section>
+        {!h.guide.length && <section><ul className="howto">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul></section>}
         {h.guide.map((s) => <section key={s.title}><h3>{tr(s.title)}</h3><ul>{s.lines.map((l) => <li key={l}>{tr(l)}</li>)}</ul></section>)}
         {modes.length > 1 && <section><h3>{tr(main.label)}</h3><dl>{modes.map((c) => <div key={c.value}><dt>{tr(c.label)}</dt><dd>{tr(h.opts[main.id][c.value])}</dd></div>)}</dl></section>}
       </div>
