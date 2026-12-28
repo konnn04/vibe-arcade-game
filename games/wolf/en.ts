@@ -1,5 +1,6 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Vai trong bộ bài': 'Roles in the deck',
   'Ma Sói': 'Werewolf Village', 'Đêm làng cổ, ai là sói đội lốt người': 'An old village at night: who is a wolf in disguise?',
   'Vai của bạn chỉ có trên điện thoại: giữ thẻ để xem, đừng cho ai thấy': 'Your role lives only on your phone: hold the card to peek, and hide it',
   'Đêm: ai cũng chọn người rồi bấm Xong, kể cả dân thường, nên không ai đoán được vai': 'At night everyone picks and presses Done, villagers too, so nobody can tell roles',

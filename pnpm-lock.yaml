@@ -302,6 +302,15 @@ importers:
         specifier: ^0.188.0
         version: 0.188.0
 
+  games/draw:
+    dependencies:
+      '@arcade/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+
   games/dungeon:
     dependencies:
       '@arcade/kit3d':
@@ -392,6 +401,21 @@ importers:
         specifier: ^0.188.0
         version: 0.188.0
 
+  games/goose:
+    dependencies:
+      '@arcade/kit3d':
+        specifier: workspace:*
+        version: link:../../packages/kit3d
+      '@arcade/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+
   games/hide:
     dependencies:
       '@arcade/kit3d':
@@ -456,6 +480,21 @@ importers:
         version: 0.188.0
 
   games/net:
+    dependencies:
+      '@arcade/kit3d':
+        specifier: workspace:*
+        version: link:../../packages/kit3d
+      '@arcade/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+
+  games/party:
     dependencies:
       '@arcade/kit3d':
         specifier: workspace:*

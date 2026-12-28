@@ -1,7 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.7.2
+
+- Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
+
 ## 0.7.1
 
+- Game mới Ngỗng Thật Vịt Gian: đi lại trên bản đồ, làm việc vặt, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc vặt, bốn chế độ.
+- Game mới Vẽ Bậy Đoán Bừa: 13 cách chơi vẽ và đoán, kho đề có sẵn hoặc tự thêm, TV chiếu lại từng nét, lưu tập tranh thành ảnh hoặc GIF.
+- Chữ đậm có dấu huyền, dấu hỏi trên ê, ô, â dễ đọc hơn ở mọi game.
 - Game mới Ma Sói: 19 vai, ba bộ vai hoặc tự chọn, máy biết khai, nói dối và bỏ phiếu; đêm ai cũng bấm như nhau nên không lộ vai.
 - Đồ Vật Trốn Tìm: cân lại hai phe theo số người và bản đồ. 5 người có hai thợ săn; thợ săn đi một mình được thêm giây mỗi lần bắt trúng; Trường làng huýt sáo dày hơn, Phố cổ và Nhà ba gian thưa hơn.
 - Hai Đứa: tường không còn che nút, đồ và người chơi (camera cao hơn, tường tự khoét, viền sáng). Bản đồ dài và rộng hơn, thêm hai chương Đầm nấm khổng lồ và Đỉnh núi tuyết (tổng 28 màn), mỗi chương có trùm, có đoạn rượt đuổi, trò đấu nhỏ và gợi ý khi kẹt lâu.

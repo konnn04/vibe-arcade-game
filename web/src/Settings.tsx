@@ -1,0 +1,96 @@
+import { useState, type ReactNode } from 'react'
+import { tr, type GameOption } from '@arcade/sdk'
+import type { RoomState } from './net'
+import { gameById, helpOf, picOf } from './registry'
+
+type Nav = (a: string, v?: unknown) => void
+const ON = ['on', '1'], OFF = ['off', '0']
+/** Hai lựa chọn bật và tắt thì chạm là đổi, khỏi mở bảng. */
+const isSwitch = (o: GameOption) => o.choices.length === 2 && o.choices.some((c) => ON.includes(c.value)) && o.choices.some((c) => OFF.includes(c.value))
+const isOn = (st: RoomState, o: GameOption) => ON.includes(st.options[o.id])
+const flip = (st: RoomState, o: GameOption) => ({ id: o.id, value: o.choices.find((c) => c.value !== st.options[o.id])!.value })
+/** Mục quan trọng nhất, hiện thành thẻ lớn. */
+export const mainOf = (l: GameOption[]) => l.find((o) => o.id === 'mode') ?? l[0]
+const now = (st: RoomState, o: GameOption) => o.choices.find((c) => c.value === st.options[o.id]) ?? o.choices[0]
+
+function Sheet({ title, note, close, children }: { title: string; note?: string; close(): void; children: ReactNode }) {
+  return (
+    <div className="gs-sheet" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+      <div className="gs-sheet-in" role="dialog" aria-label={title}>
+        <header><div><h2>{title}</h2>{note && <p>{note}</p>}</div><button onClick={close}>{tr('Đóng')}</button></header>
+        <div className="gs-sheet-body">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+/** Hướng dẫn đầy đủ: luật nhanh, từng phần của game và ý nghĩa mọi chế độ. */
+export function GuideSheet({ id, close }: { id: string; close(): void }) {
+  const g = gameById(id)!, h = helpOf(id), main = mainOf(g.options), modes = main?.choices.filter((c) => h.opts[main.id]?.[c.value]) ?? []
+  return (
+    <Sheet title={tr('Cách chơi {0}', tr(g.title))} close={close}>
+      <div className="gs-guide">
+        <section><ul className="howto">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul></section>
+        {h.guide.map((s) => <section key={s.title}><h3>{tr(s.title)}</h3><ul>{s.lines.map((l) => <li key={l}>{tr(l)}</li>)}</ul></section>)}
+        {modes.length > 1 && <section><h3>{tr(main.label)}</h3><dl>{modes.map((c) => <div key={c.value}><dt>{tr(c.label)}</dt><dd>{tr(h.opts[main.id][c.value])}</dd></div>)}</dl></section>}
+      </div>
+    </Sheet>
+  )
+}
+export function GuideButton({ id }: { id: string }) {
+  const [on, set] = useState(false)
+  return <><button onClick={() => set(true)}>{tr('Cách chơi')}</button>{on && <GuideSheet id={id} close={() => set(false)} />}</>
+}
+
+/**
+ * Thiết lập trận: chế độ là thẻ lớn có lời giải thích, mục còn lại là ô gọn, chạm vào mới mở bảng chọn.
+ * Không có nav (người không phải trưởng phòng) thì chỉ xem.
+ */
+export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
+  const g = gameById(st.game)!, h = helpOf(g.id), [open, setOpen] = useState('')
+  const shown = g.options.filter((o) => !o.when || o.when(st.options)), main = mainOf(shown), rest = shown.filter((o) => o !== main)
+  const about = (o: GameOption, v?: string) => { const t = v === undefined ? o.desc ?? h.opts[o.id]?._ : o.choices.find((c) => c.value === v)?.desc ?? h.opts[o.id]?.[v]; return t ? tr(t) : '' }
+  const groups = [...new Set(rest.map((o) => o.group).filter(Boolean))] as string[], cast = g.cast?.(st.options)
+  const pick = (o: GameOption, value: string) => { setOpen(''); if (value !== st.options[o.id]) nav?.('option', { id: o.id, value }) }
+  const tile = (o: GameOption) => {
+    const c = now(st, o), pic = picOf(g.id, o.id, c.value)
+    if (isSwitch(o)) return <button key={o.id} className="gs-tile gs-sw" disabled={!nav} aria-pressed={isOn(st, o)} title={about(o)} onClick={() => nav?.('option', flip(st, o))}><span>{tr(o.label)}</span><b>{tr(c.label)}</b><i /></button>
+    return <button key={o.id} className={pic ? 'gs-tile gs-haspic' : 'gs-tile'} disabled={!nav} onClick={() => setOpen(o.id)}>{pic && <img src={pic} alt="" />}<span>{tr(o.label)}</span><b>{tr(c.label)}</b></button>
+  }
+  const seenGroup = new Set<string>()
+  const chosen = shown.find((o) => o.id === open), group = open.startsWith('g:') ? rest.filter((o) => o.group === open.slice(2)) : []
+  return (
+    <div className="gs-opts">
+      {main && <button className="gs-modecard" disabled={!nav} onClick={() => setOpen(main.id)}>
+        {picOf(g.id, main.id, now(st, main).value) && <img src={picOf(g.id, main.id, now(st, main).value)} alt="" />}
+        <span>{tr(main.label)}</span><b>{tr(now(st, main).label)}</b>{about(main, now(st, main).value) && <p>{about(main, now(st, main).value)}</p>}
+        {nav && main.choices.length > 1 && <em>{tr('Đổi')}</em>}
+      </button>}
+      <div className="gs-tiles">
+        {rest.map((o) => {
+          if (!o.group) return tile(o)
+          if (seenGroup.has(o.group)) return null
+          seenGroup.add(o.group)
+          const all = rest.filter((x) => x.group === o.group)
+          return <button key={'g:' + o.group} className="gs-tile" onClick={() => setOpen('g:' + o.group)}><span>{tr(o.group)}</span><b>{tr('Đang bật {0} trên {1}', all.filter((x) => isOn(st, x)).length, all.length)}</b></button>
+        })}
+        {cast ? <div className="gs-tile gs-flat"><span>{tr('Đối thủ')}</span><b>{cast.map((n) => tr(n)).join(', ')}</b></div> : <div className="gs-tile gs-flat gs-step"><span>{tr('Máy chơi cùng')}</span><b>{st.bots}</b>
+          {nav && <><button aria-label={tr('Bớt máy')} disabled={st.bots < 1} onClick={() => nav('bots', st.bots - 1)}>−</button><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button></>}</div>}
+      </div>
+      {groups.length > 0 && group.length > 0 && <Sheet title={tr(open.slice(2))} close={() => setOpen('')}>
+        <div className="gs-picks">{group.map((o) => <button key={o.id} disabled={!nav} aria-pressed={isOn(st, o)} className="gs-pick gs-sw" onClick={() => nav?.('option', flip(st, o))}><b>{tr(o.label)}</b><i />{about(o) && <p>{about(o)}</p>}</button>)}</div>
+      </Sheet>}
+      {chosen && <Sheet title={tr(chosen.label)} note={about(chosen)} close={() => setOpen('')}>
+        <div className={chosen.choices.some((c) => picOf(g.id, chosen.id, c.value)) ? 'gs-picks pics' : chosen.choices.length > 6 && !chosen.choices.some((c) => about(chosen, c.value)) ? 'gs-picks gs-tight' : 'gs-picks'}>
+          {chosen.choices.map((c, i) => {
+            const off = c.locked?.(st.save), pic = picOf(g.id, chosen.id, c.value), mark = c.mark?.(st.save), num = String(i + 1)
+            return <button key={c.value} className="gs-pick" disabled={off} aria-pressed={st.options[chosen.id] === c.value} onClick={() => pick(chosen, c.value)}>
+              {pic && <img src={pic} alt="" loading="lazy" />}
+              <b>{chosen.choices.length > 9 && c.label !== num && <u>{num}</u>}{tr(c.label)}</b>{off ? <small>{tr('Chưa mở')}</small> : mark && <small>{mark}</small>}{about(chosen, c.value) && <p>{about(chosen, c.value)}</p>}
+            </button>
+          })}
+        </div>
+      </Sheet>}
+    </div>
+  )
+}

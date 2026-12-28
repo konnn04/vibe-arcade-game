@@ -6,9 +6,10 @@ import { HostSession } from './host'
 import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
+import { GuideButton, OptionRows } from './Settings'
 import { PetPic } from './Look'
 import { UpdateNote } from './UpdateNote'
-import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
+import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
 
 const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
 
@@ -113,7 +114,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
         </div>
       )}
       {phase === 'paused' && st && <Veil><h1>{tr('Tạm dừng')}</h1>{st.note && <p className="lead">{tr(st.note)}</p>}
-        {isHost && <PauseMenu nav={nav} />}</Veil>}
+        {isHost && <PauseMenu nav={nav} id={g?.id} />}</Veil>}
       {phase === 'results' && st && <Veil><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} />
         {isHost && <AfterMatch st={st} nav={nav} />}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
       {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
@@ -176,8 +177,9 @@ function GameMenu({ net, st, canEdit, nav }: { net: Net; st: RoomState; canEdit:
         <button className="quiet" disabled={!canEdit} onClick={() => nav('lobby')}>{tr('← Đổi game')}</button>
         <h1>{tr(g.title)}</h1>
         <OptionRows st={st} nav={canEdit ? nav : undefined} />
-        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}>{tr('Bắt đầu')}</button><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
+        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}>{tr('Bắt đầu')}</button><GuideButton id={g.id} /><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
       </section>
+      <ul className="howto gm-how">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul>
       <p className="gm-room">{tr('Mã phòng')} <b>{s.room}</b></p>
       <Slots net={net} canEdit={canEdit} />
     </div>

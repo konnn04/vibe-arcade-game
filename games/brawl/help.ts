@@ -1,0 +1,40 @@
+import { help } from '@arcade/sdk'
+export default help({
+  opts: {
+    mode: {
+      ffa: ['Ai cũng là địch, người trụ cuối cùng thắng ván. Đủ số ván thì vô địch.', 'Everyone is an enemy, last one standing takes the round. Reach the target to win.'],
+      team: ['Hai đội đấu nhau, đội nào còn người trụ thì thắng ván.', 'Two teams, the side still standing takes the round.'],
+      waves: ['Cả nhóm cùng chống mười đợt máy, cứ năm đợt có đại ca.', 'Everyone together against ten waves of bots, with a big boss every five.'],
+    },
+    map: {
+      mix: ['Mỗi ván một bản đồ.', 'A different map each round.'],
+      isle: ['Đảo cơ bản, dễ làm quen.', 'A simple island to learn on.'],
+      twin: ['Hai bờ cách nhau, gió thổi.', 'Two banks apart with gusting wind.'],
+      saw: ['Lưỡi cưa chạy trên sàn.', 'Saw blades slide along the floor.'],
+      press: ['Bệ di chuyển lên xuống.', 'Platforms that move up and down.'],
+      lake: ['Sàn băng trơn, có đệm nảy.', 'Slippery ice with a bounce pad.'],
+      berg: ['Băng đứng lên là vỡ.', 'Ice that breaks when you stand on it.'],
+      rise: ['Dung nham dâng dần, leo lên cao.', 'Lava keeps rising, so climb.'],
+      meteor: ['Sao băng rơi, sàn vỡ dần.', 'Meteors fall and the floor crumbles.'],
+      jelly: ['Thạch nảy bật bạn lên cao.', 'Jelly blocks fling you high.'],
+      cake: ['Tháp nhiều tầng, có bệ nâng.', 'A tall tiered tower with lifts.'],
+    },
+    level: { _: ['Máy đánh giỏi đến đâu.', 'How skilled the bots are.'] },
+  },
+  guide: [
+    [['Cách thắng', 'How to win'],
+      ['Đánh văng người khác khỏi đảo hoặc làm họ cạn máu.', 'Knock others off the island or drain their health.'],
+      ['Càng ít máu càng văng xa.', 'The lower your health, the further you fly.']],
+    [['Điều khiển', 'Controls'],
+      ['Cần để chạy. Bấm Đánh tự nhắm người gần nhất, giữ rồi kéo để tự ngắm.', 'Stick to run. Tap Strike to auto aim at the nearest, hold and drag to aim yourself.'],
+      ['Nhảy hai lần được, bám tường rồi nhảy tiếp. Lướt để né và cứu mình.', 'Double jump and wall jump. Dash to dodge and recover.'],
+      ['Ném để quăng vũ khí đang cầm.', 'Throw hurls what you are holding.']],
+    [['Vũ khí', 'Weapons'],
+      ['Nhặt thùng thả dù để lấy vũ khí, hết đạn thì ném luôn.', 'Grab parachute crates for weapons, and throw them when empty.'],
+      ['Chảo gang đánh văng xa, kiếm gỗ chém đau, súng tia một phát rất mạnh.', 'The pan launches far, the wooden sword hurts, the rail gun hits huge.'],
+      ['Móc dây kéo đối thủ lại gần.', 'The grappling hook drags rivals towards you.']],
+    [['Mẹo', 'Tips'],
+      ['Đánh trúng đạn đang bay tới là bật ngược lại.', 'Strike an incoming bullet to send it back.'],
+      ['Giữ lại một lần nhảy để quay về đảo.', 'Save a jump to get back to the island.']],
+  ],
+})

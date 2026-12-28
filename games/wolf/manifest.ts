@@ -4,7 +4,7 @@ import './en'
 
 const own = (o: Options) => o.set === 'tuy', yn = [{ value: '0', label: 'Không' }, { value: '1', label: 'Có' }]
 /** Mỗi vai một công tắc, chỉ hiện khi trưởng phòng chọn Tự chọn. */
-const picks: GameOption[] = CUSTOM.map((r) => ({ id: 'r_' + r, label: ROLES[r].name, when: own, default: r === 'tientri' || r === 'baove' || r === 'phuthuy' ? '1' : '0', choices: yn }))
+const picks: GameOption[] = CUSTOM.map((r) => ({ id: 'r_' + r, label: ROLES[r].name, desc: ROLES[r].desc, group: 'Vai trong bộ bài', when: own, default: r === 'tientri' || r === 'baove' || r === 'phuthuy' ? '1' : '0', choices: yn }))
 
 export default {
   id: 'wolf',
