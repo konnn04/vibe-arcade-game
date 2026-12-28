@@ -45,7 +45,7 @@ export default function HidePad({ send, hud: h, me }: ControllerProps<any>) {
         {btn('det', 'Gà dò', I.det, tap('e'), { off: h.dcd > 0, cls: h.det ? 'hc-on' : '', txt: h.dcd > 0 ? h.dcd : undefined })}</>}
       {kind === 'hide' && <>{move}
         {btn('morph', 'Biến', I.morph, (d) => { if (d && pad.aim >= 0) { pad.lock = false; inp.set({ m: inp.cur.m + 1, mk: pad.aim, l: false }, true) } }, { cls: `hc-main ${aim ? 'hc-go' : ''}`, off: hunt && !h.morph, txt: hunt ? `×${h.morph}` : undefined })}
-        {btn('lock', lock ? 'Đã khoá' : 'Đứng im', I.lock, (d) => { if (d) { pad.lock = !pad.lock; setLock(pad.lock) } }, { cls: lock ? 'hc-on' : '', off: h.k < 0 })}
+        {btn('lock', lock ? 'Bỏ khoá' : 'Đứng im', I.lock, (d) => { if (d) { pad.lock = !pad.lock; setLock(pad.lock) } }, { cls: lock ? 'hc-on' : '', off: h.k < 0 })}
         {btn('rot', 'Xoay', I.rot, (d) => { pad.spin = d }, { off: h.k < 0 })}
         <PadButton slot="jump" icon="jump" label={tr('Nhảy')} onChange={jump}>{tr('Nhảy')}</PadButton>
         {hunt && btn('decoy', 'Hàng nhái', I.decoy, tap('d'), { off: !h.dec, txt: `×${h.dec}` })}

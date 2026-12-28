@@ -574,7 +574,7 @@ export class DungeonSim implements GameHost<Game> {
     }
     const fg = !h.st && this.ph === 'play' && this.near(h, 'forge', 3.2) ? { up: h.guns.map((g) => this.upCost(g)), fuse: h.guns.length > 1 ? fuseOf(h.guns[0].g, h.guns[1].g) : -1 } : null
     return {
-      ...base, hp: h.hp, mh: h.mh, ar: h.ar, ma: h.ma, en: floor(h.en), me: h.me, g: h.guns.map((s) => G(s)), cur: h.cur, k: h.k, v: h.v, cd: h.ch > 0 ? 0 : ceil(h.cd), ch: h.ch, coin: h.coins, st: h.st, rev: round(h.rev, 10), bleed: ceil(h.bleed), use, forge: fg,
+      ...base, dn: this.hs.filter((o) => o.st === 1 && o !== h).map((o) => o.i), hp: h.hp, mh: h.mh, ar: h.ar, ma: h.ma, en: floor(h.en), me: h.me, g: h.guns.map((s) => G(s)), cur: h.cur, k: h.k, v: h.v, cd: h.ch > 0 ? 0 : ceil(h.cd), ch: h.ch, coin: h.coins, st: h.st, rev: round(h.rev, 10), bleed: ceil(h.bleed), use, forge: fg,
       charms: h.charms, god: h.god, pick: this.ph === 'pick' ? { left: ceil(this.tm), l: h.offer, seq: h.seq, rr: !h.rr } : null, map: { fl: this.spec, rm: this.rooms.join(''), at: this.hs.map((o) => (o.st === 2 ? -1 : roomAt(this.F, o.x, o.y))) }, no: this.depth + 1, of: this.len.ch > 900 ? 0 : this.len.ch * this.len.st, lives: this.lives, win: this.ph === 'over' ? this.win : -1,
     }
   }

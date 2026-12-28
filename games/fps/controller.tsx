@@ -24,7 +24,10 @@ function Fire({ slot, set, big }: { slot: string; set(d: boolean): void; big?: b
   const at = useSlot(slot), [on, setOn] = useState(false), drag = useDrag((d) => { setOn(d); if (d) buzz(10); set(d) }); if (!at) return null
   return <div role="button" aria-label={tr(big ? 'Bắn' : 'Bắn tay trái')} className={`pad-btn round pad-item fc-fire ${big ? 'big' : ''} ${on ? 'is-down' : ''} ${at.edit?.sel ? 'is-sel' : ''}`} style={at.style} {...(at.edit ? at.edit.on : drag)}><svg className="pad-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M9 21h6v-9c0-4-1.500-7-3-9-1.500 2-3 5-3 9zM8.500 22h7v1.500h-7z" /></svg></div>
 }
-const GunPic = ({ w }: { w: number }) => <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={['M2 7h16v3h-5l-1 5H9l-1-4H2zM10 2h4v5h-4z', 'M0 6h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 6h24v3H12l-3 2-6 3H0z', 'M0 8h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 4h8v2H8z', 'M0 6h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 5h14v4h-8l-1 6H6z', 'M1 5h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z'][w]} /></svg>
+const GunPic = ({ w }: { w: number }) => pad.pics[w] ? <img src={pad.pics[w]} alt="" draggable={false} /> : <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={['M2 7h16v3h-5l-1 5H9l-1-4H2zM10 2h4v5h-4z', 'M0 6h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 6h24v3H12l-3 2-6 3H0z', 'M0 8h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 4h8v2H8z', 'M0 6h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 5h14v4h-8l-1 6H6z', 'M1 5h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z'][w]} /></svg>
+
+/** Bốn chỉ số để so súng, quy về 0..1. */
+const statsOf = (w: number): [string, number][] => { const g = GUNS[w]; return [['Lực bắn', Math.min(1, (g.dmg * g.pel) / 100)], ['Tốc độ bắn', Math.min(1, g.rate / 11)], ['Tầm xa', Math.min(1, g.far / 40)], ['Chạy nhanh', (g.walk - 0.8) / 0.28]] }
 
 export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>) {
   const inp = useInput({ mx: 0, my: 0, y: 0, p: 0, sp: -1, f: false, a: false, c: false, j: 0, r: 0, g: 0, w: 0, m: undefined as number | undefined }, send)
@@ -53,7 +56,7 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
         <button aria-pressed={pad.auto} onClick={() => { pad.auto = !pad.auto; pad.save(); redraw((n) => n + 1) }}>{tr(pad.auto ? 'Tự bắn khi đúng tâm: bật' : 'Tự bắn khi đúng tâm: tắt')}</button>
         {caps.gyro && <button aria-pressed={gyro} onClick={() => setGyro(!gyro)}>{tr(gyro ? 'Ngắm bằng nghiêng máy: bật' : 'Ngắm bằng nghiêng máy: tắt')}</button>}
         <button onClick={() => setGear(false)}>{tr('Xong')}</button></div>}
-      {choose && !gear && <div className="fc-pick"><h2>{h.st ? tr('Vào lại sau {0}', Math.max(0, h.wait)) : tr('Chọn súng')}</h2><div>{MAIN.map((w) => <button key={w} aria-pressed={h.next === w} onPointerDown={() => { buzz(12); inp.set({ m: w }, true) }}><GunPic w={w} /><b>{tr(GUNS[w].name)}</b></button>)}</div><p>{tr(GUNS[h.next].note)}</p></div>}
+      {choose && !gear && <div className="fc-pick"><h2>{h.st ? tr('Vào lại sau {0}', Math.max(0, h.wait)) : tr('Chọn súng')}</h2><div>{MAIN.map((w) => <button key={w} aria-pressed={h.next === w} onPointerDown={() => { buzz(12); inp.set({ m: w }, true) }}><GunPic w={w} /><b>{tr(GUNS[w].name)}</b></button>)}</div><p>{tr(GUNS[h.next].note)}</p><ul>{statsOf(h.next).map(([n, v]) => <li key={n}><span>{tr(n)}</span><i><u style={{ width: `${Math.round(v * 100)}%` }} /></i></li>)}</ul></div>}
       {h?.st === 1 && !h.pick && <div className="fc-pick slim"><h2>{tr('Vào lại sau {0}', Math.max(0, h.wait))}</h2></div>}
     </PadArea>
   )
