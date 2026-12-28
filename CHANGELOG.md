@@ -3,6 +3,7 @@
 ## 0.7.4
 
 - Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
+- Ngỗng Thật Vịt Gian làm lại cho dễ hiểu: bản đồ nhỏ luôn hiện, vệt và mũi tên dẫn tới việc cần làm, cảnh bị hạ và báo xác hiện cùng lúc trên TV lẫn điện thoại, dùng tài riêng thấy rõ đang nhắm ai và tới đâu, họp bằng thẻ từng con. Hồn ma chỉ được nghịch sau khi làng biết có con gục, để khỏi lộ.
 - Chữ có hai dấu như ề, ế, ổ, ẩ được vẽ lại cho tách rõ ở mọi game; trước đây dấu huyền dính vào dấu mũ nên “Miền” nhìn thành “Miên”.
 - Bảng Cách chơi trên TV mở ra đúng chỗ.
 

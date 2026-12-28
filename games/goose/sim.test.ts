@@ -50,7 +50,7 @@ describe('không lộ thông tin', () => {
   test('đổi vai và chỗ đứng của con không nhìn thấy thì gói tin không đổi', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const g = make({ map: String(seed % 3), set: 'goiy' }, 8, 0, seed)
-      g.run(9)
+      g.run(11)
       const birds = me(g), M = MAPS[seed % 3], watcher = birds.find((q) => q.team === 'g' && !['codong', 'landau'].includes(ROLES[q.role].id))
       const other = birds.find((q) => q !== watcher)
       // Giấu con kia ở góc xa, ngoài tầm nhìn
@@ -97,7 +97,7 @@ describe('bản đồ và việc', () => {
   test('một con làm được hết mọi việc của mình bằng gói tin thật', () => {
     for (const map of ['0', '1', '2']) {
       const g = make({ map }, 8, 0, 5)
-      g.run(9)
+      g.run(11)
       const birds = me(g), q = birds.find((b) => b.team === 'g'), id = g.s.state.who[q.i].id, M = MAPS[Number(map)]
       let n = 0
       const send = (a: string, v: number) => g.s.input(id, { mx: 0, my: 0, h: -1, n: ++n, a, v, w: -1, r: -1 })

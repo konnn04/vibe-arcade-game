@@ -1,160 +1,177 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { tr, type ControllerProps, type Text } from '@arcade/sdk'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { msg, tr, type ControllerProps, type Text } from '@arcade/sdk'
+import { sfx } from '@arcade/sdk/audio'
 import { PadButton, Stick, useInput } from '@arcade/sdk/controls'
-import { MOVE, PadArea, type Slots } from '@arcade/sdk/layout'
+import { LayoutEdit, MOVE, PadArea, type Slots } from '@arcade/sdk/layout'
+import { Notice } from '@arcade/sdk/notice'
+import './common.css'
 import './controller.css'
-import { birdSvg } from './art'
-import { BADGES, HAT_LV, HATS, ROLES, TEAM_NAME } from './kit'
+import { ICON } from './art'
+import { nextTask, pathLen, roomName, taskGoal, urgent, type Goal } from './guide'
+import { HAT_LV, MODES, ROLES, TEAM_NAME, type Mode } from './kit'
 import { pad } from './local'
-import { MAPS, mapNo, W, H, WALL, WATER, type GameMap } from './maps'
+import { MAPS, mapNo } from './maps'
+import { Meeting } from './meeting'
+import { MapView } from './minimap'
+import { Bird, CutScene, Ic, MapSheet, ResultCard, Reveal, RoleCard, Sheet, useTips, type Man } from './panels'
 import { TaskPanel } from './tasks'
-import { CLAIMS } from './words'
+import { Grid } from './world'
 
-const SLOTS: Slots = { move: { ...MOVE, x: 32, y: 30, s: 46 }, use: { side: 'r', x: 20, y: 22, s: 31 }, kill: { side: 'r', x: 52, y: 17, s: 26 }, report: { side: 'r', x: 18, y: 56, s: 24 }, abil: { side: 'r', x: 47, y: 47, s: 22 }, extra: { side: 'r', x: 76, y: 14, s: 20 }, sab: { side: 'r', x: 75, y: 39, s: 18 }, map: { side: 'r', x: 9, y: 82, s: 16 } }
+/** Nút nào ở yên chỗ nấy suốt trận: việc ở góc, ra tay bên trái nó, tài riêng và báo xác phía trên. */
+const SLOTS: Slots = { move: { ...MOVE, x: 32, y: 30, s: 46 }, use: { side: 'r', x: 19, y: 21, s: 33 }, kill: { side: 'r', x: 51, y: 17, s: 26 }, abil: { side: 'r', x: 46, y: 46, s: 26 }, report: { side: 'r', x: 17, y: 51, s: 25 }, extra: { side: 'r', x: 78, y: 15, s: 23 }, sab: { side: 'r', x: 73, y: 41, s: 21 } }
 const r2 = (v: number) => Math.round(v * 100) / 100
-const Bird = ({ c, h = 0, dead, mute, ghost }: { c: string; h?: number; dead?: boolean; mute?: boolean; ghost?: boolean }) => <span className="gk-bird" dangerouslySetInnerHTML={{ __html: birdSvg(c, h, { dead, mute, ghost }) }} />
-const P: Record<string, string> = {
-  use: 'M7 12l4 4 7-9', kill: 'M4 20l9-9M11 9l4 4M14 10l6-6-1 7-3 2', report: 'M12 3l10 18H2zM12 10v5M12 18h.1', abil: 'M12 3l2.5 6 6.5.5-5 4.3 1.6 6.2L12 16.6 6.4 20l1.6-6.2-5-4.3 6.500-.5z', vent: 'M4 7h16M4 12h16M4 17h16', hide: 'M4 14c0 5 4 7 8 7s8-2 8-7zM7 14c0-7 10-7 10 0', call: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4', sab: 'M13 2L5 14h6l-1 8 9-13h-6z', map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', pass: 'M4 12h13M12 6l6 6-6 6', lever: 'M6 20h12M12 20L17 6M17 6h.1', hold: 'M7 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v9c0 4-3 7-7 7s-6-3-8-7c1-2 3-1 3 0',
-}
-const Face = ({ n, label, sub }: { n: string; label: string; sub?: ReactNode }) => <div className="pad-face"><svg className="pad-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[n]} /></svg><small>{label}</small>{sub !== undefined && <em>{sub}</em>}</div>
+/** Chỉ dùng khi dời nút: hiện đủ mọi nút để kéo. */
+const DEMO = { ph: 'play', i: 0, role: 1, alive: true, love: -1, info: [], x: 23, y: 16, w: [], prog: 0.4, left: -1, tk: [[0, 0, 0, 0, -1]], sab: [0, 0], at: { use: 0, kill: [-1, 0, 20], report: 0, abil: [1, 0, -1, -1, -1, 20], vent: 1 } }
 
-export default function GoosePad({ send, hud: h, me, players, options, caps }: ControllerProps<any>) {
-  const inp = useInput({ mx: 0, my: 0, h: -1, n: 0, a: '', v: -1, w: -1, r: -1 }, send)
-  const [map, setMap] = useState(false), [task, setTask] = useState<number | null>(null), [list, setList] = useState(true), [toast, setToast] = useState<Text | null>(null), seen = useRef(-1), [holding, setHolding] = useState(-1)
-  pad.hud = h
-  const M = MAPS[mapNo(options.map)]
+interface Act { slot: string; icon: string; label: string; cls?: string; /** Nút dùng được ngay. */ on: boolean; /** Vì sao chưa dùng được, hiện khi bấm. */ why?: string; cd?: number; max?: number; face?: Man | null; press(): void; /** Vòng đang làm: [khoá, giây]. */ run?: [number, number] | null; text?: ReactNode; aria: string }
+function ActButton(a: Act) {
+  const cd = a.cd ?? 0
+  return (
+    <PadButton slot={a.slot} label={a.aria} className={`gk-act ${a.cls ?? ''} ${a.on || a.run ? '' : 'is-off'} ${cd > 0 ? 'cool' : ''}`} onChange={(d) => { if (!d) return; if (a.on) a.press(); else if (a.why) { sfx('empty', 0.4); pad.notice?.toast(a.why, { icon: ICON.warn, ms: 2200 }) } }}>
+      <div className="gk-f">
+        <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">{cd > 0 && <circle cx="50" cy="50" r="46" pathLength="100" strokeDasharray={`${100 - Math.min(100, (cd / Math.max(1, a.max ?? cd)) * 100)} 100`} />}{a.run && <circle key={a.run[0]} className="run" cx="50" cy="50" r="46" pathLength="100" style={{ animationDuration: a.run[1] + 's' }} />}</svg>
+        {cd > 0 ? <strong>{cd}</strong> : a.face ? <Bird m={a.face} /> : <Ic n={a.icon} />}
+        {a.text}<span className="tag">{a.label}</span>
+      </div>
+    </PadButton>
+  )
+}
+
+export default function GoosePad({ send, hud, me, players, options, caps }: ControllerProps<any>) {
+  const inp = useInput({ mx: 0, my: 0, h: -1, n: 0, a: '', v: -1, w: -1, r: -1 }, send), edit = useContext(LayoutEdit), h: any = edit ? DEMO : hud
+  const map = mapNo(options.map), M = MAPS[map], mode = ((MODES as string[]).includes(options.mode) ? options.mode : 'co') as Mode
+  const men: Man[] = players.map((p, i) => ({ name: p.name, color: p.color, hat: h?.w?.[i]?.[1] ?? 0, out: h?.w?.[i]?.[0] ?? 0 }))
   const cmd = (a: string, v = -1, w = -1, r = -1) => inp.set({ n: inp.cur.n + 1, a, v, w, r }, true)
-  const who = (k: number) => players[k], hatOf = (k: number) => h?.w?.[k]?.[1] ?? 0
-  useEffect(() => () => { pad.mx = pad.my = 0; pad.hud = null }, [])
-  // Tin riêng mới thì hiện lên một lúc
-  useEffect(() => { const l = h?.info; if (!l?.length) return; const [n, t] = l[l.length - 1]; if (n <= seen.current) return; const first = seen.current < 0 && h.ph !== 'play'; seen.current = n; if (first) return; setToast(t); const id = setTimeout(() => setToast(null), 3800); return () => clearTimeout(id) }, [h?.info?.[h.info.length - 1]?.[0]])
-  useEffect(() => { if (h?.ph !== 'play') { setTask(null); setMap(false); hold(-1); inp.set({ mx: 0, my: 0 }); pad.mx = pad.my = 0 } }, [h?.ph])
-  // Đội mũ đã chọn lần trước
-  useEffect(() => { if (h?.ph !== 'reveal') return; try { const v = Number(localStorage.getItem('goose-hat')); if (v > 0 && HAT_LV[v] <= h.lv && v !== h.hat) cmd('hat', v) } catch { /* chế độ ẩn danh */ } }, [h?.ph])
+  const [sheet, setSheet] = useState<'' | 'viec' | 'pha' | 'vai'>(''), [task, setTask] = useState<number | null>(null), [holding, setHolding] = useState(-1), [cut, setCut] = useState<any>(null), [card, setCard] = useState<any>(null)
+  pad.hud = h
   const hold = (v: number) => { setHolding(v); inp.set({ h: v }, true) }
+
+  // Mỗi màn có khung riêng nên bộ thông báo đi theo khung đang có mặt
+  const box = useCallback((e: HTMLDivElement | null) => { pad.notice?.dispose(); pad.notice = e && new Notice(e, true) }, [])
+  useEffect(() => () => { pad.mx = pad.my = 0; pad.hud = null; pad.goal = null; pad.path = [] }, [])
+  // Tin riêng, thẻ kết quả, màn gục: mỗi thứ hiện đúng một lần; vào lại giữa trận thì bỏ qua chuyện cũ
+  const seen = useRef(-1), newest = Math.max(0, h?.info?.at(-1)?.[0] ?? 0, h?.card?.n ?? 0, h?.cut?.n ?? 0)
+  useEffect(() => {
+    if (!h || edit) return
+    const from = seen.current; seen.current = Math.max(from, newest)
+    if (from < 0) return
+    for (const [n, t, quiet] of h.info as [number, Text, number][]) if (n > from && !quiet) { pad.notice?.toast(t, { tone: 'gold', icon: ICON.chat, ms: 4200 }); sfx('pickup', 0.35) }
+    if (h.card && h.card.n > from) setCard(h.card)
+    if (h.cut && h.cut.n > from) {
+      if (h.cut.how === 'did') { pad.notice?.big(msg(mode === 'lay' ? 'Đã lây cho {0}!' : 'Đã hạ {0}!', men[h.cut.who]?.name ?? ''), mode === 'lay' ? 'Tản ra tìm con tiếp theo' : mode === 'dem' ? 'Săn tiếp nào' : 'Chạy khỏi đây trước khi có con tới', { tone: 'bad', icon: ICON.kill, ms: 1800 }) } else { setTask(null); setSheet(''); setCard(null); setCut(h.cut) }
+    }
+  }, [newest, !h])
+  useEffect(() => {
+    if (h?.ph !== 'play') { setTask(null); setSheet(''); hold(-1); inp.set({ mx: 0, my: 0 }); pad.mx = pad.my = 0 }
+    if (h?.ph === 'recap') sfx(h.end?.win ? 'win' : 'lose', 0.7)
+    // Đội mũ đã chọn lần trước
+    if (h?.ph === 'reveal') try { const v = Number(localStorage.getItem('goose-hat')); if (v > 0 && HAT_LV[v] <= h.lv && v !== h.hat) cmd('hat', v) } catch { /* chế độ ẩn danh */ }
+  }, [h?.ph])
   // Máy chính là trọng tài: nó huỷ việc thì tắt bảng
   const accepted = useRef(false)
   useEffect(() => { if (task === null) { accepted.current = false; return } if (h?.doing === task) accepted.current = true; else if (accepted.current) setTask(null) }, [h?.doing, task])
   useEffect(() => { if (holding >= 0 && h?.at && h.at.hold !== holding && !(h.at.pair && h.at.use === holding)) hold(-1) }, [h?.at?.hold, h?.at?.use])
 
-  if (!h) return <div className="gk gk-wait"><p>{tr('Nhìn lên màn hình chính')}</p></div>
-  const role = ROLES[h.role], mine = who(h.i), at = h.at ?? {}
-  const mates: number[] = h.mates ?? []
-  const teamLine = h.love >= 0 ? tr('Bạn thương {0}. Một con gục thì con kia cũng gục', who(h.love)?.name) : mates.length ? tr('Đồng bọn: {0}', mates.map((i) => who(i)?.name).join(', ')) : ''
-
-  if (h.ph === 'reveal') {
-    return <div className="gk gk-screen">
-      <div className={`gk-role t${role.team}`}><Bird c={me.color} h={h.hat} /><small>{tr(TEAM_NAME[role.team])}</small><h1>{tr(role.name)}</h1><p>{tr(role.desc)}</p>{teamLine && <p className="gk-mates">{teamLine}</p>}</div>
-      <div className="gk-closet"><b>{tr('Tủ mũ · cấp {0}', h.lv)}</b><div>{HATS.map((n, i) => <button key={n} className={h.hat === i ? 'on' : ''} disabled={HAT_LV[i] > h.lv} aria-label={tr(n)} onClick={() => { cmd('hat', i); try { localStorage.setItem('goose-hat', String(i)) } catch { /* chế độ ẩn danh */ } }}><Bird c={me.color} h={i} />{HAT_LV[i] > h.lv && <i>{tr('cấp {0}', HAT_LV[i])}</i>}</button>)}</div>
-        <p>{[tr('Huy hiệu {0}/{1}', BADGES.filter((_, i) => h.badges & (1 << i)).length, BADGES.length), BADGES.filter((_, i) => h.badges & (1 << i)).map((b) => tr(b[0])).join(', ')].filter(Boolean).join(': ')}</p></div>
-    </div>
-  }
-  if (h.ph === 'meet' || h.ph === 'eject') return <Meeting h={h} M={M} players={players} me={me} cmd={cmd} />
-  if (h.ph === 'recap' || h.ph === 'over') return <div className="gk gk-screen"><div className={`gk-role ${h.end?.win ? 'tg' : 'td'}`}><Bird c={me.color} h={h.hat} /><h1>{tr(h.end?.win ? 'Bạn thắng!' : 'Bạn thua rồi')}</h1><p>{h.end && tr(h.end.why)}</p><p>{tr('{0}: {1} điểm', tr(role.name), h.end?.pts ?? 0)}</p><p>{tr('Xem lại cả ván trên TV')}</p></div></div>
-
-  const spotName = (i: number) => M.spots[i]?.name ?? ''
-  const tasks: [number, number, number, number, number][] = h.tk ?? []
-  const ghost = !h.alive, kill = at.kill, abil = at.abil
-  const useIt = () => {
-    if (at.fix !== undefined) { cmd('fix'); setTask(at.fix) } else if (at.hold !== undefined) hold(holding === at.hold ? -1 : at.hold)
-    else if (at.pair) hold(holding === at.use ? -1 : at.use)
-    else if (at.use !== undefined) { cmd('use', at.use); setTask(at.use) } else if (at.call) cmd('call')
-  }
-  const useLabel = at.fix !== undefined ? 'Sửa' : at.hold !== undefined ? 'Giữ chốt' : at.pair ? (holding === at.use ? 'Đang giữ' : 'Giữ') : at.use !== undefined ? 'Làm việc' : at.call !== undefined ? 'Gọi họp' : 'Làm việc'
-  const useOn = at.fix !== undefined || at.hold !== undefined || at.use !== undefined || at.call === 1
-  const open = task !== null && h.alive !== undefined
-  const game = task === 100 ? 'congtac' : task === 101 ? 'do' : task !== null ? M.spots[task].g : null
-  return (
-    <PadArea id="goose" slots={SLOTS} className={`gk ${ghost ? 'ghost' : ''}`}>
-      <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => { pad.mx = r2(x); pad.my = r2(y); inp.set({ mx: pad.mx, my: pad.my }, !x && !y) }} />
-      <button className="gk-chip" aria-expanded={list} onClick={() => setList(!list)}>
-        <Bird c={me.color} h={h.w?.[h.i]?.[1] ?? h.hat} ghost={ghost} /><span><b>{tr(role.name)}</b><small>{ghost ? tr('Hồn ma: làm nốt việc đi') : teamLine || tr(TEAM_NAME[role.team])}</small></span>
-      </button>
-      {list && <ul className="gk-tasks">{tasks.length ? tasks.map(([kind, sp, step, done], i) => <li key={i} className={done ? 'done' : ''}>{tr(spotName(sp))}<small>{tr(M.rooms.find((r) => M.spots[sp].x >= r.x && M.spots[sp].x < r.x + r.w && M.spots[sp].y >= r.y && M.spots[sp].y < r.y + r.h)?.name ?? 'Lối đi')}{kind === 1 ? ` ${step + 1}/2` : ''}{kind === 2 ? ' · ' + tr('hai con') : ''}</small></li>) : <li>{tr('Loa hỏng, quên mất việc')}</li>}</ul>}
-      {h.bomb && <div className="gk-bomb">{tr('Pháo trong túi: {0}. Chuyền đi!', h.bomb)}</div>}
-      {h.near > 0 && <div className={`gk-near n${h.near}`} />}
-      {toast && !h.bomb && <p className="gk-toast">{tr(toast)}</p>}
-      {h.vis?.[2] ? <p className="gk-toast">{tr('Bùn đầy mắt!')}</p> : null}
-
-      {(useOn || !ghost) && <PadButton slot="use" label={tr(useLabel)} disabled={!useOn} className={`gk-main ${holding >= 0 ? 'held' : ''}`} onChange={(d) => d && useIt()}><Face n={at.call !== undefined && at.use === undefined && at.fix === undefined && at.hold === undefined ? 'call' : at.pair || at.hold !== undefined ? 'hold' : 'use'} label={tr(useLabel)} sub={holding >= 0 && holding < 100 ? tr('chờ bạn') : undefined} /></PadButton>}
-      {!ghost && kill && <PadButton slot="kill" label={tr('Hạ')} className="gk-kill" disabled={kill[0] < 0 || kill[1] > 0} onChange={(d) => d && cmd('kill', kill[0])}><Face n="kill" label={kill[1] > 0 ? String(kill[1]) : kill[0] >= 0 ? who(kill[0])?.name ?? '' : tr('Hạ')} /></PadButton>}
-      {!ghost && <PadButton slot="report" label={tr('Báo')} className="gk-report" disabled={!at.report} onChange={(d) => d && cmd('report')}><Face n="report" label={tr('Báo')} /></PadButton>}
-      {!ghost && abil && <PadButton slot="abil" label={tr(role.act!)} disabled={!abil[0] || abil[1] > 0} className="gk-abil" onChange={(d) => d && cmd('abil', abil[3])}><Face n="abil" label={abil[1] > 0 ? String(abil[1]) : abil[4] >= 0 ? tr('Hoá trang') : tr(role.act!)} sub={abil[3] >= 0 ? who(abil[3])?.name : abil[2] >= 0 ? `×${abil[2]}` : undefined} /></PadButton>}
-      {!ghost && (() => {
-        // Một nút cho đường tắt, chỗ nấp, chuyền pháo, cần gạt: hiếm khi trùng nhau
-        const x = h.bomb ? { n: 'pass', l: 'Chuyền', on: at.pass >= 0, f: () => cmd('pass', at.pass) } : at.vented >= 0 ? { n: 'vent', l: 'Chui lên', on: true, f: () => cmd('vent') } : at.vent ? { n: 'vent', l: M.ventName, on: true, f: () => cmd('vent') } : at.hide ? { n: 'hide', l: at.hide === 2 ? 'Chui ra' : 'Nấp', on: true, f: () => cmd('hide') } : at.lever !== undefined ? { n: 'lever', l: 'Gạt máy', on: !!at.lever, f: () => cmd('lever') } : null
-        return x && <PadButton slot="extra" label={tr(x.l)} disabled={!x.on} onChange={(d) => d && x.f()}><Face n={x.n} label={tr(x.l)} /></PadButton>
-      })()}
-      {at.vents?.length > 0 && <div className="gk-vents">{at.vents.map((k: number) => <button key={k} onClick={() => cmd('vent', k)}>{tr('Tới {0}', tr(M.rooms.find((r) => M.vents[k].x >= r.x && M.vents[k].x < r.x + r.w && M.vents[k].y >= r.y && M.vents[k].y < r.y + r.h)?.name ?? 'Lối đi'))}</button>)}</div>}
-      <PadButton slot="map" label={tr('Bản đồ')} className={h.sab ? 'gk-sabbtn' : ''} onChange={(d) => d && setMap(true)}><Face n={h.sab ? 'sab' : 'map'} label={tr(h.sab ? 'Phá' : 'Bản đồ')} /></PadButton>
-      {ghost && h.ghost && <>
-        <PadButton slot="extra" label={tr('Nghịch')} disabled={h.ghost[0] > 0} onChange={(d) => d && cmd('haunt')}><Face n="abil" label={h.ghost[0] > 0 ? String(h.ghost[0]) : tr('Nghịch')} /></PadButton>
-        {h.ghost[1] < 0 && <div className="gk-vents bet"><span>{tr('Đoán phe thắng')}</span>{['Ngỗng', 'Vịt', 'Phe Lẻ'].map((t, i) => <button key={t} onClick={() => cmd('bet', i)}>{tr(t)}</button>)}</div>}
-      </>}
-      {map && <MapSheet M={M} h={h} dem={options.mode === 'dem'} tasks={tasks} close={() => setMap(false)} cmd={cmd} />}
-      {open && game && game !== 'khieng' && <TaskPanel key={task!} game={game} title={task === 100 ? 'Bật lại cầu dao' : task === 101 ? 'Dò lại loa làng' : spotName(task!)} gyro={caps.gyro} done={() => { cmd('done', task!); setTask(null) }} quit={() => { cmd('quit'); setTask(null) }} />}
-    </PadArea>
-  )
-}
-
-/** Bản đồ nhỏ: mình ở đâu, việc ở đâu; vịt phá hoại từ đây. */
-function MapSheet({ M, h, dem, tasks, close, cmd }: { M: GameMap; h: any; dem: boolean; tasks: [number, number, number, number, number][]; close(): void; cmd(a: string, v?: number, w?: number): void }) {
-  const ref = useRef<HTMLCanvasElement>(null)
+  // ---- Xong việc thì mừng một cái
+  const tk: number[][] = h?.tk ?? [], doneN = tk.filter((t) => t[3]).length, steps = tk.reduce((n, t) => n + t[2] + t[3], 0), was = useRef<[number, number] | null>(null)
   useEffect(() => {
-    const g = ref.current!.getContext('2d')!, k = 12
-    g.fillStyle = M.bg === WATER ? '#1c4658' : '#2a2038'; g.fillRect(0, 0, W * k, H * k)
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const t = M.grid[j * W + i]; if (t === WALL || t === WATER) continue; g.fillStyle = t === 3 ? '#7a6248' : t === 4 ? '#5f8a4a' : '#b89a76'; g.fillRect(i * k, j * k, k + 0.5, k + 0.5) }
-    g.textAlign = 'center'; g.font = '800 14px "Baloo 2", sans-serif'; g.fillStyle = '#1b1530'; for (const r of M.rooms) g.fillText(tr(r.name), (r.x + r.w / 2) * k, (r.y + r.h / 2) * k)
-    const dot = (x: number, y: number, c: string, r = 7) => { g.fillStyle = c; g.strokeStyle = '#1b1530'; g.lineWidth = 3; g.beginPath(); g.arc(x * k, y * k, r, 0, 7); g.fill(); g.stroke() }
-    for (const [, sp, , done] of tasks) if (!done) dot(M.spots[sp].x, M.spots[sp].y, '#ffd23e')
-    dot(M.table[0], M.table[1], '#fff4dc', 6)
-    if (h.sab !== undefined) M.vents.forEach((v) => dot(v.x, v.y, '#c25bff', 5))
-    dot(pad.x || h.x, pad.y || h.y, '#22c36b', 10)
-  })
-  const [sabCd, doorCd] = h.sab ?? [0, 0], rooms = [...new Set(M.doors.map((d) => d.room))]
+    if (!tk.length) return
+    const p = was.current; was.current = [doneN, steps]
+    if (!p || h.ph !== 'play') return
+    if (doneN > p[0]) { if (doneN === tk.length) { pad.notice?.big('Xong hết việc của bạn!', ROLES[h.role].team === 'g' ? 'Giờ đi cùng bạn và để ý con nào lảng vảng' : 'Cứ đi loanh quanh như đang bận nhé', { tone: 'gold', icon: ICON.star, ms: 2400 }); sfx('win', 0.35) } else { pad.notice?.toast(msg('Xong việc! {0}/{1}', doneN, tk.length), { tone: 'good', icon: ICON.ok }); sfx('item', 0.45) } } else if (steps > p[1]) { pad.notice?.toast('Xong nửa đầu, đi tiếp tới chỗ thứ hai', { tone: 'good', icon: ICON.task }); sfx('item', 0.4) }
+  }, [doneN, steps, tk.length])
+
+  // ---- Dẫn đường: chuyện khẩn trước, rồi việc mình chọn, rồi việc gần nhất
+  const G = useMemo(() => new Grid(M), [M]), [mine, setMine] = useState(-1), auto = useRef(-1)
+  const taskKey = tk.map((t) => t.join()).join('|') + (h?.sp ?? '')
+  useEffect(() => { if (mine >= 0 && (!tk[mine] || tk[mine][3])) setMine(-1); if (h?.x !== undefined) auto.current = nextTask(M, h, (x, y) => (h.alive ? pathLen(h.x, h.y, G.path(h.x, h.y, x, y)) : Math.hypot(x - h.x, y - h.y))) }, [taskKey])
+  const playing = h?.ph === 'play' && h.x !== undefined
+  let goal: Goal | null = playing ? urgent(M, h, h.x, h.y) : null
+  if (playing && !goal) { goal = (mine >= 0 && taskGoal(M, h, mine)) || taskGoal(M, h, auto.current); if (!goal && tk.length) { const i = tk.findIndex((t) => !t[3]); if (i >= 0) goal = taskGoal(M, h, i) } }
+  pad.goal = goal
+  const [far, setFar] = useState(-1)
+  useEffect(() => { const t = setInterval(() => setFar(pad.goal && pad.dist >= 0 ? Math.round(pad.dist) : -1), 250); return () => clearInterval(t) }, [])
+
+  const at = h?.at ?? {}, role = ROLES[h?.role ?? 0], ghost = !!h && !h.alive, kill = at.kill, abil = at.abil, duck = role.team === 'd', vented = at.vented >= 0
+  const tips = useTips([
+    ['di', playing && !ghost, 'Kéo cần trái để đi, theo vệt vàng tới chỗ làm việc'],
+    ['viec', playing && !ghost && at.use !== undefined, 'Tới nơi rồi! Bấm nút xanh to ở góc phải để làm việc này'],
+    ['ban', playing && !ghost, 'Bản đồ nhỏ ở góc phải. Chạm vào để xem bản đồ lớn và chọn việc khác'],
+    ['vai', playing && !ghost, 'Quên vai của mình? Chạm vào tên vai ở góc trái để đọc lại'],
+    ['xac', playing && at.report !== undefined, duck ? 'Có con gục ở đây. Bạn cũng được báo, nhiều khi báo trước lại đỡ bị nghi' : 'Có con gục! Bấm Báo để gọi cả làng về họp'],
+    ['ha', playing && kill?.[0] >= 0 && kill[1] <= 0, mode === 'lay' ? 'Bấm Lây để con trong vòng đỏ nhiễm cúm' : 'Con trong vòng đỏ đang đủ gần. Nhìn quanh không có ai rồi hãy bấm Hạ'],
+    ['tai', playing && abil?.[0] === 1 && abil[1] <= 0, 'Tài riêng dùng được rồi. Bấm nút tím và đứng gần con trong vòng tím cho tới khi vòng chạy đầy'],
+    ['tat', playing && !!at.vent, 'Đây là đường tắt. Chui xuống rồi chọn nơi muốn trồi lên, đừng để con nào thấy'],
+    ['nap', playing && at.hide === 1, 'Bụi này nấp được. Con khác phải tới sát bên mới thấy bạn'],
+    ['pha', playing && duck && h.sab?.[0] === 0, 'Bấm Phá để cắt điện, làm hỏng loa hoặc khoá cửa. Ngỗng sẽ bỏ việc đi sửa'],
+    ['hop', playing && at.call === 1, 'Đứng cạnh bàn này thì gõ kẻng gọi họp được, mỗi con chỉ một lần cả ván'],
+    ['ma', playing && ghost && !cut, 'Hồn ma bay xuyên tường. Cứ làm nốt việc, vẫn tính cho phe của bạn'],
+  ])
+
+  if (!h) return <div className="gk gk-wait"><p>{tr('Nhìn lên màn hình chính')}</p></div>
+  const self: Man = { ...(men[h.i] ?? { name: me.name, out: 0 }), color: me.color, hat: h.w?.[h.i]?.[1] ?? h.hat ?? 0 }, mates: number[] = h.mates ?? []
+  const team = h.love >= 0 ? tr('Bạn thương {0}. Một con gục thì con kia cũng gục', men[h.love]?.name) : mates.length ? tr('Đồng bọn: {0}', mates.map((i) => men[i]?.name).join(', ')) : ''
+  const over = <>{cut && <CutScene key={cut.n} cut={cut} me={self} foe={cut.who >= 0 ? men[cut.who] : null} h={h} mode={mode} cmd={cmd} close={() => setCut(null)} />}<div ref={box} className="gk-notice" /></>
+
+  if (h.ph === 'reveal') return <div className="gk"><Reveal h={h} mode={mode} m={self} team={team} cmd={cmd} />{over}</div>
+  if ((h.ph === 'meet' || h.ph === 'eject') && h.meet) return <div className="gk"><Meeting h={h} map={map} men={men} cmd={cmd} />{over}</div>
+  if (h.ph === 'recap' || h.ph === 'over') { const e = h.end; return <div className="gk"><div className={`gk-screen gk-end ${e?.win ? 'win' : ''}`}>
+    <div className="gk-end-l"><Bird m={self} /><h1>{tr(e?.win ? 'Bạn thắng!' : 'Bạn thua rồi')}</h1><p>{e && tr(e.why)}</p><p className="gold">{tr('{0}: {1} điểm', tr(role.name), e?.pts ?? 0)}</p><p>{tr('Xem lại cả ván trên TV')}</p></div>
+    <ul>{men.map((p, i) => e?.roles && <li key={i} className={e.names.includes(i) ? 'win' : ''}><Bird m={p} /><span><b>{p.name}</b><small className={'t' + ROLES[e.roles[i]].team}>{tr(ROLES[e.roles[i]].name)}</small></span></li>)}</ul></div>{over}</div> }
+
+  // ---- Nút to theo chỗ đang đứng
+  const spot = (i: number) => M.spots[i]?.name ?? '', partner = at.pair ? M.pairs.find((p) => p.includes(at.use))?.find((x) => x !== at.use) : undefined
+  const use = at.fix !== undefined ? { i: 'use', l: at.fix === 100 ? 'Bật lại cầu dao' : 'Dò lại loa làng', c: 'red', f: () => { cmd('fix'); setTask(at.fix) } }
+    : at.hold !== undefined ? { i: 'hold', l: holding === at.hold ? 'Đang giữ chốt' : 'Giữ chốt', c: 'red', f: () => hold(holding === at.hold ? -1 : at.hold) }
+      : at.pair ? { i: 'hold', l: holding === at.use ? 'Đang giữ, chờ bạn' : spot(at.use), c: '', f: () => hold(holding === at.use ? -1 : at.use) }
+        : at.use !== undefined ? { i: 'use', l: spot(at.use), c: '', f: () => { cmd('use', at.use); setTask(at.use) } }
+          : at.call !== undefined && !ghost ? { i: 'call', l: 'Gọi họp', c: '', f: () => cmd('call') } : null
+  const useOn = !!use && !(use.i === 'call' && !at.call), low = (t: string) => tr(t).toLowerCase()
+  const why = !use ? (goal ? 'Tới chỗ có dấu vàng rồi bấm nút này' : 'Ở đây không có việc gì để làm') : h.sb?.[0] === 'nguy' ? 'Đang nguy cấp, cứu làng trước rồi mới họp được' : 'Chưa gọi họp được: đợi thêm một chút, hoặc bạn đã gọi rồi'
+  const killW = mode === 'lay' ? 'Lây' : 'Hạ', need = abil && (role.aim ? tr('Lại gần một con để {0}', low(role.act!)) : role.id === 'thoong' ? tr('Có chỗ hỏng thì mới dùng được') : tr('Tới chỗ có con gục mới dùng được'))
+  const x = h.bomb ? { n: 'pass', l: 'Chuyền pháo', on: at.pass >= 0, w: 'Lại gần một con để chuyền pháo', f: () => cmd('pass', at.pass), m: at.pass >= 0 ? men[at.pass] : null, t: at.pass >= 0 ? tr('Chuyền {0}', men[at.pass]?.name) : '' }
+    : vented ? { n: 'up', l: 'Chui lên', on: true, f: () => cmd('vent') } : at.vent ? { n: 'vent', l: M.ventName, on: true, f: () => cmd('vent') } : at.hide ? { n: 'hide', l: at.hide === 2 ? 'Chui ra' : 'Nấp', on: true, f: () => cmd('hide') } : at.lever !== undefined ? { n: 'lever', l: 'Gạt máy', on: !!at.lever, w: 'Máy vò chè còn nóng, đợi một lát', f: () => cmd('lever') } : null
+  const cast = h.cast, sb = h.sb
+  const hint = h.bomb ? '' : h.vis?.[3] ? tr('Choáng rồi, đợi một chút') : h.vis?.[2] ? tr('Bùn đầy mắt! Chỉ thấy được sát bên') : cast ? tr('Đứng gần {0} tới khi vòng đầy', men[cast[1]]?.name) : vented ? tr('Đang ở dưới đường tắt. Chọn nơi trồi lên') : h.vis?.[0] ? tr('Đang nấp. Đứng yên thì khó ai thấy') : holding >= 0 && holding < 100 ? (at.wait ? tr('Giữ yên, sắp xong rồi') : tr('Cần một con nữa ở {0}', partner !== undefined ? tr(roomName(M, M.spots[partner].x, M.spots[partner].y)) : ''))
+    : holding >= 100 ? tr('Giữ yên! Cần một con nữa giữ chốt kia') : h.near > 1 ? tr('Thợ săn ở rất gần, chạy hoặc nấp đi!') : h.vis?.[1] >= 0 ? tr('Bạn đang giả làm {0}', men[h.vis[1]]?.name) : h.arrow !== undefined ? (h.arrow === null ? tr('Mất dấu một lúc') : tr('Mũi tên cam chỉ con bạn đang lần dấu')) : kill && kill[1] <= 0 && kill[0] < 0 ? tr('Lại gần một con để {0}', low(killW)) : abil && abil[1] <= 0 && !abil[0] && abil[2] !== 0 && role.aim ? need : ''
+  const game = task === 100 ? 'congtac' : task === 101 ? 'do' : task !== null ? M.spots[task]?.g : null
+  const track = sb && !duck && !ghost ? { t: tr(sb[0] === 'nguy' ? M.crisisName : sb[0] === 'den' ? 'Mất điện! Bật lại cầu dao' : 'Loa hỏng! Dò lại sóng'), c: sb[1] } : null
   return (
-    <div className="gk-map" role="dialog" aria-label={tr('Bản đồ')}>
-      <canvas ref={ref} width={W * 12} height={H * 12} />
-      <div className="gk-side">
-        <button onClick={close}>{tr('Đóng')}</button>
-        {h.sab && <>
-          <b>{sabCd < 0 ? tr('Đang phá') : sabCd > 0 ? tr('Chờ {0}', sabCd) : tr('Phá hoại')}</b>
-          {['Cắt điện', 'Hỏng loa', 'Phá lớn'].map((t, i) => <button key={t} className="bad" disabled={sabCd !== 0 || (dem && i > 0)} onClick={() => { cmd('sab', i); close() }}>{tr(t)}</button>)}
-          <b>{doorCd > 0 ? tr('Cửa: chờ {0}', doorCd) : tr('Đóng cửa')}</b>
-          {rooms.map((r) => <button key={r} disabled={doorCd > 0} onClick={() => { cmd('sab', 3, r); close() }}>{tr(M.rooms[r].name)}</button>)}
+    <div className="gk">
+      <PadArea id="goose2" slots={SLOTS} className={ghost ? 'ghost' : ''}>
+        <Stick slot="move" label={tr('Di chuyển')} onMove={(mx, my) => { pad.mx = r2(mx); pad.my = r2(my); inp.set({ mx: pad.mx, my: pad.my }, !mx && !my) }} />
+        <div className="gk-left">
+          <button className={`gk-chip t${role.team}`} aria-label={tr('Xem lại vai của bạn')} onClick={() => setSheet('vai')}><Bird m={self} ghost={ghost} /><span><b>{tr(role.name)}</b><small>{ghost ? tr('Hồn ma') : tr(TEAM_NAME[role.team])}</small></span></button>
+          <button className={`gk-goal ${track ? 'red' : ''}`} aria-label={tr('Xem mọi việc')} onClick={() => setSheet('viec')}>
+            <Ic n={track ? 'warn' : !goal ? 'ok' : goal.kind === 2 ? 'hold' : 'task'} />
+            <span><b>{track ? track.t : goal ? tr(goal.name) : tr(tk.length ? 'Xong hết việc!' : 'Quên mất việc rồi')}</b>
+              <small>{goal ? (holding >= 100 ? tr('Giữ yên, chờ con thứ hai') : far >= 0 && far <= 1 ? tr('Tới nơi rồi, bấm nút {0}', tr(track ? 'đỏ' : 'xanh')) : `${tr(goal.room)}${far >= 0 ? ` · ${far} m` : ''}${goal.kind === 2 ? ' · ' + tr('cần hai con') : ''}`) : tr(tk.length ? 'Để ý con nào lảng vảng' : duck ? 'Loa hỏng, cứ đi loanh quanh' : 'Loa làng đang hỏng')}</small></span>
+            <em>{track ? (track.c >= 0 ? track.c : '') : tk.length ? `${doneN}/${tk.length}` : ''}</em>
+          </button>
+        </div>
+        <button className="gk-mini" aria-label={tr('Mở bản đồ lớn')} onClick={() => setSheet('viec')}>
+          <MapView map={map} mode={mode} goal={goal} /><small>{tr(h.x !== undefined ? roomName(M, h.x, h.y) : '')}</small>
+          <span className="gk-bar"><i style={{ width: `${Math.max(0, h.prog ?? 0) * 100}%` }} /><b>{h.left >= 0 ? tr('Còn {0} giây', h.left) : h.prog < 0 ? tr('Loa hỏng') : tr('Việc làng {0}%', Math.round((h.prog ?? 0) * 100))}</b></span>
+        </button>
+        {h.near > 0 && <div className={`gk-near n${h.near}`} />}
+        {h.bomb && <div className="gk-bomb"><Ic n="phaotep" /><b>{h.bomb}</b><span>{tr('Pháo trong túi! Chuyền cho con khác mau')}</span></div>}
+        {card ? <ResultCard card={card} who={men[card.who] ?? self} close={() => setCard(null)} /> : (!edit && !h.bomb && !vented && !cut && tips) || (hint && <p className="gk-hint">{hint}</p>)}
+
+        {vented ? <>{(at.vents ?? []).slice(0, 4).map((k: number, n: number) => <ActButton key={k} slot={['use', 'kill', 'abil', 'report'][n]} icon="vent" cls="gk-hole" on aria={tr('Tới {0}', tr(roomName(M, M.vents[k].x, M.vents[k].y)))} label={tr(roomName(M, M.vents[k].x, M.vents[k].y))} press={() => { cmd('vent', k); sfx('swish', 0.3) }} />)}</> : <>
+          <ActButton slot="use" cls={`gk-main ${use?.c ?? ''} ${holding >= 0 ? 'held' : ''}`} icon={use?.i ?? 'use'} on={useOn} why={why} aria={tr(use?.l ?? 'Làm việc')} label="" text={<span className="in">{tr(use?.l ?? 'Làm việc')}</span>} run={at.pair && at.wait && holding >= 0 ? [holding, 2.5] : null} press={() => use!.f()} />
+          {!ghost && kill && <ActButton slot="kill" cls="gk-kill" icon="kill" face={kill[1] <= 0 && kill[0] >= 0 ? men[kill[0]] : null} cd={kill[1]} max={kill[2]} on={kill[0] >= 0 && kill[1] <= 0} why={kill[1] > 0 ? tr('Phải chờ thêm {0} giây', kill[1]) : tr('Lại gần một con để {0}', low(killW))} aria={tr(killW)} label={kill[1] <= 0 && kill[0] >= 0 ? `${tr(killW)} ${men[kill[0]]?.name ?? ''}` : tr(killW)} press={() => cmd('kill', kill[0])} />}
+          {!ghost && at.report !== undefined && <ActButton slot="report" cls="gk-report" icon="report" on aria={tr('Báo')} label={edit ? tr('Báo') : tr('Báo {0}', men[at.report]?.name ?? '')} press={() => cmd('report')} />}
+          {!ghost && abil && <ActButton slot="abil" cls="gk-abil" icon={role.id} face={abil[1] <= 0 ? men[cast ? cast[1] : abil[4] >= 0 ? abil[4] : abil[3]] : null} cd={cast ? 0 : abil[1]} max={abil[5]} on={!!abil[0] && abil[1] <= 0 && abil[2] !== 0 && !cast} run={cast ? [cast[0], cast[2]] : null}
+            why={abil[2] === 0 ? 'Bạn đã dùng hết lượt của tài này' : abil[1] > 0 ? tr('Phải chờ thêm {0} giây', abil[1]) : need} aria={tr(role.act!)} label={abil[4] >= 0 ? tr('Giả {0}', men[abil[4]]?.name) : `${tr(role.act!)}${abil[1] <= 0 && (cast || abil[3] >= 0) ? ' ' + (men[cast ? cast[1] : abil[3]]?.name ?? '') : ''}${abil[2] >= 0 ? ` ×${abil[2]}` : ''}`} press={() => { cmd('abil', abil[3]); sfx('click', 0.4) }} />}
         </>}
-      </div>
+        {!ghost && x && <ActButton slot="extra" cls={h.bomb ? 'gk-kill' : ''} icon={x.n} face={(x as any).m} on={x.on} why={(x as any).w} aria={tr(x.l)} label={(x as any).t || tr(x.l)} press={x.f} />}
+        {ghost && h.ghost && <ActButton slot="extra" cls="gk-abil" icon="ghost" cd={h.ghost[0]} max={20} on={h.ghost[0] <= 0 && !!h.w[h.i][0]} why={h.w[h.i][0] ? tr('Phải chờ thêm {0} giây', h.ghost[0]) : 'Cả làng chưa biết bạn gục. Đợi có con báo xác rồi hãy nghịch'} aria={tr('Nghịch')} label={tr('Nghịch')} press={() => { cmd('haunt'); pad.notice?.toast('Bạn vừa trêu cả làng, nhìn TV mà xem', { icon: ICON.ghost }) }} />}
+        {h.sab && !vented && <ActButton slot="sab" cls="gk-sab" icon="sab" cd={Math.max(0, h.sab[0])} max={28} on aria={tr('Phá')} label={tr('Phá')} press={() => setSheet('pha')} />}
+      </PadArea>
+      {(sheet === 'viec' || sheet === 'pha') && <MapSheet map={map} mode={mode} h={h} goal={goal} tab={sheet} pick={(i) => { setMine(i); sfx('click') }} close={() => setSheet('')} cmd={cmd} />}
+      {sheet === 'vai' && <Sheet className="gk-mine" title={tr('Vai bí mật của bạn')} close={() => setSheet('')}><RoleCard role={h.role} mode={mode} m={self} team={team} ghost={ghost} />{ghost && <p className="gold">{tr('Bạn là hồn ma: làm nốt việc, bấm Nghịch để trêu, đừng mách ai')}</p>}</Sheet>}
+      {task !== null && game && game !== 'khieng' && <TaskPanel key={task} game={game} title={task === 100 ? 'Bật lại cầu dao' : task === 101 ? 'Dò lại loa làng' : spot(task)} gyro={caps.gyro} done={() => { cmd('done', task); setTask(null) }} quit={() => { cmd('quit'); setTask(null) }} />}
+      {over}
     </div>
   )
-}
-
-/** Buổi họp: khai nhanh và bỏ phiếu. Nội dung chung hiện trên TV. */
-function Meeting({ h, M, players, me, cmd }: { h: any; M: GameMap; players: ControllerProps['players']; me: ControllerProps['me']; cmd(a: string, v?: number, w?: number, r?: number): void }) {
-  const m = h.meet, [pick, setPick] = useState<{ k: number; a: number } | null>(null), [guess, setGuess] = useState(-1)
-  useEffect(() => { setPick(null); setGuess(-1) }, [m.sub])
-  const out = (i: number) => !!h.w[i]?.[0]
-  const others = players.map((p, i) => ({ p, i })).filter((e) => e.i !== h.i && !out(e.i))
-  const claim = (k: number, a = -1, r = -1) => { cmd('claim', k, a, r); setPick(null) }
-  const need = (k: number) => (k === 0 || k === 5 ? setPick({ k, a: -1 }) : k === 6 ? claim(6) : setPick({ k, a: -2 }))
-  const notes = <ul className="gk-notes">{h.info.slice(-3).map(([n, t]: [number, Text]) => <li key={n}>{tr(t)}</li>)}</ul>
-  const head = <header><b>{h.ph === 'eject' ? tr('Xem TV') : m.sub === 'talk' ? tr('Khai và cãi') : m.sub === 'vote' ? tr('Bỏ phiếu') : tr('Kiểm phiếu')}</b><span>{m.body >= 0 ? tr('Có con gục ở {0}', tr(m.room)) : tr('{0} gọi họp làng', players[m.by]?.name)}</span><em>{h.ph === 'eject' || m.sub === 'result' ? '' : m.t}</em></header>
-  let body: ReactNode
-  if (h.ph === 'eject' || m.sub === 'result') body = <div className="gk-center"><p>{tr(m.why)}</p></div>
-  else if (!h.alive) body = <div className="gk-center"><Bird c={me.color} h={h.hat} ghost /><p>{tr('Bạn đã gục. Xem và nhớ giữ bí mật nhé')}</p>{h.ghost === undefined && notes}</div>
-  else if (guess >= 0) body = <div className="gk-pick"><p>{tr('{0} là vai nào?', players[guess].name)}</p><div>{ROLES.map((r, i) => r.id !== 'ngong' && r.team !== 'd' && <button key={r.id} onClick={() => { cmd('phan', guess, i); setGuess(-1) }}>{tr(r.name)}</button>)}<button onClick={() => setGuess(-1)}>{tr('Thôi')}</button></div></div>
-  else if (pick) body = <div className="gk-pick">
-    <p>{tr(pick.a === -2 ? 'Nói về con nào?' : pick.k === 5 ? 'Bạn xưng vai gì?' : 'Ở đâu?')}</p>
-    <div>{pick.a === -2 ? others.map(({ p, i }) => <button key={i} onClick={() => (pick.k === 1 ? setPick({ k: 1, a: i }) : claim(pick.k, i))}><Bird c={p.color} h={h.w[i][1]} />{p.name}</button>)
-      : pick.k === 5 ? ROLES.map((r, i) => r.id !== 'uyen' && <button key={r.id} onClick={() => claim(5, -1, i)}>{tr(r.name)}</button>)
-        : M.rooms.map((r, i) => <button key={r.name} onClick={() => claim(pick.k, pick.a, i)}>{tr(r.name)}</button>)}<button onClick={() => setPick(null)}>{tr('Thôi')}</button></div>
-  </div>
-  else if (m.sub === 'vote') body = <div className="gk-vote">
-    {m.voted !== null ? <p className="gk-center">{m.voted < 0 ? tr('Bạn đã bỏ phiếu trắng') : tr('Bạn đã bầu đuổi {0}', players[m.voted]?.name)}</p>
-      : <div>{[...others, { p: players[h.i], i: h.i }].map(({ p, i }) => <span key={i} className="gk-cell"><button onClick={() => cmd('vote', i)}><Bird c={p.color} h={h.w[i][1]} />{p.name}</button>{m.uses > 0 && i !== h.i && !h.mates?.includes(i) && <button className="bad" onClick={() => setGuess(i)}>{tr('Phán')}</button>}</span>)}<button className="skip" onClick={() => cmd('vote', -1)}>{tr('Bỏ qua')}</button></div>}
-  </div>
-  else body = <div className="gk-claims">
-    {m.mute ? <p className="gk-center">{tr('Bạn bị khoá mỏ, buổi này không khai được')}</p> : <div>{CLAIMS.map((c, k) => <button key={c} disabled={m.claims <= 0} className={k === 2 ? 'bad' : k === 3 || k === 4 ? 'good' : ''} onClick={() => need(k)}>{tr(c, '…', '…')}</button>)}</div>}
-    {notes}
-  </div>
-  return <div className="gk gk-meet">{head}{body}</div>
 }
