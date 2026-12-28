@@ -7,7 +7,8 @@ import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
 import { LookPicker, PetPic } from './Look'
 import { gameById, loadPad, loadScreen } from './registry'
 import { RemoteStage } from './RemoteStage'
-import { AfterMatch, ERRORS, GameList, OptionRows, PauseMenu, Ranking } from './ui'
+import { GuideButton, OptionRows } from './Settings'
+import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
 
 const q = new URLSearchParams(location.search)
 export const isPhone = () => q.has('dev') || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches)
@@ -160,7 +161,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
     const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
     const note = st.note && <p className="note">{tr(st.note)}</p>
     if (st.phase === 'results' && meIn) body = <main className="ph two">{top}<div className="ph-foot"><h1>{st.result && tr(st.result.title)}</h1>{leader ? <>{note}<AfterMatch st={st} nav={nav} /></> : <p>{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}</div><div className="ph-body"><Ranking st={st} me={s.me.id} /></div></main>
-    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{note}{leader ? <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button>{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p>{fix && <div className="row">{fix}</div>}</>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
+    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{note}{leader ? <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p><div className="row"><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
     else if ((st.phase === 'lobby' || !g) && leader) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}<GameList nav={nav} /></div></main>
     else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><div className="spin" /><p>{tr('Đang mở game…')}</p></> : <p className="lead">{tr(st.phase === 'lobby' || !g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
   }
@@ -168,9 +169,9 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
     <div className="padroot" style={{ ['--me' as any]: color }}>
       {body}
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
-      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="row"><button className="big" onClick={() => setMenu(false)}>{tr('Chơi tiếp')}</button>{g?.pad && <button onClick={() => { setMenu(false); setEdit(true) }}>{tr('Chỉnh nút')}</button>}<button onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button></div></div></div>}
+      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="row"><button className="big" onClick={() => setMenu(false)}>{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button onClick={() => { setMenu(false); setEdit(true) }}>{tr('Chỉnh nút')}</button>}<button onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button></div></div></div>}
       {active && st!.phase === 'paused' && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1>{st!.note && <p className="lead">{tr(st!.note)}</p>}
-        {leader ? <PauseMenu nav={nav} /> : <p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>}{g?.pad && <button onClick={() => setEdit(true)}>{tr('Chỉnh nút')}</button>}</div></div>}
+        {leader ? <PauseMenu nav={nav} id={g?.id} /> : <><p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>{g && <GuideButton id={g.id} />}</>}{g?.pad && <button onClick={() => setEdit(true)}>{tr('Chỉnh nút')}</button>}</div></div>}
       {look && !active && st && s.me && mine && <LookPicker looks={st.looks} id={s.me.id} members={s.members} pick={(v) => { buzz(10); wished.current = true; wear(v) }} done={() => { save('look', JSON.stringify(mine)); setLook(false) }} />}
       {edit && g && s.me && <EditPad id={g.id} st={st!} caps={caps} me={meIn ?? { id: s.me.id, slot: s.me.slot, name: '', color, bot: false, online: true }} done={() => setEdit(false)} />}
       {(s.status !== 'online' || (st && !hostOn)) && <div className="veil"><div className="veil-in"><div className="spin" /><h1>{tr(s.status !== 'online' ? 'Đang kết nối lại' : 'Chờ màn hình')}</h1><p className="lead">{tr(s.status !== 'online' ? 'Giữ nguyên trang này, bạn vẫn còn chỗ trong trận.' : 'Màn hình chính vừa mất kết nối.')}</p></div></div>}

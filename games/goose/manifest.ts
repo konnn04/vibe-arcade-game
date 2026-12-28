@@ -4,7 +4,7 @@ import { FILL, ROLES, SEATS } from './kit'
 const onoff = [{ value: 'off', label: 'Tắt' }, { value: 'on', label: 'Bật' }]
 const own = (o: Record<string, string>) => o.set === 'tu' && o.mode !== 'dem' && o.mode !== 'lay', social = (o: Record<string, string>) => o.mode !== 'dem'
 /** Bộ vai tự chọn: mỗi vai một công tắc. */
-const picks: GameOption[] = ROLES.filter((r) => r.id !== 'ngong').map((r) => ({ id: 'r_' + r.id, label: r.name, default: ['thamtu', 'thaylang', 'vit'].includes(r.id) ? 'on' : 'off', when: own, choices: onoff }))
+const picks: GameOption[] = ROLES.filter((r) => r.id !== 'ngong').map((r) => ({ id: 'r_' + r.id, label: r.name, desc: r.desc, group: 'Vai trong ván', default: ['thamtu', 'thaylang', 'vit'].includes(r.id) ? 'on' : 'off', when: own, choices: onoff }))
 export default {
   id: 'goose', title: 'Ngỗng Thật Vịt Gian', tagline: 'Làm việc làng, coi chừng vịt trà trộn, rồi họp mà cãi', accent: '#2f9ec4', orientation: 'landscape', usesTilt: true, pad: true, kind: 'party', tags: 'ngỗng vịt ma sói suy luận xã hội goose duck among us social deduction kẻ giả mạo chợ nổi phố cổ', minPlayers: FILL, maxPlayers: () => SEATS, maxSeats: () => SEATS, phoneView: () => true,
   howto: ['Đi quanh làng bằng điện thoại của mình. Bạn chỉ thấy những gì không bị tường che', 'Ngỗng làm việc trên điện thoại cho đầy thanh Việc làng. Vịt giả vờ làm y như vậy', 'Vịt hạ ngỗng lúc vắng. Thấy ai gục thì bấm Báo, hoặc ra bàn giữa làng gọi họp', 'Lúc họp mới được nói. Khai nhanh trên điện thoại, cãi cho đã rồi bỏ phiếu', 'Loa, điện, neo bè hỏng thì cùng đi sửa. Phá lớn cần hai con giữ hai chốt', 'Gục rồi vẫn làm việc giúp làng, nghịch ngợm và đoán phe thắng. Đừng mách!', 'Đừng ngó điện thoại người khác'],
