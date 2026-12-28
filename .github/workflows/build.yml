@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: '8.14.3' }
+        with: { gradle-version: '8.14.3', cache-read-only: false }
       - name: Dựng và thử app
         shell: bash
         # Tải thư viện kiểm thử đôi khi hụt vì mạng, nên thử lại một lần
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: '8.14.3' }
+        with: { gradle-version: '8.14.3', cache-read-only: false }
       - run: pnpm install --frozen-lockfile
       - name: Khoá ký APK
         env:
