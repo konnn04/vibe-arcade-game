@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.7.5
+
+- Ma Sói làm lại cho dễ hiểu: lật thẻ vai có hình và cách thắng, mỗi lúc điện thoại chỉ hỏi một việc và nói rõ để làm gì, chọn người bằng thẻ chân dung, nút ghi đúng tên người sắp chọn. TV có cảnh bị cắn, treo, lật vai, phiếu bay về từng người. 19 vai đều có tranh.
+- Ma Sói: sửa lỗi Kẻ Sát Nhân bỏ qua người chọn đầu tiên; thành tích chuyển vào Sổ.
+
 ## 0.7.4
 
 - Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
