@@ -1,11 +1,12 @@
-import { clamp, damp, EventReader, onLang, tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { clamp, damp, EventReader, msg, onLang, tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { Notice } from '@arcade/sdk/notice'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { label, mesh, Particles, Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import * as C from './data'
 import { svg } from './icons'
-import { AFFIX, arenaFor, GOALS } from './sim'
+import { AFFIX, arenaFor, GOALS, towersAt } from './sim'
 import { along, HX, STAGES, type Arena } from './stages'
 import { F, STRIDE, type Hero, type Tower, type TowerGame } from './types'
 import { forget, part, world } from './world'
@@ -77,12 +78,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
   const sc = sun.shadow.camera; sc.left = -30; sc.right = 30; sc.top = 20; sc.bottom = -20; sc.far = 80
   scene.add(sun, sun.target, hemi, fx.points)
   const EL = document.createElement('div'); EL.className = 'tw'; hud.append(EL)
-  EL.innerHTML = '<div class="tw-top"><div class="tw-lives"></div><div class="tw-mid"></div><div class="tw-next"></div></div><div class="tw-boss"></div><div class="tw-feed"></div><div class="tw-big"></div><div class="tw-heroes"></div><div class="tw-float"></div>'
+  EL.innerHTML = '<div class="tw-top"><div class="tw-lives"></div><div class="tw-next"></div></div><div class="tw-tags"></div><div class="tw-boss"></div><div class="tw-heroes"></div><div class="tw-float"></div>'
+  const say = new Notice(hud); let low = false
   const $ = (c: string) => EL.querySelector('.' + c) as HTMLDivElement
-  const elLives = $('tw-lives'), elMid = $('tw-mid'), elNext = $('tw-next'), elBoss = $('tw-boss'), elFeed = $('tw-feed'), elBig = $('tw-big'), elHeroes = $('tw-heroes'), elFloat = $('tw-float')
+  const elLives = $('tw-lives'), elNext = $('tw-next'), elBoss = $('tw-boss'), elTags = $('tw-tags'), elHeroes = $('tw-heroes'), elFloat = $('tw-float')
   const html = new Map<HTMLElement, string>(), set = (e: HTMLElement, v: string) => { if (html.get(e) !== v) { html.set(e, v); e.innerHTML = v } }
 
   let gates: number[][] = []
+  let arrows: Batch
   let A: Arena, W: ReturnType<typeof world>, built = '', t = 0, shake = 0, gold = 0
   let foes: Batch[], sols = new Map<string, Batch>(), shots: Batch[], ghosts: Batch, mounds: Batch, pips: Batch, bars: Bars
   const actors = new Map<string, Actor>(), towers = new Map<number, { m: THREE.Mesh; key: string; pop: number; y: number }>(), traps = new Map<number, THREE.Mesh>(), zones = new Map<number, { g: THREE.Group; fill?: THREE.Mesh }>(), bosses = new Map<number, THREE.Mesh>(), pots: THREE.Mesh[] = [], plates: { g: THREE.Group; fill: THREE.Mesh }[] = []
@@ -108,18 +111,22 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
     const glow = () => new THREE.MeshBasicMaterial({ toneMapped: false })
     const arrow = new THREE.BoxGeometry(0.07, 0.07, 0.85), ball = new THREE.IcosahedronGeometry(1, 1)
     shots = [new Batch(scene, arrow, glow(), 200), new Batch(scene, ball, lit.clone(), 100), new Batch(scene, ball, glow(), 200)]
+    // Mũi tên chỉ đường giặc sắp đi
+    const chevron = new THREE.Shape([new THREE.Vector2(0, 0.85), new THREE.Vector2(0.8, -0.2), new THREE.Vector2(0.8, -0.65), new THREE.Vector2(0, 0.3), new THREE.Vector2(-0.8, -0.65), new THREE.Vector2(-0.8, -0.2)])
+    arrows = new Batch(scene, new THREE.ShapeGeometry(chevron).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: '#ff4a2a', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), 40)
     bars = new Bars(460); scene.add(bars.mesh)
     horse = mesh(part('horse', '#d8402c'), mat); horse.scale.setScalar(1.7); horse.visible = false; scene.add(horse)
     slotRings = s.heroes.map((h) => { const ring = flat(ringGeo, h.color, 0.95), range = flat(rimGeo, h.color, 0.55); ring.position.y = 0.09; range.position.y = 0.08; ring.visible = range.visible = false; scene.add(ring, range); return { ring, range } })
     playMusic(R.music)
     // Máy quay đứng yên, thấy trọn bản đồ
     cam.position.set(0, 44, 30.5); cam.lookAt(0, 0, 0.9)
-    const card = s.mode === 'camp' ? `<small>${tr('Màn {0}', s.map + 1)} · ${esc(tr(A.region.name))}</small><b>${esc(tr(A.name))}</b><p>${esc(tr(A.line))}</p>${s.map % 4 === 0 ? `<p class="dim">${esc(tr(A.region.story))}</p>` : ''}<p class="dim">${tr('Mục tiêu phụ: {0}', tr(GOALS[STAGES[s.map].goal]))}</p>` : `<small>${esc(tr(s.mode === 'versus' ? 'Đối đầu hai làng' : s.mode === 'daily' ? 'Thử thách hôm nay' : 'Vô tận'))}</small><b>${esc(tr(A.name))}</b><p>${esc(s.mods.length ? s.mods.map((m) => tr(AFFIX[m as keyof typeof AFFIX])).join(' · ') : tr(A.line))}</p>`
-    big(card, 4.5, 'card')
+    say.clear(); low = false
+    const vs = s.mode === 'versus'
+    say.big(A.name, A.line, { tone: 'gold', ms: 4200 })
+    if (s.mode === 'camp') { if (s.map % 4 === 0) say.toast(A.region.story, { ms: 7000 }); say.toast(msg('Mục tiêu phụ: {0}', msg(GOALS[STAGES[s.map].goal])), { ms: 8000 }) }
+    else say.big(vs ? 'Đối đầu hai làng' : s.mode === 'daily' ? 'Thử thách hôm nay' : 'Vô tận', vs ? 'Giữ làng mình, thả giặc sang làng bạn từ điện thoại' : 'Giữ được càng nhiều đợt càng tốt', { ms: 3500 })
+    for (const m of s.mods) say.toast(msg('Luật riêng: {0}', msg(AFFIX[m as keyof typeof AFFIX])), { tone: 'bad', ms: 9000 })
   }
-  let bigT = 0
-  const big = (h: string, sec: number, cls = '') => { elBig.className = 'tw-big on ' + cls; elBig.innerHTML = `<div>${h}</div>`; bigT = sec }
-  const feed = (h: string) => { const d = document.createElement('div'); d.innerHTML = h; elFeed.append(d); while (elFeed.children.length > 4) elFeed.firstChild!.remove(); setTimeout(() => d.remove(), 3800) }
   const floats: { e: HTMLDivElement; x: number; y: number; z: number; t: number }[] = [], V = new THREE.Vector3()
   const float = (text: string, x: number, y: number, z: number, cls: string, sec = 1) => { if (floats.length > 30) return; const e = document.createElement('div'); e.className = cls; e.textContent = text; elFloat.append(e); floats.push({ e, x, y, z, t: sec }) }
 
@@ -128,14 +135,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
       const x = e.x ?? 0, z = e.z ?? 0, a = e.a
       switch (e.k) {
         case 'die': { const n = e.b > 1 ? 14 : 7; fx.emit({ x, y: 0.6, z, n, spread: 3.2, vy: 2.5, color: a >= 0 ? C.FOES[a].col : '#d8c090', size: 0.34 * (e.b || 1), life: 0.5, gravity: 9 }); fx.emit({ x, y: 0.5, z, n: 4, spread: 1, vy: 1, color: '#e8e0f0', size: 0.8, grow: 1.4, life: 0.5, drag: 3 }); if (a >= 0) { fx.emit({ x, y: 1.1, z, n: 2, spread: 1.6, vy: 6, color: '#ffd23a', size: 0.3, life: 0.6, gravity: 16, glow: 0.8 }); if (gold <= 0) { sfx('item', 0.18); gold = 0.16 } } break }
-        case 'bossdown': for (let i = 0; i < 7; i++) fx.boom(x + (Math.random() - 0.5) * 3, 1 + Math.random() * 2, z + (Math.random() - 0.5) * 3, 1.2); shake = 1; sfx('boom', 1); sfx('crowd', 0.9); big(`<b>${tr('Hạ được {0}!', tr(C.BOSSES[e.b].name))}</b>`, 3); break
+        case 'bossdown': say.big(msg('Hạ được {0}!', msg(C.BOSSES[e.b].name)), undefined, { tone: 'good' }); for (let i = 0; i < 7; i++) fx.boom(x + (Math.random() - 0.5) * 3, 1 + Math.random() * 2, z + (Math.random() - 0.5) * 3, 1.2); shake = 1; sfx('boom', 1); sfx('crowd', 0.9); break
         case 'build': fx.emit({ x, y: 0.3, z, n: 24, spread: 3.5, vy: 1.5, color: '#e8d0a0', size: 0.6, grow: 1.2, life: 0.7, drag: 3 }); sfx('wood', 0.8); break
-        case 'upgrade': fx.emit({ x, y: 1, z, n: 30, spread: 2.2, vy: 4, color: '#ffe070', size: 0.3, life: 0.9, glow: 1, gravity: 5 }); sfx('pickup', 0.8); if (a >= 4) float(tr('Cấp {0}', a), x, 3, z, 'lv', 1.4); break
+        case 'upgrade': fx.emit({ x, y: 1, z, n: 30, spread: 2.2, vy: 4, color: '#ffe070', size: 0.3, life: 0.9, glow: 1, gravity: 5 }); sfx('pickup', 0.8); if (a >= 4) float(tr('Cấp {0}', a), x, 3, z, 'tw-lv', 1.4); break
         case 'sell': fx.emit({ x, y: 0.8, z, n: 20, spread: 3, vy: 5, color: '#ffd23a', size: 0.3, life: 0.8, gravity: 14, glow: 0.6 }); sfx('notch', 0.8); break
         case 'fix': fx.emit({ x, y: 1.2, z, n: 16, spread: 2, vy: 2, color: '#8ae8ff', size: 0.3, life: 0.6, glow: 1 }); sfx('metal', 0.6); break
         case 'trap': sfx('wood', 0.5); break
         case 'trapout': case 'pit': fx.emit({ x, y: 0.2, z, n: 12, spread: 2, vy: 2, color: '#7a5a38', size: 0.5, life: 0.5, gravity: 6 }); if (e.k === 'pit') sfx('drop', 0.8); break
-        case 'wreck': fx.boom(x, 0.8, z, 0.9); sfx('brick', 1); shake = max(shake, 0.3); float(tr('Tháp bị phá!'), x, 2.5, z, 'bad', 1.4); break
+        case 'wreck': fx.boom(x, 0.8, z, 0.9); sfx('brick', 1); shake = max(shake, 0.3); float(tr('Tháp bị phá!'), x, 2.5, z, 'tw-bad', 1.4); say.toast(msg('{0} mất một {1}', s.heroes[a].name, msg(C.TOWERS[e.b].name)), { tone: 'bad' }); break
         case 'smash': fx.emit({ x, y: 1, z, n: 10, spread: 3, color: '#c8a878', size: 0.45, life: 0.4, gravity: 8 }); sfx('brick', 0.4); break
         case 'bite': fx.emit({ x, y: 0.8, z, n: 3, spread: 2, color: '#ffe0c0', size: 0.25, life: 0.25, glow: 0.7 }); sfx('hit', 0.15); break
         case 'swing': if (!e.b) { sfx('swish', 0.22) } break
@@ -150,21 +157,21 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
         case 'root': fx.emit({ x, y: 0.15, z, n: 14, spread: a * 2, vy: 1, color: '#6a9a3a', size: 0.4, life: 0.6, drag: 2 }); sfx('stone', 0.2); break
         case 'boom': fx.boom(x, 0.6, z, a ?? 1); sfx('boom', 0.5); shake = max(shake, 0.15); break
         case 'heal': fx.emit({ x, y: 0.8, z, n: 14, spread: 2.5, vy: 2, color: '#60ffb0', size: 0.32, life: 0.8, glow: 1 }); break
-        case 'combo': float(tr(C.COMBOS[a as C.Combo]), x, 2.2, z, 'combo c-' + a, 0.9); break
-        case 'leak': shake = max(shake, 0.35); sfx('heart', 0.9); float('−' + a, x, 2.5, z, 'bad', 1.2); elLives.classList.remove('hurt'); void elLives.offsetWidth; elLives.classList.add('hurt'); break
-        case 'down': sfx('down', 0.8); feed(`<b style="color:${s.heroes[a].color}">${esc(s.heroes[a].name)}</b> ${tr('gục rồi! Đứng cạnh để cứu')}`); break
+        case 'combo': float(tr(C.COMBOS[a as C.Combo]), x, 2.2, z, 'tw-combo tw-c-' + a, 0.9); break
+        case 'leak': shake = max(shake, 0.35); sfx('heart', 0.9); float('−' + a, x, 2.5, z, 'tw-bad', 1.2); elLives.classList.remove('tw-hurt'); void elLives.offsetWidth; elLives.classList.add('tw-hurt'); break
+        case 'down': sfx('down', 0.8); say.big(msg('{0} gục rồi!', s.heroes[a].name), 'Tới đứng cạnh để cứu', { tone: 'bad', icon: 'M12 3a7 7 0 0 0-7 7v4l2 2v4h10v-4l2-2v-4a7 7 0 0 0-7-7M9 11h.01M15 11h.01' }); break
         case 'rise': fx.emit({ x, y: 0.5, z, n: 24, spread: 1.5, vy: 5, color: '#fff0a0', size: 0.35, life: 0.8, glow: 1 }); sfx('heal', 0.6); break
-        case 'level': fx.emit({ x, y: 0.4, z, n: 26, spread: 1.6, vy: 6, color: s.heroes[a].color, size: 0.34, life: 0.9, glow: 1, gravity: 6 }); float(tr('Lên cấp!'), x, 2.8, z, 'lv'); sfx('ok', 0.35); break
+        case 'level': fx.emit({ x, y: 0.4, z, n: 26, spread: 1.6, vy: 6, color: s.heroes[a].color, size: 0.34, life: 0.9, glow: 1, gravity: 6 }); float(tr('Lên cấp!'), x, 2.8, z, 'tw-lv'); sfx('ok', 0.35); break
         case 'call': sfx('beep', 0.9); break
-        case 'gift': float(`+${a}`, x, 2.6, z, 'coin', 1.4); sfx('notch', 0.7); break
-        case 'pay': float(`+${a}`, x, 2.6, z, 'coin', 1.6); sfx('item', 0.4); break
-        case 'early': feed(tr('Gọi đợt sớm, mỗi người thêm {0} xu', a)); break
-        case 'horn': sfx('wave', 1); sfx('bell', 0.6); big(`<b>${s.mode === 'camp' && a === s.waves ? tr('Đợt cuối!') : tr('Đợt {0}', a)}</b>`, 1.8, 'wave'); break
-        case 'intro': { const B = C.BOSSES[a]; setTimeout(() => big(`<small>${tr('Chúa trùm')}</small><b>${esc(tr(B.name))}</b><p>${esc(tr(B.title))}</p><p class="dim">${esc(tr(B.tip))}</p>`, 4.5, 'card boss'), 1500); sfx('roar', 1); playMusic('boss'); shake = 0.6; break }
-        case 'clear': sfx('go', 0.6); feed(tr('Sạch đợt {0}!', a)); if (!s.boss) playMusic(A.region.music); break
+        case 'gift': float(`+${a}`, x, 2.6, z, 'tw-coin', 1.4); sfx('notch', 0.7); break
+        case 'pay': float(`+${a}`, x, 2.6, z, 'tw-coin', 1.6); sfx('item', 0.4); break
+        case 'early': say.toast(msg('Gọi đợt sớm, mỗi người thêm {0} xu', a), { tone: 'gold' }); break
+        case 'horn': { sfx('wave', 1); sfx('bell', 0.6); const last = s.mode === 'camp' && a === s.waves; say.big(last ? 'Đợt cuối!' : msg('Đợt {0}', a), msg('{0} giặc đang kéo tới', s.total), { tone: last ? 'bad' : 'info', ms: 1800 }); break }
+        case 'intro': { const B = C.BOSSES[a]; say.big(msg('Trùm ra: {0}', msg(B.name)), B.tip, { tone: 'bad', ms: 5000 }); sfx('roar', 1); playMusic('boss'); shake = 0.6; break }
+        case 'clear': sfx('go', 0.6); say.toast(msg('Sạch đợt {0}! Xây và nâng tháp trước đợt sau', a), { tone: 'good' }); if (!s.boss) playMusic(A.region.music); break
         case 'move': sfx('groan', 0.8); break
-        case 'ward': float(tr('Bùa hộ thân! Đạp các bệ sáng'), x, 4, z, 'bad', 2.5); sfx('magic', 1); break
-        case 'wardoff': float(tr('Vỡ bùa!'), x, 3.5, z, 'lv', 1.6); fx.boom(x, 2, z, 1.4); sfx('shatter', 1); break
+        case 'ward': say.big('Trùm có bùa hộ thân!', 'Chia nhau đứng lên các bệ sáng để phá bùa', { tone: 'bad' }); sfx('magic', 1); break
+        case 'wardoff': float(tr('Vỡ bùa!'), x, 3.5, z, 'tw-lv', 1.6); fx.boom(x, 2, z, 1.4); sfx('shatter', 1); break
         case 'strike': {
           const k = a as string
           if (k === 'wave') { for (let q = -12; q <= 12; q += 0.8) fx.emit({ x: x + (Math.random() - 0.5) * 3, y: 0.3, z: q, n: 3, spread: 2, vy: 4, color: '#9ae0ff', size: 0.8, life: 0.7, gravity: 9, glow: 0.3 }); sfx('splash', 1) }
@@ -174,15 +181,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
           shake = max(shake, 0.45); break
         }
         case 'rumble': sfx('quake', 0.7); break
-        case 'tide': feed(tr(a ? 'Nước dâng! Ai ở trũng đều ướt' : 'Nước rút')); sfx('splash', 0.7); break
-        case 'gate': feed(tr(a ? 'Đã đóng cổng tre: giặc đi đường vòng' : 'Đã mở cổng tre')); sfx('wood', 1); break
-        case 'askrice': big(`<b>${tr('Mang cơm cho Gióng!')}</b><p>${tr('Nhặt nồi cơm sáng, đưa về cổng làng')}</p>`, 4, 'card'); sfx('bell', 1); break
+        case 'tide': say.toast(a ? 'Nước dâng! Ai ở trũng đều ướt' : 'Nước rút'); sfx('splash', 0.7); break
+        case 'gate': say.toast(a ? 'Đã đóng cổng tre: giặc đi đường vòng' : 'Đã mở cổng tre'); sfx('wood', 1); break
+        case 'askrice': say.big('Mang cơm cho Gióng!', 'Nhặt nồi cơm sáng, đưa về cổng làng', { tone: 'gold', ms: 4500 }); sfx('bell', 1); break
         case 'rice': sfx('pickup', 0.9); break
-        case 'fed': float(tr('Gióng ăn! {0}/{1}', a, s.need), x, 3.5, z, 'lv', 1.4); sfx('eat', 1); break
-        case 'iron': big(`<small>${tr('Gióng vươn vai thành tráng sĩ')}</small><b>${tr('NGỰA SẮT PHUN LỬA!')}</b>`, 3.5, 'card iron'); sfx('roar', 1); sfx('flame', 1); sfx('crowd', 1); shake = 1; break
-        case 'feat': { const f = C.FEATS[a as C.Feat]; feed(`<u>${tr('Huy hiệu mới')}</u> ${esc(tr(f[0]))}`); sfx('win', 0.5); break }
-        case 'affix': feed(tr('Giặc mạnh thêm: {0}', tr(AFFIX[s.mods[s.mods.length - 1] as keyof typeof AFFIX] ?? ''))); break
-        case 'send': feed(tr(a === 0 ? 'Làng Đỏ thả {0} sang làng Xanh' : 'Làng Xanh thả {0} sang làng Đỏ', tr(C.FOES[e.b].name))); sfx('warp', 0.7); break
+        case 'fed': float(tr('Gióng ăn! {0}/{1}', a, s.need), x, 3.5, z, 'tw-lv', 1.4); sfx('eat', 1); break
+        case 'iron': say.big('NGỰA SẮT PHUN LỬA!', 'Gióng vươn vai thành tráng sĩ', { tone: 'gold', ms: 3500 }); sfx('roar', 1); sfx('flame', 1); sfx('crowd', 1); shake = 1; break
+        case 'feat': say.toast(msg('Huy hiệu mới: {0}', msg(C.FEATS[a as C.Feat][0])), { tone: 'gold' }); sfx('win', 0.5); break
+        case 'affix': say.toast(msg('Giặc mạnh thêm: {0}', msg(AFFIX[s.mods[s.mods.length - 1] as keyof typeof AFFIX] ?? '')), { tone: 'bad' }); break
+        case 'send': say.toast(msg(a === 0 ? 'Làng Đỏ thả {0} sang làng Xanh' : 'Làng Xanh thả {0} sang làng Đỏ', msg(C.FOES[e.b].name)), { tone: 'bad' }); sfx('warp', 0.7); break
         case 'sk': skillFx(x, z, a as string, e.b as number); break
       }
     })
@@ -201,8 +208,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
     else if (n === 'net') { ring('#e8e0c0', r, 30); sfx('warp', 0.6) }
     else if (n === 'leaf') { ring('#80f080', r, 40, 2); up('#60ff90', 30, 3, 0.35); sfx('heal', 0.8) }
     else if (n === 'smoke') sfx('dark', 0.6)
-    else if (n === 'pill') { up('#fff090', 60, 6, 0.4); sfx('heal', 1); big(`<b class="sm">${tr('Tiên Đan!')}</b>`, 1.2) }
-    else if (n === 'forge') { sfx('metal', 1); sfx('boost', 1); big(`<b class="sm">${tr('Lò Đúc Thần!')}</b>`, 1.2) }
+    else if (n === 'pill') { up('#fff090', 60, 6, 0.4); sfx('heal', 1); say.toast('Tiên Đan!', { tone: 'good' }) }
+    else if (n === 'forge') { sfx('metal', 1); sfx('boost', 1); say.toast('Lò Đúc Thần!', { tone: 'gold' }) }
     else if (n === 'hammer') { ring('#8ae8ff', r, 30); sfx('metal', 1) }
     else if (n === 'axe') { up('#f0f4ff', 18, 5, 0.4); sfx('slash', 1); shake = max(shake, 0.2) }
     else if (n === 'throw' || n === 'dash') { up('#ff90b0', 16, 4); sfx('jump', 1) }
@@ -396,21 +403,83 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
     }
   }
 
-  let hudT = 0
-  function drawHud(s: TowerGame) {
-    const vs = s.mode === 'versus'
-    set(elLives, s.lives.map((l, i) => `<div class="${vs ? 't' + i : ''}">${svg('heart')}<b>${l}</b></div>`).join(''))
-    const wave = s.waves ? tr('Đợt {0}/{1}', max(1, s.wave), s.waves) : tr('Đợt {0}', max(1, s.wave))
-    const humans = s.heroes.filter((h) => !h.bot && h.online), votes = humans.filter((h) => h.vote).length
-    set(elMid, s.phase === 'pick' ? `<b>${tr('Chọn tướng trên điện thoại')}</b><small>${ceil(s.timer)}</small>` : s.phase === 'build' ? `<b>${tr('Đợt {0} tới sau {1}', s.wave + 1, ceil(s.timer))}</b><small>${humans.length ? tr('Phiếu gọi sớm: {0}/{1}', votes, floor(humans.length / 2) + 1) : ''}</small>` : `<b>${wave}</b><small>${s.pool && ctx.options.eco === 'shared' && !vs ? tr('Quỹ chung: {0} xu', floor(s.pool)) : s.mods.map((m) => tr(AFFIX[m as keyof typeof AFFIX])).join(' · ')}</small>`)
-    const chip = (k: number, n: number) => { const f = C.FOES[k]; return `<div class="tw-chip"><i style="background:${f.col}">${n}</i><span><b>${esc(tr(f.name))}</b><small>${f.tags.map((g) => esc(tr(C.TAG_NAME[g]))).join(' · ')}</small></span></div>` }
-    set(elNext, s.phase === 'build' ? `<h4>${tr('Sắp tới')}</h4>` + (s.nextBoss >= 0 ? `<div class="tw-chip boss"><i>!</i><span><b>${esc(tr(C.BOSSES[s.nextBoss].name))}</b><small>${tr('Chúa trùm')}</small></span></div>` : '') + s.next.slice(0, s.nextBoss >= 0 ? 3 : 4).map(([k, n]) => chip(k, n)).join('') : '')
-    const B = s.boss ? C.BOSSES[s.boss.b] : null
-    set(elBoss, B && s.boss ? `<b>${esc(tr(B.name))}</b><i class="${s.boss.ward ? 'ward' : ''}"><u style="width:${Math.round(s.boss.hp * 1000) / 10}%"></u></i>` : '')
-    set(elHeroes, s.heroes.map((h) => h.cls < 0 ? `<div class="tw-card" style="--c:${h.color}"><b>${esc(h.name)}</b><small>${tr('Đang chọn…')}</small></div>` : `<div class="tw-card ${h.st !== 'up' ? 'down' : ''}" style="--c:${h.color}"><b>${esc(h.name)}</b><small>${esc(tr(C.HEROES[h.cls].name))} <em>${h.lv}</em></small><i><u style="width:${Math.round((h.hp / h.mhp) * 100)}%"></u></i><span>${h.st !== 'up' ? tr('Gục · {0}', ceil(h.downT)) : ctx.options.eco === 'shared' && !vs ? tr('{0} hạ', h.kills) : `${svg('coin')}${floor(h.coins)}`}</span></div>`).join(''))
+  // ---------------------------------------------------------- Nhãn trong thế giới và mũi tên đường giặc
+  type Tag = { x: number; y: number; z: number; html: string; cls: string }
+  const tags = new Map<string, { e: HTMLDivElement; t: Tag }>()
+  function findTags(s: TowerGame) {
+    const out = new Map<string, Tag>(), add = (k: string, x: number, y: number, z: number, title: string, sub = '', cls = '') => out.set(k, { x, y, z, cls, html: `<b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}` })
+    if (s.phase === 'build') {
+      const spawn = new Map<string, [number, number, number]>()
+      s.from.forEach((n, i) => { const l = A.lanes[i]; if (!n || !l) return; const key = l.p[0].join(), q = along(l, 2.2); const v = spawn.get(key); if (v) v[2] += n; else spawn.set(key, [q.x, q.z, n]) })
+      for (const [key, [x, z, n]] of spawn) add('s' + key, x, 1.6, z, tr('Giặc vào đây'), tr('{0} con', n), 'tw-spawn')
+    }
+    if (s.phase === 'build' || s.phase === 'wave') {
+      const cheap = Math.min(...(s.mode === 'camp' ? towersAt(s.map) : C.TOWERS.map((_, i) => i)).map((i) => C.TOWERS[i].cost))
+      for (const h of s.heroes) {
+        if (h.bot || !h.online || h.st !== 'up') continue
+        let best = -1, bd = 2.7
+        A.slots.forEach((q, i) => { const d = hypot(q.x - h.x, q.z - h.z); if (d < bd && (s.mode !== 'versus' || (q.z < 0) === (h.team === 0))) { bd = d; best = i } })
+        if (A.gate && hypot(A.gate.x - h.x, A.gate.z - h.z) <= 3) add('gate', A.gate.x, 2.2, A.gate.z, tr('Cần cổng tre'), tr(s.gate ? 'Đang đóng: giặc đi đường vòng' : 'Bấm trên điện thoại để đóng cổng'))
+        else if (best >= 0) {
+          const q = A.slots[best], w = s.towers.find((w) => w.slot === best)
+          if (!w) add('o' + best, q.x, 1.2, q.z, tr('Ô đất trống'), tr('Xây từ {0} xu', cheap))
+          else { const B = C.TOWERS[w.t], br = w.br === 1 ? B.a : w.br === 2 ? B.b : null; add('o' + best, q.x, 3.4, q.z, `${tr(br?.name ?? B.name)} · ${tr('cấp {0}', w.lv)} · ${s.heroes[w.own].name}`, `${tr(br?.note ?? B.note)}${w.lv < 5 ? ' · ' + tr('Nâng {0} xu', C.upCost(w.t, w.lv)) : ''}`) }
+        } else { const tp = s.traps.find((q) => hypot(q.x - h.x, q.z - h.z) < 1.8); if (tp) add('tr' + tp.id, tp.x, 1.8, tp.z, tr(C.TRAPS[tp.t].name), `${tr(C.TRAPS[tp.t].note)} · ${tr('còn {0} lượt', tp.left)}`) }
+      }
+    }
+    s.plates.forEach((p, i) => add('p' + i, p.x, 1.4, p.z, tr('Đứng lên đây'), tr('Phá bùa của trùm'), 'tw-hot'))
+    s.pots.forEach((p, i) => add('r' + i, p[0], 1.9, p[1], tr('Nồi cơm'), tr('Đem về cổng làng'), 'tw-hot'))
+    const goal = A.goals[0]
+    if (s.heroes.some((h) => h.rice)) add('feed', goal.x, 3.6, goal.z, tr('Đưa cơm về đây'), '', 'tw-hot')
+    if (s.phase === 'wave' && s.mode !== 'versus') {
+      let bd = 7, bx = 0, bz = 0
+      for (let i = 0; i < s.en.length; i += STRIDE.en) for (const q of A.goals) { const d = hypot(s.en[i + 2] - q.x, s.en[i + 3] - q.z); if (d < bd) { bd = d; bx = s.en[i + 2]; bz = s.en[i + 3] } }
+      if (bd < 7) add('near', bx, 3.2, bz, tr('Sắp vào làng!'), '', 'tw-alarm')
+    }
+    for (const [k, v] of tags) if (!out.has(k)) { v.e.remove(); tags.delete(k) }
+    for (const [k, t] of out) {
+      let v = tags.get(k)
+      if (!v) { const e = document.createElement('div'); elTags.append(e); tags.set(k, (v = { e, t })) }
+      if (v.t.html !== t.html || !v.e.innerHTML) v.e.innerHTML = t.html
+      v.e.className = t.cls; v.t = t
+    }
+  }
+  function placeTags() {
+    for (const { e, t: q } of tags.values()) {
+      V.set(q.x, q.y, q.z).project(cam)
+      const w = e.offsetWidth / 2 + 4, x = clamp(((V.x + 1) / 2) * stage.W, w, stage.W - w), y = clamp(((1 - V.y) / 2) * stage.H, e.offsetHeight + 4, stage.H - 4)
+      e.style.transform = `translate(-50%,-100%) translate(${x}px, ${y}px)`
+    }
+  }
+  function drawArrows(s: TowerGame) {
+    arrows.begin()
+    if (s.phase === 'build') s.from.forEach((n, i) => {
+      const l = A.lanes[i]
+      if (!n || !l) return
+      for (let k = 0; k < 6; k++) { const d = 2 + ((t * 5 + k * 3) % 18); if (d > l.len - 2) continue; const q = along(l, d); arrows.add(q.x, 0.2 + i * 0.004, q.z, atan2(q.dx, q.dz), 1.15 * min(1, (20 - d) / 5)) }
+    })
+    arrows.end()
   }
 
-  const off = onLang(() => { html.clear() })
+  let hudT = 0, over = ''
+  function drawHud(s: TowerGame) {
+    const vs = s.mode === 'versus'
+    set(elLives, s.lives.map((l, i) => `<div class="${vs ? 'tw-t' + i : ''}">${svg('heart')}<b>${l}<small>/${s.maxLives}</small></b><span>${esc(tr(vs ? (i ? 'Làng Xanh' : 'Làng Đỏ') : 'Máu làng'))}</span></div>`).join(''))
+    const humans = s.heroes.filter((h) => !h.bot && h.online), votes = humans.filter((h) => h.vote).length
+    const need = humans.length ? floor(humans.length / 2) + 1 : 0, boss = s.boss ? C.BOSSES[s.boss.b] : null
+    if (s.phase === 'pick') say.goal('Chọn tướng trên điện thoại', undefined, msg('{0} giây', ceil(s.timer)))
+    else if (s.phase === 'build') say.goal(msg('Xây tháp! Đợt {0} tới sau {1} giây', s.wave + 1, ceil(s.timer)), undefined, need ? msg('Gọi sớm {0}/{1}', votes, need) : '')
+    else if (s.phase === 'wave') say.goal(boss ? msg('Hạ {0}!', msg(boss.name)) : s.waves ? msg('Đợt {0}/{1}: còn {2} giặc', s.wave, s.waves, s.left) : msg('Đợt {0}: còn {1} giặc', s.wave, s.left), s.total ? 1 - s.left / s.total : 0, ctx.options.eco === 'shared' && !vs ? msg('Quỹ {0} xu', floor(s.pool)) : '')
+    else say.goal(null)
+    if (!vs && !low && s.lives[0] > 0 && s.lives[0] <= 5) { low = true; say.big('Làng sắp mất!', msg('Chỉ còn {0} máu, dồn về giữ cổng làng', s.lives[0]), { tone: 'bad' }); sfx('heart', 1) }
+    const chip = (k: number, n: number) => { const f = C.FOES[k]; return `<div class="tw-chip"><i style="background:${f.col}">${n}</i><span><b>${esc(tr(f.name))}</b><small>${f.tags.map((g) => esc(tr(C.TAG_NAME[g]))).join(' · ')}</small></span></div>` }
+    set(elNext, s.phase === 'build' ? `<h4>${tr('Sắp tới')}</h4>` + (s.nextBoss >= 0 ? `<div class="tw-chip tw-isboss"><i>!</i><span><b>${esc(tr(C.BOSSES[s.nextBoss].name))}</b><small>${tr('Chúa trùm')}</small></span></div>` : '') + s.next.slice(0, s.nextBoss >= 0 ? 3 : 4).map(([k, n]) => chip(k, n)).join('') : '')
+    const B = s.boss ? C.BOSSES[s.boss.b] : null
+    set(elBoss, B && s.boss ? `<b>${esc(tr(B.name))}</b><i class="${s.boss.ward ? 'tw-ward' : ''}"><u style="width:${Math.round(s.boss.hp * 1000) / 10}%"></u></i>` : '')
+    set(elHeroes, s.heroes.map((h) => h.cls < 0 ? `<div class="tw-card" style="--c:${h.color}"><b>${esc(h.name)}</b><small>${tr('Đang chọn…')}</small></div>` : `<div class="tw-card ${h.st !== 'up' ? 'tw-down' : ''}" style="--c:${h.color}"><b>${esc(h.name)}</b><small>${esc(tr(C.HEROES[h.cls].name))} <em>${h.lv}</em></small><i><u style="width:${Math.round((h.hp / h.mhp) * 100)}%"></u></i><span>${h.st !== 'up' ? tr('Gục · {0}', ceil(h.downT)) : ctx.options.eco === 'shared' && !vs ? tr('{0} hạ', h.kills) : `${svg('coin')}${floor(h.coins)}`}</span></div>`).join(''))
+  }
+
+  const off = onLang(() => { html.clear(); for (const v of tags.values()) v.e.innerHTML = '' })
   return {
     render(s, dt) {
       if (!s?.heroes) return
@@ -422,6 +491,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
       drawTowers(s, dt)
       drawRest(s, dt)
       drawHeroes(s, dt)
+      drawArrows(s)
       bars.end()
       fx.update(dt)
       shake = max(0, shake - dt * 2.2)
@@ -429,7 +499,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
       cam.position.set((Math.random() - 0.5) * k, 44 + (Math.random() - 0.5) * k, 30.5)
       stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
       EL.style.setProperty('--u', String(clamp(min(stage.W / 100, stage.H / 56), 6.5, 22)))
-      if (bigT > 0 && (bigT -= dt) <= 0) elBig.classList.remove('on')
       for (let i = floats.length - 1; i >= 0; i--) {
         const f = floats[i]
         f.t -= dt; f.y += dt * 0.8
@@ -438,10 +507,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<TowerGame> {
         f.e.style.opacity = String(min(1, f.t * 3))
         if (f.t <= 0) { f.e.remove(); floats.splice(i, 1) }
       }
-      if ((hudT -= dt) <= 0) { hudT = 0.12; drawHud(s) }
-      if (s.phase === 'won' || s.phase === 'lost') { if (elBig.dataset.over !== s.phase) { elBig.dataset.over = s.phase; big(`<b>${tr(s.phase === 'lost' ? 'Làng thất thủ' : s.mode === 'versus' ? 'Phân thắng bại!' : 'Giữ được làng!')}</b>`, 99, 'wave'); sfx(s.phase === 'won' ? 'win' : 'lose', 1) } }
+      if ((hudT -= dt) <= 0) { hudT = 0.12; drawHud(s); findTags(s) }
+      placeTags()
+      if ((s.phase === 'won' || s.phase === 'lost') && over !== s.phase) { over = s.phase; say.clear(); say.big(s.phase === 'lost' ? 'Làng thất thủ' : s.mode === 'versus' ? 'Phân thắng bại!' : 'Giữ được làng!', undefined, { tone: s.phase === 'lost' ? 'bad' : 'gold', ms: 6000 }); sfx(s.phase === 'won' ? 'win' : 'lose', 1) }
     },
     resize() { stage.resize() },
-    dispose() { off(); playMusic(null); stage.dispose() },
+    dispose() { off(); say.dispose(); playMusic(null); stage.dispose() },
   }
 }

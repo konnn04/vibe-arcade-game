@@ -30,12 +30,15 @@ export interface TowerGame {
   t: number; phase: 'pick' | 'build' | 'wave' | 'won' | 'lost'; mode: string; map: number; nl: number; day: number
   wave: number; waves: number; timer: number; lives: number[]; maxLives: number
   heroes: Hero[]
+  /** Số tháp mỗi người đã bị phá. */ lost: number[]
   /** Mảng phẳng cho nhẹ, xem STRIDE. */ en: number[]; sol: number[]; shot: number[]
   towers: Tower[]; traps: Trap[]; zones: Zone[]
   boss: { b: number; hp: number; ward: number } | null
   plates: Plate[]; pots: [number, number][]; rice: number; need: number; horse: [number, number, number] | null
   gate: number; tide: number; dark: number
   next: [number, number][]; nextBoss: number
+  /** Giặc còn lại của đợt này, tổng của đợt, và số giặc sắp ra ở từng đường. */
+  left: number; total: number; from: number[]
   mods: string[]; pool: number; banner: string
   ev: GameEvent[]
 }

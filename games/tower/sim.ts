@@ -95,7 +95,7 @@ export class TowerSim implements GameHost<TowerGame> {
     this.heroes = ctx.players.map((p, i) => ({ id: p.id, i, name: p.name, color: p.color, bot: p.bot, online: p.online, team: this.mode === 'versus' ? i % 2 : 0, cls: -1, x: 0, z: 0, yaw: 0, hp: 1, mhp: 1, st: 'up', downT: 0, rev: 0, lv: 1, xp: 0, pts: 0, sk: [1, 1, 1], tal: [-1, -1], cd: [0, 0, 0], coins: 0, mods: C.zeroMods(), relics: {}, kills: 0, dmg: 0, saves: 0, downs: 0, built: 0, swing: 0, cast: 0, castK: 0, mv: 0, guard: 0, inv: 0, storm: 0, call: -1, callT: 0, rice: 0, vote: false }))
     if (this.eco === 'shared') this.pool = start
     else for (const h of this.heroes) h.coins = round(start / this.teamSize(h.team))
-    this.state = { t: 0, phase: 'pick', mode: this.mode, map: this.map, nl: this.A.lanes.length, day, wave: 0, waves: 0, timer: 25, lives: this.mode === 'versus' ? [lives, lives] : [lives], maxLives: lives, heroes: this.heroes, en: [], sol: [], shot: [], towers: this.towers, traps: this.traps, zones: this.zones, boss: null, plates: [], pots: [], rice: 0, need: 0, horse: null, gate: 0, tide: 0, dark: 0, next: [], nextBoss: -1, mods: [], pool: this.pool, banner: '', ev: this.log.list }
+    this.state = { t: 0, phase: 'pick', mode: this.mode, map: this.map, nl: this.A.lanes.length, day, wave: 0, waves: 0, timer: 25, lives: this.mode === 'versus' ? [lives, lives] : [lives], maxLives: lives, heroes: this.heroes, en: [], sol: [], shot: [], towers: this.towers, traps: this.traps, zones: this.zones, boss: null, plates: [], pots: [], rice: 0, need: 0, horse: null, gate: 0, tide: 0, dark: 0, next: [], nextBoss: -1, left: 0, total: 0, from: [], lost: ctx.players.map(() => 0), mods: [], pool: this.pool, banner: '', ev: this.log.list }
     this.state.waves = this.mode === 'camp' ? STAGES[this.map].waves : 0
     if (this.mode === 'camp') this.plan = stageWaves(this.map, this.A.lanes.length, this.countK)
     this.state.mods = [...this.affix]
@@ -581,7 +581,7 @@ export class TowerSim implements GameHost<TowerGame> {
     const D = C.FOES[k], B = boss >= 0 ? C.BOSSES[boss] : null, w = this.state.wave, affix = this.affix
     // Máu tăng theo màn và theo đợt; Vô tận tăng mãi
     const stage = this.mode === 'camp' ? STAGES[this.map].hp : this.mode === 'versus' ? 1 : 1.12
-    const late = this.mode === 'camp' ? 1 + (w - 1) * 0.04 : 1 + max(0, w - 1) * 0.11 + max(0, w - 8) ** 2 * 0.018
+    const late = this.mode === 'camp' ? 1 + (w - 1) * 0.04 : 1 + max(0, w - 1) * 0.11 + max(0, w - 8) ** 2 * 0.03
     let hp = (B ? B.hp * (0.42 + 0.2 * this.perTeam) * (this.mode === 'camp' ? 1 + max(0, this.map - 3) * 0.02 : late) : D.hp * 1.2 * stage * late * this.hpK) * this.diff.hp * TUNE.hp
     if (affix.has('thick') && !B) hp *= 1.3
     if (B && affix.has('rage')) hp *= 1.4
@@ -692,7 +692,7 @@ export class TowerSim implements GameHost<TowerGame> {
     // Chúa trùm quay lại cửa rừng đánh tiếp, không lọt đi mất
     if (boss && !f.clone) { f.s = 0; const q = along(this.A.lanes[f.lane], 0); f.x = q.x; f.z = q.z } else f.dead = true
   }
-  private wreck(w: Tower) { this.log.push('wreck', { x: w.x, z: w.z }); this.removeTower(w) }
+  private wreck(w: Tower) { const o = this.heroes[w.own]; this.state.lost[w.own]++; this.ctx.vibrate(o.id, [80, 40, 80]); this.log.push('wreck', { x: w.x, z: w.z, a: w.own, b: w.t }); this.removeTower(w) }
 
   // ------------------------------------------------------------ Chúa trùm
   private bossStep(f: Foe, dt: number) {
@@ -948,7 +948,9 @@ export class TowerSim implements GameHost<TowerGame> {
   private preview() {
     const S = this.state, m = new Map<number, number>()
     let boss = -1
-    for (const g of this.groups(S.wave)) { if (g.boss !== undefined) boss = g.boss; else m.set(g.k, (m.get(g.k) ?? 0) + g.n) }
+    const nl = this.A.lanes.length, from: number[] = Array(nl).fill(0)
+    for (const g of this.groups(S.wave)) { if (g.boss !== undefined) boss = g.boss; else m.set(g.k, (m.get(g.k) ?? 0) + g.n); if (this.mode === 'versus') { from[0] += g.n; from[1] += g.n } else from[g.lane % nl] += g.n }
+    S.from = from
     S.next = [...m].sort((a, b) => b[1] - a[1]); S.nextBoss = boss
   }
   private launch() {
@@ -962,9 +964,10 @@ export class TowerSim implements GameHost<TowerGame> {
     }
     if (this.mode === 'versus') for (const team of [0, 1]) { let at = 6; for (const p of this.sends[team]) { const P = PACKS[p]; for (let i = 0; i < P.n; i++) this.queue.push({ at: at + i * 0.4, k: P.k, lane: team, team }); at += 3 } this.sends[team] = [] }
     this.queue.sort((a, b) => a.at - b.at)
+    S.total = S.left = this.queue.length
     this.log.push('horn', { a: S.wave })
     const boss = groups.find((g) => g.boss !== undefined)?.boss
-    if (boss !== undefined) this.log.push('intro', { a: boss })
+    if (boss !== undefined) { this.log.push('intro', { a: boss }); for (const h of this.heroes) this.ctx.vibrate(h.id, [200, 80, 200]) }
     // Vô tận: cứ mười đợt Gióng cần thêm cơm
     if (this.mode !== 'camp' && this.mode !== 'versus' && boss === 9) this.stats.iron = false
     for (const h of this.heroes) this.ctx.sound(h.id, 'wave')
@@ -1092,6 +1095,7 @@ export class TowerSim implements GameHost<TowerGame> {
   private pack() {
     const S = this.state, en = S.en, sol = S.sol, sh = S.shot
     en.length = 0; sol.length = 0; sh.length = 0
+    S.left = S.phase === 'wave' ? this.queue.length + this.foes.filter((f) => !f.clone && !f.dead).length : 0
     let boss: Foe | null = null
     for (const f of this.foes) {
       if (f.boss >= 0 && !f.clone) boss = f
@@ -1155,17 +1159,24 @@ export class TowerSim implements GameHost<TowerGame> {
   hud(id: string) {
     const h = this.heroes.find((x) => x.id === id), S = this.state
     if (!h) return null
-    if (S.phase === 'pick' || h.cls < 0) return { ph: 'pick', left: ceil(S.timer), cls: h.cls, taken: this.heroes.filter((o) => o !== h && o.cls >= 0 && o.team === h.team).map((o) => o.cls), ms: C.HEROES.map((_, c) => C.masteryOf(this.save[`x:${h.name}:${c}`] ?? 0)) }
+    if (S.phase === 'pick' || h.cls < 0) return { ph: 'pick', left: ceil(S.timer), cls: h.cls, taken: this.heroes.filter((o) => o !== h && o.cls >= 0 && o.team === h.team).map((o) => [o.cls, o.name, o.color] as [number, string, string]), ms: C.HEROES.map((_, c) => C.masteryOf(this.save[`x:${h.name}:${c}`] ?? 0)) }
     const slot = this.slotNear(h), w = slot >= 0 ? this.towers.find((t) => t.slot === slot) : undefined, path = this.pathSpot(h), g = this.A.gate
     const at = w
       ? { k: 'tower', t: w.t, lv: w.lv, br: w.br, own: w.own === h.i, owner: this.heroes[w.own].name, up: w.lv < 5 ? this.upPrice(h, w) : 0, sell: w.own === h.i || this.sellAny ? round(w.spent * 0.7) : 0, fix: w.hp < w.mhp * 0.98 ? (h.cls === 2 ? 0 : ceil(w.spent * 0.25 * (1 - w.hp / w.mhp))) : -1, prio: w.prio }
       : g && hypot(g.x - h.x, g.z - h.z) <= 3 ? { k: 'gate', closed: S.gate, wait: max(0, ceil(this.gateT)) } : slot >= 0 ? { k: 'slot' } : path ? { k: 'path' } : { k: 'none' }
     const o = this.offers[h.i]
+    // Mũi tên trên điện thoại: hướng tới con giặc đã đi sâu nhất
+    let far: Foe | null = null, fk = 0
+    for (const f of this.foes) { if (f.team !== h.team || f.dead || f.under) continue; const k = f.s / this.A.lanes[f.lane].len; if (k > fk) { fk = k; far = f } }
+    const bf = this.foes.find((f) => f.boss >= 0 && !f.clone)
     return {
       ph: S.phase, cls: h.cls, lv: h.lv, xp: h.lv >= C.MAXLV ? 100 : round((h.xp / C.xpNeed(h.lv)) * 100), pts: h.pts, sk: h.sk, cd: h.cd.map(ceil), hp: round((h.hp / h.mhp) * 100), down: h.st === 'up' ? 0 : ceil(h.downT), rev: round(h.rev * 100),
       coins: floor(this.money(h)), shared: this.eco === 'shared', at, tw: this.unlocked.map((t) => [t, this.cost(h, t)]), tr: this.trapsOpen.map((t) => [t, this.trapPrice(h, t)]),
       tal: h.lv >= 4 && h.tal[0] < 0 ? 4 : h.lv >= 8 && h.tal[1] < 0 ? 8 : 0, relic: o ? { seq: o.seq, left: ceil(o.left), k: o.k, have: h.relics } : null,
       wave: S.wave, waves: S.waves, timer: S.phase === 'build' ? ceil(S.timer) : 0, vote: h.vote, votes: this.heroes.filter((x) => x.vote).length, lives: S.lives[h.team], rice: h.rice,
+      foes: S.left, total: S.total, max: S.maxLives, lost: S.lost[h.i], next: S.next.slice(0, 3), nextBoss: S.nextBoss,
+      boss: bf ? [bf.boss, round((bf.hp / bf.mhp) * 100), bf.ward > 0 ? 1 : 0] : null,
+      near: far ? { a: round(Math.atan2(far.x - h.x, -(far.z - h.z)) * 20) / 20, d: round(hypot(far.x - h.x, far.z - h.z)), hot: fk > 0.7 ? 1 : 0 } : null,
       mates: this.heroes.filter((x) => x !== h && x.team === h.team).map((x) => ({ i: x.i, name: x.name, color: x.color, coins: floor(x.coins) })),
       send: this.mode === 'versus' && S.wave >= 1 ? PACKS.map((p) => p.cost) : null,
     }
