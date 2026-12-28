@@ -322,7 +322,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<MoverGame> {
       s.pl.forEach((q, i) => man(i, q, s, dt))
       for (let i = 0; i < B.glass.length; i++) if (B.glass[i]) B.glass[i].visible = !s.broke.includes(i)
       // Xe lăn bánh: thùng xe và đồ còn nằm trong thùng cùng trôi đi
-      const gone = s.phase === 'drive' || (s.phase === 'over' && s.stars > 0) ? -(max(0, (s.phase === 'over' ? 4.8 : s.t) - 0.6) ** 2) * 0.55 : 0
+      const gone = s.phase === 'drive' || (s.phase === 'over' && s.stars > 0) ? max(0, (s.phase === 'over' ? 4.8 : s.t) - 0.6) ** 2 * 0.55 : 0
       B.trucks.forEach((g) => { g.position.x = s.ox + gone; g.position.y = s.phase === 'drive' ? abs(sin(time * 22)) * 0.03 : 0 })
       if (gone) { const T = L.trucks[0]; s.it.forEach((q, i) => { const t = things[i]; if (t && q[1] > T.x0 + s.ox - 0.3 && q[1] < T.x1 + s.ox + 0.3 && q[3] > T.z0 - 0.3 && q[3] < T.z1 + 0.3) t.root.position.x = q[1] + gone }) }
       for (const l of B.lifts) l.position.y = liftH(s.time)
