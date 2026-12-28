@@ -62,7 +62,7 @@ export function sourceOf(s: Spec): Src {
     // Nửa phải là bản gương, phòng đổi sang chữ số khác để bày riêng
     return { name: D.name, tip: 'Đội nào chất đủ đồ lên xe trước thì thắng, được phép phá đám', map: D.half.map((r) => r + flip(r).replace(/[1-4]/g, (c) => String(+c + 4))), rooms: { ...D.rooms, ...Object.fromEntries(Object.entries(D.rooms).map(([k, v]) => [String(+k + 4), v])) }, theme: (['pho', 'cho', 'doi'] as const)[s.lv] ?? 'pho', music: 'action', st: { bikes: D.bikes, wind: D.wind } }
   }
-  if (s.mode === 'mini') { const M = MINIS[s.lv] ?? MINIS[0]; return { name: M.name, tip: M.tip, map: M.map, rooms: M.rooms, theme: (['cho', 'doi', 'song', 'tapthe'] as const)[s.lv] ?? 'pho', music: 'arcade' } }
+  if (s.mode === 'mini') { const M = MINIS[s.lv] ?? MINIS[0]; return { name: M.name, tip: M.tip, map: M.map, rooms: M.rooms as Record<string, string>, theme: (['cho', 'doi', 'song', 'tapthe'] as const)[s.lv] ?? 'pho', music: 'arcade' } }
   if (s.mode === 'daily' || s.mode === 'endless') return generate(s.seed, s.mode === 'daily' ? 2 : s.lv)
   const i = Math.max(0, Math.min(STAGES.length - 1, s.lv)), S = STAGES[i], w = WORLDS[worldOf(i)]
   return { name: S.name, tip: S.tip, map: S.map, rooms: S.rooms, extra: s.n >= 5 ? S.extra : undefined, theme: w.theme, music: S.boss ? 'boss' : w.music, st: S }

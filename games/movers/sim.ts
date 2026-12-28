@@ -4,7 +4,7 @@ import { circleObb, obb, overlap, spanX, spanZ, type Obb } from './geo'
 import { def, has, gripsOf, KIND, shape, type Grip } from './items'
 import { build, cellAt, floorH, liftH, specOf, UP, keyOf, type Level, type Mode, type Truck } from './level'
 import { DUELS, GEAR, MINIS, STAGES, TIERS } from './maps'
-import { baseH, blocked, partsAt, solidsOf } from './plan'
+import { baseH, blocked, fieldOf, partsAt, solidsOf } from './plan'
 
 const { abs, hypot, max, min, sin, cos, PI, sign } = Math
 export const DT = 1 / 180, LIFT = 0.32, REACH_MAX = 1.9
@@ -67,6 +67,7 @@ export class MoverSim implements GameHost<MoverGame> {
     })
     this.load()
     if (this.mode === 'endless') this.limit = 150
+    this.pack()
   }
   /** Số người trong mỗi đội. */
   crew(team = 0) { return max(1, this.mode === 'duel' ? this.P.filter((p) => p.team === team).length : this.P.length) }
@@ -76,7 +77,9 @@ export class MoverSim implements GameHost<MoverGame> {
     const L = this.L, light = this.assist === 'light' || this.assist === 'both'
     this.broke.clear(); this.bikes = []; this.wet = []; this.ox = 0; this.bikeT = L.lanes.map((_, i) => 2 + i * 1.3); this.ghostT = L.ghost; this.crackT = L.crack; this.tie = 0; this.falls = []; this.allT = 0; this.bots = []
     this.items = []
-    for (const s of L.items) this.spawn(s.k, s.x, s.z, s.a, s.o, s.req, this.mode === 'duel' ? (s.x < L.W / 2 ? 0 : 1) : 0)
+    // Nhà sinh ngẫu nhiên: món nào không có đường ra xe thì bỏ, màn nào cũng làm xong được
+    const random = this.mode === 'daily' || this.mode === 'endless'
+    for (const s of L.items) if (!random || fieldOf(L, s.k, 0).cost(s) < 1e9) this.spawn(s.k, s.x, s.z, s.a, s.o, s.req, this.mode === 'duel' ? (s.x < L.W / 2 ? 0 : 1) : 0)
     for (const it of this.items) { it.need = needFor(def(it.k).need, this.crew(it.team), light); if (has(def(it.k), 'p')) it.plug = { x: it.x, z: it.z } }
     this.P.forEach((p, i) => { const list = L.spawns.filter((s) => this.mode !== 'duel' || s.team === p.team), s = list[(this.mode === 'duel' ? i >> 1 : i) % list.length], k = Math.floor((this.mode === 'duel' ? i >> 1 : i) / list.length); p.x = s.x + k * 0.45; p.z = s.z - k * 0.2; p.y = 0; p.hold = -1; p.a = PI })
     if (this.mode === 'movein') this.stage()

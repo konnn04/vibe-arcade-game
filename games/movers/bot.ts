@@ -107,6 +107,9 @@ export function think(S: MoverSim, dt: number) {
     })
     return
   }
+  // Người vừa rớt mạng còn đang cầm đồ: máy cầm thay thì buông ra rồi nhận việc như thường
+  S.P.forEach((p, i) => { if (p.hold >= 0 && S.isBot(p) && !S.bots[i].job) S.drop(p) })
+
   // Người thật đang cần thêm tay
   for (const it of S.items) {
     if (!it.h.length || S.strength(it) >= it.need || !it.h.some((h) => !S.isBot(S.P[h.p]))) continue
