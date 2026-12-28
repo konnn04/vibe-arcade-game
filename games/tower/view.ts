@@ -44,7 +44,7 @@ class Batch {
 }
 
 /** Một tướng: thân, tay cầm đồ nghề, hai chân; vòng màu người chơi dưới đất. */
-class Actor {
+export class Actor {
   g = new THREE.Group(); body = new THREE.Group(); arm: THREE.Mesh; legs: THREE.Mesh[]; ring: THREE.Mesh; tag: THREE.Sprite; say: THREE.Sprite | null = null; said = -1; phase = 0; lie = 0
   constructor(cls: number, color: string, name: string, mat: THREE.Material) {
     const torso = mesh(part('h' + cls, color), mat)

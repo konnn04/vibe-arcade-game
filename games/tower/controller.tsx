@@ -19,6 +19,10 @@ const LAY = { move: MOVE, atk: { side: 'r', x: 22, y: 21, s: 33 }, s1: { side: '
 const r2 = (v: number) => Math.round(v * 100) / 100
 const Icon = ({ n }: { n: string }) => <i className="tc-ico" dangerouslySetInnerHTML={{ __html: svg(n) }} />
 
+/** Hình chụp từ mô hình thật, tạo bằng scripts/tower-pics.mjs. */
+const PIC = import.meta.glob<string>('./icons/*.webp', { eager: true, query: '?url', import: 'default' })
+const Pic = ({ k }: { k: string }) => <img className="tc-pic" src={PIC[`./icons/${k}.webp`]} alt="" draggable={false} />
+
 const stats = (l: [string, string | number][]) => <div className="tc-stats">{l.map(([k, v]) => <span key={k}>{k} <b>{v}</b></span>)}</div>
 function Pick({ hud, pick }: { hud: Hud; pick(c: number): void }) {
   const [sel, setSel] = useState(0), cur = hud.cls >= 0 ? hud.cls : sel, D = C.HEROES[cur]
@@ -26,7 +30,7 @@ function Pick({ hud, pick }: { hud: Hud; pick(c: number): void }) {
     <header><h2>{tr('Chọn tướng')}</h2><b>{hud.left}</b></header>
     <div className="tc-grid">{C.HEROES.map((h, i) => {
       const who = (hud.taken ?? []).filter((x) => x[0] === i)
-      return <button key={i} aria-label={tr(h.name)} aria-pressed={i === cur} className={`${i === cur ? 'tc-on' : ''} ${hud.cls >= 0 && i !== hud.cls ? 'tc-dim' : ''}`} disabled={hud.cls >= 0} style={{ background: h.col }} onClick={() => setSel(i)}><Icon n={h.sk[2].ico} /><b>{tr(h.name)}</b><small>{tr(h.role)}{hud.ms[i] > 0 && ` ★${hud.ms[i]}`}</small>
+      return <button key={i} aria-label={tr(h.name)} aria-pressed={i === cur} className={`${i === cur ? 'tc-on' : ''} ${hud.cls >= 0 && i !== hud.cls ? 'tc-dim' : ''}`} disabled={hud.cls >= 0} style={{ background: h.col }} onClick={() => setSel(i)}><Pic k={'hero-' + i} /><b>{tr(h.name)}</b><small>{tr(h.role)}{hud.ms[i] > 0 && ` ★${hud.ms[i]}`}</small>
         {hud.cls === i ? <em>✓</em> : who.length > 0 && <u>{who.map((x) => <i key={x[1]} style={{ background: x[2] }}>{x[1]}</i>)}</u>}</button>
     })}</div>
     <div className="tc-info"><h3>{tr(D.name)}</h3><p>{tr(D.note)}</p>{stats([[tr('Máu'), D.hp], [tr('Đòn'), D.dmg], [tr('Tầm'), D.range], [tr('Chạy'), D.spd]])}{D.sk.map((k) => <div key={k.name} className="tc-skill"><Icon n={k.ico} /><span><b>{tr(k.name)}</b>{tr(k.note)}</span></div>)}</div>
@@ -38,7 +42,7 @@ function Tray({ items, coins, trap, put }: { items: [number, number][]; coins: n
   const [sel, setSel] = useState(items[0]?.[0] ?? 0), cost = items.find((x) => x[0] === sel)?.[1] ?? 0
   const list = trap ? C.TRAPS : C.TOWERS, T = C.TOWERS[sel], X = list[sel]
   return <>
-    <div className={`tc-tray ${trap ? 'tc-traps' : ''}`}>{items.map(([t, price]) => <button key={t} aria-label={tr(list[t].name)} aria-pressed={t === sel} className={`${t === sel ? 'tc-on' : ''} ${coins < price ? 'tc-poor' : ''}`} style={{ ['--c' as string]: list[t].col }} onClick={() => (t === sel && coins >= price ? put(t) : setSel(t))}><Icon n={list[t].key} /><b>{tr(list[t].name)}</b><em>{price}</em></button>)}</div>
+    <div className={`tc-tray ${trap ? 'tc-traps' : ''}`}>{items.map(([t, price]) => <button key={t} aria-label={tr(list[t].name)} aria-pressed={t === sel} className={`${t === sel ? 'tc-on' : ''} ${coins < price ? 'tc-poor' : ''}`} style={{ ['--c' as string]: list[t].col }} onClick={() => (t === sel && coins >= price ? put(t) : setSel(t))}><Pic k={(trap ? 'trap-' : 'tower-') + t} /><b>{tr(list[t].name)}</b><em>{price}</em></button>)}</div>
     <div className="tc-pickbar">
       <div>{trap ? <p>{tr(X.note)} · {tr('dùng {0} lượt', C.TRAPS[sel].charges)}</p> : <><p>{tr(X.note)}</p>{stats([...(T.dmg ? [[tr('Đòn'), T.dmg] as [string, number], [tr('Bắn/giây'), T.rate] as [string, number]] : []), [tr('Tầm'), T.range], ...(T.dmg ? [[tr('Giặc bay'), T.air ? tr('trúng') : tr('không')] as [string, string]] : [])])}</>}</div>
       <button className="tc-go" disabled={coins < cost} onClick={() => put(sel)}>{coins < cost ? tr('Thiếu {0} xu', cost - coins) : tr('Đặt {0} · {1} xu', tr(X.name), cost)}</button>

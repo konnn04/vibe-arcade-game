@@ -50,7 +50,8 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Dựng và thử app
         shell: bash
-        run: gradle -p android testDebugUnitTest assembleDebug 2>&1 | tee gradle.log
+        # Tải thư viện kiểm thử đôi khi hụt vì mạng, nên thử lại một lần
+        run: (gradle -p android testDebugUnitTest assembleDebug || gradle -p android testDebugUnitTest assembleDebug) 2>&1 | tee gradle.log
       - name: Nêu lỗi
         if: failure()
         run: |

@@ -2,11 +2,9 @@
 
 ## 0.7.5
 
+- Game mới Thủ Thành Làng Gióng: vừa điều khiển tướng vừa xây tháp giữ làng, 20 màn qua 5 vùng, 8 tướng, 12 tháp, 16 loại giặc, 10 chúa trùm; thêm Vô tận, Thử thách hôm nay và Đối đầu hai làng.
 - Ma Sói làm lại cho dễ hiểu: lật thẻ vai có hình và cách thắng, mỗi lúc điện thoại chỉ hỏi một việc và nói rõ để làm gì, chọn người bằng thẻ chân dung, nút ghi đúng tên người sắp chọn. TV có cảnh bị cắn, treo, lật vai, phiếu bay về từng người. 19 vai đều có tranh.
 - Ma Sói: sửa lỗi Kẻ Sát Nhân bỏ qua người chọn đầu tiên; thành tích chuyển vào Sổ.
-
-## 0.7.4
-
 - Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
 - Ngỗng Thật Vịt Gian làm lại cho dễ hiểu: bản đồ nhỏ luôn hiện, vệt và mũi tên dẫn tới việc cần làm, cảnh bị hạ và báo xác hiện cùng lúc trên TV lẫn điện thoại, dùng tài riêng thấy rõ đang nhắm ai và tới đâu, họp bằng thẻ từng con. Hồn ma chỉ được nghịch sau khi làng biết có con gục, để khỏi lộ.
 - Chữ có hai dấu như ề, ế, ổ, ẩ được vẽ lại cho tách rõ ở mọi game; trước đây dấu huyền dính vào dấu mũ nên “Miền” nhìn thành “Miên”.

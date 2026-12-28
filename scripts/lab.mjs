@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core'
 const root = join(import.meta.dirname, '..')
 export const shots = join(root, 'artifacts/tmp')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const chrome = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync)
+export const chrome = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync)
 
 export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi' } = {}) {
   mkdirSync(shots, { recursive: true })
