@@ -40,6 +40,8 @@ interface Seat {
   path: number[]; from: [number, number]; finish: number
   aces: number; water: number; bounce: number; long: number; bump: number; best: number
   stars: number; lanterns: number
+  /** Băng tin riêng gửi tay cầm: số đếm, câu, lời phụ, màu. */
+  news: [number, Text, Text, Tone]
 }
 const { hypot, sin, cos, min, max, round: R, floor, PI } = Math
 export const INTRO = 3.2, END = 4.5, OVER = 9
@@ -48,6 +50,7 @@ const DT = 1 / 60
 const BRAIN = 1400
 /** Cộng dồn trong phiên để mở khoá đồ, kể cả khi chưa quay về sảnh. */
 let bank: [number, number, number] = [0, 0, 0]
+type Tone = 'info' | 'good' | 'bad' | 'gold'
 
 export class GolfSim implements GameHost<GolfState> {
   state: GolfState
@@ -95,7 +98,7 @@ export class GolfSim implements GameHost<GolfState> {
     }
     const balls: GBall[] = ctx.players.map((p, i) => ({ id: p.id, x: 0, y: 0, z: 0, s: 0, st: 0, a: 0, p: 0, cam: 0, team: mode === 'team' ? i % 2 : i, done: false, in: false, it: '', fx: 0, tot: 0, pts: 0, deco: ['plain', p.bot ? 'none' : 'dust', p.bot ? 'none' : 'flag'] }))
     const level = (o.level ?? 'mid') as Level
-    this.seats = ctx.players.map((p) => ({ b: null as unknown as Ball, bot: p.bot, auto: false, level: LEVELS[level] ? level : 'mid', n: 0, u: 0, plan: null, shot: null, fire: 0, think: 0, rest: 0, mine: true, shotTeam: false, frozen: 0, big: 0, gust: 0, dizzy: 0, next: {}, path: [], from: [0, 0], finish: 0, aces: 0, water: 0, bounce: 0, long: 0, bump: 0, best: 99, stars: 0, lanterns: 0 }))
+    this.seats = ctx.players.map((p) => ({ b: null as unknown as Ball, bot: p.bot, auto: false, level: LEVELS[level] ? level : 'mid', n: 0, u: 0, plan: null, shot: null, fire: 0, think: 0, rest: 0, mine: true, shotTeam: false, frozen: 0, big: 0, gust: 0, dizzy: 0, next: {}, path: [], from: [0, 0], finish: 0, aces: 0, water: 0, bounce: 0, long: 0, bump: 0, best: 99, stars: 0, lanterns: 0, news: [0, '', '', 'info'] }))
     this.state = { mode, ref: this.refs[0], no: 1, n: want, par: 3, name: '', course, phase: 'intro', t: 0, left: this.limit, turn: -1, balls, box: [], lan: [], card: balls.map(() => []), pars: [], note: '', replay: null, rec: 0, awards: [], ev: this.ev.list }
     this.load(0)
   }
@@ -134,6 +137,7 @@ export class GolfSim implements GameHost<GolfState> {
     return out
   }
 
+  private tell(i: number, title: Text, sub: Text = '', tone: Tone = 'info') { const q = this.seats[i]; q.news = [q.news[0] + 1, title, sub, tone] }
   private idx(id: string) { return this.state.balls.findIndex((g) => g.id === id) }
   private driven(i: number) { return this.seats[i].bot || this.seats[i].auto }
   private say = (k: string, x: number, y: number, z: number, i: number, v = 0) => this.ev.push(k, { x: round(x), y: round(y), z: round(z), a: i, b: round(v) })
@@ -227,6 +231,7 @@ export class GolfSim implements GameHost<GolfState> {
     }
     g.it = ''
     this.say('use', q.b.x, q.b.y, q.b.z, i, ITEMS.indexOf(it))
+    if (it.curse) for (const j of it.id === 'freeze' || it.id === 'swap' ? [lead] : others) if (j !== undefined) this.tell(j, msg('{0} dùng {1}!', this.name(i), msg(it.name)), msg(it.note), 'bad')
     s.note = msg('{0} dùng {1}!', this.name(i), msg(it.name))
   }
   private name(i: number) { return this.ctx.players.find((p) => p.id === this.state.balls[i].id)?.name ?? '' }
@@ -266,7 +271,7 @@ export class GolfSim implements GameHost<GolfState> {
       if (q.b.st === 4) {
         q.rest += dt
         if (q.rest > 1.3) {
-          if (q.mine && !g.done && s.mode !== 'team') { g.s++; this.say('penalty', q.b.lx, q.b.ly, 0, i) }
+          if (q.mine && !g.done && s.mode !== 'team') { g.s++; this.say('penalty', q.b.lx, q.b.ly, 0, i); this.tell(i, msg('Rớt rồi! Phạt 1 gậy'), msg('Bóng trả về chỗ vừa đánh'), 'bad') }
           let x = q.b.lx, y = q.b.ly
           if (this.hole.sdf(x, y) > -0.05) [x, y] = this.hole.def.tee
           const mod = q.b.mod
@@ -274,11 +279,12 @@ export class GolfSim implements GameHost<GolfState> {
         }
       } else if (q.b.st === 0) q.rest += dt
       else q.rest = 0
-      if (!g.done && s.mode !== 'team' && g.s >= this.cap() && (q.b.st === 0 && q.rest > 0.4)) { g.done = true; g.s = this.cap() + 1; this.say('giveup', q.b.x, q.b.y, q.b.z, i) }
+      if (!g.done && s.mode !== 'team' && g.s >= this.cap() && (q.b.st === 0 && q.rest > 0.4)) { g.done = true; g.s = this.cap() + 1; this.say('giveup', q.b.x, q.b.y, q.b.z, i); this.tell(i, msg('Hết gậy ở lỗ này'), msg('Chờ mọi người đánh xong'), 'bad') }
     })
     if (s.mode === 'team') this.teams(dt)
     if (s.turn >= 0) this.turns(dt)
-    if (s.balls.every((g) => g.done) || s.left <= 0) this.endHole()
+    if (s.balls.every((g) => g.done)) this.endHole()
+    else if (s.left <= 0) { this.ev.push('timeout'); s.balls.forEach((g, i) => { if (!g.done) this.tell(i, msg('Hết giờ!'), msg('Chưa vào lỗ thì tính tối đa'), 'bad') }); this.endHole() }
   }
   private cap() { return this.state.mode === 'race' ? 20 : this.max }
 
@@ -290,11 +296,11 @@ export class GolfSim implements GameHost<GolfState> {
     if (!g.done && !played && this.turnT > 0) return
     if (!still && this.turnT > -10) return
     // Hết giờ mà chưa đánh thì tính một gậy
-    if (!g.done && !q.shotTeam) { g.s++; if (g.s >= this.cap()) { g.done = true; g.s = this.cap() + 1 } }
+    if (!g.done && !q.shotTeam) { this.say('skip', q.b.x, q.b.y, q.b.z, s.turn); this.tell(s.turn, msg('Hết lượt!'), msg('Chậm quá, tính 1 gậy'), 'bad'); g.s++; if (g.s >= this.cap()) { g.done = true; g.s = this.cap() + 1 } }
     for (let k = 1; k <= s.balls.length; k++) {
       const j = (s.turn + k) % s.balls.length
       if (s.balls[j].done) continue
-      s.turn = j; this.turnT = 30; this.seats[j].shotTeam = false; this.seats[j].shot = null; this.seats[j].plan = null; this.seats[j].think = 0.5
+      s.turn = j; this.turnT = 30; this.tell(j, msg('Tới lượt bạn!'), msg('Đánh bóng vào lỗ'), 'gold'); this.seats[j].shotTeam = false; this.seats[j].shot = null; this.seats[j].plan = null; this.seats[j].think = 0.5
       return
     }
   }
@@ -312,7 +318,7 @@ export class GolfSim implements GameHost<GolfState> {
       this.teamS[tm]++
       if (holed !== undefined) {
         this.teamDone[tm] = true
-        for (const i of mem) { const g = s.balls[i]; g.done = true; g.in = true; g.s = this.teamS[tm] }
+        for (const i of mem) { const g = s.balls[i]; g.done = true; g.in = true; g.s = this.teamS[tm]; this.tell(i, msg('Cả đội vào lỗ!'), msg('{0} gậy', g.s), 'gold') }
         continue
       }
       const shooters = mem.filter((i) => this.seats[i].shotTeam && this.seats[i].b.st === 0 && this.hole.sdf(this.seats[i].b.x, this.seats[i].b.y) < -0.05)
@@ -390,6 +396,7 @@ export class GolfSim implements GameHost<GolfState> {
     this.keep(i, g.s <= 1 ? 100 + dist : 6 + dist, g.s <= 1 ? msg('{0} một gậy vào lỗ!', this.name(i)) : msg('{0} gạt từ xa vào lỗ', this.name(i)))
     if (s.mode === 'team') return
     g.done = true
+    this.tell(i, g.s === 1 ? msg('Một gậy vào lỗ!') : msg('Vào lỗ sau {0} gậy!', g.s), g.s < s.par ? msg('Dưới chuẩn') : g.s === s.par ? msg('Đạt chuẩn') : msg('Trên chuẩn {0} gậy', g.s - s.par), g.s <= s.par ? 'gold' : 'good')
     q.finish = ++this.order
     const d = g.s - s.par
     s.note = g.s === 1 ? msg('{0} một gậy vào lỗ!', this.name(i)) : d <= -2 ? msg('{0}: đại bàng!', this.name(i)) : d === -1 ? msg('{0}: chim sẻ!', this.name(i)) : d === 0 ? msg('{0} đạt chuẩn', this.name(i)) : msg('{0} vào lỗ', this.name(i))
@@ -543,7 +550,7 @@ export class GolfSim implements GameHost<GolfState> {
       can: this.can(i), turn: s.turn < 0 ? '' : this.name(s.turn), s: g.s, st: g.st, done: g.done, in: g.in, it: g.it, fx: g.fx, team: g.team, tot: g.tot, pts: g.pts, shot: this.seats[i].n,
       balls: s.balls.map((b) => [R(b.x * 10) / 10, R(b.y * 10) / 10, R(b.z * 10) / 10, b.st === 2 ? 1 : 0]),
       box: s.box.filter((b) => b.on).map((b) => [b.x, b.y]), lan: s.lan.filter((l) => !(l.got & (1 << i))).map((l) => [l.x, l.y]),
-      note: s.note, deco: g.deco, have: this.have,
+      note: s.note, news: this.seats[i].news, deco: g.deco, have: this.have,
     }
   }
 }

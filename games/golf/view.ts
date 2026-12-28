@@ -1,4 +1,5 @@
-import { clamp, damp, EventReader, tr, type GameEvent, type GameView, type ViewCtx } from '@arcade/sdk'
+import { clamp, damp, EventReader, msg, tr, type GameEvent, type GameView, type ViewCtx } from '@arcade/sdk'
+import { Notice } from '@arcade/sdk/notice'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Builder, canvasTex, label, mesh, paint, Particles, Stage, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
@@ -7,6 +8,7 @@ import { defOf, holeKey } from './daily'
 import { BR, Hole } from './geo'
 import './hud.css'
 import { ITEMS, itemOf } from './items'
+import { BOX, LANTERN, marks, near } from './labels'
 import { forget } from './models'
 import { makeBall, shoot, simulate } from './physics'
 import { buildScene, THEMES, v3, type Built } from './scene'
@@ -15,6 +17,10 @@ import { FX, type GBall, type GolfState } from './sim'
 const { sin, cos, min, max, hypot, PI, floor, abs, sqrt } = Math
 const esc = (t: string) => t.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)
 const DOTS = 34
+const GOAL = {
+  stroke: msg('Ít gậy nhất là thắng'), skins: msg('Ít gậy nhất lỗ này thì ăn xu'), race: msg('Vào lỗ trước được nhiều điểm hơn'),
+  party: msg('Nhặt hộp quà phá nhau, ít gậy nhất thắng'), team: msg('Cả đội cùng đánh, giữ cú tốt nhất'), stars: msg('Vào lỗ và lấy đèn lồng để ăn sao'), tour: msg('Đánh ít gậy để giành huy chương'),
+}
 
 /** Vỏ bóng: màu người chơi cộng hoa văn đã mở khoá. */
 function skinTex(color: string, skin: string) {
@@ -57,11 +63,16 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
   const phone = ctx.mode === 'phone'
 
   const hud = document.createElement('div')
-  hud.className = 'gf' + (phone ? ' ph' : '')
-  hud.innerHTML = '<div class="gf-top"><div class="gf-hole"></div><div class="gf-time"></div></div><div class="gf-board"></div><div class="gf-banner"></div><div class="gf-note"></div><div class="gf-pip"><span></span></div>'
+  hud.className = 'gf' + (phone ? ' gf-ph' : '')
+  hud.innerHTML = '<div class="gf-tags"></div><div class="gf-board"></div><div class="gf-banner"></div><div class="gf-pip"><span></span></div>'
   stage.hud.append(hud)
+  // Trên điện thoại băng tin do tay cầm lo, ở đây chỉ TV
+  const note = phone ? null : new Notice(stage.hud)
+  const wet: boolean[] = []
+  let warned = false
   const $ = (c: string) => hud.querySelector(c) as HTMLElement
-  const holeEl = $('.gf-hole'), timeEl = $('.gf-time'), boardEl = $('.gf-board'), banner = $('.gf-banner'), noteEl = $('.gf-note'), pipEl = $('.gf-pip')
+  const tagEl = $('.gf-tags'), boardEl = $('.gf-board'), banner = $('.gf-banner'), pipEl = $('.gf-pip')
+  const tags = Array.from({ length: phone ? 2 : 5 }, () => { const e = document.createElement('div'); e.className = 'gf-tag'; e.style.display = 'none'; tagEl.append(e); return e })
   const memo = new Map<HTMLElement, string>()
   const html = (e: HTMLElement, v: string) => { if (memo.get(e) !== v) { memo.set(e, v); e.innerHTML = v } }
 
@@ -121,7 +132,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
     const mx = (hole.x0 + hole.x1) / 2, my = (hole.y0 + hole.y1) / 2, rad = max(hole.x1 - hole.x0, hole.y1 - hole.y0) / 2 + 3
     v3(mx, my, 0, sun.target.position); v3(mx - 7, my - 5, 14, sun.position)
     Object.assign(sun.shadow.camera, { left: -rad, right: rad, top: rad, bottom: -rad, near: 1, far: 50 }); sun.shadow.camera.updateProjectionMatrix()
-    camInit = false
+    camInit = false; warned = false; note?.clear()
     for (const a of actors) { a.aim = ''; a.last.set(0, 0, 0) }
     playMusic(COURSES.find((c) => c.id === theme)?.music ?? 'garden')
   }
@@ -153,6 +164,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
     if (!hole) return
     const p = v3(e.x ?? 0, e.y ?? 0, e.z ?? 0), v = (e.b as number) ?? 0, mine = !phone || s.balls[e.a]?.id === ctx.focus, k = mine ? 1 : 0.25
     const burst = (color: string, n: number, spread = 2, vy = 2, size = 0.14) => fx.emit({ x: p.x, y: p.y + 0.1, z: p.z, n, spread, vy, color, size, life: 0.6, gravity: 9 })
+    if (note) news(e, s)
     switch (e.k) {
       case 'shot': sfx('cue', (0.35 + v * 0.7) * k); burst('#ffffff', 6, 1.2, 0.5, 0.1); break
       case 'wall': if (v > 1) sfx('wood', min(1, v / 7) * k); break
@@ -183,34 +195,82 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
     }
   }
 
+  function news(e: GameEvent, s: GolfState) {
+    const g = s.balls[e.a], who = ctx.players[e.a]?.name ?? ''
+    if (e.k === 'splash') wet[e.a] = !!hole!.zone(e.x ?? 0, e.y ?? 0, 'water') || s.ref.c === 'river'
+    else if (e.k === 'penalty') note!.toast(wet[e.a] ? msg('{0} rớt nước, phạt 1 gậy', who) : msg('{0} rơi khỏi sân, phạt 1 gậy', who), { tone: 'bad' })
+    else if (e.k === 'ace') note!.big(msg('{0} một gậy vào lỗ!', who), msg('Đỉnh của chóp'), { tone: 'gold', ms: 2600 })
+    else if (e.k === 'cup' && g && g.s > 1 && s.mode !== 'team') note!.big(msg('{0} vào lỗ!', who), msg('{0} gậy, chuẩn {1}', g.s, s.par), { tone: g.s <= s.par ? 'good' : 'info', ms: 1500 })
+    else if (e.k === 'giveup') note!.toast(msg('{0} hết gậy ở lỗ này', who), { tone: 'bad' })
+    else if (e.k === 'skip') note!.toast(msg('{0} hết lượt, tính 1 gậy', who), { tone: 'bad' })
+    else if (e.k === 'timeout') note!.big(msg('Hết giờ!'), msg('Ai chưa vào lỗ tính tối đa'), { tone: 'bad' })
+    else if (e.k === 'use') { const it = ITEMS[(e.b as number) ?? 0]; if (it) note!.toast(msg('{0} dùng {1}!', who, msg(it.name)), { tone: 'gold' }) }
+    else if (e.k === 'box') { const it = itemOf(g?.it ?? ''); if (it) note!.toast(msg('{0} nhặt được {1}', who, msg(it.name))) }
+    else if (e.k === 'block') note!.toast(msg('{0} đỡ được nhờ lá chuối', who), { tone: 'good' })
+    else if (e.k === 'lantern') note!.toast(msg('{0} lấy được đèn lồng', who), { tone: 'gold' })
+    else if (e.k === 'pick' && s.note) note!.toast(s.note, { tone: 'good' })
+  }
+
   function board(s: GolfState) {
     if (phone) return
     const order = s.balls.map((g, i) => ({ g, i })).sort((a, b) => (s.mode === 'skins' || s.mode === 'race' || s.mode === 'stars' ? b.g.pts - a.g.pts : 0) || a.g.tot - b.g.tot || a.i - b.i)
     const rows = order.map(({ g, i }) => {
       const p = ctx.players[i], it = itemOf(g.it)
       const main = s.mode === 'skins' || s.mode === 'race' || s.mode === 'stars' ? String(g.pts) : String(g.tot + (s.phase === 'play' || s.phase === 'intro' ? g.s : 0))
-      return `<div class="gf-p${g.done ? ' done' : ''}${s.turn === i ? ' turn' : ''}" style="--c:${p.color}"><i></i><span>${s.mode === 'team' ? (g.team + 1) + ' · ' : ''}${esc(p.name)}</span>${it ? `<u style="background:${it.color}">${esc(tr(it.name))}</u>` : ''}<em>${g.done && g.in ? '✓' + g.s : g.s}</em><b>${main}</b></div>`
+      return `<div class="gf-p${g.done ? ' gf-done' : ''}${s.turn === i ? ' gf-turn' : ''}" style="--c:${p.color}"><i></i><span>${s.mode === 'team' ? (g.team + 1) + ' · ' : ''}${esc(p.name)}</span>${it ? `<u style="background:${it.color}">${esc(tr(it.name))}</u>` : ''}<em>${g.done && g.in ? '✓' + g.s : g.s}</em><b>${main}</b></div>`
     }).join('')
-    html(boardEl, rows)
+    const col = s.mode === 'skins' ? 'Xu' : s.mode === 'race' ? 'Điểm' : s.mode === 'stars' ? 'Sao' : 'Tổng'
+    html(boardEl, `<div class="gf-p gf-head"><span>${tr('Người chơi')}</span><em>${tr('Gậy')}</em><b>${tr(col)}</b></div>` + rows)
   }
 
   function banners(s: GolfState) {
     const course = s.ref.c === 'gen' ? tr(s.course === 'day' ? 'Sân hôm nay' : 'Sân ngẫu nhiên') : tr(COURSES.find((c) => c.id === s.ref.c)!.name)
-    const name = tr(s.name)
-    html(holeEl, `<b>${tr('Lỗ {0}/{1}', s.no, s.n)}</b><span>${esc(name)}</span><em>${tr('Chuẩn {0}', s.par)}</em>`)
-    html(timeEl, s.phase === 'play' ? `${Math.ceil(s.left)}` : '')
-    timeEl.classList.toggle('hot', s.phase === 'play' && s.left < 10)
+    const name = tr(s.name), goal = tr(GOAL[s.mode]), sub = `${tr('Lỗ {0}/{1}', s.no, s.n)} · ${tr('Chuẩn {0}', s.par)}`
+    if (note) {
+      const sunk = s.balls.filter((g) => g.in).length, left = Math.ceil(s.left)
+      note.goal(msg('Lỗ {0}/{1} · Chuẩn {2}', s.no, s.n, s.par), s.phase === 'play' ? sunk / s.balls.length : undefined, s.phase === 'play' ? msg('{0}/{1} vào lỗ · {2} giây', sunk, s.balls.length, left) : name)
+      if (s.phase === 'play' && left <= 10 && left > 0 && !warned) { warned = true; note.toast(msg('Còn 10 giây!'), { tone: 'bad' }); sfx('beep') }
+    }
     let h = ''
-    if (s.phase === 'intro') h = `<small>${esc(course)}</small><h1>${esc(name)}</h1><p>${tr('Lỗ {0}/{1}', s.no, s.n)} · ${tr('Chuẩn {0}', s.par)}</p>` + (s.rec ? `<p>${tr('Kỷ lục: {0} gậy', s.rec)}</p>` : '')
+    if (s.phase === 'intro') h = `<small>${esc(course)}</small><h1>${esc(name)}</h1><p>${sub}</p><p class="gf-goal">${esc(goal)}</p>` + (s.rec ? `<p>${tr('Kỷ lục: {0} gậy', s.rec)}</p>` : '')
     else if (s.phase === 'end' || (s.phase === 'over' && !s.awards.length)) {
       const last = s.no - 1
-      h = `<h2>${s.note ? esc(tr(s.note)) : ''}</h2><table>${s.balls.map((g, i) => `<tr style="--c:${ctx.players[i].color}"><th>${esc(ctx.players[i].name)}</th>${s.card[i].map((v, k) => `<td class="${k === last ? 'now' : ''}${v < s.pars[k] ? ' good' : v > s.pars[k] ? ' bad' : ''}">${v}</td>`).join('')}<td class="sum">${g.tot}</td></tr>`).join('')}</table>`
+      h = `<h2>${s.note ? esc(tr(s.note)) : ''}</h2><table>${s.balls.map((g, i) => `<tr style="--c:${ctx.players[i].color}"><th>${esc(ctx.players[i].name)}</th>${s.card[i].map((v, k) => `<td class="${k === last ? 'gf-now' : ''}${v < s.pars[k] ? ' gf-good' : v > s.pars[k] ? ' gf-bad' : ''}">${v}</td>`).join('')}<td class="gf-sum">${g.tot}</td></tr>`).join('')}</table>`
     } else if (s.phase === 'over') h = `<h1>${tr('Giải thưởng cuối trận')}</h1>${s.awards.map((a) => `<p>${esc(tr(a))}</p>`).join('')}`
-    else if (s.phase === 'replay' && s.replay) h = `<div class="rp"><b>● ${tr('Chiếu lại')}</b> ${esc(tr(s.replay.k))}</div>`
-    else if (s.turn >= 0) h = `<div class="rp turn" style="--c:${ctx.players[s.turn].color}">${tr('Lượt của {0}', ctx.players[s.turn].name)}</div>`
+    else if (s.phase === 'replay' && s.replay) h = `<div class="gf-rp"><b>● ${tr('Chiếu lại')}</b> ${esc(tr(s.replay.k))}</div>`
+    else if (s.turn >= 0) h = `<div class="gf-rp gf-who" style="--c:${ctx.players[s.turn].color}">${tr('Lượt của {0}', ctx.players[s.turn].name)}</div>`
     html(banner, h)
-    banner.className = 'gf-banner ' + s.phase + (s.phase === 'play' ? ' low' : '')
-    html(noteEl, s.phase === 'play' && s.note ? `<span>${esc(tr(s.note))}</span>` : '')
+    banner.className = 'gf-banner gf-s-' + s.phase
+  }
+
+  /** Nhãn vật cản, hộp quà, đèn lồng ở gần bóng. */
+  const v3tag = new THREE.Vector3()
+  function labels(s: GolfState) {
+    const h = hole!, show = s.phase === 'play' || (s.phase === 'intro' && !phone)
+    let list: ReturnType<typeof marks> = []
+    if (show) {
+      const all = marks(h, s.t)
+      for (const b of s.box) if (b.on) all.push({ key: 'box', x: b.x, y: b.y, name: BOX[0], tip: BOX[1] })
+      for (const l of s.lan) all.push({ key: 'lan', x: l.x, y: l.y, name: LANTERN[0], tip: LANTERN[1] })
+      const balls = s.balls.filter((g) => (phone ? g.id === ctx.focus : true) && !g.done).map((g): [number, number] => [g.x, g.y])
+      list = s.phase === 'intro' ? near(all, [h.def.cup, h.def.tee], 99) : balls.length ? near(all, balls, phone ? 4 : 2) : []
+    }
+    const put: [number, number][] = []
+    tags.forEach((e, i) => {
+      const m = list[i]
+      if (!m) { e.style.display = 'none'; return }
+      v3(m.x, m.y, h.height(m.x, m.y) + 0.8, v3tag).project(cam)
+      const x = clamp((v3tag.x + 1) / 2 * stage.W, 90, stage.W - 90)
+      let y = clamp((1 - v3tag.y) / 2 * stage.H, 70, stage.H - 40)
+      // Hai nhãn sát nhau thì đẩy lên cho khỏi đè
+      while (put.some(([px, py]) => abs(px - x) < 160 && abs(py - y) < 40) && y > 70) y -= 40
+      // Lúc giới thiệu lỗ thì tránh băng ở giữa
+      if (s.phase === 'intro' && abs(x - stage.W / 2) < stage.W * 0.22 && abs(y - stage.H / 2) < stage.H * 0.18) { e.style.display = 'none'; return }
+      put.push([x, y])
+      e.style.display = ''
+      e.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`
+      html(e, `<b>${esc(tr(m.name))}</b><span>${esc(tr(m.tip))}</span>`)
+    })
   }
 
   /** Đặt máy quay nhìn xuống theo hướng yaw sao cho mọi điểm lọt khung. */
@@ -379,7 +439,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
       lans.forEach((c, i) => { const l = s.lan[i]; if (!l) return; const mine = phone ? s.balls.findIndex((g) => g.id === ctx.focus) : -1; c.visible = mine >= 0 ? !(l.got & (1 << mine)) : l.got !== (1 << s.balls.length) - 1; c.rotation.y = time + i })
       camera(s, dt)
       fx.update(dt)
-      board(s); banners(s)
+      board(s); banners(s); labels(s)
 
       const cams = [cam], rects: Rect[] = [{ x: 0, y: 0, w: stage.W, h: stage.H }]
       const who = drama(s, dt)
@@ -395,7 +455,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
       stage.render(cams, rects, dt)
     },
     resize: () => { stage.resize(); camInit = false },
-    dispose() { playMusic(null); forget(); hud.remove(); stage.dispose() },
+    dispose() { playMusic(null); note?.dispose(); forget(); hud.remove(); stage.dispose() },
   }
   function trail(kind: string, p: THREE.Vector3, i: number) {
     if (kind === 'none') return

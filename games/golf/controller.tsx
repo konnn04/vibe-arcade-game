@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
-import { tr, type ControllerProps, type Text } from '@arcade/sdk'
+import { msg, tr, type ControllerProps, type Text } from '@arcade/sdk'
+import { sfx } from '@arcade/sdk/audio'
+import { Notice, type Tone } from '@arcade/sdk/notice'
 import { buzz, useInput } from '@arcade/sdk/controls'
 import './controller.css'
 import { defOf, holeKey, type Ref } from './daily'
 import { Hole } from './geo'
 import { DECOS, itemOf, unlocked, type Slot } from './items'
+import { marks, near } from './labels'
 import { aimAt, drawMap, paintHole, type MapView } from './map'
 import { FX, type Mode } from './sim'
 
 interface Hud {
   i: number; mode: Mode; ref: Ref; no: number; n: number; par: number; name: string; phase: string; t: number; left: number; max: number
   can: boolean; turn: string; s: number; st: number; done: boolean; in: boolean; it: string; fx: number; team: number; tot: number; pts: number; shot: number
-  balls: [number, number, number, number][]; box: [number, number][]; lan: [number, number][]; note: Text; deco: [string, string, string]; have: [number, number, number]
+  balls: [number, number, number, number][]; box: [number, number][]; lan: [number, number][]; note: Text; news: [number, Text, Text, Tone]; deco: [string, string, string]; have: [number, number, number]
 }
 interface In { a: number; p: number; n: number; sp: number; u: number; cam: number; deco: string[] | null }
 const SENS = [{ name: 'Chậm', k: 0.45 }, { name: 'Vừa', k: 1 }, { name: 'Nhanh', k: 2 }]
@@ -42,6 +45,20 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
   const clock = useRef({ t: 0, at: 0 })
   useEffect(() => { if (h) clock.current = { t: h.t, at: performance.now() } }, [h?.t, key])
   const now = () => clock.current.t + (hud.current?.phase === 'end' ? 0 : (performance.now() - clock.current.at) / 1000)
+
+  // Băng tin của riêng mình: vào lỗ, rớt nước, hết lượt, bị phá
+  const box = useRef<HTMLDivElement>(null), note = useRef<Notice | null>(null), heard = useRef(-1)
+  useEffect(() => {
+    if (!box.current) return
+    note.current = new Notice(box.current, true)
+    return () => { note.current?.dispose(); note.current = null }
+  }, [!!h])
+  useEffect(() => {
+    if (!h) return
+    const [n, title, sub, tone] = h.news
+    if (heard.current >= 0 && n > heard.current) { note.current?.big(title, sub || undefined, { tone, ms: 1900 }); sfx(tone === 'bad' ? 'lose' : 'ok', 0.6); buzz(tone === 'bad' ? [80, 50, 80] : [30, 40, 60]) }
+    heard.current = n
+  }, [h?.news[0]])
 
   // Vào trận: nối tiếp số đếm, mặc đồ đã chọn
   useEffect(() => {
@@ -150,17 +167,22 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
     setSwingNote(ok ? '' : 'Máy này chưa cho đo chuyển động, cứ kéo để đánh nhé')
   }
 
-  if (!h) return <div className="pad gp"><h2>{tr('Đang vào sân…')}</h2></div>
+  if (!h || !hole) return <div className="pad gp"><h2>{tr('Đang vào sân…')}</h2></div>
   const item = itemOf(h.it)
-  const status = h.phase === 'intro' ? tr('Lỗ {0}: chuẩn bị', h.no) : h.phase !== 'play' ? tr('Xem màn hình…') : h.done ? (h.in ? tr('Vào lỗ sau {0} gậy!', h.s) : tr('Hết gậy ở lỗ này')) : h.fx & FX.frozen ? tr('Đang bị đóng băng!') : h.can ? tr('Tới lượt bạn') : h.turn && h.turn !== me.name ? tr('Lượt của {0}', h.turn) : h.mode === 'team' && h.st === 0 ? tr('Chờ cả đội đánh xong') : tr('Bóng đang lăn')
+  const status = h.phase === 'intro' ? tr('Lỗ {0}: chuẩn bị', h.no) : h.phase !== 'play' ? tr(h.phase === 'replay' ? 'Xem chiếu lại trên TV' : 'Xem bảng điểm trên TV') : h.done ? (h.in ? tr('Vào lỗ sau {0} gậy!', h.s) : tr('Hết gậy ở lỗ này')) : h.fx & FX.frozen ? tr('Đang bị đóng băng!') : h.can ? tr(h.mode === 'stars' ? 'Lấy đèn lồng rồi vào lỗ!' : 'Đánh bóng vào lỗ!') : h.turn && h.turn !== me.name ? tr('Lượt của {0}', h.turn) : h.mode === 'team' && h.st === 0 ? tr('Chờ cả đội đánh xong') : tr('Bóng đang lăn')
+  // Còn bao xa và cạnh mình có gì
+  const [bx, by] = h.balls[h.i], far = Math.round(hole.way(bx, by))
+  const by_ = h.phase === 'play' && !h.done ? near(marks(hole, h.t), [[bx, by]], 3.5)[0] : undefined
   const pick = (slot: Slot, id: string) => {
     const k = SLOTS.findIndex((s) => s[0] === slot), deco = [...h.deco]
     deco[k] = id; keep('golf-deco', deco); inp.set({ deco }, true); buzz(8)
   }
   return (
-    <div className={`pad gp${glass ? ' glass' : ''}${h.can ? ' mine' : ''}`}>
+    <div className={`pad gp${glass ? ' gp-glass' : ''}${h.can ? ' gp-mine' : ''}`}>
+      <div className="gp-news" ref={box} />
       <header><b>{me.name}{h.mode === 'team' ? ` · ${tr('Đội {0}', h.team + 1)}` : ''}</b><span>{tr('Lỗ {0}/{1}', h.no, h.n)} · {tr('Chuẩn {0}', h.par)} · {h.left}s</span></header>
-      <div className="gp-stat"><h2>{status}</h2><p><b>{h.s}</b><small>/{h.max} {tr('gậy')}</small></p></div>
+      <div className="gp-stat"><h2>{status}</h2><p><small>{tr('Gậy')} </small><b>{h.s}</b><small>{h.s > h.max ? '' : `/${h.max}`}</small></p></div>
+      <p className="gp-info">{h.done || far > 150 ? '' : tr('Còn {0} m tới lỗ', far)}{by_ && !glass ? ` · ${tr('Gần bạn: {0}, {1}', tr(by_.name), tr(by_.tip))}` : ''}</p>
       <div className="gp-map" {...lookProps}>
         <canvas ref={canvas} />
         {h.note !== '' && <em>{tr(h.note)}</em>}
@@ -175,7 +197,7 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
       </div>
       {swingNote && <p className="gp-warn">{tr(swingNote)}</p>}
       <div className="gp-shot">
-        <div className={`gp-pull${h.can ? '' : ' off'}`} {...pullProps} role="slider" aria-label={tr('Lực đánh')} aria-valuenow={Math.round(pow * 100)} aria-valuemin={0} aria-valuemax={100}>
+        <div className={`gp-pull${h.can ? '' : ' gp-off'}`} {...pullProps} role="slider" aria-label={tr('Lực đánh')} aria-valuenow={Math.round(pow * 100)} aria-valuemin={0} aria-valuemax={100}>
           <i style={{ width: `${pow * 100}%` }} />
           <b>{pow > 0.03 ? Math.round(pow * 100) + '%' : h.can ? tr(swing ? 'Giữ ở đây rồi vung máy' : 'Chạm và kéo xuống, thả ra là đánh') : '…'}</b>
         </div>
@@ -188,7 +210,7 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
           const open = unlocked(slot, h.have)
           return <section key={slot}><h3>{tr(label)}</h3><div>{DECOS[slot].map((d) => <button key={d.id} disabled={!open.includes(d.id)} aria-pressed={h.deco[k] === d.id} onClick={() => pick(slot, d.id)}>{tr(d.name)}{!open.includes(d.id) && <small>{d.need[0] ? tr('{0} lỗ', d.need[0]) : ''} {d.need[1] ? tr('{0} cú một gậy', d.need[1]) : ''} {d.need[2] ? tr('{0} sao', d.need[2]) : ''}</small>}</button>)}</div></section>
         })}
-        <button className="ok" onClick={() => setWardrobe(false)}>{tr('Xong')}</button>
+        <button className="gp-ok" onClick={() => setWardrobe(false)}>{tr('Xong')}</button>
       </div>}
     </div>
   )
