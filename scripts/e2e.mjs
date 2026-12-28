@@ -228,6 +228,8 @@ const S = {
   'english-22': [22740, 2, english(['party']), 'en'],
   'full-22': [22760, 2, full([['party', { mode: 'quick' }]])],
   'english-14': [19440, 2, english(['moba']), 'en'],
+  'english-23': [22780, 2, english(['dungeon', 'hide', 'fps', 'moba']), 'en'],
+  'full-23': [22800, 2, full([['dungeon', {}], ['hide', {}], ['fps', {}]])],
   'full-14': [19460, 2, full([['moba', { mode: 'quick', size: '2' }], ['moba', { mode: 'full', size: '3', side: 'one' }]])],
   'english-15': [22460, 2, english(['fps']), 'en'],
   'full-15': [22480, 2, full([['fps', { mode: 'ffa', map: '1' }], ['fps', { mode: 'zone', map: '2' }]])],

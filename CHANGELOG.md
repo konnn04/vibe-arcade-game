@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.7.3
+
+- Menu trận gọn lại: thẻ chế độ có lời giải thích, mục nào nhiều lựa chọn thì mở bảng riêng, bản đồ có hình. Game nào cũng có nút Cách chơi, mở được cả lúc tạm dừng.
+- Đấu Trường Sơn Màu: súng không còn che màn khi ngắm, có chấm đỏ; bảng chọn súng có hình súng thật và chỉ số.
+- Đồ Vật Trốn Tìm: khoá chỗ rồi gạt cần là bay camera đi xem quanh; trúng đạn thì camera về ngay chỗ món đồ.
+- Hầm Ngục Thú Bông: vũ khí, bình thuốc, rương, tượng, lò rèn có nhãn tên và công dụng; mũi tên chỉ phòng kế và bạn đang gục; thanh tiến độ phòng, băng báo khi có người gục hoặc được cứu.
+- Trống Đồng Đại Chiến: lúc chọn tướng có tên, vai trò, và TV hiện ai đang chọn gì.
+
 ## 0.7.2
 
 - Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
