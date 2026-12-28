@@ -1,7 +1,7 @@
 /** Hình 3D của từng món đồ, dựng bằng khối. Gốc ở đáy, giữa món, lúc đứng thẳng. */
 import { Builder } from '@arcade/kit3d'
 import * as THREE from 'three'
-import { def, ITEMS, shape } from './items'
+import { def, shape } from './items'
 
 const DARK = '#2a2024', WOOD = '#8a5230', PALE = '#f8f0e0', GOLD = '#ffc820', GREEN = '#3f9a44', PI = Math.PI
 type B = Builder
@@ -94,4 +94,3 @@ export function itemMesh(k: number, o: number, mat: THREE.Material) {
   turn.position.y = shape(k, o).h / 2; turn.rotation.set(o === 1 ? PI / 2 : 0, 0, o === 2 ? -PI / 2 : 0); root.add(turn)
   return root
 }
-export const MODELLED = ITEMS.every((d) => d.id in M)

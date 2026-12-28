@@ -112,3 +112,5 @@ export const GEAR = [
 /** Số sao cần để mở mỗi bậc tủ đồ. */
 export const TIERS = [0, 8, 22, 40]
 export const worldOf = (i: number) => Math.floor(i / 3)
+/** Thành tích báo cuối màn. */
+export const BADGES: Record<string, string> = { piano: 'Đàn còn nguyên tiếng', whole: 'Không một vết xước', zoo: 'Người chăn heo giỏi', toss: 'Ném đôi ăn ý', gold: 'Nhanh như chớp', triple: 'Làm trọn thử thách', glass: 'Tan hoang cửa kính', hut: 'Khiêng cả cơ ngơi', gift: 'Tìm ra hũ vàng' }

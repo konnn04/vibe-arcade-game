@@ -243,3 +243,4 @@ addEnglish({
   'Dễ vỡ, đi từ từ': 'Fragile, go slowly',
 })
 addEnglish({ 'Bưng đồ vào đúng chỗ trong nhà': 'Carry the furniture to its spot in the house', 'Đội nào chất đủ đồ lên xe trước thì thắng': 'The first team to load everything wins' })
+addEnglish({ 'Thành tích: {0}': 'Badge: {0}', 'Đàn còn nguyên tiếng': 'The piano still sings', 'Không một vết xước': 'Not a scratch', 'Người chăn heo giỏi': 'Champion pig wrangler', 'Ném đôi ăn ý': 'Perfect double throw', 'Nhanh như chớp': 'Quick as lightning', 'Làm trọn thử thách': 'Every challenge done', 'Tan hoang cửa kính': 'Glass everywhere', 'Khiêng cả cơ ngơi': 'Carried the whole estate', 'Tìm ra hũ vàng': 'Found the gold' })

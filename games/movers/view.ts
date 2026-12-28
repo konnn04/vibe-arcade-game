@@ -8,7 +8,7 @@ import { baseAt, CAB_H, FOV, frame, GLASS_H, project, SILL_H, WALL_H, type Frame
 import './hud.css'
 import { def, has, KIND, shape } from './items'
 import { build, floorH, isUp, liftH, roomOf, specOf, UP, type Level } from './level'
-import { GOALS, worldOf, WORLDS, type Theme } from './maps'
+import { BADGES, GOALS, worldOf, WORLDS, type Theme } from './maps'
 import { itemGeo, itemMesh } from './models'
 import { F, type MoverGame } from './sim'
 
@@ -235,8 +235,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<MoverGame> {
     else if (k === 'allin') { sfx('win', 0.7); if (s.mode === 'coop' || s.mode === 'daily' || s.mode === 'endless') note.big('Đủ đồ lên xe rồi!', 'Ra xe bấm Buộc dây cho chắc kẻo rớt dọc đường', { tone: 'gold', icon: ICON.truck, ms: 2800 }) }
     else if (k === 'tie') sfx('tape', 0.8)
     else if (k === 'hurry') { sfx('beep'); note.big('Sắp hết giờ!', 'Món nhẹ khiêng trước', { tone: 'bad', icon: ICON.clock }) }
-    else if (k === 'drive') { sfx('engine'); note.big('Xe lăn bánh!', (e.a as number) ? 'Chằng chưa chắc, coi chừng rớt' : 'Chất kỹ lắm, chạy êm ru', { tone: (e.a as number) ? 'bad' : 'good', icon: ICON.truck }) }
+    else if (k === 'drive') { sfx('engine'); note.clear(); note.big('Xe lăn bánh!', (e.a as number) ? 'Chằng chưa chắc, coi chừng rớt' : 'Chất kỹ lắm, chạy êm ru', { tone: (e.a as number) ? 'bad' : 'good', icon: ICON.truck }) }
     else if (k === 'fall') { sfx('brick'); E(x, y, z, def(e.a as number).col, { n: 14 }); note.toast(msg('Rớt {0} dọc đường, thêm 5 giây', msg(thing())), { tone: 'bad', icon: ICON.crack }) }
+    else if (k === 'badge') note.toast(msg('Thành tích: {0}', msg(BADGES[e.a as string])), { tone: 'gold', icon: ICON.star, ms: 4500 })
     else if (k === 'over') { sfx(e.a ? 'win' : 'lose'); note.clear(); note.big(s.note, s.stars ? msg('Thời gian {0}', clock(s.time + s.pen)) : undefined, { tone: e.a ? 'gold' : 'bad', icon: ICON.star, ms: 3400 }) }
   }
 
@@ -320,8 +321,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<MoverGame> {
       for (let i = 0; i < s.it.length; i++) item(i, s.it[i], dt)
       s.pl.forEach((q, i) => man(i, q, s, dt))
       for (let i = 0; i < B.glass.length; i++) if (B.glass[i]) B.glass[i].visible = !s.broke.includes(i)
-      B.trucks.forEach((g) => { g.position.x = s.ox; if (s.phase === 'drive') g.position.x = s.ox - max(0, s.t - 0.6) ** 2 * 0.22; g.position.y = s.phase === 'drive' ? abs(sin(time * 22)) * 0.03 : 0 })
-      if (s.phase === 'drive') for (let i = 0; i < s.it.length; i++) { const t = things[i]; if (t && s.it[i][7] & F.in && s.it[i][2] < 1.5 && hypot(t.root.position.x - s.it[i][1], t.root.position.z - s.it[i][3]) < 1) t.root.position.x += B.trucks[0].position.x - s.ox }
+      // Xe lăn bánh: thùng xe và đồ còn nằm trong thùng cùng trôi đi
+      const gone = s.phase === 'drive' || (s.phase === 'over' && s.stars > 0) ? -(max(0, (s.phase === 'over' ? 4.8 : s.t) - 0.6) ** 2) * 0.55 : 0
+      B.trucks.forEach((g) => { g.position.x = s.ox + gone; g.position.y = s.phase === 'drive' ? abs(sin(time * 22)) * 0.03 : 0 })
+      if (gone) { const T = L.trucks[0]; s.it.forEach((q, i) => { const t = things[i]; if (t && q[1] > T.x0 + s.ox - 0.3 && q[1] < T.x1 + s.ox + 0.3 && q[3] > T.z0 - 0.3 && q[3] < T.z1 + 0.3) t.root.position.x = q[1] + gone }) }
       for (const l of B.lifts) l.position.y = liftH(s.time)
       if (B.sea) { const p = B.sea.geometry.attributes.position, big = s.wave[2] === 2 ? 3 : 1; for (let i = 0; i < p.count; i++) p.setY(i, sin(p.getX(i) * 0.9 + time * 1.6) * cos(p.getZ(i) * 0.8 + time) * 0.07 * big); p.needsUpdate = true }
       warns.forEach((m) => (m.visible = s.warn.includes(m.userData.lane) && sin(time * 14) > -0.2))
