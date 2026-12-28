@@ -164,7 +164,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
         for (let i = 0; i < 5; i++) { const q = Math.random() * len; fx.emit({ x: f.x + (Math.random() - 0.5) * 1.5, y: f.y + 0.4 + Math.random() * 1, z: f.z + q, vz: 9, n: 1, spread: 0.9, vy: 0.5, color: ['#ff5a1a', '#ff9a2a', '#ffd23f'][i % 3], size: 0.75, grow: 0.5, life: 0.24, glow: 0.85 }) }
         if (block) fx.emit({ x: B!.x, y: B!.y + 0.8, z: B!.z - 0.6, n: 2, spread: 5, color: '#ffc04a', size: 0.4, life: 0.25, glow: 1 })
       })
-      spins.forEach((m, i) => { const off = s.flags.includes(L.spins[i].off); m.rotation.y = s.spin; m.position.y = damp(m.position.y, L.spins[i].y - (off ? 1.2 : 0), 5, dt) })
+      spins.forEach((m, i) => { const off = s.flags.includes(L.spins[i].off); m.rotation.y = s.spins[i] ?? 0; m.position.y = damp(m.position.y, L.spins[i].y - (off ? 1.2 : 0), 5, dt) })
       stars.forEach((m, i) => { m.visible = !s.stars.includes(i); m.rotation.y = time * 2 + i; m.position.y = L.stars[i].y + Math.sin(time * 2.4 + i) * 0.12 })
       s.ghosts.forEach((q, i) => { const g = ghosts[i]; g.on = damp(g.on, q.on ? 1 : 0, 9, dt); g.m.visible = g.on > 0.03; g.m.scale.setScalar(Math.max(0.01, g.on)); const t = s.heroes.reduce((a, b) => (Math.hypot(a.x - q.x, a.z - q.z) < Math.hypot(b.x - q.x, b.z - q.z) ? a : b)); if (!q.ice) g.m.rotation.y = Math.atan2(t.x - q.x, t.z - q.z); g.m.position.set(q.x + (q.ice ? Math.sin(time * 50) * 0.03 : 0), q.y + (q.ice ? 0.1 : 0.2 + Math.sin(time * 3 + i) * 0.14), q.z); g.mt.color.set(q.ice ? '#ffe9a0' : '#ffffff') })
 

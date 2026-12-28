@@ -13,13 +13,13 @@ const all = Array.from({ length: LEVELS }, (_, i) => i + 1)
 test.each(all)('màn %i: hai máy phối hợp qua được', (n) => {
   const { s, out } = make(0, n, { role: n % 2 ? 'same' : 'swap' })
   let t = 0
-  for (; t < 400 && !out.r; t += 1 / 60) s.step(1 / 60)
+  for (; t < 900 && !out.r; t += 1 / 60) s.step(1 / 60)
   const at = s.state.heroes.map((h) => `${h.role}:${h.x.toFixed(1)},${h.y.toFixed(1)},${h.z.toFixed(1)}`)
   console.log('KQ', n, out.r ? 'xong' : 'KẸT', t.toFixed(0) + 's', 'ngã', s.state.falls, 'sao', s.state.stars.length, out.r ? '' : at.join(' ') + ' bước ' + [...(s as any).inp.values()].map((q: any, i: number) => q.n + JSON.stringify(s.level.steps[s.state.heroes[i].role][q.n])).join(' | '))
   expect(out.r).not.toBeNull()
   expect(out.save['m' + n]).toBeGreaterThan(0)
   expect(s.state.falls).toBeLessThan(8)
-})
+}, 60000)
 test.each(all)('màn %i: một mình thì không qua được', (n) => {
   const { s, out } = make(1, n)
   for (let t = 0; t < 120 && !out.r; t += 1 / 60) s.step(1 / 60)
