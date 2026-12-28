@@ -1,0 +1,32 @@
+.hl { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 6px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left)); color: #fff4dc; background: radial-gradient(circle at 50% 0, #7a2430, #2b121e 75%) !important; font-family: 'Baloo 2', sans-serif; overflow: hidden; touch-action: none; user-select: none; }
+.hl-top { display: flex; align-items: center; gap: 8px; min-height: 32px; flex: none; }
+.hl-title { flex: 1; min-width: 0; font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 8px solid var(--c); padding-left: 8px; }
+.hl-score, .hl-lives { font-weight: 800; font-size: 20px; color: #ffd23f; }
+.hl button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; color: #2b121e; background: #fff4dc; touch-action: none; }
+.hl .hl-hat { padding: 6px 12px; } .hl .hl-ready { padding: 6px 18px; font-size: 17px; background: #ffc12e; animation: hl-pulse 1s infinite alternate; } .hl .hl-ready.on { background: #5ae07a; animation: none; } @keyframes hl-pulse { to { scale: 1.06; } }
+.hl-info { flex: none; text-align: center; line-height: 1.15; } .hl-info b { display: block; font-size: clamp(18px, 8vh, 40px); color: #ffd23f; white-space: pre-line; } .hl-info p { margin: 0; font-size: clamp(12px, 4.3vh, 18px); font-weight: 700; } .hl-info p.sub { opacity: .75; font-size: clamp(11px, 3.6vh, 15px); }
+.hl-meter { flex: none; position: relative; height: 16px; margin: 0 8%; border-radius: 8px; background: rgba(255,255,255,.18); } .hl-meter u { position: absolute; top: 0; bottom: 0; background: #3ac05a; border-radius: 8px; } .hl-meter i { position: absolute; top: -4px; bottom: -4px; width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px #2b121e; }
+.hl-main { flex: 1; min-height: 0; position: relative; display: flex; gap: 8px; align-items: stretch; justify-content: center; container-type: size; }
+.hl-stick { position: relative; flex: 1; border-radius: 16px; background: rgba(255,244,220,.08); } .hl-stick .pad-stick { position: absolute; inset: 0; }
+.hl .hl-act { flex: none; align-self: center; width: min(34cqw, 74cqh); height: min(34cqw, 74cqh); border-radius: 50%; display: grid; place-items: center; background: #e8402e; color: #fff; font-size: 26px; font-weight: 800; border: 4px solid #ffc12e; }
+.hl .hl-big { flex: 1; display: grid; place-items: center; border-radius: 22px; background: #e8402e; color: #fff; font-size: clamp(24px, 14cqh, 54px); font-weight: 800; border: 5px solid #ffc12e; }
+.hl .hl-half { flex: 1; display: grid; place-items: center; border-radius: 22px; font-size: clamp(20px, 12cqh, 40px); font-weight: 800; color: #fff; border: 4px solid #fff4dc; } .hl .hl-half.l { background: #c8402e; } .hl .hl-half.r { background: #d8901a; }
+.hlm-two .hl-main { flex-wrap: wrap; } .hlm-two .hl-strip { flex: 0 0 100%; height: 28%; } .hlm-two .hl-half { min-height: 0; height: 100%; flex-basis: 40%; } .hlm-two .hl-strip ~ .hl-half { height: calc(72% - 8px); }
+.hl-strip { position: relative; flex: none; height: 30cqh; container-type: size; }
+.hlm-pick .hl-main, .hlm-wait .hl-main { flex-direction: column; }
+.hl-grid { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 7px; }
+.hl-grid button { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 6px; overflow: hidden; line-height: 1.1; font-size: clamp(12px, 8cqh, 30px); border-bottom: 5px solid rgba(0,0,0,.25); }
+.hl-grid button.short span { font-size: clamp(18px, 15cqh, 46px); } .hl-grid button.tall.short span { font-size: clamp(15px, 9cqh, 28px); }
+.hl-grid button em { font-style: normal; font-size: clamp(18px, 17cqh, 52px); line-height: 1.05; } .hl-grid button.tall span { font-size: clamp(11px, 5.2cqh, 17px); text-wrap: balance; }
+.hl-grid button.on { background: #ffc12e; box-shadow: 0 0 0 4px #5ae07a inset; } .hl-grid button:disabled { opacity: .4; }
+.hl-swipe { flex: 1; display: grid; place-items: center; border-radius: 20px; border: 4px dashed #ffc12e; background: rgba(255,244,220,.08); } .hl-swipe svg { width: min(40cqw, 70cqh); opacity: .7; pointer-events: none; }
+.hl-canvas, .hl-map { position: relative; border-radius: 18px; background: #fff4dc; border: 4px solid #ffc12e; container-type: size; overflow: hidden; }
+.hl-canvas { flex: none; height: 100%; width: min(100%, 135cqh); } .hl-map { flex: none; width: min(42cqw, 100cqh); height: min(42cqw, 100cqh); align-self: center; background: #2a4a3a; }
+.hl-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .hl-draw line { stroke-width: 1.6; stroke-linecap: round; }
+.hl-dot, .hl-ring, .hl-text, .hl-box { position: absolute; translate: -50% -50%; pointer-events: none; font-style: normal; } .hl-dot { border-radius: 50%; } .hl-ring { border-radius: 50%; border: 4px dashed; } .hl-text { font-weight: 800; line-height: 1; white-space: nowrap; }
+.hl-strip .hl-text { text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.hl-tilt { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
+.hl-slider { position: relative; height: max(64px, 34cqh); border-radius: 999px; background: rgba(255,244,220,.15); border: 3px solid #ffc12e; } .hl-slider i { position: absolute; top: 50%; translate: -50% -50%; width: max(56px, 30cqh); height: max(56px, 30cqh); border-radius: 50%; background: var(--c); border: 4px solid #fff; pointer-events: none; }
+.hl .hl-shake { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 18px; background: #ffc12e; border-radius: 22px; } .hl-shake span { width: min(30cqw, 62cqh); } .hl-shake svg { width: 100%; display: block; } .hl .hl-shake.k span { rotate: 9deg; }
+.hl-hats { position: absolute; inset: 44px 8px 8px; z-index: 5; overflow: auto; padding: 8px; border-radius: 16px; background: #2b121e; border: 3px solid #ffc12e; text-align: center; } .hl-hats p { margin: 0 0 6px; font-weight: 800; } .hl-hats div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; } .hl-hats button { min-height: 52px; } .hl-hats button small { display: block; font-size: 11px; font-weight: 700; } .hl-hats button.on { background: #ffc12e; } .hl-hats button:disabled { opacity: .45; }
+@media (orientation: portrait) { .hl-stick ~ .hl-map { display: none; } }

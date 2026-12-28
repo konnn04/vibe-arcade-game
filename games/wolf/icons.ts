@@ -1,11 +1,16 @@
-/** Hình vẽ nét cho từng vai, khung 24×24. Dùng chung cho tay cầm và bảng trên TV. */
-export const ICONS: Record<string, string> = {
-  non: 'M2 17L12 5l10 12zM2 17c4 3 16 3 20 0M12 5v12', mat: 'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 .1 0M12 2v1M5 4l1 2M19 4l-1 2',
-  khien: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM12 8v8M8 12h8', thuoc: 'M9 3h6M10 3v5l-5 9c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-9V3M7.500 15h9',
-  no: 'M5 19L19 5M19 5h-5M19 5v5M4 8c6-1 13 6 12 12M4 8l12 12', tim: 'M12 20C4 14 3 10 4 7.500 5.500 4 10 4 12 8c2-4 6.500-4 8-.5 1 2.500 0 6.500-8 12.500z',
-  gay: 'M8 22V7a4 4 0 0 1 8 0v2M5 12h6', trang: 'M15 3a9 9 0 1 0 6 13A8 8 0 0 1 15 3zM8 11h.1M11 16h.1', nhang: 'M9 21V9M15 21V9M12 21V7M5 21h14M9 6c-2-1 1-2 0-4M15 6c-2-1 1-2 0-4',
-  cua: 'M5 22V3h14v19M5 22h14M9 3v19M12 12a2 2 0 1 0 .1 0', trien: 'M8 13h8l1 5H7zM10 13V8a3 3 0 1 1 4 0v5M5 21h14', but: 'M20 4c-8 1-12 6-13 12l-3 5 5-3c6-1 10-6 11-14zM7 17l8-8',
-  soi: 'M4 3l5 5h6l5-5-1 10-7 9-7-9zM9 12h.1M15 12h.1M10 17l2 2 2-2', vuong: 'M4 9l4 3 4-7 4 7 4-3-2 10H6zM6 22h12', chan: 'M12 12c-4 0-6 4-5 7 1 2 3 1 5 1s4 1 5-1c1-3-1-7-5-7zM5 10h.1M9 6h.1M15 6h.1M19 10h.1',
-  cao: 'M3 4l6 3h6l6-3-2 9-7 7-7-7zM8 12l2 1M16 12l-2 1M12 17h.1', khung: 'M12 3a9 9 0 1 0 .1 0M8 9h.1M15 8l2 2M7 14c2 4 8 4 10 0M9 17l1-2', dao: 'M14 3c5 4 4 10-1 12l-3-3zM10 12l-6 7 2 2 6-6', sao: 'M3 21L19 5M17 3l4 4M8 16h.1M11 13h.1M14 10h.1M15 18v-5l4-1v4M15 18a1.500 1.500 0 1 1-.1 0',
-}
-export const iconSvg = (k: string, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k] ?? ICONS.non}"/></svg>`
+/** Hình nét cho hành động và pha, khung 24×24. Dùng chung cho tay cầm, bảng trên TV và Notice. Tranh vai nằm ở art.ts. */
+export const ICONS = {
+  moon: 'M15 3a9 9 0 1 0 6 13A8 8 0 0 1 15 3z', sun: 'M12 7.500a4.500 4.500 0 1 0 .1 0M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.500 4.500l1.500 1.500M18 18l1.500 1.500M4.500 19.500L6 18M18 6l1.500-1.500',
+  talk: 'M3 4h13v9H9l-4 4v-4H3zM19 8h2v9h-2v3l-3-3h-5', point: 'M8 13V4.500a1.700 1.700 0 0 1 3.400 0V11l6 1.300c1.500.4 2.200 1.500 2 3L18.500 21H10l-5-6c-.9-1.600 1-2.800 2.200-1.700z',
+  gavel: 'M13 4l6 6M10 7l6 6M11.500 5.500l6 6-3 3-6-6zM10 11l-7 7 2.500 2.500 7-7M13 21h8', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5',
+  eye: 'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 .1 0', hide: 'M4 4l16 16M9.500 5.300A9 9 0 0 1 12 5c3.500 0 7 2 10 7a17 17 0 0 1-3 3.700M15 18.500c-5 1.500-9.500-.5-13-6.500a17 17 0 0 1 4-4.700',
+  fang: 'M3 6c5 3 13 3 18 0M6 7.500l2 8 2.500-7M18 7.500l-2 8-2.500-7M5 19c4 2 10 2 14 0', heart: 'M12 20C4 14 3 10 4 7.500 5.500 4 10 4 12 8c2-4 6.500-4 8-.5 1 2.500 0 6.500-8 12.500z',
+  heal: 'M9 3h6M10 3v5l-5 9c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-9V3M12 12v6M9 15h6', poison: 'M12 3a7 7 0 0 0-7 7c0 3 1.500 4.500 3 5.500V19h8v-3.500c1.500-1 3-2.500 3-5.500a7 7 0 0 0-7-7zM9 10.500h.1M15 10.500h.1M10.500 19v2M13.500 19v2M12 14v.1',
+  bow: 'M5 19L19 5M19 5h-5M19 5v5M4 8c6-1 13 6 12 12M4 8l12 12', knife: 'M14 3c5 4 4 10-1 12l-3-3zM10 12l-6 7 2 2 6-6', nose: 'M12 4c0 5-5 8-5 12 0 2 2 3 5 3s5-1 5-3c0-4-5-7-5-12M2 8c2 1 3 1 4 0M2 13h3M22 8c-2 1-3 1-4 0M22 13h-3',
+  ghost: 'M5 21V11a7 7 0 0 1 14 0v10l-2.500-2L14 21l-2-2-2 2-2.500-2zM9.500 11h.1M14.500 11h.1', scale: 'M12 3v18M7 21h10M4 7h16M4 7l-3 7h6zM20 7l-3 7h6z', flute: 'M3 21L19 5M17 3l4 4M8 16h.1M11 13h.1M14 10h.1M15 18v-5l4-1v4M15 18a1.500 1.500 0 1 1-.1 0',
+  door: 'M5 22V3h14v19M3 22h18M15 12h.1', sleep: 'M3 5h7l-7 8h7M13 11h6l-6 7h6', seal: 'M8 13h8l1 5H7zM10 13V8a3 3 0 1 1 4 0v5M5 21h14', think: 'M9.500 9a3 3 0 1 1 4 3c-1 .5-1.500 1-1.500 2.500M12 18v.1M12 2a10 10 0 1 0 .1 0',
+  check: 'M4 13l5 5L20 6', cross: 'M5 5l14 14M19 5L5 19', book: 'M4 4h6c1.500 0 2 1 2 2v14c0-1-1-2-2-2H4zM20 4h-6c-1.500 0-2 1-2 2v14c0-1 1-2 2-2h6z', cards: 'M8 6l9-3 4 13-9 3zM8 6l-5 2 4 13 6-2', skip: 'M4 5l9 7-9 7zM14 5l7 7-7 7', clock: 'M12 3a9 9 0 1 0 .1 0M12 7v5l3 3',
+  skull: 'M12 3a8 8 0 0 0-8 8c0 3 1.500 5 3.500 6v4h9v-4c2-1 3.500-3 3.500-6a8 8 0 0 0-8-8zM9 11a1 1 0 1 0 .1 0M15 11a1 1 0 1 0 .1 0M11 21v-2M13 21v-2', star: 'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.100 6.300L12 17.200 6.500 20.300 7.600 14 3 9.600l6.300-.8z', rope: 'M12 2v7M12 9a5 5 0 1 0 .1 0M9 9h6', people: 'M8 5a3 3 0 1 0 .1 0M2 20c0-6 12-6 12 0M16 6a2.500 2.500 0 1 0 .1 0M16 13c4 0 6 2.500 6 6',
+} as const
+export type Ic = keyof typeof ICONS
+export const iconSvg = (k: Ic, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`

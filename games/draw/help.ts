@@ -1,0 +1,51 @@
+import { help } from '@arcade/sdk'
+export default help({
+  opts: {
+    mode: {
+      chuyen: ['Viết một câu, người sau vẽ, người sau nữa đoán. Cuối cùng xem câu gốc méo tới đâu. Nên chơi đầu tiên.', 'Write a line, the next person draws it, the next one guesses. See how far it drifts. Try this one first.'],
+      mu: ['Giống Chuyền Tay nhưng giấy không hiện nét, chỉ thấy chấm dưới ngón tay. Cười là chính.', 'Like Pass It On but your strokes stay invisible, you only see a dot under your finger. Mostly for laughs.'],
+      toc: ['Chuyền Tay mà chặng sau ít giờ hơn chặng trước. Cho nhóm thích cuống.', 'Pass It On where each step gets less time than the last. For groups that like the rush.'],
+      banh: ['Đầu và cuối là chữ, ở giữa chỉ nhìn tranh rồi vẽ lại. Xem bức tranh biến hình ra sao.', 'Words at both ends, only copying pictures in between. Watch the drawing morph.'],
+      them: ['Cả nhóm lần lượt vẽ thêm vào một bức, người cuối đặt tên. Vui, không cần vẽ giỏi.', 'Everyone adds to the same drawing and the last one names it. Fun even if you cannot draw.'],
+      not: ['Tranh bị khoét một mảng, bạn vẽ bù vào. Qua nhiều tay là chẳng còn như xưa.', 'A patch is cut out of the picture and you draw it back in. After a few hands it is unrecognisable.'],
+      phim: ['Mỗi người vẽ một khung hình nối tiếp, TV chiếu thành phim. Vẽ nhích ít một thì phim mượt.', 'Each person draws the next frame and the TV plays it as a film. Small changes make it smooth.'],
+      trinho: ['Nhìn tranh vài giây rồi vẽ lại theo trí nhớ. Ai nhớ kém là cả dây méo theo.', 'Look at a picture for a few seconds, then redraw it from memory. One bad memory bends the whole chain.'],
+      truyen: ['Đọc câu ngay trước, viết câu tiếp và vẽ minh hoạ. Cuối cùng đọc cả cuốn truyện.', 'Read the previous line, write the next one and illustrate it. Then read the whole story.'],
+      kiettac: ['Ai cũng vẽ cùng một đề, nhiều giờ, rồi bầu bức ưng nhất. Cho người thích vẽ tỉ mỉ.', 'Everyone draws the same prompt with plenty of time, then votes. For people who like detail.'],
+      chung: ['Thay nhau vẽ vào một bức, mỗi người ít giây, rồi đua đặt tên và bầu tên hay nhất.', 'Take turns on one drawing for a few seconds each, then name it and vote for the best title.'],
+      doan: ['Một người vẽ lên TV, cả nhà gõ đoán. Đoán càng sớm điểm càng cao. Ít người vẫn vui.', 'One person draws on the TV and everyone types guesses. Faster guesses score more. Great for small groups.'],
+      gian: ['Ai cũng biết từ trừ một hoạ sĩ giả. Mỗi lượt một nét, rồi bầu xem kẻ giả là ai.', 'Everyone knows the word except one fake artist. One stroke per turn, then vote on who is faking.'],
+    },
+    pace: {
+      _: ['Cách lật sổ trên TV sau khi vẽ xong.', 'How the albums are revealed on the TV once drawing ends.'],
+      hand: ['Trưởng phòng bấm Tiếp để sang trang, muốn nhìn lâu bao nhiêu cũng được.', 'The host taps Next to turn the page, so you can linger as long as you like.'],
+      auto: ['Sổ tự lật lần lượt.', 'The pages turn by themselves.'],
+    },
+    team: {
+      solo: ['Ai đoán trúng người đó được điểm, người vẽ cũng được điểm.', 'Each correct guess scores for the guesser, and for the drawer too.'],
+      team: ['Chia hai đội, chỉ đội của người vẽ được đoán. Cần ít nhất bốn người.', 'Two teams, only the drawer’s team may guess. Needs at least four players.'],
+      duo: ['Hai người cùng vẽ một từ, số còn lại đoán. Cần ít nhất bốn người.', 'Two people draw the same word together while the rest guess. Needs at least four players.'],
+    },
+    cat: { _: ['Đề vẽ và từ đoán lấy từ chủ đề này. Từ nhóm tự thêm cũng được trộn vào.', 'Prompts and secret words come from this topic. Words your group adds are mixed in too.'] },
+    fill: {
+      on: ['Thiếu người thì máy vào chơi cho đủ.', 'Bots join in when there are not enough people.'],
+      off: ['Không có máy chen vào, trừ khi chế độ bắt buộc phải đủ người.', 'No bots, unless the mode cannot run without enough players.'],
+    },
+  },
+  guide: [
+    [['Cách thắng', 'How to win'],
+      ['Trò chuyền tay chủ yếu để cười, điểm tính theo số tim người khác thả.', 'The passing games are mainly for laughs, and points come from the hearts others give you.'],
+      ['Đoán Nhanh Tay và Hoạ Sĩ Giả thì tính điểm đoán trúng và lừa được.', 'Quick Guess and Fake Artist score for correct guesses and successful bluffs.']],
+    [['Việc cần làm', 'What to do'],
+      ['Nhìn điện thoại để biết tới lượt viết, vẽ hay đoán. Làm xong bấm Xong.', 'Your phone tells you whether to write, draw or guess. Tap Done when finished.'],
+      ['Đã nộp vẫn bấm Sửa lại được khi còn giờ.', 'You can still tap Edit again after submitting while time remains.'],
+      ['Lúc TV mở sổ thì thả tim bức ưng nhất.', 'When the TV opens the albums, heart the pictures you love.']],
+    [['Điều khiển', 'Controls'],
+      ['Vẽ bằng ngón tay. Có Bút, Tẩy, Đổ màu, Đường thẳng, Chữ nhật, Bầu dục.', 'Draw with your finger. There is Pen, Eraser, Fill, Line, Rectangle and Ellipse.'],
+      ['Hoàn tác để bỏ nét vừa vẽ.', 'Undo removes your last stroke.'],
+      ['Đoán thì gõ chữ rồi bấm Đoán, không dấu cũng được.', 'To guess, type and tap Guess. No accents needed.']],
+    [['Mẹo', 'Tips'],
+      ['Xấu cũng được, càng méo càng vui.', 'Bad drawings are fine, the wonkier the funnier.'],
+      ['Vẽ cái dễ nhận ra nhất trước, chi tiết sau.', 'Draw the most recognisable part first, details later.']],
+  ],
+})

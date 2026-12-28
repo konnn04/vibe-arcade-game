@@ -1,5 +1,29 @@
 # Nhật ký thay đổi
 
+## 0.7.5
+
+- Ma Sói làm lại cho dễ hiểu: lật thẻ vai có hình và cách thắng, mỗi lúc điện thoại chỉ hỏi một việc và nói rõ để làm gì, chọn người bằng thẻ chân dung, nút ghi đúng tên người sắp chọn. TV có cảnh bị cắn, treo, lật vai, phiếu bay về từng người. 19 vai đều có tranh.
+- Ma Sói: sửa lỗi Kẻ Sát Nhân bỏ qua người chọn đầu tiên; thành tích chuyển vào Sổ.
+
+## 0.7.4
+
+- Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
+- Ngỗng Thật Vịt Gian làm lại cho dễ hiểu: bản đồ nhỏ luôn hiện, vệt và mũi tên dẫn tới việc cần làm, cảnh bị hạ và báo xác hiện cùng lúc trên TV lẫn điện thoại, dùng tài riêng thấy rõ đang nhắm ai và tới đâu, họp bằng thẻ từng con. Hồn ma chỉ được nghịch sau khi làng biết có con gục, để khỏi lộ.
+- Chữ có hai dấu như ề, ế, ổ, ẩ được vẽ lại cho tách rõ ở mọi game; trước đây dấu huyền dính vào dấu mũ nên “Miền” nhìn thành “Miên”.
+- Bảng Cách chơi trên TV mở ra đúng chỗ.
+
+## 0.7.3
+
+- Menu trận gọn lại: thẻ chế độ có lời giải thích, mục nào nhiều lựa chọn thì mở bảng riêng, bản đồ có hình. Game nào cũng có nút Cách chơi, mở được cả lúc tạm dừng.
+- Đấu Trường Sơn Màu: súng không còn che màn khi ngắm, có chấm đỏ; bảng chọn súng có hình súng thật và chỉ số.
+- Đồ Vật Trốn Tìm: khoá chỗ rồi gạt cần là bay camera đi xem quanh; trúng đạn thì camera về ngay chỗ món đồ.
+- Hầm Ngục Thú Bông: vũ khí, bình thuốc, rương, tượng, lò rèn có nhãn tên và công dụng; mũi tên chỉ phòng kế và bạn đang gục; thanh tiến độ phòng, băng báo khi có người gục hoặc được cứu.
+- Trống Đồng Đại Chiến: lúc chọn tướng có tên, vai trò, và TV hiện ai đang chọn gì.
+
+## 0.7.2
+
+- Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
+
 ## 0.7.1
 
 - Game mới Ngỗng Thật Vịt Gian: đi lại trên bản đồ, làm việc vặt, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc vặt, bốn chế độ.

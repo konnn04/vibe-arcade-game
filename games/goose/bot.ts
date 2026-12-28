@@ -16,7 +16,7 @@ export class Brain {
   private sus: number[]; private trust: number[]; private last: (Seen | null)[]; private trail: [number, number][] = []
   private path: [number, number][] = []; private goal: [number, number] | null = null; private why = ''; private think = 0; private sight: Sight = { birds: [], bodies: [] }; private fx = 0
   private work = 0; private wait = 0; private idle = 0; private stuck = 0; private px = 0; private py = 0; private flee = 0; private hunt = -1; private huntT = 0; private abT = 0; private helpT = 0; private sabT: number
-  private plan: { t: number; k: number; a: number; r: number }[] = []; private voteAt = 0; private bodyRoom = -1; private seenAt: (Seen | null)[] = []
+  private plan: { t: number; k: number; a: number; r: number }[] = []; private voteAt = 0; private ask: { k: number; n: number } | null = null; private bodyRoom = -1; private seenAt: (Seen | null)[] = []
   constructor(private sim: GooseSim, private skill: number, private r: Rng) {
     const n = sim.state.who.length
     this.sus = Array(n).fill(0); this.trust = Array(n).fill(0); this.last = Array(n).fill(null); this.sabT = 15 + r() * 20
@@ -102,6 +102,10 @@ export class Brain {
       if (this.r() < 0.25) { if (spots.length && this.r() < 0.6) sim.cmd(q, 'vent', pick(this.r, spots)); else if (!this.others(q).length || this.r() < 0.2) sim.cmd(q, 'vent', -1) }
       return
     }
+    // Tài riêng cần bám theo mục tiêu một lúc
+    if (q.cast) { const c = q.cast, b = c.body ? undefined : this.sight.birds.find((b) => !b.ghost && b.k === c.k); if (b) this.go(b.x, b.y, 'cast'); else { this.goal = null; this.why = '' } return }
+    // Thám tử đọc kết quả của chính mình
+    if (this.ask) { const a = this.ask, got = q.info.find(([n, t]) => n > a.n && typeof t !== 'string')?.[1]; if (got && typeof got !== 'string') { this.ask = null; if (got.m.includes('máu gà')) this.suspect(a.k, 90); else if (got.m.includes('sạch sẽ')) this.suspect(a.k, -25) } }
     const others = this.others(q), here = (b: { x: number; y: number }) => hypot(b.x - q.x, b.y - q.y)
     const nearest = [...others].sort((a, b) => here(a) - here(b))[0]
     if (q.bomb) { if (nearest) { if (here(nearest) <= KILL_RANGE) sim.cmd(q, 'pass', nearest.k); else this.go(nearest.x, nearest.y, 'pass') } else this.go(M.table[0], M.table[1], 'pass'); return }
@@ -195,7 +199,7 @@ export class Brain {
   private task(q: Bird) {
     const sim = this.sim, M = sim.map
     if (this.why.startsWith('task')) { const i = Number(this.why.slice(4)); if (M.spots[i].g === 'khieng' || q.tasks.some((t) => !t.done && sim.at(t) === i)) return }
-    if (this.why === 'prey' || this.why === 'stalk' || this.why === 'flee') this.why = ''
+    if (this.why === 'prey' || this.why === 'stalk' || this.why === 'flee' || this.why === 'cast') this.why = ''
     if (this.idle > 0 && !this.why) return
     if ((this.why === 'wander' || this.why === 'body' || this.why === 'call' || this.why === 'eat' || this.why === 'selfreport') && this.goal && this.path.length) return
     const left = q.tasks.filter((t) => !t.done)
@@ -226,9 +230,7 @@ export class Brain {
     if (role === 'thamtu' || role === 'landau') k = [...o].sort((a, b) => this.sus[b.k] - this.sus[a.k])[0].k
     const before = q.info.length ? q.info[q.info.length - 1][0] : 0
     sim.cmd(q, 'abil', k)
-    // Thám tử đọc kết quả của chính mình
-    const got = q.info.find(([n]) => n > before)?.[1]
-    if (role === 'thamtu' && got && typeof got !== 'string') this.suspect(k, got.m.includes('máu gà') ? 90 : -25)
+    if (role === 'thamtu') this.ask = { k, n: before }
   }
 
   // ---- Họp
@@ -237,7 +239,7 @@ export class Brain {
     this.reset(); this.plan = []; this.seenAt = this.last.map((v) => v && { ...v }); this.voteAt = 0.15 + this.r() * 0.6
     const bodyRoom = M.rooms.findIndex((r) => r.name === m.room); this.bodyRoom = bodyRoom
     if (!q.alive) return
-    const say = (k: number, a = -1, r = -1) => this.plan.push({ t: 2 + this.r() * min(20, m.t * 0.6) + this.plan.length * 1.5, k, a, r })
+    const say = (k: number, a = -1, r = -1) => this.plan.push({ t: 2 + this.r() * min(20, sim.talk * 0.6) + this.plan.length * 1.5, k, a, r })
     const alive = (k: number) => k !== q.i && !s.who[k].out, room = this.trail[this.trail.length - 1]?.[1] ?? 0
     const top = this.sus.map((v, k) => ({ v, k })).filter((e) => alive(e.k)).sort((a, b) => b.v - a.v)[0]
     const nearBody = bodyRoom >= 0 ? this.last.map((v, k) => ({ v, k })).find((e) => e.v && alive(e.k) && e.v.room === bodyRoom && t - e.v.t < 25) : undefined
@@ -272,7 +274,7 @@ export class Brain {
   }
   talk(q: Bird, dt: number) {
     const sim = this.sim, s = sim.state, m = s.meet!
-    if (m.sub === 'result') return
+    if (m.sub === 'result' || m.sub === 'alarm') return
     for (const p of this.plan) p.t -= dt
     while (this.plan.length && this.plan[0].t <= 0) { const p = this.plan.shift()!; sim.cmd(q, 'claim', p.k, p.a, p.r) }
     if (m.sub !== 'vote' || m.voted.includes(q.i) || m.t > sim.vote * (1 - this.voteAt)) return

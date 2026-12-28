@@ -32,12 +32,12 @@ function SkillBtn({ i, hud, cast, rank }: { i: number; hud: Hud; cast(x: number,
   </>
 }
 function Pick({ hud, pick, lock }: { hud: Hud; pick(h: number): void; lock(): void }) {
-  const pics = usePics(), [cur, setCur] = useState(hud.mine), h = cur >= 0 ? cur : hud.mine, D = h >= 0 ? HEROES[h] : null
-  useEffect(() => { local.pick = h }, [h]); useEffect(() => () => { local.pick = -1 }, [])
+  const pics = usePics(), [cur, setCur] = useState(() => hud.mine >= 0 ? hud.mine : HEROES.findIndex((_, i) => !hud.taken.includes(i))), h = cur >= 0 ? cur : hud.mine, D = h >= 0 ? HEROES[h] : null
+  useEffect(() => { local.pick = h }, [h]); useEffect(() => { if (hud.mine < 0 && cur >= 0) pick(cur) }, []); useEffect(() => () => { local.pick = -1 }, [])
   return <div className="mc-pick" style={{ ['--t' as string]: TEAM[hud.t] }}>
     <header><h2>{tr(hud.ok ? 'Đợi mọi người chọn xong' : 'Chọn tướng')}</h2><b>{hud.left}</b></header>
-    <div className="mc-grid">{HEROES.map((q, i) => <button key={i} aria-label={tr(q.name)} disabled={hud.ok || hud.taken.includes(i)} className={i === h ? 'on' : ''} onClick={() => { setCur(i); pick(i) }}><img alt="" src={pics[i] || undefined} /><small>{tr(q.role)}</small></button>)}</div>
-    <div className="mc-info">{D ? <><h3>{tr(D.name)}</h3><p>{tr(D.note)}</p>{D.sk.map((k) => <div key={k.name}><Icon n={k.ico} /><span><b>{tr(k.name)}</b>{tr(k.note)}</span></div>)}<button className="big" disabled={hud.ok || hud.mine !== h} onClick={lock}>{tr(hud.ok ? 'Đã khoá' : 'Chốt')}</button></> : <p>{tr('Chạm một tướng để xem chiêu. Hết giờ thì máy chọn giúp.')}</p>}</div>
+    <div className="mc-grid">{HEROES.map((q, i) => <button key={i} aria-label={tr(q.name)} disabled={hud.ok || hud.taken.includes(i)} className={i === h ? 'on' : ''} onClick={() => { setCur(i); pick(i) }}><img alt="" src={pics[i] || undefined} /><small><b>{tr(q.name)}</b>{tr(q.role)}</small></button>)}</div>
+    <div className="mc-info">{D ? <><h3>{tr(D.name)}</h3><p>{tr(D.note)}</p>{D.sk.map((k) => <div key={k.name}><Icon n={k.ico} /><span><b>{tr(k.name)}</b>{tr(k.note)}</span></div>)}<button className="big" disabled={hud.ok || hud.mine !== h} onClick={lock}>{tr(hud.ok ? 'Đã khoá' : hud.mine === h ? 'Chốt' : 'Tướng này có người chọn')}</button></> : <p>{tr('Chạm một tướng để xem chiêu. Hết giờ thì máy chọn giúp.')}</p>}</div>
     {hud.team.length > 0 && <footer>{hud.team.map(([n, k, ok], i) => <span key={i} className={ok ? 'ok' : ''}>{k >= 0 && pics[k] ? <img alt="" src={pics[k]} /> : <i />}{typeof n === 'string' ? n : tr(n)}</span>)}</footer>}
   </div>
 }

@@ -24,10 +24,10 @@ const english = (games) => async (l) => {
     await scan('lobby'); await l.shot(l.tv, 'en-lobby'); await l.shot(l.pads[0], 'en-phone')
     for (const g of games) {
       // Game cầm dọc mà để máy ngang thì chỉ thấy lời nhắc xoay máy
-      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon', 'tuong', 'caro', 'bluff', 'poker'].includes(g)
+      const tall = ['buckshot', 'pool', 'uno', 'tienlen', 'xidach', 'ludo', 'tycoon', 'tuong', 'caro', 'bluff', 'poker', 'golf'].includes(g)
       for (const p of l.pads) await p.setViewport({ ...(tall ? { width: 390, height: 844 } : { width: 844, height: 390 }), isMobile: true, hasTouch: true })
       await l.nav('lobby'); await l.nav('game', g); await sleep(300); await scan(g + ' mở'); await l.until('menu'); await sleep(400); await scan(g + ' menu'); await sleep(1500); await l.shot(l.tv, 'en-' + g + '-menu')
-      await l.play(g, g === 'zombie' ? { mode: 'surv', waves: '3' } : {}, g === 'duo' ? 0 : 2)
+      await l.play(g, g === 'zombie' ? { mode: 'surv', waves: '3' } : g === 'golf' ? { holes: '3' } : {}, g === 'duo' ? 0 : 2)
       for (let i = 0; i < (g === 'buckshot' ? 14 : 6); i++) { await sleep(900); await scan(g) }
       await l.shot(l.tv, 'en-' + g); await l.shot(l.pads[0], 'en-' + g + '-phone')
       await l.nav('pause'); await sleep(300); await scan(g + ' dừng'); await l.nav('resume')
@@ -225,7 +225,13 @@ const S = {
   'full-20': [22680, 2, full([['draw', {}], ['draw', { mode: 'doan' }], ['draw', { mode: 'gian' }]])],
   'english-21': [22700, 2, english(['goose']), 'en'],
   'full-21': [22720, 2, full([['goose', { mode: 'quick' }]])],
+  'english-22': [22740, 2, english(['party']), 'en'],
+  'full-22': [22760, 2, full([['party', { mode: 'quick' }]])],
   'english-14': [19440, 2, english(['moba']), 'en'],
+  'english-23': [22780, 2, english(['dungeon', 'hide', 'fps', 'moba']), 'en'],
+  'full-23': [22800, 2, full([['dungeon', {}], ['hide', {}], ['fps', {}]])],
+  'english-24': [22820, 2, english(['golf']), 'en'],
+  'full-24': [22840, 2, full([['golf', { holes: '3' }]])],
   'full-14': [19460, 2, full([['moba', { mode: 'quick', size: '2' }], ['moba', { mode: 'full', size: '3', side: 'one' }]])],
   'english-15': [22460, 2, english(['fps']), 'en'],
   'full-15': [22480, 2, full([['fps', { mode: 'ffa', map: '1' }], ['fps', { mode: 'zone', map: '2' }]])],

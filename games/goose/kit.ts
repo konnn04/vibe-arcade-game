@@ -81,4 +81,6 @@ export const HUES = ['#ff4b3e', '#2f8cff', '#ffb61e', '#22c36b', '#c25bff', '#ff
 
 export const R = 0.3, SPEED = 3.3, KILL_RANGE = 1.35, USE_RANGE = 1.45, REPORT_RANGE = 2.6
 export const SEE_GOOSE = 6.2, SEE_DUCK = 7.6, SEE_DARK = 2.2
-export const REVEAL_T = 8, EJECT_T = 6
+/** Tầm dùng tài riêng lên một con, và số giây phải bám theo nó. */
+export const AIM_RANGE = 2.2, CAST_T = 1.6, BODY_T = 1.2
+export const REVEAL_T = 10, ALARM_T = 4.5, EJECT_T = 6.5

@@ -101,7 +101,7 @@ export function makeBird(color: string, hat: number, mat: THREE.Material) {
   b.cyl(0.1, 0.14, 0.26, cream, [0.18, 0.66, 0], [0, 0, -0.2], 10); b.ball(0.2, cream, [0.24, 0.84, 0], undefined, 14)
   b.cone(0.1, 0.22, orange, [0.47, 0.81, 0], [0, 0, -Math.PI / 2], 8)
   for (const s of [-1, 1]) b.ball(0.042, ink, [0.385, 0.9, s * 0.11], undefined, 7)
-  if (hat === 1) b.cone(0.34, 0.2, '#e8cf8a', [0.22, 1.1, 0], undefined, 14)
+  if (hat === 1) { const r = [0.36, 0.29, 0.21, 0.13, 0.03]; for (let i = 0; i < 4; i++) b.cyl(r[i + 1], r[i], 0.085, i % 2 ? '#b98a3c' : '#f3dc9c', [0.22 - i * 0.012, 1.03 + i * 0.085, 0], undefined, 14); b.ball(0.05, '#d8453a', [0.17, 1.37, 0], undefined, 7) }
   if (hat === 2) { b.ball(0.21, '#d8453a', [0.22, 0.94, 0], [1.05, 0.62, 1.05], 10); b.ball(0.06, '#d8453a', [0.02, 0.9, 0], undefined, 6) }
   if (hat === 3) { b.cyl(0.32, 0.32, 0.04, '#c9a04a', [0.22, 1.01, 0], undefined, 14); b.cyl(0.15, 0.18, 0.15, '#d9b45c', [0.22, 1.09, 0]) }
   if (hat === 4) for (let i = 0; i < 6; i++) b.ball(0.09, '#ff7fb8', [0.22 + Math.cos(i) * 0.11, 1.04, Math.sin(i) * 0.11], [1, 0.6, 1], 7)
@@ -122,3 +122,11 @@ export function pose(m: BirdModel, t: number, moving: boolean, lying = false) {
   m.body.rotation.set(w * 0.14, 0, moving ? -0.06 : 0); m.body.position.set(0, moving ? Math.abs(w) * 0.05 : Math.sin(t * 2.4) * 0.012, 0)
   m.feet.forEach((f, i) => { f.rotation.x = 0; f.position.set(w * (i ? -0.14 : 0.14), Math.max(0, (i ? -w : w)) * 0.09, (i ? 1 : -1) * 0.14) })
 }
+/** Đám lông rụng quanh con vừa gục, để từ xa cũng nhận ra. */
+export function makeFallen(color: string, mat: THREE.Material) {
+  const b = new Builder()
+  for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.45 + (i % 4) * 0.17; b.ball(0.11, i % 3 ? '#fff8ea' : color, [Math.cos(a) * r, 0.03, Math.sin(a) * r], [i % 2 ? 1.5 : 0.6, 0.16, i % 2 ? 0.55 : 1.4], 7) }
+  return mesh(b.build(), mat, false)
+}
+/** Mũi tên dẹt nằm trên đất, xếp hàng thành đường dẫn. */
+export const chevron = () => new THREE.ShapeGeometry(new THREE.Shape([[0.2, 0], [-0.1, 0.2], [-0.02, 0], [-0.1, -0.2]].map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-Math.PI / 2)

@@ -20,16 +20,19 @@ export interface GamePlayer {
 export type Options = Record<string, string>
 /** Tiến trình lưu trên máy đang làm màn hình chính, riêng từng game. */
 export type Save = Record<string, number>
-export interface OptionChoice { value: string; label: string; locked?(s: Save): boolean; /** Kỷ lục hiện cạnh tên, ví dụ số sao. */ mark?(s: Save): string }
+export interface OptionChoice { value: string; label: string; /** Lời giải thích; thường viết ở help.ts, chỉ ghi ở đây khi lấy từ dữ liệu có sẵn. */ desc?: string; locked?(s: Save): boolean; /** Kỷ lục hiện cạnh tên, ví dụ số sao. */ mark?(s: Save): string }
 export interface GameOption {
   id: string
   label: string
+  desc?: string
   choices: OptionChoice[]
   default: string
   /** Chỉ hiện khi hợp với các lựa chọn khác. */
   when?(o: Options): boolean
   /** Đổi mục này thì cảnh nền của menu phải dựng lại. */
   scene?: boolean
+  /** Nhiều mục cùng nhóm (như bật tắt từng vai) gom vào một ô, bấm mới mở ra. */
+  group?: string
 }
 
 export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
