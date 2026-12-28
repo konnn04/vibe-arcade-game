@@ -31,7 +31,7 @@ The interface is in Vietnamese and English. Each device follows its own language
 | Kart Race | 1 to 4 on the TV, up to 8 on phones, bots fill up to 8: single race, cups, an 18-stage journey | TV split screen, or each phone |
 | Zombie Night | 1 to 8: a 12-mission campaign, wave survival or endless | Shared TV camera, TV split screen (4 players), or each phone |
 | Biệt Đội Phá Rào (co-op raid) | 1 to 8, 12 long missions together or random ones | TV |
-| Two of Us | exactly 2, a 20-level adventure in 5 chapters with a new ability pair each, including Fire and Water | TV, splits when the two walk apart |
+| Two of Us | exactly 2, a 28-level adventure in 7 chapters, each with its own ability pair and boss, including Fire and Water | TV, splits when the two walk apart |
 | Võ Đài Thú (fighting) | 1 to 8, eight animals with their own styles: king of the ring, tag teams, a 10-floor tower, training with 32 challenges | TV |
 | Loạn Đả Mây (brawl) | 1 to 8, knock each other off the island, teams, or 10 waves together | TV |
 | Người Que Ẩu Đả (stickman scrap) | 1 to 8, seconds-long rounds on 16 boards, weapons from the sky, a 20-floor co-op tower | TV |

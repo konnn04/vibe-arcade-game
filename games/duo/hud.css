@@ -4,6 +4,7 @@
 .du-top i.gem { width: .82em; clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%); background: rgba(255,110,70,.34); } .du-top i.gem.e1 { background: rgba(80,170,255,.38); } .du-top i.gem.e0.on { background: #ff6a3a; } .du-top i.gem.e1.on { background: #4ab8ff; }
 .du-tip { position: absolute; bottom: 1.2em; left: 0; right: 0; display: grid; justify-items: center; gap: .5em; } .du-tip span { background: rgba(27,21,48,.78); border-radius: .8em; padding: .4em 1.1em; font-size: 1.15em; } .du-tip u { width: 16em; height: .9em; border-radius: .5em; border: .16em solid #1b1530; background: linear-gradient(90deg, #ffd23f var(--v), rgba(27,21,48,.7) var(--v)); }
 .du-top em { font-style: normal; display: flex; align-items: center; gap: .5em; border-left: .15em solid rgba(255,248,236,.3); padding-left: .8em; } .du-top u { display: flex; gap: .2em; text-decoration: none; } .du-top s { width: .9em; height: .9em; border-radius: 50%; background: #ff5a5a; }
+.du-tip.up { bottom: auto; top: 3.6em; }
 .du-tip span { max-width: 90%; text-align: center; }
 .du-line { position: absolute; top: 0; bottom: 0; left: 50%; width: .4em; translate: -50%; background: #1b1530; transition: opacity .15s; }
 .du-brief { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6em; background: rgba(24,16,40,.62); text-align: center; transition: opacity .5s; } .du-brief.off { opacity: 0; } .du-brief small { font-size: 1.1em; color: #ffd98a; } .du-brief b { font-size: 3.2em; line-height: 1; font-weight: 800; }

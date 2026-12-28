@@ -17,7 +17,7 @@ export const LOOKS: Look[] = [
   { top: '#3a4a9a', mid: '#e88aa0', low: '#ffe0a0', fog: '#e8a8a8', hs: '#ffe4e8', hg: '#8a7aa8', hk: 1.55, sun: '#ffdca0', sk: 2.8, near: 42, far: 125, music: 'garden' },
   { top: '#0c2230', mid: '#1f5458', low: '#e0a060', fog: '#1c4448', hs: '#d8f0e0', hg: '#6a5a48', hk: 1.5, sun: '#ffe2b0', sk: 2.7, near: 38, far: 115, music: 'works' },
   { top: '#2a6a7a', mid: '#9ad8b8', low: '#f4e8b0', fog: '#a0d0b0', hs: '#e8fff0', hg: '#6a7a4a', hk: 1.6, sun: '#fff2c8', sk: 2.8, near: 40, far: 120, music: 'garden' },
-  { top: '#16305e', mid: '#5a8ccc', low: '#c8dcf8', fog: '#8cb0dc', hs: '#d8e8ff', hg: '#5a6a98', hk: 1.05, sun: '#ffe8c8', sk: 2, near: 40, far: 120, music: 'night' },
+  { top: '#16305e', mid: '#5a8ccc', low: '#ffc8a8', fog: '#8cb0dc', hs: '#d8e8ff', hg: '#5a6a98', hk: 0.95, sun: '#ffd8a8', sk: 2, near: 40, far: 120, music: 'night' },
 ]
 const mul = (c: string, k: number) => new THREE.Color(c).multiplyScalar(k)
 
@@ -36,10 +36,10 @@ export function solidGeo(b: Builder, s: Solid, ch: number, at: V3 = [0, 0, 0], r
         for (let i = 0; i < (w * d) / 7; i++) b.cyl(0.18 + r() * 0.4, 0.18 + r() * 0.4, 0.012, ['#4a9a68', '#6cc088', '#8ac86a', '#c89a5a'][Math.floor(r() * 4)], P((r() - 0.5) * (w - 1), 0.004 + r() * 0.004, (r() - 0.5) * (d - 1)), undefined, 7)
       } else if (ch === 6) {
         // Băng xanh phủ tuyết
-        b.bevel(w, 0.4, d, 0.16, '#dce8fa', P(0, -0.2, 0)).box(w - 0.2, Math.max(0.2, h - 0.4), d - 0.2, '#6a9ac8', P(0, -0.4 - Math.max(0.2, h - 0.4) / 2, 0))
+        b.bevel(w, 0.4, d, 0.16, '#a6c6ec', P(0, -0.2, 0)).box(w - 0.2, Math.max(0.2, h - 0.4), d - 0.2, '#6a9ac8', P(0, -0.4 - Math.max(0.2, h - 0.4) / 2, 0))
         for (let i = 0; i < w + d; i++) { const q = r() * 2 - 1, s = r() > 0.5 ? 1 : -1, side = r() < w / (w + d); b.cone(0.14 + r() * 0.1, 0.5 + r() * 0.6, '#cfe8ff', P(side ? (q * w) / 2 : s * (w / 2 - 0.1), -0.65, side ? s * (d / 2 - 0.1) : (q * d) / 2), [Math.PI, 0, 0], 6) }
         // Mảng băng và đụn tuyết nhỏ sát mép
-        for (let i = 0; i < (w * d) / 9; i++) b.cyl(0.2 + r() * 0.45, 0.2 + r() * 0.45, 0.012, ['#b8d4f4', '#c8e0fa', '#f8fbff'][Math.floor(r() * 3)], P((r() - 0.5) * (w - 1), 0.004 + r() * 0.004, (r() - 0.5) * (d - 1)), undefined, 7)
+        for (let i = 0; i < (w * d) / 9; i++) b.cyl(0.2 + r() * 0.45, 0.2 + r() * 0.45, 0.012, ['#7fb0e4', '#c8e0fa', '#f8fbff'][Math.floor(r() * 3)], P((r() - 0.5) * (w - 1), 0.004 + r() * 0.004, (r() - 0.5) * (d - 1)), undefined, 7)
         if (w > 6) for (let i = 0; i < d; i++) for (const s of [-1, 1]) b.ball(0.18 + r() * 0.16, '#f8fbff', P(s * (w / 2 - 0.2), 0, -d / 2 + i + r()), [1, 0.5, 1.2], 7)
       } else if (ch === 0) {
         b.bevel(w, 0.45, d, 0.12, '#7cc04e', P(0, -0.225, 0)).box(w - 0.14, Math.max(0.2, h - 0.4), d - 0.14, '#9a6238', P(0, -0.4 - Math.max(0.2, h - 0.4) / 2, 0))

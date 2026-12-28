@@ -277,7 +277,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
       const mg = s.mini, mk = mg ? L.minis[mg.i].kind : null
       const line = note ? note.text() : mk ? `${tr(mk === 'stars' ? 'Nhặt sao: ai nhanh hơn?' : mk === 'tag' ? 'Đuổi bắt: hết giờ ai cầm bom là thua' : 'Giữ vòng: đứng một mình trong vòng để ghi điểm')}` : s.hint ? tr('Gợi ý: {0}', tr(s.hint)) : s.tip ? tr(s.tip) : ''
       const score = mg && mk !== 'tag' ? `${Math.ceil(mg.t)}s · ${s.heroes.map((h) => `${P(h.id).name} ${Math.floor(mg.sc[h.role])}`).join(' · ')}` : mg ? `${Math.ceil(mg.t)}s` : ''
-      const tk = `${s.stars.length}${line}${score}${s.boss?.hp}${s.boss && s.boss.hp > 0 && s.heroes.some((h) => h.z < L.boss!.z0)}${getLang()}${Object.values(s.prog).join()}`
+      const tk = `${s.stars.length}${line}${score}${s.boss?.hp}${s.boss && s.boss.hp > 0 && s.heroes.some((h) => h.z < L.boss!.z0)}${getLang()}${s.chase !== null}${Object.values(s.prog).join()}`
       if (tk !== topKey) {
         topKey = tk
         const many = L.stars.length > 10
@@ -285,7 +285,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
         const foe = s.boss && s.boss.hp > 0 && s.heroes.some((h) => h.z < L.boss!.z0) ? `<em>${tr(BOSSES[L.boss!.kind])} <u>${'<s></s>'.repeat(s.boss.hp)}</u></em>` : ''
         $('.du-top').innerHTML = `<b>${tr(L.name)}</b><span>${icons}</span>${foe}`
         const pr = Object.entries(s.prog).find(([k, v]) => v > 0 && v < 1 && !s.flags.includes(k))
-        $('.du-tip').innerHTML = (score ? `<span>${score}</span>` : '') + (line ? `<span>${line}</span>` : '') + (pr ? `<u style="--v:${pr[1] * 100}%"></u>` : '')
+        // Đang bị rượt thì đưa chữ lên trên, chừa phía dưới cho khối lăn
+        $('.du-tip').classList.toggle('up', s.chase !== null); $('.du-tip').innerHTML = (score ? `<span>${score}</span>` : '') + (line ? `<span>${line}</span>` : '') + (pr ? `<u style="--v:${pr[1] * 100}%"></u>` : '')
       }
       const bk = getLang()
       if (bk !== briefKey && s.heroes.length > 1) {

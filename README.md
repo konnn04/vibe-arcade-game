@@ -29,7 +29,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Đua Kart | 1 đến 4 trên TV, tới 8 trên điện thoại, máy cho đủ 8: đua lẻ, giải đấu, hành trình 18 chặng | TV chia màn hình, hoặc từng điện thoại |
 | Đêm Zombie | 1 đến 8: chiến dịch 12 màn, sinh tồn theo đợt hoặc vô tận | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
 | Biệt Đội Phá Rào | 1 đến 8, cùng nhau qua 12 màn dài hoặc màn ngẫu nhiên | TV |
-| Hai Đứa | đúng 2, phiêu lưu 20 màn, 5 chương, mỗi chương một cặp khả năng, có chương Lửa và Nước | TV, tự chia đôi khi hai người đi xa nhau |
+| Hai Đứa | đúng 2, phiêu lưu 28 màn, 7 chương, mỗi chương một cặp khả năng, có chương Lửa và Nước, khổng lồ và tí hon, đỉnh núi tuyết; mỗi chương một trùm | TV, tự chia đôi khi hai người đi xa nhau |
 | Võ Đài Thú | 1 đến 8, tám con thú mỗi con một lối đánh: giữ võ đài, đấu đội thay người, leo tháp 10 tầng, luyện tập với 32 thử thách | TV |
 | Loạn Đả Mây | 1 đến 8, đánh văng nhau khỏi đảo, chia đội, cùng chống 10 đợt | TV |
 | Người Que Ẩu Đả | 1 đến 8, ván vài giây trên 16 sàn, súng rơi từ trời, khiên bật đạn, leo tháp 20 tầng cùng nhau | TV |
