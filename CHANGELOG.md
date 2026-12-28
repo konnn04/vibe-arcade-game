@@ -2,6 +2,7 @@
 
 ## 0.7.1
 
+- Game mới Ma Sói: 19 vai, ba bộ vai hoặc tự chọn, máy biết khai, nói dối và bỏ phiếu; đêm ai cũng bấm như nhau nên không lộ vai.
 - Đồ Vật Trốn Tìm: cân lại hai phe theo số người và bản đồ. 5 người có hai thợ săn; thợ săn đi một mình được thêm giây mỗi lần bắt trúng; Trường làng huýt sáo dày hơn, Phố cổ và Nhà ba gian thưa hơn.
 - Hai Đứa: tường không còn che nút, đồ và người chơi (camera cao hơn, tường tự khoét, viền sáng). Bản đồ dài và rộng hơn, thêm hai chương Đầm nấm khổng lồ và Đỉnh núi tuyết (tổng 28 màn), mỗi chương có trùm, có đoạn rượt đuổi, trò đấu nhỏ và gợi ý khi kẹt lâu.
 - Vượt Ải Chợ Nổi: thêm 12 bài thi (tổng 26), có bài đấu đội; Đại hội vương miện nhiều vòng với hai bài chung kết, người bị loại vẫn ném bóng nước và đoán nhà vô địch; tủ đồ mở bằng xu và vương miện.

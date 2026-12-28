@@ -16,10 +16,11 @@ Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn h
 
 Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
 
-## 32 game đang có
+## 33 game đang có
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
+| Ma Sói | 1 đến 8 người, làng 5 đến 16 dân (máy vào thay chỗ trống): 19 vai, ba bộ vai hoặc tự chọn, đêm trên điện thoại, ngày cãi nhau và bỏ phiếu, cuối ván chiếu lại từng đêm | TV là sân đình, vai kín trên điện thoại |
 | Ban Nhạc Xóm | 1 đến 6, chơi tự do không điểm: 13 nhạc cụ như piano, organ, vĩ cầm, trống, kèn, sáo, đàn tranh; thu vòng lặp, đệm tự động | sân khấu trên TV, điện thoại là nhạc cụ |
 | Hầm Ngục Thú Bông | 1 đến 8 cùng đội: chuyến đi 3 hoặc 5 chương, hầm hôm nay, đấu trùm, xuống mãi; 51 vũ khí, 8 thú, 8 trùm | TV hoặc từng điện thoại |
 | Sân Lưới | 1 đến 8: cầu lông, pickleball, bóng chuyền; giao hữu, cúp, tiệc năm luật vui, đập thùng, giữ bóng lâu | TV |
