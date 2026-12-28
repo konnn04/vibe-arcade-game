@@ -2,9 +2,11 @@ import { clamp, damp, EventReader, getLang, tr, type GameView, type ViewCtx } fr
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { blobShadow, Builder, Hero, label, mesh, paint, Particles, Stage, tint, type Rect } from '@arcade/kit3d'
 import * as THREE from 'three'
+import { BACK, camPose, cuttable, hits, HOLE, marks } from './cam'
 import './hud.css'
 import { buildLevel, CHAPTERS, LEVELS, type Solid } from './levels'
 import { parts } from './parts'
+import { FOCI, focusOn, ghostly, seeThrough } from './see'
 import { build, LOOKS, solidGeo } from './scenery'
 import { isDyn, type DuoGame } from './sim'
 import { makeTemple } from './temple'
@@ -29,16 +31,20 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
   scene.add(land)
   const vc = paint({ roughness: ch === 1 ? 0.4 : 0.7, metalness: ch === 1 ? 0.2 : 0 })
 
+  const cutM = seeThrough(vc.clone())
+  const M = marks(L)
+  let di0 = 0
+  const walls = L.solids.map((q) => ({ s: q, di: isDyn(q) ? di0++ : -1 })).filter((q) => cuttable(q.s))
   // Khối động
   const glowM = new THREE.MeshStandardMaterial({ color: '#ffe9a0', emissive: '#ffb84a', emissiveIntensity: 0.9, transparent: true, opacity: 0.95 }), offM = new THREE.MeshBasicMaterial({ color: '#8a8aff', transparent: true, opacity: 0.13, depthWrite: false })
   const dyn: { m: THREE.Mesh; s: Solid; a: number }[] = L.solids.filter(isDyn).map((s) => {
     let m: THREE.Mesh
-    if (s.k === 'glow') { m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d - 0.06).translate(0, -s.h / 2, 0), offM); m.receiveShadow = true } else if (s.push) m = mesh(tint(parts.block, s.push.el ? '#4ab8ff' : '#ff7a3a'), vc)
-    else { const b = new Builder(); solidGeo(b, s, ch); m = mesh(b.build(), vc) }
+    if (s.k === 'glow') { m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d - 0.06).translate(0, -s.h / 2, 0), offM); m.receiveShadow = true } else if (s.push) m = mesh(tint(parts.block, s.push.el ? '#4ab8ff' : '#ff7a3a'), cutM)
+    else { const b = new Builder(); solidGeo(b, s, ch); m = mesh(b.build(), s.k === 'gate' || s.k === 'cart' ? cutM : vc) }
     m.position.set(s.x, s.y, s.z); scene.add(m)
     return { m, s, a: 0 }
   })
-  const veilM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t; void main(){ float w=sin(u.x*9.+sin(u.y*6.+t*1.3)*1.6+t)*.5+.5; w*=sin(u.y*14.-t*2.+u.x*5.)*.5+.5; vec3 c=mix(vec3(.45,.3,.95),vec3(.95,.75,1.),w); gl_FragColor=vec4(c,.42+w*.4); }' })
+  const veilM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t; void main(){ float w=sin(u.x*9.+sin(u.y*6.+t*1.3)*1.6+t)*.5+.5; w*=sin(u.y*14.-t*2.+u.x*5.)*.5+.5; vec3 c=mix(vec3(.45,.3,.95),vec3(.95,.75,1.),w); gl_FragColor=vec4(c,.26+w*.3); }' })
   for (const s of L.solids) if (s.k === 'veil') { const m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, 0.2, 1, 1, 1), veilM); m.position.set(s.x, s.y - s.h / 2, s.z); scene.add(m) }
 
   // Nút, chong chóng, lửa, thanh quay, sao, ma
@@ -48,6 +54,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     if (heavy) top.cyl(0.3, 0.44, 0.3, '#3a3448', [0, 0.36, 0], undefined, 6).torus(0.16, 0.05, '#3a3448', [0, 0.56, 0], [0, 0, 0])
     const mt = new THREE.MeshStandardMaterial({ vertexColors: true, color: '#ff6a5a', roughness: 0.4, emissive: '#000' }), a = mesh(base.build(), vc), b = mesh(top.build(), mt)
     a.position.set(p.x, p.y, p.z); b.position.copy(a.position); scene.add(a, b)
+    // Viền hiện khi nút bị che, màu theo người phải dùng
+    const o = ghostly(new THREE.TorusGeometry(1.25, 0.09, 6, 32).rotateX(Math.PI / 2), heavy ? '#ffb61e' : '#ff6a5a'); o.position.set(p.x, p.y + 0.34, p.z); scene.add(o)
     return { b, mt, p, k: 0 }
   })
   const mills = L.mills.filter((m) => m.role === undefined).map((m) => {
@@ -87,11 +95,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
     const tag = label(p.name, p.color, 0.62); tag.position.y = 2.35
     const bs = blobShadow(0.55); bs.position.y = 0.03
     g.add(rig, stone, tag, bs)
+    const sil = ghostly(new THREE.CapsuleGeometry(0.34, 0.8, 3, 10).translate(0, 0.85, 0), p.color); g.add(sil)
     let lamp: THREE.PointLight | undefined
     if (ch === 2 && role === 0) { lamp = new THREE.PointLight('#ffd98a', 0, 13, 1.3); lamp.position.set(0, 1.4, 0.4); g.add(lamp) }
     scene.add(g)
     const em = document.createElement('div'); em.className = 'du-em'; stage.hud.append(em)
     const hat = temple?.dress(rig, g, role); if (hat) tag.position.y = 2.8
+    for (const q of [rig, stone]) q.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.renderOrder = 2 })
     return { g, rig, hero, mats, stone, lamp, dome, hat, tag, sq: 0, vy: 0, ly: 0, run: 0, em }
   }
   const lampR = new THREE.Mesh(new THREE.RingGeometry(5.05, 5.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.6, depthWrite: false })); lampR.visible = false; scene.add(lampR)
@@ -198,6 +208,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
       }
       fx.update(dt)
 
+
       // Máy quay: gần nhau thì một khung, xa nhau thì chia đôi
       const [a, b] = s.heroes, two = !!b
       const dz = two ? Math.abs(a.z - b.z) : 0, dy = two ? Math.abs(a.y - b.y) : 0
@@ -208,14 +219,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
         const f = foc[i], k = first ? 1e9 : 5
         f.set(damp(f.x, x, k, dt || 1), damp(f.y, y, first ? k : 3.2, dt || 1), damp(f.z, z, k, dt || 1))
         shake = Math.max(0, shake - dt * 0.6)
-        cams[i].position.set(f.x * 0.55 + (Math.random() - 0.5) * shake * 0.3, f.y + back * 0.62, f.z + back * 0.86)
-        cams[i].lookAt(f.x * 0.75, f.y + 0.9, f.z - 3.4)
+        const c = camPose(f, back)
+        cams[i].position.set(c.pos.x + (Math.random() - 0.5) * shake * 0.3, c.pos.y, c.pos.z)
+        cams[i].lookAt(c.look.x, c.look.y, c.look.z)
       }
       const alive = s.heroes.filter((h) => h.out <= 0), use = alive.length ? alive : s.heroes
       const mx = use.reduce((q, h) => q + h.x, 0) / use.length, my = use.reduce((q, h) => q + h.y, 0) / use.length, mz = use.reduce((q, h) => q + h.z, 0) / use.length
       const intro = s.phase === 'intro' ? 1 - clamp(s.t / 3, 0, 1) : 0, e = intro * intro
-      place(0, mx, my, mz + e * L.goal.z * 0.35, (portrait ? 20 : 12.5) + dz * 0.42 + dy * 0.6 + e * 10)
-      s.heroes.forEach((h, i) => { if (h.out <= 0 || first) place(i + 1, h.x, h.y, h.z, 11.5) })
+      place(0, mx, my, mz + e * L.goal.z * 0.35, (portrait ? BACK.portrait : BACK.joined) + dz * 0.42 + dy * 0.6 + e * 10)
+      s.heroes.forEach((h, i) => { if (h.out <= 0 || first) place(i + 1, h.x, h.y, h.z, BACK.split) })
       first = false
       const W = stage.W, H = stage.H
       // Người đi trước ở bên phải để hai khung nối liền mạch theo hướng đi.
@@ -246,6 +258,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DuoGame> {
         hud.querySelectorAll('.du-brief strong').forEach((q, r) => (q.textContent = by(r).name))
       }
       $('.du-brief').classList.toggle('off', s.phase !== 'intro' || s.t > 2.8)
+      // Khoét tường quanh người trước, rồi tới những thứ đang thật sự bị tường che
+      const eyes = cs.map((c) => c.position), block = walls.map((w) => (w.di < 0 ? w.s : { ...w.s, x: s.dyn[w.di][0], y: s.dyn[w.di][1], z: s.dyn[w.di][2] }))
+      const near = M.map((m) => ({ m, d: Math.min(...s.heroes.map((h) => (m.z - h.z > 8 || h.z - m.z > 24 ? 999 : Math.abs(m.z - h.z) + Math.abs(m.x - h.x) * 0.3))) })).filter((q) => q.d < 999 && !(q.m.i !== undefined && s.stars.includes(q.m.i)) && eyes.some((e) => block.some((w) => hits(e, q.m, w)))).sort((a, b) => a.d - b.d)
+      focusOn([...s.heroes.filter((h) => h.out <= 0).map((h) => ({ x: h.x, y: h.y + 0.6, z: h.z, r: 1.6 })), ...near.slice(0, FOCI - 2).map((q) => ({ x: q.m.x, y: q.m.y, z: q.m.z, r: q.m.k === 'pool' ? 1.1 : HOLE }))])
       stage.render(cs, rects, dt)
     },
     resize: () => { stage.resize(); size() },

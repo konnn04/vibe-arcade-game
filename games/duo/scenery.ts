@@ -2,6 +2,8 @@ import { rng } from '@arcade/sdk'
 import { Builder, canvasTex, mesh, paint, scatter, sky, tint } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { parts } from './parts'
+import { cuttable } from './cam'
+import { seeThrough } from './see'
 import type { Level, Solid } from './levels'
 import { templeSide } from './temple'
 
@@ -81,14 +83,17 @@ export function build(L: Level) {
   const g = new THREE.Group(), T = LOOKS[L.ch], r = rng(L.n * 7 + 3), vc = paint({ roughness: L.ch === 1 ? 0.45 : 0.78, metalness: L.ch === 1 ? 0.25 : 0 })
   g.add(sky(T.top, T.mid, T.low, L.ch === 2))
   const b = new Builder()
-  for (const s of L.solids) if (!s.mv && !s.cart && !s.push && !s.id.startsWith('pot') && s.k !== 'glow' && s.k !== 'veil') solidGeo(b, s, L.ch, [s.x, s.y, s.z], r)
+  // Địa hình chia khúc theo chiều dài để ống kính và bóng đổ bỏ qua khúc ở xa; tường để riêng vì bị khoét được
+  const chunk = [new Map<number, Builder>(), new Map<number, Builder>()], cutM = seeThrough(vc.clone())
+  for (const s of L.solids) if (!s.mv && !s.cart && !s.push && !s.id.startsWith('pot') && s.k !== 'glow' && s.k !== 'veil') { const m = chunk[+cuttable(s)], k = Math.floor(s.z / 28); let q = m.get(k); if (!q) m.set(k, (q = new Builder())); solidGeo(q, s, L.ch, [s.x, s.y, s.z], r) }
+  chunk.forEach((m, i) => m.forEach((q) => g.add(mesh(q.build(), i ? cutM : vc))))
   // Ray của xe kim loại
   for (const s of L.solids) if (s.cart) {
     const c = s.cart
     if (c.ax === 'z') for (const q of [-0.9, 0.9]) b.box(0.16, 0.2, c.max - c.min + s.d, '#e8b83a', [q, s.y - s.h - 0.12, (c.min + c.max) / 2])
     else b.box(c.max - c.min + s.w, 0.1, 0.3, '#e8b83a', [(c.min + c.max) / 2, s.y - s.h + 0.05, s.z]).box(c.max - c.min + s.w, 0.16, 0.3, '#e8b83a', [(c.min + c.max) / 2, s.y + 0.1, s.z])
   }
-  g.add(mesh(b.build(), vc))
+  g.add(mesh(b.box(0.01, 0.01, 0.01, '#000').build(), vc))
 
   const yAt = (z: number) => { let y = 0; for (const c of L.checks) if (z < c.z + 3) y = c.y; return y }
   const zEnd = L.goal.z - 14, side = new Builder(), glow = new Builder()

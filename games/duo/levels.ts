@@ -49,6 +49,8 @@ export const FREE = 13
 export const HOME = 12
 export const levelName = (n: number) => NAMES[n - 1]
 
+/** Chiều cao tường chắn: nhảy cao nhất chỉ 2,2 nên vẫn không trèo qua được, mà bớt che tầm nhìn. */
+const WH = 2.6
 class Build {
   l: Level
   z = 0
@@ -70,9 +72,9 @@ class Build {
   tip(t: string) { this.l.tips.push({ z: this.z + 6, t }) }
   /** Tường ngang có cửa ở giữa; trả về mã của cửa. */
   door(z: number, f: string, gate = true) {
-    for (const s of [-1, 1]) this.solid('wall', s * 3.6, this.y + 3.2, z, 3.8, 3.2, 0.8)
-    if (this.l.ch === 4) for (const s of [-1, 1]) this.solid('wall', s * 6.4, this.y + 3.2, z, 1.8, 3.2, 0.8)
-    return gate ? this.solid('gate', 0, this.y + 3, z, 3.4, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f, sp: 4 } }) : ''
+    for (const s of [-1, 1]) this.solid('wall', s * 3.6, this.y + WH, z, 3.8, WH, 0.8)
+    if (this.l.ch === 4) for (const s of [-1, 1]) this.solid('wall', s * 6.4, this.y + WH, z, 1.8, WH, 0.8)
+    return gate ? this.solid('gate', 0, this.y + WH - 0.2, z, 3.4, WH - 0.2, 0.6, { mv: { dx: 0, dy: -WH + 0.1, dz: 0, f, sp: 4 } }) : ''
   }
 
   hop(n = 4, move = false) {
@@ -228,11 +230,11 @@ class Build {
     const k = this.id('k'), z = this.z
     this.tip('Bóng đi xuyên màn sương được, nhưng phải hiện hình mới đè được nút')
     this.pad(13)
-    this.solid('wall', -3.6, this.y + 3.2, z - 8, 3.8, 3.2, 0.8)
-    this.solid('wall', 5.1, this.y + 3.2, z - 8, 0.8, 3.2, 0.8)
-    this.solid('wall', 2, this.y + 3.2, z - 8, 0.6, 3.2, 0.8)
-    this.solid('veil', 3.5, this.y + 3, z - 8, 2.4, 3, 0.5)
-    const g = this.solid('gate', 0, this.y + 3, z - 8, 3.4, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f: k, sp: 4 } })
+    this.solid('wall', -3.6, this.y + WH, z - 8, 3.8, WH, 0.8)
+    this.solid('wall', 5.1, this.y + WH, z - 8, 0.8, WH, 0.8)
+    this.solid('wall', 2, this.y + WH, z - 8, 0.6, WH, 0.8)
+    this.solid('veil', 3.5, this.y + WH - 0.2, z - 8, 2.4, WH - 0.2, 0.5)
+    const g = this.solid('gate', 0, this.y + WH - 0.2, z - 8, 3.4, WH - 0.2, 0.6, { mv: { dx: 0, dy: -WH + 0.1, dz: 0, f: k, sp: 4 } })
     this.l.plates.push({ x: 3.4, y: this.y, z: z - 11, need: 'any', f: k, latch: true })
     this.star(-3.6, 1, z - 11)
     this.a({ go: [0, z - 6] }, { hold: 'at:' + g, act: false }, { go: [-0.6, z - 11] })
@@ -246,7 +248,7 @@ class Build {
     for (const s of [-1, 1]) this.solid('wall', s * 6.2, this.y + 2, z - d / 2, 0.6, 2, d - 1)
     for (let i = 0; i < n; i++) this.l.ghosts.push({ x: ((i % 3) - 1) * 3.4, y: this.y, z: z - 11 - Math.floor(i / 3) * 2.4, zone: f, z0: z - 1.5, z1: z - d + 1.5 })
     const g = this.door(z - d + 1, f)
-    for (const s of [-1, 1]) this.solid('wall', s * 5.8, this.y + 3.2, z - d + 1, 1.2, 3.2, 0.8)
+    for (const s of [-1, 1]) this.solid('wall', s * 5.8, this.y + WH, z - d + 1, 1.2, WH, 0.8)
     this.star(4.4, 1, z - 13)
     this.a({ go: [0, z - 5], act: true }, { hold: f }, { go: [-0.6, z - d + 2.8] }, { hold: 'at:' + g, act: false }, { go: [-0.6, z - d - 1.6] })
     this.b({ go: [1.2, z - 3] }, { hunt: f }, { go: [0.6, z - d + 2.8] }, { hold: 'at:' + g, act: false }, { go: [0.6, z - d - 1.6] })
@@ -287,7 +289,7 @@ class Build {
     this.tip('Cửa sập liên hồi: ngưng giờ lúc cửa đang mở')
     this.pad(13)
     this.door(z - 7, '', false)
-    const g = this.solid('gate', 0, this.y + 3, z - 7, 3.4, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f: '', sp: 13, loop: true, wait: 0.12, stop: { f: k, p: 1 } } })
+    const g = this.solid('gate', 0, this.y + WH - 0.2, z - 7, 3.4, WH - 0.2, 0.6, { mv: { dx: 0, dy: -WH + 0.1, dz: 0, f: '', sp: 13, loop: true, wait: 0.12, stop: { f: k, p: 1 } } })
     this.l.plates.push({ x: 3.2, y: this.y, z: z - 10.5, need: 'any', f: k, latch: true })
     this.star(-3.8, 1, z - 10.5)
     this.a({ go: [-2.6, z - 3.4] }, { hold: 'sunk:' + g, act: false }, { hold: k }, { go: [0, z - 4.6] }, { hold: 'sunk:' + g, act: false }, { go: [-0.6, z - 11] })
@@ -375,10 +377,10 @@ class Build {
       this.l.plates.push({ x: X[0], y: this.y, z: i ? g + 2.9 : z - 2.4, need: 'any', f: pa, latch: false }, { x: X[1], y: this.y, z: far, need: 'any', f: pb, latch: false })
       const w = [0, 1].map((r) => {
         const x = X[r], el = r as 0 | 1, f = r ? pa : pb
-        if (kind === 'gate') { this.pool(x, g - 1.7, 5.1, 2, el); this.gem(el, x + (r ? 1.5 : -1.5), g - 1.7); return 'at:' + this.solid('gate', x, this.y + 3, g, 5.1, 3, 0.6, { mv: { dx: 0, dy: -3.1, dz: 0, f, sp: 5 } }) }
+        if (kind === 'gate') { this.pool(x, g - 1.7, 5.1, 2, el); this.gem(el, x + (r ? 1.5 : -1.5), g - 1.7); return 'at:' + this.solid('gate', x, this.y + WH - 0.2, g, 5.1, WH - 0.2, 0.6, { mv: { dx: 0, dy: -WH + 0.1, dz: 0, f, sp: 5 } }) }
         this.pool(x, g - 2.4, 5.1, 6.4, (1 - r) as 0 | 1, f); this.gem(el, x, g - 2.4); return `pool:${this.l.pools.length - 1}:${r}`
       })
-      if (kind === 'gate') for (const q of [-1, 1]) this.solid('wall', q * 6.4, this.y + 3.2, g, 1.9, 3.2, 0.8)
+      if (kind === 'gate') for (const q of [-1, 1]) this.solid('wall', q * 6.4, this.y + WH, g, 1.9, WH, 0.8)
       const wait = kind === 'gate' ? g + 1.2 : g + 1.6
       this.a({ go: [X[0], i ? g + 2.9 : z - 2.4] }, { hold: 'past:' + (far + 1.4), act: false }, { go: [X[0], wait] }, { hold: w[0], act: false }, { go: [X[0], far] })
       this.b({ go: [X[1], wait] }, { hold: w[1], act: false }, { go: [X[1], far] }, { hold: 'past:' + (far + 1.4), act: false })

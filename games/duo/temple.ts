@@ -4,6 +4,7 @@ import { Builder, mesh, paint, scatter, tint, type Particles } from '@arcade/kit
 import * as THREE from 'three'
 import { jetOn, jetRest, type Level } from './levels'
 import { parts } from './parts'
+import { seeThrough } from './see'
 import type { DuoGame, Hero } from './sim'
 
 /** Hình riêng của chương 5, Đền Hai Dòng: dung nham, nước, nhựa, vòi phun, nồi hơi, cửa đôi. */
@@ -84,7 +85,7 @@ export function makeTemple(L: Level, scene: THREE.Scene, fx: Particles) {
   const gg = new THREE.CylinderGeometry(0.2, 0.42, 0.24, 6).translate(0, 0.25, 0), g2 = new THREE.ConeGeometry(0.42, 0.55, 6).rotateX(Math.PI).translate(0, -0.145, 0)
   const gems = L.stars.map((q) => { if (q.el === undefined) return null; const g = new THREE.Group(); g.add(mesh(gg, gem[q.el]), mesh(g2, gem[q.el])); g.position.set(q.x, q.y, q.z); scene.add(g); return g })
   const fires = L.mills.map((m) => { if (m.role === undefined || m.pot) return null; const o = mesh(tint(parts[m.role ? 'lotus' : 'brazier'], m.role ? '#6ac8ff' : '#ff7a3a'), paint({ roughness: 0.55, emissive: m.role ? '#1a6ad0' : '#c03a08', emissiveIntensity: 0 })); o.position.set(m.x, m.y, m.z); scene.add(o); return o })
-  const pots = L.pots.map((p) => { const o = mesh(tint(parts.boiler), paint({ roughness: 0.35, metalness: 0.45 })); o.position.set(p.x, p.y, p.z); scene.add(o); return { o, p, i: L.mills.findIndex((m) => m.pot && m.z === p.z) } })
+  const pots = L.pots.map((p) => { const o = mesh(tint(parts.boiler), seeThrough(paint({ roughness: 0.35, metalness: 0.45 }))); o.position.set(p.x, p.y, p.z); scene.add(o); return { o, p, i: L.mills.findIndex((m) => m.pot && m.z === p.z) } })
   const levers = L.levers.map((l) => {
     stat.bevel(1.2, 0.35, 0.8, 0.08, '#7f9484', [l.x, l.y + 0.17, l.z]).cyl(0.24, 0.24, 0.5, '#e0b050', [l.x, l.y + 0.42, l.z], [Math.PI / 2, 0, 0], 16)
     const o = mesh(new Builder().cyl(0.075, 0.09, 1.3, '#5a4030', [0, 0.65, 0]).ball(0.23, '#ffd23f', [0, 1.35, 0]).build(), vc); o.position.set(l.x, l.y + 0.42, l.z); scene.add(o); return { o, l }
