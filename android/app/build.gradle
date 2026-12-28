@@ -22,7 +22,15 @@ android {
     defaultConfig {
         for (k in ['author', 'source', 'donate']) buildConfigField 'String', k.toUpperCase(), groovy.json.JsonOutput.toJson(about[k] ?: '')
     }
-    testOptions { unitTests { includeAndroidResources = true } }
+    testOptions { unitTests {
+        includeAndroidResources = true
+        // Robolectric tự tải bộ Android giả hay hụt giữa chừng, nên để Gradle tải và nhớ sẵn
+        all {
+            dependsOn 'androidAllJar'
+            systemProperty 'robolectric.offline', 'true'
+            systemProperty 'robolectric.dependency.dir', project.layout.buildDirectory.dir('android-all').get().asFile.path
+        }
+    } }
     signingConfigs {
         if (store) release {
             storeFile file(store)
@@ -43,7 +51,12 @@ android {
     lint { checkReleaseBuilds false }
 }
 
+configurations { androidAll { canBeConsumed = false; transitive = false } }
+tasks.register('androidAllJar', Copy) { from configurations.androidAll; into layout.buildDirectory.dir('android-all') }
+
 dependencies {
+    // Đúng bản mà robolectric dùng cho mức SDK trong MainActivityTest
+    androidAll 'org.robolectric:android-all-instrumented:14-robolectric-10818077-i7'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.16'
 }
