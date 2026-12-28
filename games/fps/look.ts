@@ -10,5 +10,6 @@ export const pad = {
   /** Tâm lướt qua địch thì vuốt chậm lại cho dễ dừng. */ slow: 1, /** Hồng tâm đang nằm trên địch. */ hot: false, zoom: 1,
   sens: clamp(num('fps-sens', 5), 1, 10), auto: num('fps-auto', 0) > 0,
   turn(dx: number, dy: number, k = 1) { const s = ((0.0022 + pad.sens * 0.00075) * k * pad.slow) / pad.zoom; pad.yaw = wrapAngle(pad.yaw - dx * s); pad.pitch = clamp(pad.pitch - dy * s * 0.85, -1.4, 1.4) },
+  /** Ảnh từng khẩu súng, hình 3D cùng trang chụp sẵn cho tay cầm. */ pics: [] as string[],
   save() { try { localStorage.setItem('fps-sens', String(pad.sens)); localStorage.setItem('fps-auto', pad.auto ? '1' : '0') } catch { /* chế độ ẩn danh */ } },
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { tr, type Kind } from '@arcade/sdk'
 import type { RoomState } from './net'
-import { coverOf, defaults, gameById, games } from './registry'
+import { coverOf, defaults, games } from './registry'
 import { findGames, KINDS } from './search'
+import { GuideButton } from './Settings'
 
 export const ERRORS: Record<string, string> = {
   no_room: 'Không tìm thấy phòng này. Kiểm tra lại mã trên màn hình.',
@@ -37,29 +38,6 @@ export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
     </div>
   </>)
 }
-/** Màn đang chọn phải nằm trong tầm nhìn khi danh sách dài. */
-const seen = (e: HTMLElement | null) => { if (e && !e.dataset.seen) { e.dataset.seen = '1'; e.scrollIntoView({ block: 'nearest' }) } }
-export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
-  const g = gameById(st.game)!
-  return (
-    <div className="opts">
-      {g.options.filter((o) => !o.when || o.when(st.options)).map((o) => (
-        <div className={o.choices.length > 6 ? 'opt long' : 'opt'} key={o.id}>
-          <span>{tr(o.label)}</span>
-          {nav ? <div className={o.choices.length > 6 ? 'levels' : 'seg'}>
-            {o.choices.map((c, i) => { const off = c.locked?.(st.save); return <button key={c.value} disabled={off} aria-pressed={st.options[o.id] === c.value} ref={o.choices.length > 6 && st.options[o.id] === c.value ? seen : undefined} onClick={() => nav('option', { id: o.id, value: c.value })}>{o.choices.length > 6 && <i>{off ? '×' : i + 1}</i>}{tr(c.label)}{c.mark?.(st.save) && <small className="mark">{c.mark(st.save)}</small>}</button> })}
-          </div> : <b>{tr(o.choices.find((c) => c.value === st.options[o.id])?.label ?? '')}</b>}
-        </div>
-      ))}
-      {g.cast?.(st.options) ? <div className="opt"><span>{tr('Đối thủ')}</span><b>{g.cast(st.options)!.join(', ')}</b></div> : <div className="opt">
-        <span>{tr('Thêm máy chơi cùng')}</span>
-        {nav ? <div className="seg stepper">
-          <button aria-label={tr('Bớt máy')} onClick={() => nav('bots', st.bots - 1)}>−</button><output>{st.bots}</output><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button>
-        </div> : <b>{st.bots}</b>}
-      </div>}
-    </div>
-  )
-}
 export function Ranking({ st, me }: { st: RoomState; me?: string }) {
   // Cùng đội hoặc không xếp hạng thì ai cũng hạng 1, hiện số chỉ gây rối
   const rows = st.result?.rows ?? [], flat = rows.length > 1 && rows.every((r) => r.rank === rows[0].rank)
@@ -83,11 +61,12 @@ export function AfterMatch({ st, nav }: { st: RoomState; nav: Nav }) {
     </div>
   )
 }
-export function PauseMenu({ nav }: { nav: Nav }) {
+export function PauseMenu({ nav, id }: { nav: Nav; id?: string }) {
   return (
     <div className="row">
       <button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button>
       <button onClick={() => nav('restart')}>{tr('Chơi lại từ đầu')}</button>
+      {id && <GuideButton id={id} />}
       <button onClick={() => nav('menu')}>{tr('Menu game')}</button>
       <button onClick={() => nav('lobby')}>{tr('Đổi game')}</button>
     </div>

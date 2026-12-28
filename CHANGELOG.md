@@ -1,7 +1,20 @@
 # Nhật ký thay đổi
 
+## 0.7.3
+
+- Menu trận gọn lại: thẻ chế độ có lời giải thích, mục nào nhiều lựa chọn thì mở bảng riêng, bản đồ có hình. Game nào cũng có nút Cách chơi, mở được cả lúc tạm dừng.
+- Đấu Trường Sơn Màu: súng không còn che màn khi ngắm, có chấm đỏ; bảng chọn súng có hình súng thật và chỉ số.
+- Đồ Vật Trốn Tìm: khoá chỗ rồi gạt cần là bay camera đi xem quanh; trúng đạn thì camera về ngay chỗ món đồ.
+- Hầm Ngục Thú Bông: vũ khí, bình thuốc, rương, tượng, lò rèn có nhãn tên và công dụng; mũi tên chỉ phòng kế và bạn đang gục; thanh tiến độ phòng, băng báo khi có người gục hoặc được cứu.
+- Trống Đồng Đại Chiến: lúc chọn tướng có tên, vai trò, và TV hiện ai đang chọn gì.
+
+## 0.7.2
+
+- Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
+
 ## 0.7.1
 
+- Game mới Ngỗng Thật Vịt Gian: đi lại trên bản đồ, làm việc vặt, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc vặt, bốn chế độ.
 - Game mới Vẽ Bậy Đoán Bừa: 13 cách chơi vẽ và đoán, kho đề có sẵn hoặc tự thêm, TV chiếu lại từng nét, lưu tập tranh thành ảnh hoặc GIF.
 - Chữ đậm có dấu huyền, dấu hỏi trên ê, ô, â dễ đọc hơn ở mọi game.
 - Game mới Ma Sói: 19 vai, ba bộ vai hoặc tự chọn, máy biết khai, nói dối và bỏ phiếu; đêm ai cũng bấm như nhau nên không lộ vai.

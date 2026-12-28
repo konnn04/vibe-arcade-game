@@ -8,7 +8,7 @@ const root = join(import.meta.dirname, '../../..')
 // Tên riêng của máy chơi cùng, và phần đuôi chỉ dùng để phân biệt khoá
 const names = ['Còi', 'Sún', 'Tẹt', 'Ròm', 'Cu Tỏi', 'Mập', 'Xoăn', 'Lùn', 'Hí', 'Tèo', 'Bông', 'Cà Pháo', 'Mít Ướt', 'Sấm Sét', 'Ốc Tiêu', 'Ba Khía', 'Lì Xì', 'Tí', 'Bơ', 'Mây', ' (số)', 'Tiếng Việt']
 const code = ['web/src', ...readdirSync(join(root, 'games')).map((g) => 'games/' + g)].flatMap((d) =>
-  readdirSync(join(root, d)).filter((f) => /\.tsx?$/.test(f) && f !== 'en.ts' && !f.includes('.test.')).map((f) => join(d, f)))
+  readdirSync(join(root, d)).filter((f) => /\.tsx?$/.test(f) && f !== 'en.ts' && f !== 'help.ts' && !f.includes('.test.')).map((f) => join(d, f)))
 
 test('mọi câu tiếng Việt trong code đều có bản tiếng Anh', async () => {
   for (const g of readdirSync(join(root, 'games'))) await import(join(root, 'games', g, 'en.ts'))

@@ -1,8 +1,12 @@
-import { clamp, damp, EventReader, onLang, tr, type GameEvent, type GameView, type ViewCtx } from '@arcade/sdk'
+import { clamp, damp, EventReader, msg, onLang, tr, type GameEvent, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Hero, label, mesh, paint, Particles, POSES, Stage, type Pose } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
+import { Notice } from '@arcade/sdk/notice'
+import { itemLabel, OBJ_LABEL } from './label'
+
+const DOWN = 'M12 3a7 7 0 0 0-7 7c0 3 1 4 3 5v4h8v-4c2-1 3-2 3-5a7 7 0 0 0-7-7M9 11h.1M15 11h.1M11 19v-2M13 19v-2', HEART = 'M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20zM12 10v5M9.500 12.500h5'
 import { lead } from './ahead'
 import { PETS, SETS, STATUES, THEMES, type SetId } from './data'
 import { BOSS0, BOSSES, ELITE_COL, ELITE_NAME, FOE_ALL } from './foes'
@@ -66,6 +70,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
   hud.classList.add('dg', phone ? 'dg-ph' : 'dg-tv')
   hud.innerHTML = `<div class="dg-red"></div><div class="dg-pops"></div><div class="dg-top"><div class="dg-place"></div><div class="dg-boss"><b></b><i><u></u><s></s></i></div><div class="dg-wave"></div><div class="dg-map"></div></div><div class="dg-big"></div><div class="dg-cards"></div><div class="dg-camp"></div>`
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, el_ = { red: $('.dg-red'), pops: $('.dg-pops'), place: $('.dg-place'), boss: $('.dg-boss'), wave: $('.dg-wave'), map: $('.dg-map'), big: $('.dg-big'), cards: $('.dg-cards'), camp: $('.dg-camp') }
+  const say = new Notice(hud, phone); let lives = -1
+  // Nhãn nổi trên đồ nằm đất, rương, tượng, lò, cổng; và mũi tên chỉ đường ở mép màn điện thoại
+  const tags = Array.from({ length: phone ? 6 : 14 }, () => { const e = document.createElement('div'); e.className = 'dg-tag'; el_.pops.after(e); return e }), arrow = document.createElement('div'); arrow.className = 'dg-arrow'; el_.pops.after(arrow)
   const memo = new Map<HTMLElement, string>(), html = (e: HTMLElement, s: string) => { if (memo.get(e) !== s) { memo.set(e, s); e.innerHTML = s } }
   let bigT = 0; const big = (a: string, b = '', c = '#ffe49a', T_ = 2.4) => { el_.big.innerHTML = `<b style="color:${c}">${a}</b>${b ? `<span>${b}</span>` : ''}`; el_.big.classList.remove('on'); void el_.big.offsetWidth; el_.big.classList.add('on'); bigT = T_ }
   const pops = Array.from({ length: phone ? 18 : 40 }, () => { const e = document.createElement('span'); el_.pops.append(e); return { e, t: 9, x: 0, y: 0, h: 0, dx: 0, T: 0.7 } }); let popI = 0, redK = 0
@@ -117,8 +124,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
       case 'armor': add(20, x, y, 1.6, 0.35, '#8ac8ff'); ping('shatter', 0.5, e); fx.emit({ x, y: 0.8, z: y, spread: 4, vy: 3, color: '#9ad0ff', size: 0.24, life: 0.5, gravity: 9, n: 10 }); break
       case 'block': add(20, x, y, 1.6, 0.3, '#fff0a0'); ping('shield', 0.6, e); break
       case 'nine': case 'but': add(20, x, y, 5, 0.7, '#fff0a0'); pop(x, y, tr(e.k === 'nine' ? 'Mèo chín mạng!' : 'Ông Bụt cứu!'), 'sk', 1.4, 2.2); ping('heal', 0.7, e); break
-      case 'down': ping('down', 0.7); if (isMe(A)) big(tr('Bạn gục rồi!'), tr('Chờ đồng đội tới đứng cạnh để cứu'), '#ff9a8a', 2.6); else if (!phone) pop(x, y, tr('Cứu!'), 'rage', 1.6, 2); break
-      case 'saved': add(20, x, y, 2.4, 0.5, '#8af0a0'); ping('heal', 0.7, e); pop(x, y, tr('Đứng dậy nào!'), 'heal', 1.2, 2); break
+      case 'down': { ping('down', 0.9); jolt(0.5); add(20, x, y, 3.4, 0.7, '#ff5a4a'); fx.emit({ x, y: 0.8, z: y, spread: 4, vy: 3, color: '#ff8a7a', size: 0.35, life: 0.8, gravity: 6, n: 14 }); const n = nameOf(g.h[A]?.id ?? ''); if (isMe(A)) say.big('Bạn gục rồi!', 'Chờ đồng đội tới đứng cạnh để cứu', { tone: 'bad', icon: DOWN }); else { say.big(msg('{0} gục rồi!', n), g.h.some((h) => !h.st) ? 'Tới đứng cạnh để cứu, còn 18 giây' : undefined, { tone: 'bad', icon: DOWN }); pop(x, y, tr('Cứu!'), 'rage', 1.6, 2) } break }
+      case 'saved': say.toast(msg('{0} cứu được {1}', nameOf(g.h[B]?.id ?? ''), nameOf(g.h[A]?.id ?? '')), { tone: 'good', icon: HEART }); add(20, x, y, 2.4, 0.5, '#8af0a0'); ping('heal', 0.7, e); pop(x, y, tr('Đứng dậy nào!'), 'heal', 1.2, 2); break
       case 'candle': big(tr('Thắp nến cứu cả đội'), tr('Còn {0} cây nến', A), '#ffd86a', 2.8); ping('magic', 0.8); add(21, look.x, look.z, 20, 0.6, '#ffe9a8'); break
       case 'clink': ping('clash', 0.2, e, 0.09); fx.emit({ x, y: 0.7, z: y, spread: 4, color: '#fff0c0', size: 0.14, life: 0.2, glow: 1, n: 3 }); break
       case 'shell': add(20, x, y, 1.6, 0.3, '#c8d0e0'); ping('metal', 0.5, e); break
@@ -150,7 +157,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
       case 'puff': fx.emit({ x, y: 0.6, z: y, spread: 2, color: '#e8f0ff', size: 0.24, life: 0.3, n: 4, drag: 3 }); break
       case 'peck': fx.emit({ x, y: 0.5, z: y, spread: 2, color: '#fff0c0', size: 0.16, life: 0.2, n: 2 }); break
       case 'quack': ping('boing', 0.3, e); break
-      case 'ghost': pop(x, y, tr('Ngất rồi'), '', 1.2, 1.6); break
+      case 'ghost': ping('lose', 0.5); fx.emit({ x, y: 0.5, z: y, spread: 1.4, vy: 2.6, color: '#d8d0ff', size: 0.6, life: 1.2, n: 12, drag: 2 }); pop(x, y, tr('Ngất rồi'), '', 1.2, 1.6); say.toast(msg('{0} đã ngất, dọn xong phòng sẽ tỉnh', nameOf(g.h[A]?.id ?? '')), { tone: 'bad', icon: DOWN, ms: 4200 }); break
       case 'won': big(tr('Thoát khỏi hầm ngục!'), '', '#ffe07a', 4); ping('win', 1); ping('crowd', 0.7); break
       case 'lost': big(tr('Cả đội gục mất rồi'), '', '#c8c0e0', 4); ping('lose', 0.8); break
       case 'pick': ping('win', 0.4); break
@@ -268,6 +275,33 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
       const q = min(1, c.t * 4); K.setScalar(c.t < 0.08 ? 4 : bs ? 1 + sin(c.t * 40) : 0.85); at3(c.x, c.h + 0.1, c.y, H2 - atan2(-c.vy, -c.vx), -q * 1.5, bs ? sin(c.t * 30) * 0.1 : 0, c.s * (c.t > 0.5 && !bs ? 1 - (c.t - 0.5) * 5 : 1)); place((bs ? 'b_' : 'f_') + FOE_ALL[c.k].id, M, K)
     }
   }
+  /** Tên, công dụng và giá của mọi thứ ở gần. Điện thoại chỉ xem quanh mình, TV xem quanh cả nhóm. */
+  function drawTags(g: Game) {
+    const eyes = phone ? (me ? [me] : []) : g.h.filter((h) => !h.st), R = phone ? 6 : 4.5, l: { d: number; x: number; y: number; h: number; s: string }[] = []
+    const put = (x: number, y: number, h: number, s: string) => { let d = 99; for (const e of eyes) d = min(d, hypot(e.x - x, e.y - y)); if (d < R && s) l.push({ d, x, y, h, s }) }
+    if (g.ph === 'play') {
+      for (let i = 0; i < g.d.length; i += STRIDE.d) { const [, k, x, y, gun, lv, cost] = g.d.slice(i, i + STRIDE.d); put(x, y, 1.5, itemLabel(k, gun, lv, cost)) }
+      for (let i = 0; i < g.o.length; i += STRIDE.o) { const t = floor(g.o[i] / 10), x = g.o[i + 1], y = g.o[i + 2], st = g.o[i + 3]; if (t === 6 || t === 1 || (st && (t === 0 || t === 4)) || (world && g.rm[roomAt(world.f, x, y)] === '0')) continue; const [n, note, c] = OBJ_LABEL(t, g.o[i] % 10); put(x, y, t === 0 ? 1.4 : 2.1, `<b style="color:${c}">${tr(n)}</b><small>${tr(note)}</small>`) }
+    }
+    l.sort((a, b) => a.d - b.d); const used: [number, number][] = []; let n = 0
+    for (const q of l) { if (n >= tags.length) break; V.set(q.x, q.h, q.y).project(cam); const X = (V.x * 0.5 + 0.5) * stage.W, Y = (0.5 - V.y * 0.5) * stage.H; if (X < 0 || X > stage.W || Y < 0 || Y > stage.H || used.some(([a, b]) => abs(a - X) < (phone ? 104 : 150) && abs(b - Y) < (phone ? 32 : 46))) continue; used.push([X, Y]); const e = tags[n++]; html(e, q.s); e.classList.toggle('near', q.d < 1.7); e.style.opacity = '1'; e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-100%)` }
+    for (; n < tags.length; n++) tags[n].style.opacity = '0'
+  }
+  /** Việc cần làm lúc này, tính từ tình hình của tầng; trả về chỗ cần tới. */
+  function drawGoal(g: Game) {
+    if (!world || g.ph !== 'play') { say.goal(null); arrow.style.opacity = '0'; return }
+    if (lives > g.lives) say.toast(msg('Mất một cây nến, còn {0}', g.lives), { tone: 'bad' }); lives = g.lives
+    const F = world.f, must = F.rooms.filter((r) => r.k === 'fight' || r.k === 'elite' || r.k === 'boss'), done = must.filter((r) => g.rm[r.i] === '3').length, busy = g.rm.indexOf('2'), foes = g.m.length / STRIDE.m, at = me ?? g.h.find((h) => !h.st) ?? g.h[0]; let to: { x: number; y: number } | null = null, c = '#ffd23a', t = ''
+    const down = g.h.filter((h, i) => h.st === 1 && i !== mine).sort((a, b) => a.bl - b.bl)[0], right = tr('Phòng {0}/{1}', done, must.length)
+    if (g.bs) say.goal(null)
+    else if (busy >= 0) say.goal(g.wv[1] ? msg('Đợt {0}/{1}, còn {2} quái', g.wv[0], g.wv[1], foes) : msg('Còn {0} quái', foes), done / max(1, must.length), right)
+    else if (done < must.length) { const go = F.rooms.filter((r) => g.rm[r.i] === '1' && must.includes(r)).sort((a, b) => hypot(a.cx - at.x, a.cy - at.y) - hypot(b.cx - at.x, b.cy - at.y))[0]; say.goal(go?.k === 'boss' ? 'Vào phòng trùm' : 'Đi theo mũi tên tới phòng tiếp theo', done / must.length, right); if (go) { to = { x: go.cx, y: go.cy }; t = tr(go.k === 'boss' ? 'Trùm' : go.k === 'elite' ? 'Quái mạnh' : 'Phòng mới') } }
+    else { const e = F.rooms[F.exit]; say.goal('Xong tầng này! Vào cổng để đi tiếp', 1, right); to = { x: e.cx, y: e.cy }; t = tr('Cổng'); c = '#8af0ff' }
+    if (down && at !== down) { to = down; t = tr('Cứu {0}', nameOf(down.id)) + ' ' + down.bl; c = '#ff6a5a' }
+    if (!to || at.st === 2 || hypot(to.x - at.x, to.y - at.y) < (phone ? 4 : 6)) { arrow.style.opacity = '0'; return }
+    V.set(to.x, 0.5, to.y).project(cam); let X = V.x, Y = V.y; if (V.z > 1) { X = -X; Y = -Y } V.set(at.x, 0.5, at.y).project(cam); const dx = (X - V.x) * stage.W, dy = -(Y - V.y) * stage.H, d = hypot(dx, dy) || 1, px = (V.x * 0.5 + 0.5) * stage.W, py = (0.5 - V.y * 0.5) * stage.H, R = stage.H * 0.25
+    html(arrow, `<svg viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 4-8z"/></svg><b>${esc(t)}</b>`); arrow.style.opacity = '1'; arrow.style.color = c; arrow.style.transform = `translate(${(px + (dx / d) * R * 1.25).toFixed(1)}px,${(py + (dy / d) * R).toFixed(1)}px) translate(-50%,-50%)`; (arrow.firstElementChild as HTMLElement).style.rotate = `${atan2(dy, dx).toFixed(2)}rad`
+  }
   const drawProps = (g: Game, dt: number) => {
     setProps(g)
     for (let i = 0, n = 0; i < g.o.length; i += STRIDE.o, n++) {
@@ -322,7 +356,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
     bigT -= dt; if (bigT < 0) el_.big.classList.remove('on'); redK = max(0, redK - dt * 2.4); const low = me && me.st === 0 && me.hp <= 2 && g.ph === 'play' ? 0.35 + sin(T * 5) * 0.15 : 0; el_.red.style.opacity = String(max(redK * 0.8, low))
     for (const p of pops) { if (p.t > p.T) { if (p.t < 90) { p.t = 99; p.e.style.opacity = '0' } continue } p.t += dt; const q = p.t / p.T; V.set(p.x + p.dx * q, p.h + 1.1 * (1 - (1 - q) ** 2), p.y).project(cam); p.e.style.opacity = String(min(1, (1 - q) * 3)); p.e.style.transform = `translate(${(V.x * 0.5 + 0.5) * stage.W}px,${(0.5 - V.y * 0.5) * stage.H}px) translate(-50%,-50%) scale(${1 + max(0, 0.12 - p.t) * 5})` }
     const bs = g.bs; el_.boss.classList.toggle('on', !!bs); if (bs) { html(el_.boss.querySelector('b')!, tr(BOSSES[bs[0]].name)); (el_.boss.querySelector('u') as HTMLElement).style.width = bs[1] * 100 + '%'; (el_.boss.querySelector('s') as HTMLElement).style.width = bs[1] * 100 + '%' }
-    html(el_.wave, g.tr ? `${svg('mark')}${g.tr[1] ? tr('Còn {0} giây', g.tr[1]) : tr('Hết giờ, vẫn đánh tiếp')}` : g.wv[1] && !bs ? tr('Đợt {0}/{1}', g.wv[0], g.wv[1]) : ''); el_.wave.classList.toggle('on', !!(g.tr || (g.wv[1] && !bs)))
+    html(el_.wave, g.tr ? `${svg('mark')}${g.tr[1] ? tr('Còn {0} giây', g.tr[1]) : tr('Hết giờ, vẫn đánh tiếp')}` : ''); el_.wave.classList.toggle('on', !!g.tr)
     if (phone) return
     html(el_.place, g.ph === 'camp' ? '' : `<b>${tr(th.name)}</b><span>${g.of ? tr('Tầng {0}/{1}', g.no, g.of) : tr('Tầng {0}', g.no)}</span><em>${'<i></i>'.repeat(g.lives)}</em>`)
     const k2 = g.rm + g.fl.seed + g.h.map((h) => (world ? roomAt(world.f, h.x, h.y) : 0)).join() + g.ph; if (k2 !== key2 && world) { key2 = k2; html(el_.map, g.ph === 'camp' ? '' : mini(world.f, g.rm, g.h.map((h) => (h.st === 2 ? -1 : roomAt(world!.f, h.x, h.y))), g.h.map((h) => slotCol(h.id)))) }
@@ -343,9 +377,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
       // Đạn của mình bay ra từ chỗ mình đang thấy mình, không phải chỗ máy chính vừa báo
       bul.volleys(g.v, g.t, see, mine < 0 || !me ? undefined : (v) => { if (v.own !== mine) return null; let w = warps.get(v.id); if (!w) { w = { x: clamp(me!.x - raw.x, -1.5, 1.5), y: clamp(me!.y - raw.y, -1.5, 1.5) }; warps.set(v.id, w); if (warps.size > 90) warps.delete(warps.keys().next().value!) } return w })
       camera(g, dt); fx.update(dt); for (const b of bats.values()) { b.im.count = b.n; b.im.visible = b.n > 0; if (b.n) { b.im.instanceMatrix.needsUpdate = true; b.im.instanceColor!.needsUpdate = true } b.n = 0 }
-      for (const b of [bul, dec, top, bars]) b.flush(T % 1000); board(g, dt); Object.assign(full[0], { w: stage.W, h: stage.H }); stage.render([cam], full, dt)
+      for (const b of [bul, dec, top, bars]) b.flush(T % 1000); board(g, dt); drawTags(g); drawGoal(g); Object.assign(full[0], { w: stage.W, h: stage.H }); stage.render([cam], full, dt)
     },
     resize() { stage.resize() },
-    dispose() { off(); world?.dispose(); for (const a of acts.values()) a.dispose(); for (const b of [bul, dec, top, bars]) b.dispose(); for (const b of bats.values()) b.im.dispose(); stage.dispose() },
+    dispose() { off(); say.dispose(); world?.dispose(); for (const a of acts.values()) a.dispose(); for (const b of [bul, dec, top, bars]) b.dispose(); for (const b of bats.values()) b.im.dispose(); stage.dispose() },
   }
 }

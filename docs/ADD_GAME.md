@@ -7,6 +7,7 @@ Tạo `games/<id>/`. Không cần đăng ký ở đâu, web tự tìm thư mục
 | `package.json` | Thư viện riêng của game. Game khác không bị tải kèm. |
 | `manifest.ts` | Tên, số người, tuỳ chọn, chiều cầm máy. Luôn được nạp, nên không import three ở đây. |
 | `en.ts` | Bản tiếng Anh, gọi `addEnglish({...})`. `manifest.ts` import file này. |
+| `help.ts` | Lời giải thích từng lựa chọn và phần Cách chơi, viết sẵn hai thứ tiếng. |
 | `cover.svg` | Ảnh bìa 320×200. |
 | `sim.ts` | Luật chơi, `implements GameHost`. Không đụng DOM hay three để test bằng Node. |
 | `view.ts` | Hình 3D, trả về `GameView`. |
@@ -33,6 +34,8 @@ Menu và tiến trình:
 - Giải nhiều trận: thêm `carry` (chuỗi bất kỳ, thường là `packPoints(điểm)`), trận sau nhận lại ở `ctx.carry`. Về menu thì giải bị bỏ.
 - Leo mười bàn: khai báo bảng `LadderTable[]` rồi dùng `ladderOption`, `ladderCast`, `ladderEnd` của `@arcade/sdk`, xem `games/xidach`.
 - Chọn nâng cấp giữa màn: `hud` trả ba món mời kèm số lượt `seq`, điện thoại gửi lại `seq:món` để không bị chọn lặp, xem `games/tank` và `games/zombie/perks.ts`.
+
+Trải nghiệm: đọc `docs/UX.md` trước khi làm tay cầm và HUD.
 
 Nên nhớ:
 
