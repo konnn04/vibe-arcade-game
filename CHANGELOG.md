@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 0.7.2
+
+- Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
+
 ## 0.7.1
 
 - Game mới Ngỗng Thật Vịt Gian: đi lại trên bản đồ, làm việc vặt, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc vặt, bốn chế độ.
