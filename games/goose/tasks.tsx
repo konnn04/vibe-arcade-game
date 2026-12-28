@@ -27,7 +27,7 @@ function Board({ children, down, move, up, bg = '#3a2c6e' }: { children: ReactNo
     </svg>
   )
 }
-const T = ({ x, y, s = 16, c = CREAM, children }: { x: number; y: number; s?: number; c?: string; children: ReactNode }) => <text x={x} y={y} fontSize={s} fontWeight="800" textAnchor="middle" fill={c} style={{ pointerEvents: 'none' }}>{children}</text>
+const T = ({ x, y, s = 16, c = CREAM, children }: { x: number; y: number; s?: number; c?: string; children: ReactNode }) => <text x={x} y={y} fontSize={s} fontWeight="700" textAnchor="middle" fill={c} style={{ pointerEvents: 'none' }}>{children}</text>
 const Bar = ({ v, y = 205 }: { v: number; y?: number }) => <g><rect x="60" y={y} width="200" height="10" rx="5" fill="#ffffff2a" /><rect x="60" y={y} width={200 * max(0, min(1, v))} height="10" rx="5" fill={GREEN} /></g>
 /** Gọi lại đều đặn, cho việc cần giữ một lúc. */
 function useTick(f: (dt: number) => void) {
@@ -347,7 +347,7 @@ export function TaskPanel({ game, title, gyro, done, quit }: { game: Exclude<Gam
   const finish = () => { if (once.current) return; once.current = true; setOk(true); sfx('ok'); setTimeout(done, max(550, 1150 - (performance.now() - start.current))) }
   return (
     <div className="gk-task">
-      <header><b>{tr(title)}</b><span>{tr(HELP[game])}</span><button aria-label={tr('Bỏ dở')} onClick={quit}>×</button></header>
+      <header><div><b>{tr(title)}</b><span>{tr(HELP[game])}</span></div><button onClick={quit}>{tr('Bỏ dở')}</button></header>
       <div className="gk-play"><View done={finish} gyro={gyro} />{ok && <p className="gk-ok">{tr('Xong!')}</p>}</div>
     </div>
   )

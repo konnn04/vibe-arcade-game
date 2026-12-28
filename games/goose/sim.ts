@@ -4,7 +4,7 @@
  */
 import { clamp, EventLog, msg, packPoints, readPoints, rng, round, shuffle, type GameEvent, type GameHost, type HostCtx, type Rng, type Save, type Text } from '@arcade/sdk'
 import { Brain } from './bot'
-import { BADGES, deal, EJECT_T, HAT_LV, HATS, HUES, KILL_RANGE, levelOf, MODES, REPORT_RANGE, REVEAL_T, ri, ROLES, SEATS, SEE_DARK, SEE_DUCK, SEE_GOOSE, SPEED, USE_RANGE, type Mode, type Team } from './kit'
+import { AIM_RANGE, ALARM_T, BADGES, BODY_T, CAST_T, deal, EJECT_T, HAT_LV, HATS, HUES, KILL_RANGE, levelOf, MODES, REPORT_RANGE, REVEAL_T, ri, ROLES, SEATS, SEE_DARK, SEE_DUCK, SEE_GOOSE, SPEED, USE_RANGE, type Mode, type Team } from './kit'
 import { H, MAPS, mapNo, roomAt, W, type GameMap } from './maps'
 import { Grid } from './world'
 
@@ -15,7 +15,7 @@ const dist = (a: { x: number; y: number }, x: number, y: number) => hypot(a.x - 
 export interface Who { i: number; id: string; slot: number; name: string; col: string; hat: number; out: number }
 /** k: kiểu lời khai, a: con được nhắc, r: phòng hoặc vai. */
 export interface Claim { i: number; k: number; a: number; r: number }
-export interface Meet { sub: 'talk' | 'vote' | 'result'; t: number; by: number; body: number; room: string; found: number[]; claims: Claim[]; muted: number[]; voted: number[]; votes: [number, number][] | null; out: number; why: Text; no: number }
+export interface Meet { sub: 'alarm' | 'talk' | 'vote' | 'result'; t: number; by: number; body: number; room: string; found: number[]; claims: Claim[]; muted: number[]; voted: number[]; votes: [number, number][] | null; out: number; why: Text; no: number }
 export interface Sab { k: 'den' | 'loa' | 'nguy'; t: number; hold: [number, number] }
 export interface Recap { dt: number; dur: number; tr: number[][]; kills: [number, number, number, number, number][]; meets: [number, number][] }
 export interface GooseGame {
@@ -31,18 +31,28 @@ export interface GooseGame {
 export interface Task { kind: number; s: number; s2: number; step: number; done: boolean }
 export interface Inp { mx: number; my: number; h: number; n: number; a: string; v: number; w: number; r: number }
 export interface Fx { n: number; k: string; x: number; y: number; a: number; b: number; t: number }
+/** Đang dùng tài riêng: phải ở gần mục tiêu tới hết giờ. b: con thật, k: bộ lông đang thấy; body: nhắm vào chỗ nằm của nạn nhân. */
+export interface Cast { n: number; b: number; k: number; t: number; dur: number; body: boolean }
+/** Thẻ kết quả của tài riêng, chỉ người dùng thấy. role: vai đã dùng, who: con được nhắm. */
+export interface Card { n: number; role: number; who: number; good: boolean; text: Text }
+/** Màn gục (hoặc vừa hạ được): how 'did' là mình vừa ra tay, còn lại là lý do mình gục. */
+export interface Cut { n: number; how: 'did' | 'kill' | 'oan' | 'bomb' | 'roll' | 'love' | 'phan' | 'eject' | 'flu'; who: number }
 export interface Bird {
   i: number; x: number; y: number; a: number; mv: number; role: number; team: Team; alive: boolean; inp: Inp; seen: number; first: boolean
   tasks: Task[]; doing: number; doT: number
   cd: number; ab: number; uses: number; calls: number; hidden: boolean; vent: number; shield: number; ward: number; mute: boolean; blind: number; stun: number
   bomb: { t: number; by: number } | null; as: number; asT: number; sample: number; track: number; trackT: number
-  info: [number, Text][]; fx: Fx[]; kills: number; eaten: number; fixed: boolean; right: number; ghostCd: number; bet: number; claims: number; sp: number; pts: number
+  cast: Cast | null; card: Card | null; cut: Cut | null
+  info: [number, Text, number][]; fx: Fx[]; kills: number; eaten: number; fixed: boolean; right: number; ghostCd: number; bet: number; claims: number; sp: number; pts: number
 }
 /** Cái một con nhìn thấy lúc này. k là bộ lông đang thấy (vịt hoá trang thì không phải chính nó). */
 export interface Sight { birds: { k: number; x: number; y: number; a: number; mv: number; ghost: boolean; busy: boolean }[]; bodies: { v: number; x: number; y: number }[] }
 
 export const HAUNTS = ['Đèn lồng chao', 'Lá bay xoáy', 'Gáo dừa rơi', 'Chuông gió kêu']
 const NPC = ['Lúa', 'Mỡ', 'Nghé', 'Ổi', 'Khoai', 'Sen', 'Cốm', 'Đậu']
+
+/** Không mở Tuỳ chỉnh thêm thì mọi mục trong đó trở về mặc định, kể cả khi trước đó có đổi. */
+const trim = (o: Record<string, string>) => { if (o.adv !== 'off') return o; const { ducks, tasks, kcd, talk, eject, anon, cam, screen, ...rest } = o; return rest }
 
 export class GooseSim implements GameHost<GooseGame> {
   state: GooseGame
@@ -53,25 +63,26 @@ export class GooseSim implements GameHost<GooseGame> {
   clock = 0; talk: number; vote: number; kcd: number; reveal: string; anon: boolean; skill: number; sabCd = 20; doorCd = 15; callCd = 20
   private doorT = 0; private roomShut = -1; private pairT = [0, 0, 0, 0]; private screech: { t: number; i: number } | null = null; private rollCd = 10; private rollBy = -1
   private camQ: { t: number; c: number[][] }[] = []; private camT = 0; private recT = 0; private rec: Recap = { dt: 0.5, dur: 0, tr: [], kills: [], meets: [] }; private fxN = 0; private played = 0; private ended = false; private overview: boolean; private cam: boolean
-  private carry: Map<string, number>
+  private carry: Map<string, number>; private opt: Record<string, string>
 
   constructor(private ctx: HostCtx, private save: Save = {}) {
-    const o = ctx.options, P = ctx.players.slice(0, SEATS), mode = (MODES as string[]).includes(o.mode) ? (o.mode as Mode) : 'co', map = mapNo(o.map)
+    const o = trim(ctx.options), P = ctx.players.slice(0, SEATS), mode = (MODES as string[]).includes(o.mode) ? (o.mode as Mode) : 'co', map = mapNo(o.map)
     this.r = rng(ctx.seed); this.map = MAPS[map]; this.G = new Grid(this.map); this.carry = readPoints(ctx.carry)
     const who: Who[] = P.map((p, i) => ({ i, id: p.id, slot: p.slot, name: p.name, col: p.color, hat: this.hatOf(p.name, p.bot), out: 0 }))
     for (let i = who.length; i < 4; i++) who.push({ i, id: '', slot: i, name: NPC[i], col: HUES[(i + 4) % 8], hat: 1 + (i % 3), out: 0 })
     const n = who.length, hunt = mode === 'dem', inf = mode === 'lay'
+    this.opt = o
     let { roles, love } = deal(n, o, this.r)
     if (hunt || inf) { const bad = hunt || n < 7 ? 1 : 2; roles = shuffle(this.r, Array.from({ length: n }, (_, i) => ri(i < bad ? 'vit' : 'ngong'))); love = [] }
     this.love = love
     this.talk = mode === 'nhanh' ? 22 : clamp(Number(o.talk) || 45, 10, 180); this.vote = mode === 'nhanh' ? 16 : 30
     const two = roles.filter((r) => ROLES[r].team === 'd').length > 1
     this.kcd = clamp(Number(o.kcd) || 0, 0, 90) || (hunt ? 8 : inf ? 38 : (two ? 44 : n <= 7 ? 22 : 26) * (mode === 'nhanh' ? 0.75 : 1))
-    this.reveal = ['vai', 'phe', 'an'].includes(o.eject) ? o.eject : 'vai'; this.anon = o.anon === 'on'; this.overview = o.screen === 'all'; this.cam = o.cam !== 'off'
+    this.reveal = ['vai', 'phe', 'an'].includes(o.eject) ? o.eject : 'vai'; this.anon = o.anon === 'on'; this.overview = o.screen === 'all' || o.screen === 'on'; this.cam = o.cam !== 'off'
     this.skill = { de: 0.25, vua: 0.55, kho: 0.85 }[o.sk] ?? 0.55
     this.me = who.map((_, i) => {
       const team = ROLES[roles[i]].team
-      return { i, x: 0, y: 0, a: 0, mv: 0, role: roles[i], team, alive: true, inp: { mx: 0, my: 0, h: -1, n: 0, a: '', v: -1, w: -1, r: -1 }, seen: 0, first: true, tasks: [], doing: -1, doT: 0, cd: this.kcd * 0.6, ab: 8, uses: ROLES[roles[i]].uses ?? 99, calls: 1, hidden: false, vent: -1, shield: -1, ward: -1, mute: false, blind: 0, stun: 0, bomb: null, as: -1, asT: 0, sample: -1, track: -1, trackT: 0, info: [], fx: [], kills: 0, eaten: 0, fixed: false, right: 0, ghostCd: 5, bet: -1, claims: 0, sp: 0, pts: 0 } as Bird
+      return { i, x: 0, y: 0, a: 0, mv: 0, role: roles[i], team, alive: true, inp: { mx: 0, my: 0, h: -1, n: 0, a: '', v: -1, w: -1, r: -1 }, seen: 0, first: true, tasks: [], doing: -1, doT: 0, cd: this.kcd * 0.6, ab: 8, uses: ROLES[roles[i]].uses ?? 99, calls: 1, hidden: false, vent: -1, shield: -1, ward: -1, mute: false, blind: 0, stun: 0, bomb: null, as: -1, asT: 0, sample: -1, track: -1, trackT: 0, cast: null, card: null, cut: null, info: [], fx: [], kills: 0, eaten: 0, fixed: false, right: 0, ghostCd: 5, bet: -1, claims: 0, sp: 0, pts: 0 } as Bird
     })
     this.state = { mode, map, phase: 'reveal', t: 0, left: hunt ? 230 : inf ? 210 : -1, rd: (this.carry.get('#') ?? 0) + 1, rds: clamp(Number(o.rds) || 1, 1, 9), who, prog: 0, sab: null, doors: [], meet: null, hunter: hunt ? this.me.findIndex((b) => b.team === 'd') : -1, haz: 0, cart: -1, roll: 0, cams: [], ev: this.ev.list, end: null }
     this.brains = who.map(() => new Brain(this, clamp(this.skill + (this.r() - 0.5) * 0.2, 0, 1), this.r))
@@ -89,7 +100,10 @@ export class GooseSim implements GameHost<GooseGame> {
   private log(k: string, e: Omit<GameEvent, 'i' | 'k'> = {}) { this.ev.push(k, e); this.born.set(this.ev.list[this.ev.list.length - 1].i, this.clock) }
   private buzz(i: number, v: number | number[]) { if (!this.bot(i)) this.ctx.vibrate(this.state.who[i].id, v) }
   private buzzAll(v: number | number[]) { for (const w of this.state.who) this.buzz(w.i, v) }
-  tell(i: number, t: Text) { const q = this.me[i]; q.info.push([++this.fxN, t]); if (q.info.length > 6) q.info.shift() }
+  /** quiet: đã có thẻ riêng lo phần hiện lên, chỉ ghi vào sổ tay. */
+  tell(i: number, t: Text, quiet = false) { const q = this.me[i]; q.info.push([++this.fxN, t, quiet ? 1 : 0]); if (q.info.length > 6) q.info.shift() }
+  private card(q: Bird, who: number, good: boolean, text: Text) { this.tell(q.i, text, true); q.card = { n: ++this.fxN, role: q.role, who, good, text }; this.buzz(q.i, good ? 35 : [40, 40, 40]) }
+  private cut(i: number, how: Cut['how'], who = -1) { this.me[i].cut = { n: ++this.fxN, how, who } }
   /** Chỉ những con đang nhìn thấy chỗ đó mới biết chuyện vừa xảy ra. */
   private show(k: string, x: number, y: number, a = -1, b = -1, skip = -1) {
     const n = ++this.fxN
@@ -121,7 +135,7 @@ export class GooseSim implements GameHost<GooseGame> {
 
   // ---- Việc
   private giveTasks() {
-    const M = this.map, o = this.ctx.options
+    const M = this.map, o = this.opt
     // Hai vịt thì ngỗng gục nhanh, bớt việc để còn kịp xong
     const two = this.me.filter((q) => q.team === 'd').length > 1, per = this.state.mode === 'nhanh' ? 3 : (two ? 4 : this.me.length <= 7 ? 6 : 5) + (o.tasks === 'it' ? -1 : o.tasks === 'nhieu' ? 2 : 0)
     const singles = M.spots.map((s, i) => i).filter((i) => M.spots[i].g !== 'khieng' && !M.chains.some((c) => c.includes(i)))
@@ -145,6 +159,7 @@ export class GooseSim implements GameHost<GooseGame> {
   private finishStep(q: Bird, t: Task) {
     if (t.done) return
     if (t.kind === 1 && !t.step) t.step = 1; else t.done = true
+    this.buzz(q.i, [25, 40, 25])
     if (q.team !== 'g') return
     q.pts += 0.5
     const s = this.state; if (s.mode === 'dem') s.left -= 12 / (this.me.length - 1)
@@ -159,7 +174,7 @@ export class GooseSim implements GameHost<GooseGame> {
       const a = (i / this.me.length) * 6.283
       let x = tx + Math.cos(a) * 1.8, y = ty + Math.sin(a) * 1.8
       if (this.G.hit(x, y)) { x = tx; y = ty }
-      Object.assign(q, { x, y, a: a + 3.14, mv: 0, hidden: false, vent: -1, doing: -1, as: -1, asT: 0, bomb: null, blind: 0, stun: 0, sp: q.sp + 1 })
+      Object.assign(q, { x, y, a: a + 3.14, mv: 0, hidden: false, vent: -1, doing: -1, as: -1, asT: 0, bomb: null, blind: 0, stun: 0, cast: null, sp: q.sp + 1 })
     })
   }
 
@@ -198,7 +213,7 @@ export class GooseSim implements GameHost<GooseGame> {
       return
     }
     if (a === 'fix') { const k = s.sab?.k, p = k === 'den' ? M.lights : k === 'loa' ? M.comms : null; if (p && q.alive && q.vent < 0 && dist(q, p[0], p[1]) <= USE_RANGE) { q.doing = k === 'den' ? 100 : 101; q.doT = 0 } return }
-    if (a === 'haunt') { if (!q.alive && q.ghostCd <= 0) { q.ghostCd = 20; q.pts += 0.2; this.log('haunt', { a: Math.floor(this.r() * M.rooms.length), b: Math.floor(this.r() * HAUNTS.length) }) } return }
+    if (a === 'haunt') { /* Chưa ai biết có con gục thì hồn ma chưa được nghịch, kẻo TV lộ tin */ if (!q.alive && s.who[i].out && q.ghostCd <= 0) { q.ghostCd = 20; q.pts += 0.2; this.log('haunt', { a: Math.floor(this.r() * M.rooms.length), b: Math.floor(this.r() * HAUNTS.length) }) } return }
     if (a === 'sab') return this.sabotage(q, v, w)
     if (!q.alive) return
     if (a === 'report') { const b = q.vent >= 0 ? undefined : this.bodies.find((b) => dist(q, b.x, b.y) <= REPORT_RANGE && this.canSee(q, b.x, b.y)); if (b) this.meeting(i, b) ; return }
@@ -225,13 +240,14 @@ export class GooseSim implements GameHost<GooseGame> {
     let o = this.near(q, k, (o) => !this.mate(q, o))
     if (!o) return
     const s = this.state, i = q.i
-    if (o.shield >= 0) { q.cd = 8; this.tell(i, 'Cú ra tay bị lá thuốc chặn mất!'); this.tell(o.shield, msg('Lá thuốc vừa đỡ một cú cho {0}', s.who[o.i].name)); o.shield = -1; return }
+    if (o.shield >= 0) { q.cd = 8; this.tell(i, 'Cú ra tay bị lá thuốc chặn mất!'); this.buzz(i, [60, 60, 60]); this.tell(o.shield, msg('Lá thuốc vừa đỡ một cú cho {0}', s.who[o.i].name)); o.shield = -1; return }
     const guard = this.me.find((g) => g.alive && g !== o && g !== q && g.ward === o!.i && ROLES[g.role].id === 'hove' && dist(g, o!.x, o!.y) < 4.2)
     if (guard) { this.tell(o.i, msg('{0} vừa lãnh đòn thay bạn', s.who[guard.i].name)); o = guard }
     q.cd = this.kcd; q.kills++; q.pts += 1; if (q.kills >= 3) this.badge(i, 9)
-    q.doing = -1; q.hidden = false
+    q.doing = -1; q.hidden = false; q.cast = null; this.buzz(i, 45)
+    this.cut(i, 'did', this.look(o.i))
     if (s.mode === 'lay') {
-      o.role = ri('vit'); o.team = 'd'; o.stun = 5; o.doing = -1; o.cd = this.kcd * 0.8; this.tell(o.i, 'Bạn đã nhiễm cúm vịt! Giờ bạn đứng về phe vịt')
+      o.role = ri('vit'); o.team = 'd'; o.stun = 5; o.doing = -1; o.cd = this.kcd * 0.8; o.cast = null; this.cut(o.i, 'flu', this.look(i)); this.buzz(o.i, [90, 60, 90, 60, 200]); this.tell(o.i, 'Bạn đã nhiễm cúm vịt! Giờ bạn đứng về phe vịt', true)
       // Không tính lại thanh việc ngay: nó mà tụt/nhảy là cả làng biết vừa có con nhiễm
       this.show('kill', o.x, o.y, this.look(i), o.i); this.check(); return
     }
@@ -241,29 +257,46 @@ export class GooseSim implements GameHost<GooseGame> {
     if (wrong && q.alive) { this.tell(i, 'Bạn hạ nhầm ngỗng nhà, lương tâm quật ngã bạn'); this.die(q, -1, 'oan') }
   }
   private ability(q: Bird, k: number) {
-    const s = this.state, role = ROLES[q.role], i = q.i, name = (o: Bird) => s.who[this.look(o.i)].name
-    if (q.ab > 0 || q.uses <= 0) return
-    const done = (cd = role.cd ?? 10) => { q.ab = cd; if (role.uses) q.uses-- }
-    if (role.id === 'thoong') { if (s.sab) { const f = s.sab.k; done(); this.fix(q, f) } return }
+    const s = this.state, role = ROLES[q.role], i = q.i
+    if (q.ab > 0 || q.uses <= 0 || q.cast) return
+    if (role.id === 'thoong') { if (s.sab) { const f = s.sab.k; this.spent(q); this.fix(q, f) } return }
+    if (role.id === 'donxac' || role.id === 'cuvo') { const b = this.bodyNear(q); if (b) q.cast = { n: ++this.fxN, b: b.v, k: b.v, t: BODY_T, dur: BODY_T, body: true }; return }
+    if (role.id === 'hoatrang' && q.sample >= 0 && k < 0) { q.as = q.sample; q.asT = 18; q.sample = -1; this.spent(q); this.show('morph', q.x, q.y, -1, -1, i); this.card(q, q.as, true, msg('Bạn đang giả làm {0} trong mười tám giây', s.who[q.as].name)); return }
+    if (!role.aim) return
+    const o = this.near(q, k, (o) => !(q.team === 'd' && o.team === 'd'), AIM_RANGE); if (!o) return
+    q.cast = { n: ++this.fxN, b: o.i, k: this.look(o.i), t: CAST_T, dur: CAST_T, body: false }
+  }
+  private spent(q: Bird, cd = ROLES[q.role].cd ?? 10) { q.ab = cd; if (ROLES[q.role].uses) q.uses-- }
+  private bodyNear(q: Bird) { return this.bodies.find((b) => dist(q, b.x, b.y) <= KILL_RANGE + 0.3 && this.canSee(q, b.x, b.y)) }
+  private casting(q: Bird, dt: number) {
+    const c = q.cast; if (!c) return
+    const o = this.me[c.b], busy = q.stun > 0 || q.vent >= 0 || q.doing >= 0 || q.hidden
+    const ok = c.body ? this.bodies.some((b) => b.v === c.b && dist(q, b.x, b.y) <= KILL_RANGE + 0.9) : o.alive && this.visible(q, o) && this.look(o.i) === c.k && dist(q, o.x, o.y) <= AIM_RANGE + 0.9
+    if (busy || !ok) { q.cast = null; q.ab = 1; this.tell(q.i, c.body ? 'Đang làm dở thì bạn đi mất, thử lại nhé' : msg('{0} đi xa mất rồi, bám theo rồi thử lại', this.state.who[c.k].name)); return }
+    if ((c.t -= dt) > 0) return
+    q.cast = null; this.cast(q, o)
+  }
+  private cast(q: Bird, o: Bird) {
+    const s = this.state, role = ROLES[q.role], i = q.i, k = this.look(o.i), name = s.who[k].name, say = (good: boolean, t: Text) => this.card(q, k, good, t)
     if (role.id === 'donxac' || role.id === 'cuvo') {
-      const b = this.bodies.find((b) => dist(q, b.x, b.y) <= KILL_RANGE + 0.3 && this.canSee(q, b.x, b.y)); if (!b) return
-      this.bodies = this.bodies.filter((x) => x !== b); done(); this.show('eat', b.x, b.y, this.look(i), b.v, i)
-      if (role.id === 'cuvo') { q.eaten++; const need = this.me.length >= 7 ? 3 : 2; this.tell(i, msg('Đã tha về tổ {0}/{1}', q.eaten, need)); if (q.eaten >= need) this.over('n', msg('{0} là Cú Vọ, tha đủ mồi về tổ và thắng!', s.who[i].name), [i]) }
+      const b = this.bodies.find((b) => b.v === o.i)!
+      this.bodies = this.bodies.filter((x) => x !== b); this.spent(q); this.show('eat', b.x, b.y, this.look(i), b.v, i)
+      if (role.id === 'donxac') return this.card(q, b.v, true, msg('Đã giấu {0}, không ai báo được nữa', s.who[b.v].name))
+      q.eaten++; const need = this.me.length >= 7 ? 3 : 2; this.card(q, b.v, true, msg('Đã tha về tổ {0}/{1}', q.eaten, need)); if (q.eaten >= need) this.over('n', msg('{0} là Cú Vọ, tha đủ mồi về tổ và thắng!', s.who[i].name), [i])
       return
     }
-    if (role.id === 'hoatrang' && q.sample >= 0 && k < 0) { q.as = q.sample; q.asT = 18; q.sample = -1; done(); this.show('morph', q.x, q.y, -1, -1, i); return }
-    if (!role.aim) return
-    const o = this.near(q, k, (o) => !(q.team === 'd' && o.team === 'd'), 2.2); if (!o) return
+    if (role.id === 'phaotep' && o.bomb) return this.tell(i, msg('{0} có pháo trong túi rồi', name))
+    this.spent(q, role.id === 'hoatrang' ? 2 : undefined)
     switch (role.id) {
-      case 'thamtu': done(); this.tell(i, o.kills ? msg('{0} có mùi máu gà: đã từng ra tay!', name(o)) : msg('{0} sạch sẽ, chưa ra tay lần nào', name(o))); break
-      case 'thaylang': for (const x of this.me) if (x.shield === i) x.shield = -1; o.shield = i; done(); this.tell(i, msg('Đã đắp lá cho {0}', name(o))); break
-      case 'hove': q.ward = o.i; done(); this.tell(i, msg('Đang canh cho {0}', name(o))); break
-      case 'landau': q.track = o.i; q.trackT = 20; done(); this.tell(i, msg('Đang lần dấu {0}', name(o))); break
-      case 'khoamo': o.mute = true; done(); this.tell(i, msg('{0} sẽ câm ở buổi họp tới', name(o))); break
-      case 'hoatrang': q.sample = this.look(o.i); done(2); this.tell(i, msg('Đã lấy lông của {0}, bấm lần nữa để hoá trang', name(o))); break
-      case 'phaotep': if (o.bomb) return; o.bomb = { t: 14, by: i }; done(); this.tell(i, msg('Đã nhét pháo vào túi {0}', name(o))); break
-      case 'namvung': done(); this.tell(i, msg('{0} là {1}', name(o), msg(ROLES[o.role].name))); break
-      case 'tatden': o.blind = 10; done(); this.tell(i, msg('{0} đang mù bùn', name(o))); break
+      case 'thamtu': say(!o.kills, o.kills ? msg('{0} có mùi máu gà: đã từng ra tay!', name) : msg('{0} sạch sẽ, chưa ra tay lần nào', name)); break
+      case 'thaylang': for (const x of this.me) if (x.shield === i) x.shield = -1; o.shield = i; say(true, msg('Đã đắp lá cho {0}', name)); break
+      case 'hove': q.ward = o.i; say(true, msg('Đang canh cho {0}', name)); break
+      case 'landau': q.track = o.i; q.trackT = 20; say(true, msg('Đang lần dấu {0}', name)); break
+      case 'khoamo': o.mute = true; say(true, msg('{0} sẽ câm ở buổi họp tới', name)); break
+      case 'hoatrang': q.sample = k; say(true, msg('Đã lấy lông của {0}, bấm lần nữa để hoá trang', name)); break
+      case 'phaotep': o.bomb = { t: 14, by: i }; this.buzz(o.i, [80, 60, 80]); say(true, msg('Đã nhét pháo vào túi {0}', name)); break
+      case 'namvung': say(true, msg('{0} là {1}', name, msg(ROLES[o.role].name))); break
+      case 'tatden': o.blind = 10; this.buzz(o.i, 120); say(true, msg('{0} đang mù bùn', name)); break
     }
   }
   private vent(q: Bird, v: number) {
@@ -299,13 +332,14 @@ export class GooseSim implements GameHost<GooseGame> {
   private die(o: Bird, by: number, how: 'kill' | 'oan' | 'bomb' | 'roll' | 'love' | 'phan' | 'eject') {
     if (!o.alive) return
     const s = this.state, i = o.i
-    o.alive = false; o.doing = -1; o.hidden = false; o.vent = -1; o.as = -1; o.bomb = null; o.shield = -1
+    o.alive = false; o.doing = -1; o.hidden = false; o.vent = -1; o.as = -1; o.bomb = null; o.shield = -1; o.cast = null
+    this.cut(i, how, how === 'kill' && by >= 0 ? this.look(by) : -1); if (how !== 'eject') this.buzz(i, [180, 70, 120, 70, 260])
     this.rec.kills.push([round(this.played, 10), round(o.x, 10), round(o.y, 10), by, i])
     const quiet = how === 'eject' || how === 'phan'
     if (!quiet) {
       if (s.phase === 'play' && s.mode !== 'dem') this.bodies.push({ v: i, x: round(o.x), y: round(o.y) })
       this.show('kill', o.x, o.y, by >= 0 && how === 'kill' ? this.look(by) : -1, i, i)
-      this.tell(i, how === 'kill' && by >= 0 ? msg('Bạn bị {0} hạ!', s.who[this.look(by)].name) : how === 'bomb' ? 'Pháo tép nổ ngay trong túi bạn!' : how === 'roll' ? 'Bạn bị cuốn vào máy vò chè!' : how === 'love' ? 'Người thương gục, bạn cũng gục theo' : 'Bạn đã gục')
+      this.tell(i, how === 'kill' && by >= 0 ? msg('Bạn bị {0} hạ!', s.who[this.look(by)].name) : how === 'bomb' ? 'Pháo tép nổ ngay trong túi bạn!' : how === 'roll' ? 'Bạn bị cuốn vào máy vò chè!' : how === 'love' ? 'Người thương gục, bạn cũng gục theo' : 'Bạn đã gục', true)
       if (ROLES[o.role].id === 'yen' && how === 'kill') this.screech = { t: 4, i }
     }
     // Chế độ săn đêm và phiếu đuổi thì cả làng biết ngay
@@ -330,7 +364,7 @@ export class GooseSim implements GameHost<GooseGame> {
     const found = this.me.filter((q) => !q.alive && !s.who[q.i].out).map((q) => q.i)
     for (const i of found) s.who[i].out = 1
     const room = body ? M.rooms[roomAt(M, body.x, body.y)]?.name ?? 'Lối đi' : ''
-    s.meet = { sub: 'talk', t: this.talk, by, body: body?.v ?? -1, room, found, claims: [], muted: this.me.filter((q) => q.alive && q.mute).map((q) => q.i), voted: [], votes: null, out: -1, why: '', no: (s.meet?.no ?? this.rec.meets.length) + 1 }
+    s.meet = { sub: 'alarm', t: ALARM_T, by, body: body?.v ?? -1, room, found, claims: [], muted: this.me.filter((q) => q.alive && q.mute).map((q) => q.i), voted: [], votes: null, out: -1, why: '', no: (s.meet?.no ?? this.rec.meets.length) + 1 }
     s.phase = 'meet'; s.t = 0; s.sab = null; s.roll = 0; s.doors = []; this.G.shut.clear(); this.screech = null; this.bodies = []; this.votesBy.clear()
     this.spawn()
     const dead = this.me.filter((q) => !q.alive)
@@ -341,7 +375,7 @@ export class GooseSim implements GameHost<GooseGame> {
   private votesBy = new Map<number, number>()
   private meetCmd(q: Bird, a: string, v: number, w: number, r: number) {
     const s = this.state, m = s.meet!, i = q.i
-    if (!q.alive || m.sub === 'result') return
+    if (!q.alive || m.sub === 'result' || m.sub === 'alarm') return
     if (a === 'claim') {
       if (q.mute || q.claims >= 4 || v < 0 || v > 6) return
       if ((v >= 1 && v <= 4 && !s.who[w]) || ((v === 0 || v === 1) && !this.map.rooms[r]) || (v === 5 && !ROLES[r])) return
@@ -369,7 +403,7 @@ export class GooseSim implements GameHost<GooseGame> {
     for (const [i, v] of this.votesBy) if (this.me[i].alive) count.set(v, (count.get(v) ?? 0) + (ROLES[this.me[i].role].id === 'truong' ? 2 : 1))
     const top = [...count].sort((a, b) => b[1] - a[1])
     const out = top.length && top[0][0] >= 0 && (top.length < 2 || top[0][1] > top[1][1]) && this.me[top[0][0]].alive ? top[0][0] : -1
-    m.sub = 'result'; m.t = 4.5; m.out = out
+    m.sub = 'result'; m.t = 6; m.out = out
     m.votes = [...this.votesBy].map(([i, v]) => [this.anon ? -1 : i, v] as [number, number]).sort((a, b) => a[1] - b[1] || a[0] - b[0])
     if (out >= 0) for (const [i, v] of this.votesBy) if (v === out && this.me[out].team === 'd' && this.me[i].team === 'g') { this.me[i].pts += 1; if (++this.me[i].right === 2) this.badge(i, 5) }
     const name = out >= 0 ? s.who[out].name : ''
@@ -407,7 +441,7 @@ export class GooseSim implements GameHost<GooseGame> {
     if (s.phase === 'meet') {
       const m = s.meet!; m.t -= dt
       for (const q of this.me) { if (q.alive && this.bot(q.i)) this.brains[q.i].talk(q, dt); if ((s.phase as string) !== 'meet') return }
-      if (m.t <= 0) { if (m.sub === 'talk') { m.sub = 'vote'; m.t = this.vote } else if (m.sub === 'vote') this.tally(); else if (m.out >= 0) { s.phase = 'eject'; s.t = 0 } else this.resume() }
+      if (m.t <= 0) { if (m.sub === 'alarm') { m.sub = 'talk'; m.t = this.talk } else if (m.sub === 'talk') { m.sub = 'vote'; m.t = this.vote; this.log('ballot'); this.buzzAll(60) } else if (m.sub === 'vote') this.tally(); else if (m.out >= 0) { s.phase = 'eject'; s.t = 0 } else this.resume() }
       return
     }
     if (s.phase === 'eject') { if (s.t >= EJECT_T) this.eject(); return }
@@ -439,6 +473,7 @@ export class GooseSim implements GameHost<GooseGame> {
       // Pháo chỉ đếm ngược ngoài giờ họp
       q.bomb.t -= dt; if (q.bomb.t <= 0) { const by = q.bomb.by; this.show('boom', q.x, q.y, -1, q.i); this.me[by].kills++; this.me[by].pts += 1; this.die(q, by, 'bomb'); return }
     }
+    this.casting(q, dt); if (this.state.phase !== 'play') return
     const want = hypot(p.mx, p.my) > 0.2
     if (q.doing >= 0) { q.doT += dt; if (want) q.doing = -1 }
     q.mv = 0
@@ -538,11 +573,17 @@ export class GooseSim implements GameHost<GooseGame> {
   hud(id: string) {
     const s = this.state, w = s.who.find((q) => q.id === id); if (!w) return null
     const q = this.me[w.i], i = q.i, M = this.map, role = ROLES[q.role], play = s.phase === 'play'
-    const out: any = { ph: s.phase, i, role: q.role, alive: q.alive, love: this.love.includes(i) ? this.love[this.love[0] === i ? 1 : 0] : -1, info: q.info, sp: q.sp, lv: levelOf(this.xpOf(w.name)), xp: this.xpOf(w.name), badges: this.save['b:' + w.name] ?? 0, hat: w.hat }
+    const out: any = { ph: s.phase, i, role: q.role, alive: q.alive, love: this.love.includes(i) ? this.love[this.love[0] === i ? 1 : 0] : -1, info: q.info, sp: q.sp, lv: levelOf(this.xpOf(w.name)), xp: this.xpOf(w.name), badges: this.save['b:' + w.name] ?? 0, hat: w.hat, w: s.who.map((w) => [w.out, w.hat]) }
+    if (q.card) out.card = q.card
+    if (q.cut) out.cut = q.cut
     if (q.team === 'd' && s.mode !== 'lay') out.mates = this.me.filter((o) => o.team === 'd' && o !== q).map((o) => o.i)
-    if (s.phase === 'meet' || s.phase === 'eject') { const m = s.meet!; out.w = s.who.map((w) => [w.out, w.hat]); out.meet = { sub: m.sub, t: Math.max(0, Math.ceil(m.t)), by: m.by, body: m.body, room: m.room, why: m.why, mute: q.mute, claims: 4 - q.claims, voted: this.votesBy.has(i) ? this.votesBy.get(i) : null, uses: role.id === 'phanbua' ? q.uses : 0 }; return out }
-    if (s.end) { out.end = { win: s.end.names.includes(i), why: s.end.why, pts: Math.round(q.pts * 2) / 2 }; return out }
+    if (s.phase === 'meet' || s.phase === 'eject') { const m = s.meet!; out.meet = { sub: m.sub, t: Math.max(0, Math.ceil(m.t)), by: m.by, body: m.body, room: m.room, found: m.found, said: m.claims, muted: m.muted, in: m.voted, votes: m.votes, out: m.out, no: m.no, why: m.why, mute: q.mute, claims: 4 - q.claims, voted: this.votesBy.has(i) ? this.votesBy.get(i) : null, uses: role.id === 'phanbua' ? q.uses : 0 }; return out }
+    if (s.end) { out.end = { win: s.end.names.includes(i), side: s.end.win, names: s.end.names, roles: s.end.roles, why: s.end.why, pts: Math.round(q.pts * 2) / 2 }; return out }
     if (!play) return out
+    // Điều cả làng đều biết: thanh việc, vụ phá hoại, đồng hồ
+    out.prog = s.sab?.k === 'loa' ? -1 : round(s.prog); out.left = s.left >= 0 ? Math.ceil(s.left) : -1; out.haz = s.haz
+    if (s.sab) out.sb = [s.sab.k, s.sab.t >= 0 ? Math.ceil(s.sab.t) : -1, s.sab.hold[0], s.sab.hold[1]]
+    if (q.cast) out.cast = [q.cast.n, q.cast.k, q.cast.dur]
     const sight = this.see(i)
     out.x = round(q.x); out.y = round(q.y); out.spd = q.stun > 0 || q.vent >= 0 || q.doing >= 0 ? 0 : round(this.speed(q)); out.see = q.alive ? this.vision(q) : 99
     out.v = sight.birds.flatMap((b) => [b.k, round(b.x), round(b.y), round(b.a, 10), (b.mv > 0.1 ? 1 : 0) | (b.ghost ? 2 : 0) | (b.busy ? 4 : 0)])
@@ -562,16 +603,16 @@ export class GooseSim implements GameHost<GooseGame> {
       if (s.sab.k === 'nguy') { const k = M.crisis.findIndex((p) => dist(q, p[0], p[1]) <= USE_RANGE); if (k >= 0) at.hold = 100 + k }
     }
     if (q.alive) {
-      if (this.bodies.some((b) => dist(q, b.x, b.y) <= REPORT_RANGE && this.canSee(q, b.x, b.y))) at.report = 1
+      const body = this.bodies.find((b) => dist(q, b.x, b.y) <= REPORT_RANGE && this.canSee(q, b.x, b.y)); if (body) at.report = body.v
       if (s.mode !== 'dem' && dist(q, ...M.table) <= 2.4) at.call = q.calls > 0 && this.callCd <= 0 && s.sab?.k !== 'nguy' ? 1 : 0
-      if (this.canKill(q)) { const o = q.vent < 0 ? this.near(q, -1, (o) => !this.mate(q, o)) : null; at.kill = [o ? this.look(o.i) : -1, Math.ceil(max(0, q.cd))] }
+      if (this.canKill(q)) { const o = q.vent < 0 ? this.near(q, -1, (o) => !this.mate(q, o)) : null; at.kill = [o ? this.look(o.i) : -1, Math.ceil(max(0, q.cd)), Math.ceil(this.kcd)] }
       if (role.act && s.mode !== 'lay') {
         let k = -1, ok = true
-        if (role.aim) { const o = this.near(q, -1, (o) => !(q.team === 'd' && o.team === 'd'), 2.2); k = o ? this.look(o.i) : -1; ok = !!o }
-        if (role.id === 'donxac' || role.id === 'cuvo') ok = this.bodies.some((b) => dist(q, b.x, b.y) <= KILL_RANGE + 0.3 && this.canSee(q, b.x, b.y))
+        if (role.aim) { const o = this.near(q, -1, (o) => !(q.team === 'd' && o.team === 'd'), AIM_RANGE); k = o ? this.look(o.i) : -1; ok = !!o }
+        if (role.id === 'donxac' || role.id === 'cuvo') { const b = this.bodyNear(q); ok = !!b; k = b ? b.v : -1 }
         if (role.id === 'thoong') ok = !!s.sab
         const morph = role.id === 'hoatrang' && q.sample >= 0
-        at.abil = [ok || morph ? 1 : 0, Math.ceil(max(0, q.ab)), role.uses ? q.uses : -1, morph ? -1 : k, morph ? q.sample : -1]
+        at.abil = [ok || morph ? 1 : 0, Math.ceil(max(0, q.ab)), role.uses ? q.uses : -1, morph ? -1 : k, morph ? q.sample : -1, role.cd ?? 10]
       }
       if ((q.team === 'd' && s.mode !== 'dem') || role.id === 'thoong') { if (q.vent >= 0) at.vents = M.vents.map((v, k) => k).filter((k) => k !== q.vent && M.vents[k].g === M.vents[q.vent].g); else if (M.vents.some((p) => dist(q, p.x, p.y) <= 1.1)) at.vent = 1 }
       at.vented = q.vent

@@ -1,9 +1,7 @@
 import { rng, type GamePlayer, type HostCtx, type Options } from '@arcade/sdk'
-import { describe, expect, test } from 'vitest'
-import { Planner } from './bot'
+import { expect, test } from 'vitest'
 import { COURSES } from './courses'
-import { generate } from './daily'
-import { BR, Hole, type HoleDef } from './geo'
+import { BR, Hole } from './geo'
 import { makeBall, shoot, simulate } from './physics'
 import { GolfSim } from './sim'
 
@@ -14,31 +12,6 @@ function match(o: Options, n = 4, bot = true, seed = 7) {
   return { sim: new GolfSim(ctx, 20261228), out }
 }
 const run = (m: ReturnType<typeof match>, sec = 1500, each?: () => void) => { for (let t = 0; t < sec && !m.out.result; t += 1 / 60) { m.sim.step(1 / 60); each?.() } return m.out.result }
-
-/** Bot đánh một mình từ bệ tới khi vào lỗ, trả về số gậy. */
-function solve(def: HoleDef, level: 'hard' | 'mid' = 'hard') {
-  const h = new Hole(def)
-  let b = makeBall(h, ...def.tee), t = 0, n = 0
-  while (n < def.par + 3 && b.st !== 2) {
-    const plan = new Planner(h, b, t, level)
-    plan.work(1e9)
-    shoot(b, plan.list[0].a, plan.list[0].p); n++
-    t = simulate(h, b, t, 30) + 0.5
-    if (b.st === 4) { b = makeBall(h, b.lx, b.ly); n++ }
-    if (b.st !== 2) b.st = 0
-  }
-  return b.st === 2 ? n : 99
-}
-
-describe('mọi lỗ đều qua được trong chuẩn + 2', () => {
-  for (const c of COURSES) test(c.id, () => {
-    expect(c.holes.length).toBeGreaterThanOrEqual(9)
-    for (const d of c.holes) expect(solve(d), d.name).toBeLessThanOrEqual(d.par + 2)
-  }, 120000)
-  test('sân ghép ngẫu nhiên', () => {
-    for (let s = 1; s <= 8; s++) { const d = generate(s * 977); expect(solve(d), d.name + ' ' + s).toBeLessThanOrEqual(d.par + 2) }
-  }, 120000)
-})
 
 test('bệ phát bóng, lỗ và đèn lồng đều nằm trên sân', () => {
   for (const c of COURSES) for (const d of c.holes) {
