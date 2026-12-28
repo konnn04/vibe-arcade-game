@@ -34,7 +34,7 @@ export default help({
       ['Lò rèn: tốn xu để nâng vũ khí hoặc ghép hai món thành món mạnh hơn.', 'Forge: spend coins to upgrade a weapon or fuse two into a stronger one.'],
       ['Tượng: trả xu để được phù hộ, dùng chiêu thì có thêm tác dụng.', 'Statues: pay coins for a blessing that adds an effect when you use your skill.'],
       ['Bùa: qua mỗi tầng chọn một lá. Đủ ba lá cùng bộ được thưởng thêm.', 'Charms: pick one after each floor. Three from the same set give a bonus.']],
-    [['Đồng đội', 'Teammates'],
+    [['Bạn cùng đội', 'Teammates'],
       ['Giáp tự hồi khi không trúng đòn, máu thì không.', 'Armour refills when you avoid hits, health does not.'],
       ['Đồng đội gục thì tới đứng cạnh để cứu. Để lâu quá họ ngất tới khi dọn xong phòng.', 'Stand next to a downed teammate to revive them. Leave it too long and they stay out until the room is clear.'],
       ['Trước chuyến đi, ở Nhà Bông chọn thú, vũ khí mang theo và dùng hạt sen chăm vườn.', 'Before a trip, pick your pet and starting weapon at the camp and spend lotus seeds on the garden.']],
