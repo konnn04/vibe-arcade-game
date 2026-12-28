@@ -18,8 +18,8 @@ const join = (house: string, yard: string[]) => house.split('|').map((r, i) => r
 const YARD = [',,,,,,,,', ',,,,,,,,', ',,,,,,,,', ',,TTTTTC', ',,TTTTTC', ',,TTTTTC', ',,TTTTTC', ',,TTTTTC', ',,,,,,,,', ',,,P,P,,', ',,P,P,P,', ',,,P,P,,', ',,,,,,,,']
 const wet = (c: string) => YARD.map((r) => r.replace(/^,,/, c + c))
 const ROAD = YARD.map((r) => '=' + r.slice(1).replace(/^,/, '='))
-const RIVER = YARD.map((r, i) => (i === 5 || i === 6 || i === 10 ? ',,' + r.slice(2) : '~~' + r.slice(2)))
-const CANAL = YARD.map((r, i) => (i === 3 || i === 4 || i === 8 || i === 9 ? ',,' + r.slice(2) : '~~' + r.slice(2)))
+const RIVER = YARD.map((r, i) => (i >= 6 && i <= 10 ? ',,' + r.slice(2) : '~~' + r.slice(2)))
+const CANAL = YARD.map((r, i) => (i >= 6 && i <= 9 ? ',,' + r.slice(2) : '~~' + r.slice(2)))
 const MOVING = [',,,,,,,,', ',,,,,,,,', ',,,,,,,,', ',,,,,,,,', ',,TTTTT,', ',,TTTTT,', ',,TTTTT,', ',,TTTTT,', ',,,,,,,,', ',,,P,P,,', ',,P,P,P,', ',,,P,P,,', ',,,,,,,,']
 /** Đường băng đồng cho chòi và cổng làng. */
 const FIELD = [',,,,,,,,', ',,,,,,,,', ',TTTTTTC', ',TTTTTTC', ',TTTTTTC', ',TTTTTTC', ',TTTTTTC', ',TTTTTTC', ',TTTTTTC', ',,,P,P,,', ',,P,P,P,', ',,,P,P,,', ',,,,,,,,']
@@ -34,7 +34,7 @@ const H = {
   upstairs: '#############|#aaaaa#bbbbb#|#aaaaauubbbbW|#aaaaa#bbbbb#|##uu#####uu##|#+++++++++++#|#+++++++++++#|#^^#######^^#|#^^#33333#^^#|#..D33333D..D|#..#33333#..D|#..#33333#..#|#############',
   lift: '#############|#aaaaa#bbbbb#|#aaaaauubbbbW|#aaaaa#bbbbb#|##uu#####uu##|#++++++++EE##|#++++++++EE##|#^^######..##|#^^#3333#..##|#..D3333D...D|#..#3333#...D|#..#3333#...#|#############',
   tower: '#############|#aaaaaauubbb#|#aaaaaa##bbb#|#aaaaaa##bbbW|#aaaaaauubbb#|#+++#####+++#|#+++++++++EE.|#^^######+EE.|#^^#333#..EE.|#^^#333D.....|#...D33D....D|#...#33#....D|#############',
-  stall: '#############|#1111,,22222#|#1111,,22222#|#1111,,22222#|##DD#,,##DD##|,,,,,,,,,,,,,|============,|============,|,,,,,,,,,,,,,|##DD##,,#DD##|#3333#,,#444#|#3333#,,#444#|#############',
+  stall: '#############|#1111,,22222#|#1111,,22222#|#1111,,22222#|##DD#,,##DD##|,,,,,,,,,,,,,|,,,,,,,,,,,,,|,,,,,,,,,,,,,|,,,,,,,,,,,,,|##DD##,,#DD##|#3333#,,#444#|#3333#,,#444#|#############',
   cross: '#########,,,,|#1111111#,,,,|#1111111D==,,|#1111111#==,,|#1111111#==,,|#####DD##==,,|#22222..D==,,|#22222..D==,,|#22222..#==,,|####DD###==,,|#33333333==,,|#33333333==,,|#########==,,',
   shop: '#############|#1111#2222#3#|#1111D2222D3W|#1111#2222#3#|##DD###DD#DD#|#...........D|#...........D|#...........#|##DD###DD#DD#|#4444#5555#6#|#4444#5555#6#|#4444D5555D6#|#############',
   chase: '#############|#11111#22222#|#11111#22222#|#11111D22222#|##DD#####DD##|#...........D|#...........D|#...........D|##DD#####DD##|#33333#44444#|#33333#44444#|#33333D44444#|#############',
@@ -64,7 +64,7 @@ export const STAGES: Stage[] = [
   S('Thang tời kêu kẽo kẹt', 'Đặt đồ lên bàn tời, tời tự chạy lên xuống', join(H.lift, YARD), { 1: 'wardrobe fan', 2: 'bed box*2', 3: 'bicycle mortar dishes' }, ['whole', 'nowin', 'gift'], { lift: true, extra: { 1: 'books*2', 2: 'chair*2', 3: 'icebox' } }),
   S('Két sắt tầng ba', 'Két nặng trịch, đồng hồ cao quá cửa phải ngả ra', join(H.tower, YARD), { 1: 'safe clock painting', 2: 'mattress vase', 3: 'piano' }, ['whole', 'glass', 'nodrag'], { lift: true, extra: { 1: 'statue books', 2: 'tv fan' }, boss: true }),
   // 4. Chợ đêm
-  S('Dọn sạp chè', 'Xe máy phóng qua chợ, đèn báo trước thì đứng lại', join(H.stall, YARD), { 1: 'trays stool*3 dishes', 2: 'icebox ice cooker', 3: 'speaker table', 4: 'melon*3 rice' }, ['safe', 'whole', 'throw'], { bikes: 4.5, extra: { 1: 'stool*2 chair', 3: 'box*3', 4: 'jar' } }),
+  S('Dọn sạp chè', 'Xe máy phóng qua chợ, đèn báo trước thì đứng lại', join(H.stall, ROAD), { 1: 'trays stool*3 dishes', 2: 'icebox ice cooker', 3: 'speaker table', 4: 'melon*3 rice' }, ['safe', 'whole', 'throw'], { bikes: 4.5, extra: { 1: 'stool*2 chair', 3: 'box*3', 4: 'jar' } }),
   S('Qua đường giờ tan tầm', 'Đợi dòng xe ngớt rồi hãy băng qua', join(H.cross, YARD), { 1: 'fridge tv box', 2: 'sofa mirror', 3: 'moto aquarium' }, ['safe', 'whole', 'nowin'], { bikes: 2.6, extra: { 1: 'box*2 fan', 2: 'birdcage books', 3: 'rice*2' } }),
   S('Đuổi theo xe tải', 'Bác tài quên kéo phanh, xe cứ lăn tới lăn lui', join(H.chase, MOVING), { 1: 'box*3 tv', 2: 'table chair*2', 3: 'washer rice', 4: 'dog speaker jar' }, ['clean', 'pets', 'throw'], { roll: 2, bikes: 7, extra: { 1: 'books*2', 2: 'stool*2', 3: 'mattress' }, boss: true }),
   // 5. Sông nước
@@ -88,7 +88,7 @@ export const STAGES: Stage[] = [
 const HALF = (s: string) => s.split('|')
 export const DUELS: { name: string; half: string[]; rooms: Record<string, string>; bikes?: number; wind?: number }[] = [
   { name: 'Hai nhà chung vách', half: HALF('#########,,,,|#1111111#,,,,|#1111111W,,,,|#1111111#TTTT|###DD####TTTT|#...........T|#.....,,,,TTT|#.....,,,TTTT|###DD####TTTT|#2222222#,,,,|#2222222DP,P,|#2222222#,P,P|#########,,,,'), rooms: { 1: 'sofa tv box*3 chicken', 2: 'table washer fan jar stool*2' } },
-  { name: 'Xóm trên xóm dưới', half: HALF('#############|#11111#2222,,|#11111D2222,,|#11111#2222,,|##DD####DD#,,|,,,,,,,,,,,,,|,,,,,,TTTTTTT|,,,,,,TTTTTTT|##DD####DD#,,|#33333#4444TT|#33333D4444TT|#33333#4444PP|##########,,,'), rooms: { 1: 'wardrobe box*2 cooker', 2: 'mattress pig', 3: 'fridge books mirror', 4: 'sewing speaker melon' }, bikes: 6 },
+  { name: 'Xóm trên xóm dưới', half: HALF('#############|#11111#2222,,|#11111D2222,,|#11111#2222,,|##DD####DD#,,|,,,,,,,,TTTTT|,,,,,,,,TTTTT|,,,,,,,,TTTTT|##DD####DD#,,|#33333#4444,,|#33333D4444,,|#33333#4444PP|##########,,,'), rooms: { 1: 'wardrobe box*2 cooker', 2: 'mattress pig', 3: 'fridge books mirror', 4: 'sewing speaker melon' }, bikes: 6 },
   { name: 'Đồi bên này bên kia', half: HALF(',,,,,,,,,,,,,|,11111,,,,,,,|,11111,,TTTTT|,11111,,TTTTT|,,,,,,,,TTTTT|,,--,,,,TTTTT|,,,,,,,,TTTTT|,,,,,,,,,,,,,|,,,,,--,,,,,,|,222222,,PPPP|,222222,,,,,,|,222222,,,,,,|,,,,,,,,,,,,,'), rooms: { 1: 'piano vase box*2 chair', 2: 'bed tank dog birdcage rice' }, wind: 4 },
 ]
 export const MINIS = [

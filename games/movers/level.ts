@@ -131,7 +131,7 @@ export function make(src: Src, s: Spec): Level {
     if (x1 <= x0) continue
     trucks.push({ x0, z0, x1, z1, team })
     const open = s.mode === 'duel' && team === 1 ? 1 : 0
-    const b = (bx0: number, bz0: number, bx1: number, bz1: number) => boxes.push({ x0: bx0, z0: bz0, x1: bx1, z1: bz1, y0: 0, y1: 0.34, k: 'board' })
+    const b = (bx0: number, bz0: number, bx1: number, bz1: number) => boxes.push({ x0: bx0, z0: bz0, x1: bx1, z1: bz1, y0: 0, y1: 0.45, k: 'board' })
     b(x0, z0 - 0.12, x1, z0); b(x0, z1, x1, z1 + 0.12)
     const side = open ? x0 - 0.12 : x1
     if (g[z0][open ? x0 - 1 : x1] !== 'C') b(side, z0, side + 0.12, z1)
@@ -143,7 +143,7 @@ export function make(src: Src, s: Spec): Level {
   const rooms = new Map<number, [number, number][]>()
   g.forEach((row, z) => [...row].forEach((c, x) => { if (isRoom(c)) { const n = roomOf(c); (rooms.get(n) ?? rooms.set(n, []).get(n)!).push([x, z]) } }))
   const want: { k: number; room: number; req: boolean }[] = []
-  for (const [list, src2] of [[src.rooms, 0], [src.extra ?? {}, 1]] as const) for (const [room, str] of Object.entries(list)) for (const k of parse(str)) want.push({ k, room: +room, req: src2 >= 0 })
+  for (const list of [src.rooms, src.extra ?? {}]) for (const [room, str] of Object.entries(list)) for (const k of parse(str)) want.push({ k, room: +room, req: !(has(def(k), 'a') && L.goals.includes('pets')) })
   if (L.goals.includes('gift')) { const ids = [...rooms.keys()]; want.push({ k: KIND.gift, room: ids[Math.floor(r() * ids.length)], req: false }) }
   // Món to bày trước
   const area = (k: number) => shape(k, 0).w * shape(k, 0).d

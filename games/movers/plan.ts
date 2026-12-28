@@ -52,25 +52,30 @@ export function blocked(L: Level, k: number, p: Pose, grow = -0.012): boolean {
 }
 
 export class Field {
-  nx: number; nz: number; na: number; no: number; step: number; dist: Int32Array; private free: Int8Array
-  constructor(public L: Level, public k: number, team = 0) {
+  nx: number; nz: number; na: number; no: number; step: number; dist: Int32Array; private free: Int8Array; private high: Float32Array
+  constructor(public L: Level, public k: number, team = 0, goal?: Pose) {
     const d = def(k), sym = d.parts.length === 1
     this.nx = Math.ceil(L.W / G); this.nz = Math.ceil(L.H / G); this.na = sym ? 4 : 8; this.no = has(d, 'n') ? 1 : 3; this.step = Math.PI / 4
     const N = this.nx * this.nz * this.na * this.no
-    this.dist = new Int32Array(N).fill(1e9); this.free = new Int8Array(N)
+    this.dist = new Int32Array(N).fill(1e9); this.free = new Int8Array(N); this.high = new Float32Array(N)
     const T = L.trucks[team] ?? L.trucks[0], q: number[][] = []
     const push = (i: number, c: number) => { if (c < this.dist[i]) { this.dist[i] = c; (q[c] ??= []).push(i) } }
-    for (let o = 0; o < this.no; o++) for (let a = 0; a < this.na; a++) for (let z = Math.ceil((T.z0 + 0.5) / G); z <= (T.z1 - 0.5) / G; z++) for (let x = Math.ceil((T.x0 + 0.5) / G); x <= (T.x1 - 0.5) / G; x++) { const i = this.id(x, z, a, o); if (this.ok(i)) push(i, 0) }
+    if (goal) {
+      const gx = Math.round(goal.x / G), gz = Math.round(goal.z / G), o = this.no > 1 ? goal.o : 0, ga = ((Math.round(goal.a / this.step) % this.na) + this.na) % this.na
+      for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const i = this.id(gx + dx, gz + dz, ga, o); if (gx + dx >= 0 && gz + dz >= 0 && gx + dx < this.nx && gz + dz < this.nz && this.ok(i)) push(i, (Math.abs(dx) + Math.abs(dz)) * 4) }
+      if (!q.length) for (let r = 3; r <= 6 && !q.length; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) for (let a = 0; a < this.na; a++) { const i = this.id(gx + dx, gz + dz, a, o); if (gx + dx >= 0 && gz + dz >= 0 && gx + dx < this.nx && gz + dz < this.nz && this.ok(i)) push(i, (Math.abs(dx) + Math.abs(dz)) * 4) }
+    } else for (let o = 0; o < this.no; o++) for (let a = 0; a < this.na; a++) for (let z = Math.ceil((T.z0 + 0.5) / G); z <= (T.z1 - 0.5) / G; z++) for (let x = Math.ceil((T.x0 + 0.5) / G); x <= (T.x1 - 0.5) / G; x++) { const i = this.id(x, z, a, o); if (this.ok(i)) push(i, 0) }
     for (let c = 0; c < q.length; c++) for (const i of q[c] ?? []) {
       if (this.dist[i] !== c) continue
-      this.around(i, (j, w) => { if (this.ok(j)) push(j, c + w + (this.free[j] === 2 ? 6 : 0)) })
+      // Không cho nhảy thẳng qua mép sàn gác
+      this.around(i, (j, w) => { if (this.ok(j) && Math.abs(this.high[j] - this.high[i]) <= 0.6) push(j, c + w + (this.free[j] === 2 ? 6 : 0)) })
     }
   }
   private id(x: number, z: number, a: number, o: number) { return ((o * this.na + a) * this.nz + z) * this.nx + x }
   pose(i: number): Pose { const x = i % this.nx, r = (i - x) / this.nx, z = r % this.nz, u = (r - z) / this.nz, a = u % this.na; return { x: x * G, z: z * G, a: a * this.step, o: (u - a) / this.na } }
   private ok(i: number) {
     let v = this.free[i]
-    if (!v) { const p = this.pose(i); v = blocked(this.L, this.k, p) ? -1 : blocked(this.L, this.k, p, 0.07) ? 2 : 1; this.free[i] = v }
+    if (!v) { const p = this.pose(i); v = blocked(this.L, this.k, p) ? -1 : blocked(this.L, this.k, p, 0.07) ? 2 : 1; this.free[i] = v; if (v > 0 && !flat(this.L)) this.high[i] = baseH(this.L, partsAt(this.k, p), p.x, p.z) }
     return v > 0
   }
   private around(i: number, fn: (j: number, w: number) => void) {
@@ -96,7 +101,7 @@ export class Field {
     let i = this.snap(p); if (i < 0) return null
     const o0 = this.pose(i).o
     for (let h = 0; h < hops && this.dist[i] > 0; h++) {
-      let b = i; this.around(i, (j) => { if (this.ok(j) && this.dist[j] < this.dist[b]) b = j })
+      let b = i; this.around(i, (j) => { if (this.ok(j) && this.dist[j] < this.dist[b] && Math.abs(this.high[j] - this.high[i]) <= 0.6) b = j })
       if (b === i) break
       if (this.pose(b).o !== o0) { if (h) break; i = b; break }
       i = b
@@ -105,10 +110,10 @@ export class Field {
   }
   cost(p: Pose) { const i = this.snap(p, 6); return i < 0 ? 1e9 : this.dist[i] }
 }
-const fields = new WeakMap<Level, Map<number, Field>>()
-export function fieldOf(L: Level, k: number, team = 0) {
+const fields = new WeakMap<Level, Map<string, Field>>()
+export function fieldOf(L: Level, k: number, team = 0, goal?: Pose) {
   let m = fields.get(L); if (!m) fields.set(L, (m = new Map()))
-  let f = m.get(k * 2 + team); if (!f) m.set(k * 2 + team, (f = new Field(L, k, team)))
+  const key = k + ':' + team + (goal ? `:${goal.x}:${goal.z}:${goal.a}:${goal.o}` : ''); let f = m.get(key); if (!f) m.set(key, (f = new Field(L, k, team, goal)))
   return f
 }
 
@@ -119,7 +124,7 @@ export function walkable(L: Level, x: number, z: number) {
   let a = walkOk.get(L); if (!a) walkOk.set(L, (a = new Int8Array(nx * (Math.ceil(L.H / G) + 1))))
   if (!a[i]) {
     const px = Math.round(x / G) * G, pz = Math.round(z / G) * G, me = obb(px, pz, 0.44, 0.44), y = baseH(L, [me], px, pz)
-    a[i] = cellAt(L, px, pz) === '~' || px < 0.2 || pz < 0.2 || px > L.W - 0.2 || pz > L.H - 0.2 || solidsOf(L).some(({ b, o }) => b.k !== 'board' && y < b.y1 - 0.36 && y + 1.1 > b.y0 && overlap(me, o)) ? -1 : 1
+    a[i] = [[0, 0], [-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]].some(([dx, dz]) => cellAt(L, px + dx, pz + dz) === '~') || px < 0.2 || pz < 0.2 || px > L.W - 0.2 || pz > L.H - 0.2 || solidsOf(L).some(({ b, o }) => y < b.y1 - 0.36 && y + 1.1 > b.y0 && overlap(me, o)) ? -1 : 1
   }
   return a[i] > 0
 }
@@ -134,10 +139,11 @@ export function walkTo(L: Level, fx: number, fz: number, tx: number, tz: number)
   for (let h = 0; h < q.length; h++) {
     const i = q[h], x = i % nx, z = (i - x) / nx
     // Gần nơi đang đứng thì dừng
-    if (Math.abs(x - fx / G) <= 1.01 && Math.abs(z - fz / G) <= 1.01 && walkable(L, x * G, z * G)) { let j = i; for (let k = 0; k < 2 && j !== goal; k++) j = prev[j]; return j === goal ? { x: tx, z: tz } : { x: (j % nx) * G, z: Math.floor(j / nx) * G } }
+    if (Math.abs(x - fx / G) <= 2.01 && Math.abs(z - fz / G) <= 2.01 && walkable(L, x * G, z * G)) { let j = i; for (let k = 0; k < 1 && j !== goal; k++) j = prev[j]; return j === goal ? { x: tx, z: tz } : { x: (j % nx) * G, z: Math.floor(j / nx) * G } }
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const X = x + dx, Z = z + dz; if (X < 0 || Z < 0 || X >= nx || Z >= nz) continue
       const j = Z * nx + X; if (prev[j] >= 0 || !walkable(L, X * G, Z * G) || (dx && dz && !(walkable(L, X * G, z * G) && walkable(L, x * G, Z * G)))) continue
+      if (!flat(L) && Math.abs(floorH(L, X * G, Z * G) - floorH(L, x * G, z * G)) > 0.6) continue
       prev[j] = i; q.push(j)
     }
   }
