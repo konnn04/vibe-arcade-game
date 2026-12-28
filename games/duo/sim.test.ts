@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
-import { buildLevel, FREE, jetOn, LEVELS } from './levels'
+import { buildLevel, FREE, jetOn, LEVELS, levelName } from './levels'
+import manifest from './manifest'
 import { DuoSim } from './sim'
 
 const mk = (h: number): GamePlayer[] => [0, 1].map((i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= h, online: true }))
@@ -13,13 +14,13 @@ const all = Array.from({ length: LEVELS }, (_, i) => i + 1)
 test.each(all)('màn %i: hai máy phối hợp qua được', (n) => {
   const { s, out } = make(0, n, { role: n % 2 ? 'same' : 'swap' })
   let t = 0
-  for (; t < 400 && !out.r; t += 1 / 60) s.step(1 / 60)
+  for (; t < 900 && !out.r; t += 1 / 60) s.step(1 / 60)
   const at = s.state.heroes.map((h) => `${h.role}:${h.x.toFixed(1)},${h.y.toFixed(1)},${h.z.toFixed(1)}`)
   console.log('KQ', n, out.r ? 'xong' : 'KẸT', t.toFixed(0) + 's', 'ngã', s.state.falls, 'sao', s.state.stars.length, out.r ? '' : at.join(' ') + ' bước ' + [...(s as any).inp.values()].map((q: any, i: number) => q.n + JSON.stringify(s.level.steps[s.state.heroes[i].role][q.n])).join(' | '))
   expect(out.r).not.toBeNull()
   expect(out.save['m' + n]).toBeGreaterThan(0)
   expect(s.state.falls).toBeLessThan(8)
-})
+}, 60000)
 test.each(all)('màn %i: một mình thì không qua được', (n) => {
   const { s, out } = make(1, n)
   for (let t = 0; t < 120 && !out.r; t += 1 / 60) s.step(1 / 60)
@@ -96,3 +97,35 @@ test.each(temple)('màn %i: phá lung tung một phút rồi bỏ máy, máy v�
   s.setOnline('p0', false); let t = 0; for (; t < 300 && !out.r; t += 1 / 60) s.step(1 / 60)
   expect(out.r).not.toBeNull()
 }, 30000)
+
+// ---- Hai chương sau và đồ mới
+test('bản lưu cũ: 20 màn đầu giữ nguyên số, chương mới mở sẵn màn đầu', () => {
+  expect([levelName(1), levelName(13), levelName(20)]).toEqual(['Bước chân đầu tiên', 'Hai bờ nóng lạnh', 'Trái tim ngôi đền'])
+  const c = manifest.options[0].choices, old = { m1: 1, m2: 1 }, open = c.filter((q) => !('locked' in q) || !q.locked!(old)).map((q) => +q.value)
+  expect(open).toEqual([1, 2, 3, 13, 21, 25])
+  expect(manifest.resume!(old).mission).toBe('3')
+})
+test('mỗi màn đều dài: nhiều điểm lưu, chương nào cũng kết bằng trùm', () => {
+  for (const n of all) { const l = buildLevel(n); expect(l.checks.length, `màn ${n}`).toBeGreaterThanOrEqual(5); expect(-l.goal.z, `màn ${n}`).toBeGreaterThan(90) }
+  expect(all.filter((n) => buildLevel(n).boss)).toEqual([3, 6, 9, 12, 15, 20, 24, 28])
+})
+test('tay cầm gửi rác thì không sinh NaN, kể cả giữa trận trùm', () => {
+  for (const n of [1, 21, 24, 25, 28]) {
+    const { s } = make(2, n), junk = [null, undefined, 5, 'x', { mx: NaN, my: Infinity, j: 'a', a: {} }, { mx: 1e99, my: -1e99, j: 1e99, e: -1 }]
+    let k = 0
+    run(s, 8, () => { s.input('p' + (k % 2), junk[k % junk.length] as any); if (k % 7 === 0) s.input('p' + (k % 2), { mx: 0, my: -1, j: k, a: k % 14 ? 0 : 1 }); k++ })
+    for (const h of s.state.heroes) expect([h.x, h.y, h.z, h.h].every(Number.isFinite), `màn ${n}`).toBe(true)
+  }
+})
+test('kẹt lâu thì hiện gợi ý', () => {
+  const { s } = sim(21), T = s.level.tips[0]
+  s.state.heroes.forEach((h) => Object.assign(h, { z: T.z - 1 }))
+  run(s, 20); expect(s.state.tip).toBe(T.t); expect(s.state.hint).toBe('')
+  run(s, 40); expect(s.state.hint).toBe(T.h)
+})
+test('người đổi chỗ bấm nút thì hai người hoán vị trí', () => {
+  const { s } = sim(25), [a, b] = s.state.heroes
+  Object.assign(b, { x: 3, z: a.z - 2 }); const was = [a.x, a.z, b.x, b.z]
+  s.input('p0', { a: 1 }); run(s, 0.1)
+  expect(a.x).toBeCloseTo(was[2], 0); expect(a.z).toBeCloseTo(was[3], 0); expect(b.x).toBeCloseTo(was[0], 0); expect(b.z).toBeCloseTo(was[1], 0)
+})
