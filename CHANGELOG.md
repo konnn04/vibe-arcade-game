@@ -3,6 +3,7 @@
 ## 0.7.1
 
 - Đồ Vật Trốn Tìm: cân lại hai phe theo số người và bản đồ. 5 người có hai thợ săn; thợ săn đi một mình được thêm giây mỗi lần bắt trúng; Trường làng huýt sáo dày hơn, Phố cổ và Nhà ba gian thưa hơn.
+- Võ Đài Thú: mỗi con thú có nét riêng và thêm chiêu Lùi + Chiêu; thế đỡ và vỡ thế, thoát vật, lướt, thoát đòn. Thêm chế độ đấu đội thay người, luyện tập với 32 thử thách, bảng chiêu trên điện thoại, màu lông mở theo độ thành thạo.
 - Hầm Ngục Thú Bông: nút ghép vũ khí ghi rõ giá và khoá lại khi thiếu xu.
 
 ## 0.7.0
