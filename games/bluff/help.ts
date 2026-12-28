@@ -1,0 +1,47 @@
+import { help } from '@arcade/sdk'
+export default help({
+  opts: {
+    mode: {
+      mon: ['Úp 1 tới 3 lá, nói là món của bàn. Người kế tin hay bắt. Sai thì bóp cò. Dễ nhất, nên chơi đầu.', 'Play 1 to 3 cards face down as the table’s dish. The next player believes or calls. Whoever is wrong pulls the trigger. Start here.'],
+      ot: ['Như Gọi Món, thêm lá Ớt: ai bắt trúng là mọi người trừ người đánh phải bóp cò. Có Nồi Lẩu.', 'Order Up plus a Chili card: call it and everyone but its player pulls the trigger. Includes the Hotpot call.'],
+      loan: ['Ba lá trên tay, bắt trúng thì bắn kẻ xạo. Coi chừng lá Đập Bàn và Chủ Quán.', 'Three cards each, and a good call lets you shoot the liar. Watch out for Slam and Boss cards.'],
+      dai: ['Bảy lá giữ qua nhiều vòng, món của bàn có thể là Bia. Cho người thích tính toán.', 'Seven cards kept across rounds, and the dish can even be Beer. For players who like to plan.'],
+      loandai: ['Đánh lá Đập Bàn là cả bàn chọn người bắn. Bị bắt xạo thì hai người đấu cò. Loạn nhất.', 'Play Slam and everyone picks someone to shoot. A caught liar duels the caller. The wildest one.'],
+      xx: ['Mỗi người lắc xúc xắc kín, đoán tổng số mặt trên cả bàn. Cược sau phải cao hơn. Sai thì uống ớt.', 'Roll hidden dice and bid on the total across the table. Each bid must be higher. Lose and you drink chili.'],
+      xxdo: ['Như Gáo Dừa nhưng mặt một thay mọi mặt, và được hô Đúng Y khi nghĩ con số vừa khít.', 'Coconut Cups with ones wild, plus a Spot On call when you think the bid is exactly right.'],
+      to: ['Xì tố lá bài thật, cược bằng đạn. Theo là nạp thêm viên, bỏ hay thua đều phải bóp cò.', 'Real poker betting with bullets. Staying loads another, folding or losing means pulling the trigger.'],
+      may: ['Khoe số trái tim trong máy kéo của mình. Ai sai thì quay Nón Số Phận. Đủ 5 điểm được đẩy bạn đi quay.', 'Claim how many hearts your slot shows. Whoever is wrong spins the fate wheel. At 5 points you send a rival to it.'],
+      vong: ['Khoe một cửa rồi đặt lén một cửa, soi ai nói xạo. Mười vòng, ô bom nhiều dần, nhiều điểm thì thắng.', 'Announce one door, secretly bet on another, and guess who lied. Ten rounds with more bombs, most points wins.'],
+      ladder: ['Đấu lần lượt mười bàn máy, mỗi bàn một trò và khó dần. Thắng mới mở bàn sau.', 'Beat ten bot tables in turn, each with its own game and harder than the last.'],
+    },
+    table: { _: ['Qua được bàn nào thì mở bàn kế, thắng đẹp được nhiều sao.', 'Clearing a table unlocks the next, and cleaner wins earn more stars.'] },
+    house: {
+      std: ['Ổ sáu ngăn một viên, chịu được hai ly ớt, nón nhiều ô tim.', 'Six chambers with one bullet, two cups of chili, plenty of hearts on the wheel.'],
+      fast: ['Ổ chỉ bốn ngăn, một ly ớt là gục. Ván ngắn.', 'Only four chambers and one cup of chili knocks you down. Short games.'],
+      hard: ['Ổ sáu ngăn nạp hai viên, nón chỉ còn một ô tim.', 'Two bullets in six chambers and a single heart on the wheel.'],
+    },
+    tell: {
+      on: ['Nhân vật đôi khi lộ tật khi xạo. Có lúc nói thật cũng làm y vậy, đừng tin hẳn.', 'Characters sometimes show a tell when lying. Honest players can do it too, so do not rely on it.'],
+      off: ['Không có dấu hiệu gì, chỉ đoán bằng đầu.', 'No tells at all, you only have your wits.'],
+    },
+  },
+  guide: [
+    [['Cách thắng', 'How to win'],
+      ['Đa số trò: là người cuối cùng còn sống.', 'In most games, be the last one standing.'],
+      ['Vòng Quay Lớn: hết mười vòng ai nhiều điểm nhất.', 'In The Big Wheel, have the most points after ten rounds.']],
+    [['Lượt chơi', 'On your turn'],
+      ['Nói thật hay xạo đều được, miễn người ta tin.', 'Tell the truth or bluff, as long as they buy it.'],
+      ['Nghĩ người trước xạo thì bấm NÓI XẠO!', 'If you think the last player lied, tap LIAR!'],
+      ['Bài và xúc xắc chỉ hiện trên điện thoại của bạn, đừng cho ai xem.', 'Cards and dice show only on your phone, keep them to yourself.']],
+    [['Điều khiển', 'Controls'],
+      ['Trò bài: chạm chọn lá rồi bấm Úp. Trò xúc xắc: chỉnh số lượng và mặt rồi bấm Cược.', 'Card games: tap your cards then Play. Dice games: set count and face then tap Bid.'],
+      ['Xì tố: Theo, Bỏ bài, Đổi một lá, Tất tay.', 'Poker: Stay, Fold, Swap a card, All in.'],
+      ['Khịa một câu để chọc người khác.', 'Use Say something to tease the others.']],
+    [['Vật phẩm', 'Items'],
+      ['Bia thay được món của bàn. Lá Ớt phải đánh một mình.', 'Beer counts as the table’s dish. The Chili card must be played alone.'],
+      ['Đập Bàn: ai bắt thì cả bàn nổ súng. Chủ Quán: ai bắt thì bạn chọn người bắn.', 'Slam: if called, the whole table shoots. Boss: if called, you pick who takes the shot.']],
+    [['Mẹo', 'Tips'],
+      ['Nhìn màn hình lớn, ai xạo hay lộ tật.', 'Watch the big screen, liars often show a tell.'],
+      ['Nhớ số lá đã lật để biết ai đang nói khó tin.', 'Remember the revealed cards to spot unlikely claims.']],
+  ],
+})
