@@ -3,28 +3,30 @@ import { pick, shuffle, type Options, type Rng } from '@arcade/sdk'
 export type Role = 'dan' | 'tientri' | 'baove' | 'phuthuy' | 'thosan' | 'cupid' | 'gialang' | 'nguyen' | 'codong' | 'rinh' | 'lytruong' | 'ongdo' | 'soi' | 'soichua' | 'soicon' | 'caotinh' | 'khung' | 'satnhan' | 'thoisao'
 /** lang: dân làng; soi: phe sói; rieng: đánh một mình. */
 export type Camp = 'lang' | 'soi' | 'rieng'
-export interface RoleInfo { name: string; camp: Camp; icon: string; desc: string }
+/** goal: cách thắng; desc: phép của vai. */
+export interface RoleInfo { name: string; camp: Camp; goal: string; desc: string }
+const LANG = 'Tìm ra sói và treo cho hết.', SOI = 'Giữ bí mật và cắn dân, tới khi phe sói đông bằng phe còn lại.'
 
 export const ROLES: Record<Role, RoleInfo> = {
-  dan: { name: 'Dân Làng', camp: 'lang', icon: 'non', desc: 'Không có phép gì ngoài cái đầu và lá phiếu. Nghe cho kỹ, cãi cho đúng.' },
-  tientri: { name: 'Thầy Bói', camp: 'lang', icon: 'mat', desc: 'Mỗi đêm gieo quẻ một người, biết người đó có phải Sói hay không.' },
-  baove: { name: 'Tuần Đinh', camp: 'lang', icon: 'khien', desc: 'Mỗi đêm gác cửa một nhà, kể cả nhà mình. Không được gác cùng một nhà hai đêm liền.' },
-  phuthuy: { name: 'Bà Lang', camp: 'lang', icon: 'thuoc', desc: 'Một thang thuốc cứu người bị sói cắn và một gói thuốc độc. Mỗi thứ chỉ dùng một lần.' },
-  thosan: { name: 'Thợ Săn', camp: 'lang', icon: 'no', desc: 'Khi phải chết, bạn kịp giương nỏ bắn theo một người.' },
-  cupid: { name: 'Bà Mối', camp: 'lang', icon: 'tim', desc: 'Đêm đầu se duyên cho hai người. Một người chết thì người kia đau lòng chết theo. Đôi khác phe sống sót cuối cùng thì đôi thắng.' },
-  gialang: { name: 'Già Làng', camp: 'lang', icon: 'gay', desc: 'Sói cắn lần đầu không chết. Nhưng nếu làng treo cổ bạn, cả làng mất hết phép.' },
-  nguyen: { name: 'Kẻ Mang Lời Nguyền', camp: 'lang', icon: 'trang', desc: 'Bạn là dân. Nếu bị sói cắn, bạn không chết mà hoá thành Sói.' },
-  codong: { name: 'Cô Đồng', camp: 'lang', icon: 'nhang', desc: 'Mỗi đêm gọi hồn một người đã mất để biết lúc sống họ là vai gì.' },
-  rinh: { name: 'Cô Bé Rình Cửa', camp: 'lang', icon: 'cua', desc: 'Đêm có thể hé cửa nhìn trộm để thấy một con sói. Coi chừng bị chúng phát hiện và cắn luôn bạn.' },
-  lytruong: { name: 'Lý Trưởng', camp: 'lang', icon: 'trien', desc: 'Ban ngày có thể đóng triện ra mặt. Từ đó lá phiếu của bạn tính hai.' },
-  ongdo: { name: 'Ông Đồ', camp: 'lang', icon: 'but', desc: 'Mỗi đêm so hai người, biết họ cùng phe hay khác phe.' },
-  soi: { name: 'Sói', camp: 'soi', icon: 'soi', desc: 'Đêm cùng bầy chọn người để cắn. Ngày giả làm dân.' },
-  soichua: { name: 'Sói Đầu Đàn', camp: 'soi', icon: 'vuong', desc: 'Sói thường, thêm một lần trong ván: thay vì cắn chết thì lây nhiễm, biến nạn nhân thành Sói.' },
-  soicon: { name: 'Sói Con', camp: 'soi', icon: 'chan', desc: 'Sói thường. Nếu Sói Con chết, đêm sau cả bầy nổi điên và cắn hai người.' },
-  caotinh: { name: 'Cáo Tinh', camp: 'soi', icon: 'cao', desc: 'Theo phe sói nhưng không phải sói. Mỗi đêm đánh hơi một người xem họ có phép hay không. Thầy Bói thấy bạn là người thường.' },
-  khung: { name: 'Thằng Khùng', camp: 'rieng', icon: 'khung', desc: 'Bạn muốn bị làng treo cổ. Được treo là thắng, và đêm sau hồn bạn kéo theo một kẻ đã bỏ phiếu.' },
-  satnhan: { name: 'Kẻ Sát Nhân', camp: 'rieng', icon: 'dao', desc: 'Ra tay một người vào các đêm lẻ (đêm 1, 3, 5...). Thắng khi chỉ còn bạn và nhiều nhất một người.' },
-  thoisao: { name: 'Người Thổi Sáo', camp: 'rieng', icon: 'sao', desc: 'Mỗi đêm thổi mê hai người. Thắng khi mọi người còn sống đều đã mê tiếng sáo.' },
+  dan: { name: 'Dân Làng', camp: 'lang', goal: LANG, desc: 'Bạn không có phép. Nghe cho kỹ, cãi cho đúng, bỏ phiếu cho trúng.' },
+  tientri: { name: 'Thầy Bói', camp: 'lang', goal: LANG, desc: 'Mỗi đêm soi một người để biết người đó có phải sói không.' },
+  baove: { name: 'Tuần Đinh', camp: 'lang', goal: LANG, desc: 'Mỗi đêm bảo vệ một người, kể cả chính bạn. Không được bảo vệ một người hai đêm liền.' },
+  phuthuy: { name: 'Bà Lang', camp: 'lang', goal: LANG, desc: 'Bạn có một thuốc cứu người bị sói cắn và một thuốc độc. Mỗi thứ chỉ dùng một lần.' },
+  thosan: { name: 'Thợ Săn', camp: 'lang', goal: LANG, desc: 'Khi bạn chết, bạn được bắn theo một người.' },
+  cupid: { name: 'Bà Mối', camp: 'lang', goal: LANG, desc: 'Đêm đầu bạn se duyên cho hai người. Một người chết thì người kia chết theo. Nếu hai người khác phe và sống tới cuối, đôi đó thắng cùng bạn.' },
+  gialang: { name: 'Già Làng', camp: 'lang', goal: LANG, desc: 'Lần đầu bị sói cắn bạn không chết. Nhưng nếu làng treo bạn, dân làng mất hết phép.' },
+  nguyen: { name: 'Kẻ Mang Lời Nguyền', camp: 'lang', goal: LANG, desc: 'Nếu bị sói cắn, bạn không chết mà biến thành sói và sang phe sói.' },
+  codong: { name: 'Cô Đồng', camp: 'lang', goal: LANG, desc: 'Mỗi đêm gọi hồn một người đã chết để biết họ là vai gì.' },
+  rinh: { name: 'Cô Bé Rình Cửa', camp: 'lang', goal: LANG, desc: 'Ban đêm bạn có thể hé cửa để nhìn thấy một con sói. Nhưng sói có thể thấy bạn và cắn bạn.' },
+  lytruong: { name: 'Lý Trưởng', camp: 'lang', goal: LANG, desc: 'Ban ngày bạn có thể đóng triện để lộ vai. Từ đó phiếu của bạn tính hai.' },
+  ongdo: { name: 'Ông Đồ', camp: 'lang', goal: LANG, desc: 'Mỗi đêm so hai người để biết họ cùng phe hay khác phe.' },
+  soi: { name: 'Sói', camp: 'soi', goal: SOI, desc: 'Mỗi đêm cùng bầy chọn một người để cắn. Ban ngày giả làm dân.' },
+  soichua: { name: 'Sói Đầu Đàn', camp: 'soi', goal: SOI, desc: 'Cắn người cùng bầy. Một lần trong ván, bạn được biến người bị cắn thành sói thay vì giết.' },
+  soicon: { name: 'Sói Con', camp: 'soi', goal: SOI, desc: 'Cắn người cùng bầy. Nếu bạn chết, đêm sau cả bầy được cắn hai người.' },
+  caotinh: { name: 'Cáo Tinh', camp: 'soi', goal: SOI, desc: 'Bạn biết ai là sói. Mỗi đêm đánh hơi một người xem họ có phép không. Thầy Bói soi bạn sẽ ra người thường.' },
+  khung: { name: 'Thằng Khùng', camp: 'rieng', goal: 'Bị cả làng treo. Được treo là bạn thắng.', desc: 'Hãy làm cho làng nghi bạn. Khi bị treo, đêm đó bạn kéo theo một người đã bỏ phiếu treo bạn.' },
+  satnhan: { name: 'Kẻ Sát Nhân', camp: 'rieng', goal: 'Sống tới khi làng chỉ còn bạn và nhiều nhất một người.', desc: 'Vào đêm 1, 3, 5... bạn được giết một người. Không ai biết bạn là ai, kể cả sói.' },
+  thoisao: { name: 'Người Thổi Sáo', camp: 'rieng', goal: 'Làm mọi người còn sống đều bị mê tiếng sáo.', desc: 'Mỗi đêm thổi mê hai người. Người bị mê vẫn sống và chơi bình thường.' },
 }
 export const ALL = Object.keys(ROLES) as Role[]
 /** Vai bật tắt được khi Tự chọn (dân và sói thường được thêm cho đủ). */
@@ -95,8 +97,8 @@ export const SAYS = {
 } as const
 export type Say = keyof typeof SAYS
 
-/** Câu nhắn đêm: sói thấy nhau, người khác chỉ ghi nhật ký cho riêng mình. */
-export const CHATS = ['Cắn {0} đi', 'Nghi {0} có phép', 'Tha cho {0}', 'Mai cùng đổ cho {0}', 'Để tôi giả Thầy Bói', 'Đừng bênh nhau', 'Ừ, làm vậy đi', 'Đợi đã']
+/** Câu nhắn đêm, chỉ bầy sói thấy nhau. */
+export const CHATS = ['Cắn {0} đi', 'Nghi {0} có phép', 'Đừng cắn {0}', 'Mai cùng đổ tội cho {0}', 'Để tôi giả Thầy Bói', 'Đừng bênh nhau', 'Ừ, làm vậy đi', 'Đợi đã']
 
 /** Biến cố. night: báo lúc chạng vạng; day: báo lúc sáng. */
 export const EVENTS = {

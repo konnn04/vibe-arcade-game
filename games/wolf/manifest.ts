@@ -1,5 +1,5 @@
 import type { GameManifest, GameOption, Options } from '@arcade/sdk'
-import { ACH, CUSTOM, ROLES } from './rules'
+import { CUSTOM, ROLES } from './rules'
 import './en'
 
 const own = (o: Options) => o.set === 'tuy', yn = [{ value: '0', label: 'Không' }, { value: '1', label: 'Có' }]
@@ -17,7 +17,7 @@ export default {
   maxPlayers: () => 8,
   maxSeats: () => 8,
   phoneView: () => false,
-  howto: ['Vai của bạn chỉ có trên điện thoại: giữ thẻ để xem, đừng cho ai thấy', 'Đêm: ai cũng chọn người rồi bấm Xong, kể cả dân thường, nên không ai đoán được vai', 'Ngày: bàn cãi, bấm câu nói để khai, đề cử rồi bỏ phiếu treo hay tha', 'Làng thắng khi hết sói. Sói thắng khi đông bằng phe còn lại'],
+  howto: ['Mỗi người có một vai bí mật trên điện thoại. Đừng cho ai thấy', 'Đêm: ai cũng chọn một người trên điện thoại. Điện thoại nói rõ chọn để làm gì', 'Ngày: bàn xem ai là sói, đề cử một người rồi bỏ phiếu treo hay tha', 'Dân làng thắng khi treo hết sói. Sói thắng khi đông bằng phe còn lại'],
   options: [
     { id: 'set', label: 'Bộ vai', default: 'coban', choices: [{ value: 'coban', label: 'Cơ bản' }, { value: 'roinao', label: 'Rối não' }, { value: 'honloan', label: 'Hỗn loạn' }, { value: 'tuy', label: 'Tự chọn vai' }] },
     { id: 'size', label: 'Số dân trong làng', scene: true, default: 'auto', choices: [{ value: 'auto', label: 'Tự chia' }, ...['6', '7', '8', '9', '10', '12', '14', '16'].map((v) => ({ value: v, label: v }))] },
@@ -29,6 +29,5 @@ export default {
     { id: 'reveal', label: 'Lật vai người chết', default: 'on', choices: [{ value: 'on', label: 'Có' }, { value: 'off', label: 'Không' }] },
     { id: 'events', label: 'Biến cố trong làng', default: 'off', choices: [{ value: 'off', label: 'Không' }, { value: 'on', label: 'Có' }] },
     { id: 'series', label: 'Số ván tính điểm', default: '1', choices: [{ value: '1', label: '1' }, { value: '3', label: '3' }, { value: '5', label: '5' }] },
-    { id: 'ach', label: 'Thành tích đã mở', default: 'x', choices: [{ value: 'x', label: 'Của làng', mark: (s) => `${ACH.filter((a) => s['a_' + a.id]).length}/${ACH.length}` }] },
   ],
 } satisfies GameManifest as GameManifest

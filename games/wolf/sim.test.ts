@@ -56,15 +56,18 @@ test('không lộ vai: hình chung và tay cầm người khác không đổi d�
   }
 })
 
-test('đêm: mọi người còn sống cùng một kiểu bảng, rung giống nhau, không tiếng', () => {
+test('đêm: ai còn sống cũng có việc với lời dặn rõ ràng, rung giống nhau cùng lúc, không tiếng riêng', () => {
   const { s, out } = make(8, 0, 5, { set: 'honloan', size: '8' })
   until(s, () => s.state.phase === 'n1')
-  const shape = () => s.state.seats.map((_, i) => { const h = s.hud('p' + i) as any; return JSON.stringify([h.night.step, h.night.modes.length, h.night.p.length, h.night.dots.length, Object.keys(h).filter((k) => h[k] !== undefined).length >= 20]) })
+  const shape = () => s.state.seats.map((_, i) => { const h = s.hud('p' + i) as any; const t = h.night.task; expect(t.ask).toBeTruthy(); expect(t.why).toBeTruthy(); expect(t.modes.length).toBeGreaterThan(0); expect(t.ban).toHaveLength(8); return h.night.step })
   expect(new Set(shape()).size).toBe(1)
   expect(new Set(out.buzz.map((b) => JSON.stringify(b[1]))).size).toBe(1); expect(out.buzz).toHaveLength(8)
   out.buzz.length = 0
   // Không ai bấm thì hết giờ vẫn qua lượt
-  until(s, () => s.state.phase === 'n2', 100); expect(new Set(shape()).size).toBe(1); expect(out.buzz).toHaveLength(0)
+  until(s, () => s.state.phase === 'n2', 100); expect(new Set(shape()).size).toBe(1); expect(out.buzz).toHaveLength(8); expect(new Set(out.buzz.map((b) => JSON.stringify(b[1]))).size).toBe(1)
+  // Tin đêm bật lên cho tất cả cùng lúc, kể cả người không có phép
+  for (let i = 0; i < 8; i++) expect((s.hud('p' + i) as any).letters.filter((l: any) => l.d === 1).length).toBeGreaterThan(0)
+  out.buzz.length = 0
   until(s, () => s.state.phase === 'dawn', 100); expect(out.buzz).toHaveLength(8)
 })
 
@@ -97,4 +100,29 @@ test('lệnh người chơi: khai, đề cử, treo, Thợ Săn bắn, Lý Trư�
   until(s, () => s.state.phase === 'sentence'); expect(s.state.tally[0]).toBeGreaterThan(3); until(s, () => s.state.phase === 'recap'); expect(s.state.win!.team).toBe('lang')
   expect(s.state.recap!.length).toBeGreaterThan(2); until(s, () => !!out.r); expect(out.r!.next).toEqual({ leg: '1' })
   const b = make(8, 0, 9, { size: '8', series: '3' }, out.r!.carry); expect(b.s.state.match).toBe(2)
+})
+
+test('đêm: chọn sai người thì bị bỏ, thiếu người thì chưa xong, sát nhân giết đúng người đã chọn', () => {
+  const { s } = make(8, 0, 4, { size: '8', set: 'tuy', r_satnhan: '1', r_tientri: '1', r_ongdo: '1', r_baove: '0', r_phuthuy: '0', wolves: '1' })
+  const id = (r: string) => s.roles.indexOf(r as any), send = (i: number, d: object) => s.input('p' + i, { ...d, k: s.state.seq }), night = (i: number) => (s.hud('p' + i) as any).night
+  until(s, () => s.state.phase === 'n1')
+  const seer = id('tientri'), old = id('ongdo'), sk = id('satnhan'), wolf = s.roles.findIndex(isWolf), prey = id('dan')
+  send(seer, { a: 'night', p: [seer], ok: true }); expect(night(seer).ok).toBe(false); send(seer, { a: 'night', p: [wolf], ok: true }); expect(night(seer).ok).toBe(true)
+  send(old, { a: 'night', p: [wolf], ok: true }); expect(night(old).ok).toBe(false); send(old, { a: 'night', p: [wolf, wolf], ok: true }); expect(night(old).ok).toBe(false); send(old, { a: 'night', p: [wolf, prey], ok: true }); expect(night(old).ok).toBe(true)
+  send(sk, { a: 'night', p: [prey], ok: true }); s.step(0.1); expect(s.state.ready).toBe(3); expect(s.state.total).toBe(8)
+  until(s, () => s.state.phase === 'n2'); const news = (s.hud('p' + seer) as any).letters.at(-1); expect(news.big).toBe('LÀ SÓI!'); expect(news.who).toEqual([wolf])
+  until(s, () => s.state.phase === 'dawn'); expect(s.state.fallen).toContain(prey)
+  // Điện thoại không báo trước màn hình
+  expect((s.hud('p' + prey) as any).alive).toBe(true); expect((s.hud('p' + prey) as any).death).toBeUndefined()
+  until(s, () => s.state.phase === 'words'); expect((s.hud('p' + prey) as any).alive).toBe(false); expect((s.hud('p' + prey) as any).death.why).toBeTruthy()
+})
+
+test('người chết cược và hù được, trúng thì có điểm; hướng dẫn mở đầu bỏ qua được', () => {
+  const s = new WolfSim({ players: mk(6, 0), options: { size: '8' }, seed: 3, vibrate() {}, sound() {}, setSave() {}, end() {} }, true)
+  expect(s.state.phase).toBe('guide'); const send = (i: number, d: object) => s.input('p' + i, { ...d, k: s.state.seq })
+  s.step(1.2); for (let i = 0; i < 4; i++) send(i, { a: 'skip' }); s.step(0.1); expect(s.state.phase).toBe('intro')
+  until(s, () => s.state.phase === 'talk' && s.state.seats.slice(0, 6).some((q) => !q.alive) || s.state.phase === 'recap', 900)
+  const g = s.state.seats.slice(0, 6).findIndex((q) => !q.alive); expect(g).toBeGreaterThanOrEqual(0)
+  expect((s.hud('p' + g) as any).bet.on).toBe('day'); send(g, { a: 'bet', v: -1 }); expect((s.hud('p' + g) as any).bet.t).toBe(-1); send(g, { a: 'boo' }); expect(s.state.ev.some((e) => e.k === 'boo')).toBe(true)
+  const d = s.state.day; until(s, () => s.state.day > d || s.state.phase === 'recap', 400); expect(typeof (s.hud('p' + g) as any).bet.won).toBe('boolean')
 })
