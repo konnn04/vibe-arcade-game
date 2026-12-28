@@ -221,6 +221,8 @@ const S = {
   'full-18': [22600, 2, full([['net', {}], ['net', { sport: 'pic', size: '2' }], ['net', { sport: 'vol' }]])],
   'english-19': [22620, 2, english(['wolf']), 'en'],
   'full-19': [22640, 2, full([['wolf', { talk: '60' }]])],
+  'english-20': [22660, 2, english(['draw']), 'en'],
+  'full-20': [22680, 2, full([['draw', {}], ['draw', { mode: 'doan' }], ['draw', { mode: 'gian' }]])],
   'english-14': [19440, 2, english(['moba']), 'en'],
   'full-14': [19460, 2, full([['moba', { mode: 'quick', size: '2' }], ['moba', { mode: 'full', size: '3', side: 'one' }]])],
   'english-15': [22460, 2, english(['fps']), 'en'],

@@ -18,10 +18,11 @@ Steering by tilting needs HTTPS, because browsers only expose motion sensors on 
 
 The interface is in Vietnamese and English. Each device follows its own language and has a switch button.
 
-## The 33 games
+## The 34 games
 
 | Game | Players | Picture on |
 |---|---|---|
+| Scribble Telephone (Vẽ Bậy Đoán Bừa) | 1 to 8, draw on the phone, pass it on and guess: 13 modes such as pass-around, blind drawing, animation, guess race and fake artist; save albums as pictures or GIFs | TV replays every stroke, the paper is on the phone |
 | Werewolf (Ma Sói) | 1 to 8 people in a village of 5 to 16 (bots fill in): 19 roles, three role sets or your own, secret nights on the phone, daytime debate and votes, a night-by-night replay at the end | TV shows the village square, roles stay on phones |
 | Backyard Band | 1 to 6, free play with no score: 13 instruments such as piano, organ, violin, drums, brass, flutes and dan tranh; loops and auto accompaniment | the stage is on the TV, each phone is an instrument |
 | Plushie Dungeon | 1 to 8 as a team: a 3- or 5-chapter run, daily dungeon, boss rush, endless; 51 weapons, 8 animals, 8 bosses | TV, or each phone |
