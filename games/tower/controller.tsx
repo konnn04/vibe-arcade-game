@@ -120,7 +120,7 @@ export default function TowerPad({ send, hud }: ControllerProps<Hud>) {
       {hud.ph === 'build' && !open && <button className={`tc-skip ${hud.vote ? 'tc-voted' : ''}`} onClick={() => cmd('skip')}><Icon n="horn" />{tr(hud.vote ? 'Đã gọi sớm' : 'Gọi đợt sớm')}</button>}
       {hud.near && hud.ph === 'wave' && <div className={`tc-near ${hud.near.hot ? 'tc-hot' : ''}`}><i style={{ transform: `rotate(${hud.near.a}rad)` }}><Icon n="up" /></i><span>{tr(hud.near.hot ? 'Giặc sắp vào làng' : 'Giặc đi xa nhất')}</span></div>}
       <div className="tc-me"><b>{hud.lv}</b><span><i className="tc-hp"><u style={{ width: `${hud.hp}%` }} /></i><i className="tc-xp"><u style={{ width: `${hud.xp}%` }} /></i></span></div>
-      {tower ? <div className="tc-at">
+      {tower && !hud.tal ? <div className="tc-at">
         <span><Icon n={C.TOWERS[tower.t].key} />{tr(tower.br ? (tower.br === 1 ? C.TOWERS[tower.t].a.name : C.TOWERS[tower.t].b.name) : C.TOWERS[tower.t].name)} <em>{tr('cấp {0}', tower.lv)}</em>{!tower.own && <small>{tower.owner}</small>}</span>
         {tower.fix >= 0 && <button onClick={() => cmd('fix')}><Icon n="fix" />{tr('Sửa')} {tower.fix || ''}</button>}
         <button aria-label={tr('Tuỳ chọn tháp')} onClick={() => setOpen(open === 'more' ? '' : 'more')}>•••</button>
