@@ -19,7 +19,7 @@ export default help({
     [['Lượt chơi', 'On your turn'],
       ['Nhà con đặt điểm, rút thêm hoặc dằn. Đủ 16 nút mới được dằn.', 'Players bet, then draw or stand. You need 16 to stand.'],
       ['Nhà cái đủ 15 nút mới được xét, xét từng người hoặc xét hết.', 'The dealer needs 15 to check, one player at a time or all.']],
-    [['Vật phẩm', 'Items'],
+    [['Lá đặc biệt', 'Special cards'],
       ['Xì bàng là hai lá xì, ăn gấp 3. Xì dách và ngũ linh ăn gấp 2.', 'Two aces pay triple. Blackjack and five card hands pay double.'],
       ['Nhìn trước biết lá sắp rút, Đổi lá trả lá cuối lấy lá khác.', 'Peek shows your next card, Redraw swaps your last one.'],
       ['Bùa đỡ: thua vòng này không mất điểm. Gấp đôi: nhân đôi điểm đặt.', 'Charm: losing this round costs nothing. Double: doubles your bet.']],

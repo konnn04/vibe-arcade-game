@@ -22,7 +22,7 @@ export default help({
     [['Lượt chơi', 'On your turn'],
       ['Đánh lẻ, đôi, ba lá, sảnh, chặn bằng bộ cùng loại lớn hơn.', 'Play singles, pairs, triples or runs, beating with a higher set of the same kind.'],
       ['Không chặn được hay không muốn thì Bỏ lượt, chờ vòng mới.', 'Cannot or will not beat it? Pass and wait for the next round.']],
-    [['Vật phẩm', 'Items'],
+    [['Lá đặc biệt', 'Special cards'],
       ['Heo lớn nhất, miền Nam chỉ thua tứ quý và đôi thông.', 'Twos are highest. In Southern rules only four of a kind and pair runs beat them.'],
       ['Bốn đôi thông được chặt bất cứ lúc nào.', 'Four pair run can chop at any time.'],
       ['Cuối ván còn ôm heo hay hàng thì bị trừ điểm.', 'Holding twos or bombs at the end costs points.']],

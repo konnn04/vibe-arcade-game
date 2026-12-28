@@ -25,7 +25,7 @@ export default help({
       ['Không có thì rút một lá.', 'If you cannot, draw one.'],
       ['Còn hai lá thì bấm Hô LÁ CUỐI, quên là bị bắt phạt 2 lá.', 'With two cards, press LAST CARD or get caught and draw 2.'],
       ['Thấy người khác quên hô thì bấm Bắt.', 'Spot someone who forgot? Press Catch.']],
-    [['Vật phẩm', 'Items'],
+    [['Lá đặc biệt', 'Special cards'],
       ['Lá cấm lượt, đổi chiều, +2, đổi màu và đổi màu cộng 4.', 'Skip, reverse, +2, wild and wild draw four.']],
     [['Mẹo', 'Tips'],
       ['Giữ lá đổi màu cho lúc bí.', 'Save wild cards for when you are stuck.']],
