@@ -18,11 +18,12 @@ Steering by tilting needs HTTPS, because browsers only expose motion sensors on 
 
 The interface is in Vietnamese and English. Each device follows its own language and has a switch button.
 
-## The 38 games
+## The 39 games
 
 | Game | Players | Picture on |
 |---|---|---|
 | Scribble Telephone (Vẽ Bậy Đoán Bừa) | 1 to 8, draw on the phone, pass it on and guess: 13 modes such as pass-around, blind drawing, animation, guess race and fake artist; save albums as pictures or GIFs | TV replays every stroke, the paper is on the phone |
+| Moving Day Madness (Chuyển Nhà Cấp Tốc) | 1 to 8 haul furniture to the truck: 24 stages in 8 regions, 56 items, team versus team, moving in, endless shift, 4 mini games | TV |
 | Giong Village Defence (Thủ Thành Làng Gióng) | 1 to 8 defend the village together: 20 stages in 5 regions, 8 heroes, 12 towers, 10 bosses; endless, daily challenge, village versus village | TV |
 | Delta Mini Golf (Mini Golf Miền Tây) | 1 to 8: 36 holes in four regions, all at once or in turns; stroke play, coins, race, party with 14 items, teams, star challenge | TV or each phone |
 | True Goose, Sly Duck (Ngỗng Thật Vịt Gian) | 1 to 8, bots fill up to 6: chores around the map while hidden ducks sabotage, then meet and vote; 3 maps, 22 roles, 19 chores, four modes | your own view on each phone, the TV shows shared news and meetings |

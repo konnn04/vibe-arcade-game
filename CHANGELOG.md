@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 0.7.6
+
+- Game mới Chuyển Nhà Cấp Tốc: cùng nhau khiêng, ném, kéo đồ ra xe cho kịp giờ. 24 màn qua 8 vùng, 56 món đồ có món phải hai người khiêng; thêm đấu hai đội, dọn vào nhà mới, nhà hôm nay, ca không nghỉ và 4 trò nhỏ.
+
 ## 0.7.5
 
 - Game mới Thủ Thành Làng Gióng: vừa điều khiển tướng vừa xây tháp giữ làng, 20 màn qua 5 vùng, 8 tướng, 12 tháp, 16 loại giặc, 10 chúa trùm; thêm Vô tận, Thử thách hôm nay và Đối đầu hai làng.

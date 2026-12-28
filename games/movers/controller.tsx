@@ -66,7 +66,7 @@ export default function MoversPad({ send, hud: h, me, players }: ControllerProps
             <Plan item={it} players={players} />
             <div>
               <b>{tr(def(it.k).name)}</b>
-              <span>{holding ? (short ? tr('Thiếu người: {0}/{1}, đang lê', Math.floor(it.have), it.need) : tr('Đủ sức, cùng kéo một hướng')) : it.need > 1 ? tr('Cần {0} người', it.need) : tr('Một người khiêng được')}</span>
+              <span>{holding ? (short ? tr('Thiếu người: {0}/{1}, đang lê', Math.floor(it.have), it.need) : it.need > 1 ? tr('Đủ sức, cùng kéo một hướng') : tr('Đem ra xe tải')) : it.need > 1 ? tr('Cần {0} người', it.need) : tr('Một người khiêng được')}</span>
               <small>{notes(it)}</small>
             </div>
           </> : <div><b>{tr(h.phase === 'tie' ? 'Buộc dây cho chắc' : 'Tìm món có mũi tên vàng')}</b><span>{tr(h.phase === 'tie' ? 'Đứng cạnh thùng xe rồi bấm nhiều lần' : 'Lại gần rồi bấm Cầm')}</span></div>}

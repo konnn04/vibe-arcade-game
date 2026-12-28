@@ -7,7 +7,7 @@ const stars = (s: Save) => STAGES.reduce((n, _, i) => n + (s['m' + (i + 1)] ?? 0
 const nextStage = (s: Save) => { let i = 1; while (i < STAGES.length && s['m' + i] !== undefined) i++; return i }
 export default {
   id: 'movers', title: 'Chuyển Nhà Cấp Tốc', tagline: 'Cả nhóm khiêng tủ, lùa heo, chạy cho kịp chuyến xe', accent: '#e8a020', orientation: 'landscape', usesTilt: false, kind: 'team', tags: 'chuyển nhà khiêng đồ hợp tác vật lý moving out movers co-op physics sofa tủ lạnh xe tải dọn nhà', pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
-  howto: ['Lại gần món đồ rồi bấm Cầm. Gậy kéo về đâu thì kéo món đó về phía đó', 'Món nặng cần hai, ba người cầm ở các đầu và cùng kéo một hướng', 'Kẹt cửa thì xoay bằng cách kéo ngược nhau, hoặc bấm Lật để ngả hay dựng đứng món đồ', 'Giữ nút Ném rồi thả để quăng. Món nặng thì mọi người cùng thả một lúc', 'Đủ đồ rồi thì ra xe bấm Buộc dây, chằng ẩu là rớt dọc đường'],
+  howto: ['Lại gần món đồ rồi bấm Cầm. Đẩy cần về đâu thì kéo món đó về phía đó', 'Món nặng cần hai, ba người cầm ở các đầu và cùng kéo một hướng', 'Kẹt cửa thì xoay bằng cách kéo ngược nhau, hoặc bấm Lật để ngả hay dựng đứng món đồ', 'Giữ nút Ném rồi thả để quăng. Món nặng thì mọi người cùng thả một lúc', 'Đủ đồ rồi thì ra xe bấm Buộc dây, chằng ẩu là rớt dọc đường'],
   resume: (s): Record<string, string> => {
     const d = new Date(), day = String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate())
     const done = STAGES.map((_, i) => i + 1).filter((n) => s['t' + n]).join(',')

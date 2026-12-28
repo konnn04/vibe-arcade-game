@@ -666,7 +666,8 @@ export class MoverSim implements GameHost<MoverGame> {
     if (mode === 'endless' && this.note && typeof this.note === 'object' && this.note.m.startsWith('Xong')) {
       const bonus = this.medals[1]; this.seed++; this.lv = min(4, Math.floor(this.round / 2)); const left = this.limit - this.time
       this.time = 0; this.pen = 0; this.ended = false; this.phase = 'ready'; this.t = 0; this.hurry = false; this.note = ''; for (const p of this.P) p.hold = -1
-      this.load(); this.limit = Math.round(left + bonus * 0.8)
+      // Giờ dư chỉ mang theo một nửa, giờ thưởng ít dần: đội giỏi rồi cũng có lúc hụt hơi
+      this.load(); this.limit = Math.round(left * 0.5 + bonus * max(0.26, 0.74 - 0.05 * this.round))
       return
     }
     const total = Math.round(this.time + this.pen), winner = mode === 'duel' && this.note === 'Đội Xanh thắng!' ? 1 : 0

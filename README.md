@@ -16,13 +16,14 @@ Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn h
 
 Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
 
-## 38 game đang có
+## 39 game đang có
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
 | Vẽ Bậy Đoán Bừa | 1 đến 8, vẽ trên điện thoại rồi chuyền tay nhau đoán: 13 cách chơi như chuyền tay, bịt mắt vẽ, phim hoạt hoạ, đoán nhanh, hoạ sĩ giả; lưu tập tranh thành ảnh hoặc GIF | TV chiếu lại từng nét, giấy vẽ trên điện thoại |
 | Ngỗng Thật Vịt Gian | 1 đến 8, máy vào cho đủ 6: làm việc vặt trên bản đồ, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc, bốn chế độ | góc nhìn riêng trên từng điện thoại, TV hiện tin chung và cuộc họp |
 | Hội Làng Trăm Trò | 1 đến 8: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức | cả làng trên TV, tay cầm đổi theo từng trò |
+| Chuyển Nhà Cấp Tốc | 1 đến 8 cùng khiêng đồ lên xe: 24 màn qua 8 vùng, 56 món đồ, đấu hai đội, dọn vào nhà mới, ca không nghỉ, 4 trò nhỏ | TV |
 | Thủ Thành Làng Gióng | 1 đến 8 cùng giữ làng: 20 màn qua 5 vùng, 8 tướng, 12 tháp, 10 chúa trùm; vô tận, thử thách hôm nay, đối đầu hai làng | TV |
 | Mini Golf Miền Tây | 1 đến 8: 36 lỗ ở bốn vùng, đánh cùng lúc hoặc theo lượt; đấu gậy, ăn xu, đua, tiệc 14 món đồ, đồng đội, thử thách sao | TV hoặc từng điện thoại |
 | Ma Sói | 1 đến 8 người, làng 5 đến 16 dân (máy vào thay chỗ trống): 19 vai, ba bộ vai hoặc tự chọn, đêm trên điện thoại, ngày cãi nhau và bỏ phiếu, cuối ván chiếu lại từng đêm | TV là sân đình, vai kín trên điện thoại |

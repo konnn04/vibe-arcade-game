@@ -307,7 +307,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<MoverGame> {
     card.hidden = !ready
     if (ready && phase !== 'ready' + s.key + s.round) {
       const world = s.mode === 'coop' ? tr(WORLDS[worldOf(s.lv)].name) : ''
-      card.innerHTML = `<small>${esc(world ? tr('Màn {0} · {1}', s.lv + 1, world) : tr(s.mode === 'duel' ? 'Đấu hai đội' : s.mode === 'movein' ? 'Dọn vào nhà mới' : s.mode === 'mini' ? 'Trò nhỏ' : s.mode === 'endless' ? 'Ca không nghỉ' : 'Nhà hôm nay'))}</small><h2>${esc(tr(L.name))}</h2><p>${esc(tr(s.mode === 'movein' ? 'Đồ đang ở trên xe và ngoài sân. Bưng vào đúng khung phát sáng' : L.tip))}</p><em>${esc(tr('Gậy để đi, nút Cầm để nhấc, món nặng thì rủ thêm người'))}</em>`
+      card.innerHTML = `<small>${esc(world ? tr('Màn {0} · {1}', s.lv + 1, world) : tr(s.mode === 'duel' ? 'Đấu hai đội' : s.mode === 'movein' ? 'Dọn vào nhà mới' : s.mode === 'mini' ? 'Trò nhỏ' : s.mode === 'endless' ? 'Ca không nghỉ' : 'Nhà hôm nay'))}</small><h2>${esc(tr(L.name))}</h2><p>${esc(tr(s.mode === 'movein' ? 'Đồ đang ở trên xe và ngoài sân. Bưng vào đúng khung phát sáng' : L.tip))}</p><em>${esc(tr('Đẩy cần để đi, nút Cầm để nhấc, món nặng thì rủ thêm người'))}</em>`
     }
     phase = ready ? 'ready' + s.key + s.round : ''
   }

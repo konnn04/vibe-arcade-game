@@ -234,6 +234,8 @@ const S = {
   'full-24': [22840, 2, full([['golf', { holes: '3' }]])],
   'english-25': [22860, 2, english(['tower']), 'en'],
   'full-25': [22880, 2, full([['tower', {}]])],
+  'english-26': [22900, 2, english(['movers']), 'en'],
+  'full-26': [22920, 2, full([['movers', {}], ['movers', { mode: 'duel' }], ['movers', { mode: 'movein' }], ['movers', { mode: 'mini' }]])],
   'full-14': [19460, 2, full([['moba', { mode: 'quick', size: '2' }], ['moba', { mode: 'full', size: '3', side: 'one' }]])],
   'english-15': [22460, 2, english(['fps']), 'en'],
   'full-15': [22480, 2, full([['fps', { mode: 'ffa', map: '1' }], ['fps', { mode: 'zone', map: '2' }]])],
