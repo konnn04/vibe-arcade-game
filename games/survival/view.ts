@@ -1,12 +1,13 @@
 import * as T from 'three'
-import { clamp, lerp, tr, type GameView, type ViewCtx } from '@arcade/sdk'
+import { clamp, lerp, tr, wrapAngle, type GameView, type ViewCtx } from '@arcade/sdk'
 import { Builder, Hero, label, blobShadow, Particles, POSES, Stage, type Pose } from '@arcade/kit3d'
 import { EngineSound, sfx } from '@arcade/sdk/audio'
 import { GUNS } from '../fps/kit'
-import { dist, FLY, ground, INTRO, land, route, SPEED, terrain, yacht } from './island'
-import { cinema } from './cine'
-import { ABOARD, AIMING, CROUCH, DIVE, DOWN, GLIDE, LIVE, LOADING, OUT, PLATED, SLIDE, SPRINT, USING, type Actor, type Match } from './sim'
-import { cabinModel, canShape, crateModel, figure, gunMesh, gunShape, hands, HOLD, material, offer, parachute, planeModel, plate, TIP } from './craft'
+import { cars, clear, dist, FLY, ground, INTRO, land, lift, route, SPEED, terrain, yacht } from './island'
+import { flights } from './cine'
+import { garage } from './rides'
+import { ABOARD, AIMING, CROUCH, DIVE, DOWN, GLIDE, LIVE, LOADING, OUT, PACKED, PLATED, SLIDE, SPRINT, USING, type Actor, type Match } from './sim'
+import { cabinModel, canShape, crateModel, figure, gunMesh, gunShape, hands, HOLD, material, offer, packShape, parachute, planeModel, plate, TIP } from './craft'
 import { gear } from './models'
 import { booth } from './tv'
 import { scenery } from './scenery'
@@ -15,6 +16,7 @@ import { look } from './look'
 
 const palette=['#ff5247','#44bfff','#e0c44d','#da70f2','#0bcdb8','#ff8848','#f397bd','#b5d851']
 const pi=Math.PI
+const ease=(a:number,b:number,t:number)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)}
 export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const phone=ctx.mode==='phone', mine=ctx.players.findIndex(p=>p.id===ctx.focus)
   const stage=new Stage(el,{maxDpr:phone?1.15:1.4,shadows:true}), sc=stage.scene
@@ -27,16 +29,11 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   sc.fog=fog
   const jet=planeModel(), cabin=cabinModel()
   const lamp=new T.PointLight(0xffc783,70,13)
-  cabin.add(lamp);lamp.position.set(1,3,0)
-  const pilots=Array.from({length:6},(_,i)=>{
-    const h=new Hero(i,palette[i],{shadow:false})
-    h.root.position.set(-.5+Math.floor(i/2)*2,.79,(i%2?1:-1)*2.42)
-    h.root.rotation.y=i%2 ? pi : 0;cabin.add(h.root);return h
-  })
+  cabin.add(lamp);lamp.position.set(4,3.4,0);lamp.intensity=26
   sc.add(jet,cabin)
   const tag=(i:number)=>ctx.players[i]?.name??tr('Máy {0}',i+1)
   const tone=(i:number)=>ctx.players[i]?.color??palette[i%8]
-  const film=cinema(sc,stage.hud,cabin,jet,i=>({slot:ctx.players[i]?.slot??i%8,color:tone(i),name:tag(i)}))
+  const trip=flights(sc,cabin,i=>({slot:ctx.players[i]?.slot??i%8,color:tone(i)})), rides=garage(sc,cars.length,!phone), sack=packShape()
   const engine=new EngineSound()
   const held=new T.Group(), arm=new T.Group(), tint=ctx.players[mine]?.color??palette[0]
   const mineGun=gunMesh(5,tint);arm.rotation.y=pi;arm.add(mineGun);held.add(arm);cam.add(held)
@@ -47,6 +44,8 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const flash=new T.Mesh(star,glow);arm.add(flash)
   const fx=new Particles(phone?260:500);sc.add(fx.points)
   const sights=new Map<number,number>(), sight=(g:number)=>{ let h=sights.get(g); if(h===undefined){const q=gunShape(g,tint);q.computeBoundingBox();h=q.boundingBox!.max.y;sights.set(g,h)} return h }
+  const wasAt=new T.Vector3(),wasTurn=new T.Quaternion(),eyeAt=new T.Vector3(),eyeTurn=new T.Quaternion()
+  let lastShotKind='',lastWho=-1,slid=0,slide=0,boom=9,sat=-1
   let holding=-1, sway=0, raise=1, loadAt=-9, tall=1.35, roll=0, lastHp=100
   /** Mức chuyển của từng dáng tay: chạy, thay đạn, dùng đồ, ngắm. */
   const mix={run:0,load:0,use:0,aim:0,slide:0}
@@ -54,12 +53,12 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const rigs=Array.from({length:phone?14:24},(_,i)=>{
     const color=tone(i), hero=new Hero(ctx.players[i]?.slot??i%8,color,{shadow:false}), group=new T.Group(), gun=gunMesh(1,color)
     const shadow=blobShadow(.7), vest=new T.Mesh(plate(color),platedMat), fire=new T.Mesh(star,glow)
-    gun.scale.setScalar(1.5);gun.rotation.order='YXZ';gun.add(fire);hero.body.add(vest);hero.root.rotation.order='YXZ'
+    gun.scale.setScalar(1.5);gun.rotation.order='YXZ';gun.add(fire);hero.body.add(vest);const pack=new T.Mesh(sack,platedMat);pack.position.set(0,-.12,-.33);pack.rotation.y=pi;pack.scale.setScalar(.8);hero.body.add(pack);hero.root.rotation.order='YXZ'
     hero.root.traverse(o=>{o.castShadow=!phone});gun.castShadow=!phone
     group.add(hero.root,shadow,gun)
     const ally = label('◆','#50ffe3',.65); ally.position.y=2.4;group.add(ally)
     sc.add(group)
-    return {hero,group,gun,shadow,ally,vest,fire,color,g:1,last:-1,x:0,z:0,v:0,run:0,kick:0,dead:-1,load:-9,m:0,at:new T.Vector3(-.13,.9,.3),rot:new T.Vector3(.3,0,0)}
+    return {hero,group,gun,shadow,ally,vest,pack,fire,color,g:1,last:-1,x:0,z:0,v:0,run:0,kick:0,dead:-1,load:-9,m:0,at:new T.Vector3(-.13,.9,.3),rot:new T.Vector3(.3,0,0)}
   })
   type Rig=typeof rigs[number]
   const grip=new T.Vector3(),to=new T.Vector3(),turn=new T.Vector3()
@@ -119,6 +118,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const pos=new T.Vector3(),where=new T.Vector3()
   const tv=phone?null:booth(stage.hud,stage.renderer.domElement,tag,tone,i=>!!ctx.players[i]&&!ctx.players[i].bot)
   const ghost={} as Actor
+  if(tv&&new URLSearchParams(location.search).has('dev'))(window as any).__sr=tv
   let observed=0,switchAt=0,last=-1,lastShot=-1,bang=0,bl=0,kick=0,stepped=0
   let pending:Match['missiles']=[], mx=0, mz=0
   function follow(s:Match) {
@@ -130,7 +130,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
       if(l.length)observed=l[((l.indexOf(observed)+look.step-stepped)%l.length+l.length)%l.length]
       stepped=look.step;switchAt=s.time+60
     }
-    if (s.time>=switchAt || !s.actors[observed] || s.actors[observed].f===OUT) {
+    if (s.time>=switchAt && !s.over || !s.actors[observed] || s.actors[observed].f===OUT) {
       const team=phone&&mine>=0?s.actors[mine].team:-1
       let max=-Infinity
       s.actors.forEach((p,i)=>{
@@ -143,21 +143,20 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     }
     return observed
   }
+  function carsFrame(s:Match,p:Actor,wide:boolean,dt:number){
+    s.cars.forEach((v,i)=>{
+      const near=v.hp>0&&dist(v,p)<(wide?320:190);rides.list[i].root.visible=near
+      if(!near)return
+      const e=i%2?.7:1.3, fx=Math.sin(v.a)*e, fz=Math.cos(v.a)*e, flat=v.y>land(v.x,v.z)+.3, w=.7
+      rides.place(i,v.x,v.y,v.z,v.a,v.w,v.s,flat?0:Math.atan2(land(v.x-fx,v.z-fz)-land(v.x+fx,v.z+fz),e*2),flat?0:Math.atan2(land(v.x+Math.cos(v.a)*w,v.z-Math.sin(v.a)*w)-land(v.x-Math.cos(v.a)*w,v.z+Math.sin(v.a)*w),w*2),dt)
+    })
+  }
   function sceneryFrame(s:Match,p:Actor,wide:boolean){
     const time=s.time
     env.refresh(p,wide,s.taken,s.ruins,time)
     env.frame(p,cam.position,time,wide)
     env.boxes(s.piles,p,wide,tone)
     env.signs.forEach((o,i)=>{o.visible=!s.used.includes(i)})
-    env.vehicles.forEach((o,i)=>{
-      const v=s.cars[i], at=s.actors[v.driver]??v, near=dist(at,p)<(wide?320:190)
-      o.visible=v.hp>0&&near
-      if(!near)return
-      // Đang có người lái thì bám theo người đó cho mượt
-      const y=v.driver>=0?at.y-.65:v.y, fx=Math.sin(v.a)*1.3, fz=Math.cos(v.a)*1.3
-      o.position.set(at.x,y,at.z);o.rotation.order='YXZ';o.rotation.y=v.a
-      o.rotation.x=y>land(at.x,at.z)+.3?0:Math.atan2(land(at.x-fx,at.z-fz)-land(at.x+fx,at.z+fz),2.6)
-    })
     crates.forEach((o,i)=>{
       const k=s.crates[i];o.o.visible=!!k&&!k.open;o.d.visible=o.o.visible&&k.y>ground(k.x,k.z)+1.5;o.beam.visible=o.o.visible&&!o.d.visible
       if(o.o.visible){o.o.position.set(k.x,k.y,k.z);o.d.position.copy(o.o.position);o.beam.position.copy(o.o.position)}
@@ -213,39 +212,57 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     render(s,dt){
       if(!s.actors.length)return
       if (s.ruins.length!==collapsed) { collapsed=s.ruins.length; cover=terrain(s.ruins) }
-      const t=s.time, i=follow(s), roam=tv?.spec.mode==='free'&&t>=INTRO&&!s.over
+      const t=s.time, i=follow(s), roam=tv?.spec.mode==='free'&&t>=INTRO
       if(roam){tv!.fly(dt,(x,z)=>Math.max(land(x,z),0));const f=tv!.spec;Object.assign(ghost,s.actors[i],{x:f.x+Math.sin(f.a)*14,z:f.z+Math.cos(f.a)*14,y:f.y,a:f.a,p:f.p,f:LIVE,v:-1})}
-      const show=t<INTRO||!!s.over, p=s.over?Object.assign(ghost,s.actors[i],{x:s.over.x,y:s.over.y,z:s.over.z,f:LIVE,v:-1,m:0}):roam?ghost:s.actors[i], own=!show&&phone && mine===i && look.active
+      const p=roam?ghost:s.actors[i], own=phone && mine===i && look.active
+      if(own&&dt>0&&!look.drag){
+        // Không kéo thì góc nhìn tự về hướng xe chạy, hoặc hướng cửa sau lúc đứng dậy
+        const back=(a:number,q:number,f:number)=>{const e=1-Math.exp(-dt*f);look.a=wrapAngle(look.a+wrapAngle(a-look.a)*e);look.p+=(q-look.p)*e}
+        if(p.v>=0&&(Math.abs(s.cars[p.v].s)>1||sat!==p.v))back(s.cars[p.v].a,-.04,sat!==p.v?60:3)
+        else if(p.f===ABOARD&&t>6.2&&t<9.5)back(-pi/2,-.16,1.6)
+        else if(p.v===-2&&sat!==-2)back(lift(s.over!,t).a,-.12,60)
+      }
+      sat=p.v
       const yaw=own?look.a:p.a, pitch=own?look.p:p.p, aiming=own&&look.aim
-      const first=own && p.f===LIVE && p.v<0, aboard=p.f===ABOARD
+      const first=own && p.f===LIVE && p.v===-1, aboard=p.f===ABOARD
       const wide=p.f<LIVE||p.y>60
       if(dt>0){const w=roam?0:p.m;const go=(k:keyof typeof mix,v:number|boolean,f:number)=>{mix[k]+=((v?1:0)-mix[k])*Math.min(1,dt*f)};go('run',w&SPRINT,9);go('slide',w&SLIDE,12);go('use',w&USING,10);go('load',w&LOADING,11);tall+=((w&(CROUCH|SLIDE)?.95:1.35)-tall)*Math.min(1,dt*12);roll*=Math.exp(-dt*9)}
       if(own&&p.hp<lastHp-3)roll+=(p.hp%2?1:-1)*.03;lastHp=p.hp
-      if (dt>0 && (aboard || s.over || p.v>=0)) engine.set(aboard?.32:s.over?.5:.64,.11)
+      const fan=s.over?Math.max(0,1-Math.hypot(trip.bird.position.x-p.x,trip.bird.position.z-p.z,trip.bird.position.y-p.y)/120):0
+      if (dt>0 && (aboard || p.v>=0 || fan>0)) { if(p.v>=0){const v=Math.abs(s.cars[p.v].s)/(p.v%2?19:15);engine.set(.3+v*.6,.07+v*.05)} else engine.set(aboard?.32:.5,aboard?.1:.03+fan*fan*.13) }
       else engine.stop()
       const plane=route(t)
       jet.position.set(plane.x+Math.max(0,t-INTRO-FLY)*SPEED,plane.y,0)
       jet.visible=t>=INTRO && t<FLY+INTRO+15
-      cabin.visible=false
       cabin.position.copy(jet.position)
-      fog.density=wide?.0008:dist(p,s.zone)>s.zone.r?.034:.0024
-      fog.color.set(dist(p,s.zone)>s.zone.r?0xaaca34:0xc4dfe6)
-      if(!show)film.off()
-      if(show){
-        const team=s.over?s.winner:s.actors[i].team, crew=s.actors.map((_,k)=>k).filter(k=>s.actors[k].team===team).sort((a,b)=>+!!ctx.players[b]-+!!ctx.players[a]).slice(0,4)
-        if(s.over)film.outro(s,dt,cam,crew,crew.reduce((n,k)=>n+s.actors[k].k,0));else{pilots.forEach((h,k)=>h.pose('sit',t+k,dt));film.intro(s,dt,cam,crew,plane)}
-      } else if(roam) {
-        const f=tv!.spec;cam.position.set(f.x,f.y,f.z);where.copy(cam.position).add(dir.set(Math.sin(f.a)*Math.cos(f.p),Math.sin(f.p),Math.cos(f.a)*Math.cos(f.p)))
+      const seat=trip.plane(s,dt,jet.position,p.team,own&&aboard?i:-1);trip.lift(s,dt)
+      fog.density=wide?.0008:!s.over&&dist(p,s.zone)>s.zone.r?.034:.0024
+      fog.color.set(!s.over&&dist(p,s.zone)>s.zone.r?0xaaca34:0xc4dfe6)
+      let shot='',blend=.9
+      const face=()=>dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+      if(roam) {
+        const f=tv!.spec;cam.position.set(f.x,f.y,f.z);where.copy(cam.position).add(dir.set(Math.sin(f.a)*Math.cos(f.p),Math.sin(f.p),Math.cos(f.a)*Math.cos(f.p)));shot='roam'
+      } else if(aboard&&own) {
+        // Ngồi trong khoang, tự nhìn quanh, rồi đứng ở mép cửa cho tới khi nhảy
+        cam.position.copy(seat);where.copy(seat).add(face());shot='seat'
       } else if(aboard) {
-        cam.position.set(plane.x-28,plane.y+21,26)
-        where.set(plane.x+14,plane.y-10,-7)
+        // Một cú máy liền: từ trong khoang trôi qua cửa sau ra ngoài
+        const go=ease(INTRO-1,INTRO+3.5,t), up=ease(INTRO+2,INTRO+7,t)
+        cam.position.set(plane.x+lerp(6.4-t*.25,-29,go),plane.y+lerp(2.2,3,go)+up*17,lerp(.5,0,go)+ease(INTRO+1,INTRO+6,t)*27)
+        where.set(plane.x+lerp(-10,2,up),plane.y+1.3-up*9,-up*6);shot='jet'
+      } else if(p.v===-2) {
+        const h=trip.bird, far=s.over&&s.over.go>0?Math.max(0,t-s.over.go):0
+        if(own){cam.position.set(p.x,p.y+.98,p.z);where.copy(cam.position).add(face())}
+        else{cam.position.set(4+far*.5,3+far*.35,11+far*1.6).applyAxisAngle(axis,h.rotation.y).add(h.position);cam.position.y=Math.max(cam.position.y,land(cam.position.x,cam.position.z)+1);where.copy(h.position);where.y+=1.8}
+        shot='lift';blend=1.4
       } else if(first) {
         cam.position.set(p.x,p.y+tall+Math.abs(Math.sin(sway))*.035*mix.run,p.z)
-        where.copy(cam.position).add(dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)))
+        where.copy(cam.position).add(dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)));shot='eye';blend=.45
       } else {
-        const a=p.v>=0?s.cars[p.v].a:yaw
-        const air=p.f<LIVE, d=air?10:p.v>=0?7:3.7
-        const tilt=air?clamp(.58-pitch,.18,1.17):.29
+        shot=p.f<LIVE?'fall':p.v>=0?'car':'foot'
+        const a=p.v>=0&&!own?s.cars[p.v].a:yaw
+        const air=p.f<LIVE, d=air?10:p.v>=0?(p.v%2?5.4:7):3.7
+        const tilt=air?clamp(.58-pitch,.18,1.17):p.v>=0?clamp(.3-pitch,.12,1):.29
         pos.set(p.x-Math.sin(a)*d*Math.cos(tilt),p.y+1.7+Math.sin(tilt)*d,p.z-Math.cos(a)*d*Math.cos(tilt))
         pos.y=Math.max(pos.y,land(pos.x,pos.z)+1.2)
         // Move the chase camera in front of a wall before it can block the driver.
@@ -255,17 +272,32 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
           const delta=pos.clone().sub(dir).normalize()
           const obstacle=cover.ray(dir.x,dir.y,dir.z,delta.x,delta.y,delta.z,range)
           if (obstacle.n>=0) {
-            pos.copy(dir).addScaledVector(delta,Math.max(0,obstacle.t-.5))
-            if (p.v>=0) pos.y=Math.max(pos.y,p.y+2.8)
+            boom=Math.min(boom,Math.max(.6,obstacle.t-.5))
           }
+          // Vướng tường thì kéo máy lại ngay, hết vướng thì lùi ra từ từ
+          boom=Math.min(range,boom);pos.copy(dir).addScaledVector(delta,boom);boom+=dt*5
         }
         // Nhìn qua vai, súng và hướng ngắm nằm gọn trong khung
-        if(!air&&p.v<0){pos.x-=Math.cos(a)*1.05;pos.z+=Math.sin(a)*1.05;pos.y-=.25}
+        if(!air&&p.v===-1){pos.x-=Math.cos(a)*1.05;pos.z+=Math.sin(a)*1.05;pos.y-=.25}
         cam.position.copy(pos);where.set(p.x+Math.sin(a)*2,p.y+1.2-(air?1.8:0),p.z+Math.cos(a)*2)
-        if(!air&&p.v<0)where.set(p.x+Math.sin(a)*9-Math.cos(a)*.75,p.y+1.25+Math.sin(pitch)*8,p.z+Math.cos(a)*9+Math.sin(a)*.75)
+        if(p.v>=0)where.set(p.x+Math.sin(a)*3,p.y+1.35,p.z+Math.cos(a)*3)
+        if(!air&&p.v===-1)where.set(p.x+Math.sin(a)*9-Math.cos(a)*.75,p.y+1.25+Math.sin(pitch)*8,p.z+Math.cos(a)*9+Math.sin(a)*.75)
       }
-      if(!show)cam.fov+=((first && aiming ? 72/GUNS[p.g].zoom : 72+mix.run*7+mix.slide*6)-cam.fov)*(first?Math.min(1,dt*13):1)
-      if(!show)cam.lookAt(where);if(first)cam.rotateZ(roll+mix.slide*.05)
+      const pace=p.v>=0?Math.min(9,Math.abs(s.cars[p.v].s)*.55):0
+      cam.fov+=((first && aiming ? 72/GUNS[p.g].zoom : 72+mix.run*7+mix.slide*6+pace)-cam.fov)*Math.min(1,dt*(first?13:4))
+      look.zoom=72/cam.fov
+      cam.lookAt(where)
+      // Đổi góc máy (lên xe, nhảy khỏi máy bay, lên trực thăng) thì lướt sang chứ không cắt cảnh
+      if(shot!==lastShotKind||i!==lastWho){
+        slid=0;slide=0;wasAt.copy(eyeAt).sub(cam.position);wasTurn.copy(eyeTurn)
+        if(lastShotKind&&(i===lastWho||s.over)&&wasAt.length()<70&&shot!=='roam'&&lastShotKind!=='roam')slid=blend
+        lastShotKind=shot;lastWho=i
+      }
+      if(slid>0&&(slide+=dt)<slid){const u=slide/slid,e=1-u*u*(3-2*u);cam.position.addScaledVector(wasAt,e);cam.quaternion.slerp(wasTurn,e)}else slid=0
+      eyeAt.copy(cam.position);eyeTurn.copy(cam.quaternion)
+      const lx=cam.position.x-plane.x,inside=t<INTRO+FLY+2&&lx>-10.2&&lx<10&&Math.abs(cam.position.y-plane.y-2)<2.6&&Math.abs(cam.position.z)<3.5
+      cabin.visible=inside||own&&aboard;if(cabin.visible)jet.visible=false
+      if(first)cam.rotateZ(roll+mix.slide*.05)
       kick=Math.max(0,kick-dt*.75)
       const scoped=mix.aim>.75&&GUNS[p.g].scope
       held.visible=first&&!scoped
@@ -291,7 +323,20 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         item.position.set(.05,-.55+q*.36+Math.sin(t*3)*.01*q,-.5);item.rotation.set(can.visible?.35*q:.5,can.visible?0:t*.4,0)
       } else item.visible=false
       mx=p.x;mz=p.z
-      const order=s.actors.map((q,j)=>({q,j,d:dist(p,q)})).filter(({q,j,d})=>q.f!==OUT&&q.f!==ABOARD&&(!first||i!==j)&&(wide||d<260)).sort((a,b)=>a.d-b.d)
+      if(own&&first){
+        // Trợ ngắm: tâm lướt gần địch thì vuốt chậm lại; nằm trên địch thì cho tay cầm biết để tự bắn
+        face();let near=9,who:Actor|undefined
+        for(const q of s.actors){
+          if(q.team===p.team||q.f===OUT||q.f===ABOARD)continue
+          const x=q.x-cam.position.x,y=q.y+(q.f===DOWN?.4:.95)-cam.position.y,z=q.z-cam.position.z,l=x*dir.x+y*dir.y+z*dir.z
+          if(l<1||l>110)continue
+          const side=Math.hypot(x-dir.x*l,z-dir.z*l),rise=Math.abs(y-dir.y*l),d=Math.max(side/.42,rise/.8)
+          if(d<near&&side<2.4){near=d;who=q}
+        }
+        const seen=!!who&&near<3&&clear(cover,p,who);look.slow=!seen?1:near<1.4?.55:.78;look.hot=seen&&near<1&&(!GUNS[p.g].scope||mix.aim>.8)
+      }else{look.hot=false;look.slow=1}
+      carsFrame(s,p,wide,dt)
+      const order=s.actors.map((q,j)=>({q,j,d:dist(p,q)})).filter(({q,j,d})=>q.f!==OUT&&q.f!==ABOARD&&(!(first||own&&p.v===-2)||i!==j)&&(wide||d<260)).sort((a,b)=>a.d-b.d)
       let chute=0;const far=[0,0]
       rigs.forEach(o=>{o.group.visible=false;o.kick=Math.max(0,o.kick-dt*6)})
       chutes.forEach(o=>o.visible=false)
@@ -326,25 +371,25 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         if(dt>0)o.v=fresh?0:o.v+(Math.min(12,gone/dt)-o.v)*Math.min(1,dt*10)
         if(fresh){o.kick=0;o.load=-9;o.m=0}
         o.last=j;o.x=q.x;o.z=q.z
-        o.group.visible=true;o.group.position.set(q.x,q.y,q.z);o.group.rotation.y=q.a;o.group.scale.setScalar(1)
-        o.hero.root.position.y=0;o.hero.root.rotation.x=0
-        const armed=q.f===LIVE&&q.v<0
+        o.group.visible=true;o.group.position.set(q.x,q.y,q.z);o.group.rotation.set(0,q.a,0);o.group.scale.setScalar(1)
+        o.hero.root.position.set(0,0,0);o.hero.root.rotation.set(0,0,0)
+        const armed=q.f===LIVE&&q.v===-1
         if(o.g!==q.g){o.g=q.g;o.gun.geometry=gunShape(q.g,o.color);o.fire.position.set(0,.03,TIP[q.g])}
-        o.gun.visible=armed;o.vest.visible=!!(q.m&PLATED)
+        o.gun.visible=armed;o.vest.visible=!!(q.m&PLATED);o.pack.visible=!!(q.m&PACKED)
         if(armed)act(o,q,t,dt,d<48)
         else if(q.f===DOWN){
           // Ngã quỵ: bò sấp, tay với lên trước
           const u=Math.sin(t*3.2+j)
           o.hero.root.rotation.x=1.32;o.hero.root.position.y=.24;o.hero.set({b:[0,u*.1,0,0],h:[-.75,u*.15,0],l:[-2.5+u*.4,.3,-.5],r:[-2.5-u*.4,.3,-.5],ll:[u*.3,.12,.5],rl:[-u*.3,.12,.5]},dt)
-        } else if(q.v>=0)o.hero.set({...POSES.sit(t),l:[-1.25,.1,-.35],r:[-1.25,.1,-.35]},dt)
+        } else if(q.v>=0&&rides.list[q.v]?.root.visible)rides.drive(q.v,o,wrapAngle((q===p&&own?look.a:q.a)-s.cars[q.v].a),q===p&&own?look.p:q.p,dt)
+        else if(q.v===-2){o.group.quaternion.copy(trip.bird.quaternion);const wave=s.over!.go>0&&t>s.over!.go+1&&j%2===0;o.hero.root.position.y=wave?-.02:0;o.hero.pose(wave?'cheer':'sit',t*(wave?.7:1)+j,dt)}
         else if(q.f===GLIDE)o.hero.pose('hang',t,dt)
         else {o.hero.root.rotation.x=1.15;o.hero.pose('fall',t,dt)}
         o.fire.visible=armed&&o.kick>.6;o.fire.rotation.z=t*83;o.fire.scale.setScalar(1.2+o.kick)
-        o.shadow.visible=!air
+        o.shadow.visible=!air&&q.v===-1
         o.ally.visible=!roam&&q.team===p.team&&i!==j
         o.ally.material.color.set(q.f===DOWN?0xff5030:0xffffff)
       })
-      if(show){for(const o of rigs)o.group.visible=false;for(const o of chutes)o.visible=false;far[0]=far[1]=0}
       crowd.forEach((m,k)=>{m.count=far[k];m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true})
       sceneryFrame(s,p,wide)
       fx.update(dt)

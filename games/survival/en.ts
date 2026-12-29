@@ -1,14 +1,18 @@
 import { addEnglish } from '@arcade/sdk'
 import '../fps/en'
 addEnglish({
-  'Chuyến bay Mắt Bão': 'Storm Eye flight', '{0} đấu thủ': '{0} contestants', 'Mở cửa sau': 'Rear door opening', 'Trực thăng tới rước': 'Your ride is here', 'CHIẾN THẮNG': 'VICTORY',
+  'Chuẩn bị nhảy · {0}s': 'Get ready · {0}s', 'Chiến thắng! Trực thăng tới sau {0}s': 'Victory! Pickup in {0}s', 'Ra trực thăng · {0} m': 'Get to the helicopter · {0} m', 'Chờ đồng đội lên': 'Waiting for your squad', '{0} chiến thắng': '{0} wins',
+  'Ba lô': 'Backpack', 'Túi đồ': 'Bag', 'Mở túi đồ': 'Open bag', 'Đóng túi đồ': 'Close bag', 'Quanh đây': 'Nearby', 'Đang mang': 'Carrying', 'Quanh đây không có gì': 'Nothing nearby', 'Lấy đồ cần': 'Take what I need', 'Túi đầy, vứt bớt đồ': 'Bag full, drop something',
+  'Cầm': 'Equip', 'Vứt': 'Drop', 'Vứt hết': 'Drop all', 'Dùng': 'Use', 'Uống': 'Drink',
+  'Cài đặt bắn súng': 'Shooting settings', 'Đóng cài đặt': 'Close settings', 'Tâm ngắm': 'Crosshair', 'Độ nhạy': 'Sensitivity', 'Nghiêng máy': 'Gyro', 'Cách bắn': 'Shooting', 'Khi đang ngắm': 'While aiming', 'Vuốt lên thì': 'Swipe up to', 'Nhìn lên': 'Look up', 'Nhìn xuống': 'Look down', 'Trợ ngắm': 'Aim assist',
+  'Ngắm bằng nghiêng máy': 'Gyro aiming', 'Luôn luôn': 'Always', 'Độ nhạy nghiêng': 'Gyro sensitivity', 'Trình duyệt này không cho đọc cảm biến nghiêng': 'This browser does not allow access to the motion sensor', 'Giữ Bắn để mở ngắm': 'Hold Fire to aim', 'Tự bắn khi đúng tâm': 'Auto-fire on target', 'Tự nhặt đạn đúng súng': 'Auto-pick matching ammo', 'Bật': 'On',
   'Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.': 'The island brings together Hanoi, Saigon, Hoi An, Sa Pa, Ha Long and the Mekong. Enter any house to loot it.',
-  'Mang được hai súng, chạm ô súng để đổi. Mỗi súng ăn một cỡ đạn, đi ngang hộp đạn là tự nhặt.': 'Carry two guns and tap the gun slot to swap. Each gun takes one ammo type; walk over ammo to pick it up.',
+  'Mang được hai súng, chạm ô súng để đổi. Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó.': 'Carry two guns and tap the gun slot to swap. A list appears near loot; tap the items you want.',
   'Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.': 'Loot the box an eliminated rival leaves behind. Medkits heal at once; energy drinks heal over time and make you faster.',
   'Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.': 'Push the stick fully forward to sprint. Crouch while sprinting to slide.',
   'Độ dài trận': 'Match length', 'Ngắn': 'Short', 'Dài': 'Long',
   'Đạn nhẹ': 'Light ammo', 'Đạn súng trường': 'Rifle ammo', 'Đạn hoa cải': 'Shells', 'Đạn nặng': 'Heavy ammo', 'Giáp': 'Armor', 'Hộp cứu thương': 'Medkit', 'Nước tăng lực': 'Energy drink', 'Thùng tiếp tế': 'Supply crate', 'Hòm đồ': 'Loot box',
-  'Lục hòm đồ': 'Loot the box', 'Ngồi, trượt': 'Crouch, slide', 'Uống nước tăng lực': 'Drink energy drink', 'Hết đạn, tìm hộp đạn': 'Out of ammo, find an ammo box',
+  'Ngồi, trượt': 'Crouch, slide', 'Uống nước tăng lực': 'Drink energy drink', 'Hết đạn, tìm hộp đạn': 'Out of ammo, find an ammo box',
   'Người trước': 'Previous player', 'Người sau': 'Next player', 'Phóng to': 'Zoom in', 'Thu nhỏ': 'Zoom out',
   'Tự động': 'Auto', 'Bám người': 'Follow', 'Tự do': 'Free cam', 'Bản đồ': 'Map', 'Còn {0} người · {1} đội': '{0} alive · {1} teams', '{0} lần hạ': '{0} tags',
   'Lăn chuột để phóng, kéo để di chuyển, M để đóng': 'Scroll to zoom, drag to move, M to close',
@@ -27,8 +31,7 @@ addEnglish({
   'Quy mô trận': 'Match size', '64 đấu thủ': '64 contestants', '100 đấu thủ': '100 contestants',
   'Mở thùng tiếp tế': 'Open supply crate', 'Bão': 'Storm', 'Đổi súng': 'Swap weapon',
   'Hà Nội': 'Hanoi', 'Sài Gòn': 'Saigon', 'Hội An': 'Hoi An', 'Sa Pa': 'Sa Pa', 'Hạ Long': 'Ha Long', 'Miền Tây': 'Mekong Delta',
-  'Việt Nam thu nhỏ: Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long, Miền Tây': 'Vietnam in miniature: Hanoi, Saigon, Hoi An, Sa Pa, Ha Long, the Mekong Delta', 'ĐẢO MẮT BÃO': 'STORM EYE ISLAND',
-  'Du thuyền đã chọn bạn. Sống sót đến cuối cùng.': 'The yacht chose you. Be the last one standing.',
+  'Việt Nam thu nhỏ: Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long, Miền Tây': 'Vietnam in miniature: Hanoi, Saigon, Hoi An, Sa Pa, Ha Long, the Mekong Delta', 
   'Cửa đã mở · Tự nhảy sau {0}s': 'Ramp open · Auto-drop in {0}s', 'Độ cao {0} m': 'Altitude {0} m',
   'Tên lửa · {0}s': 'Missiles · {0}s', 'Khí độc! Vào bo': 'Gas! Get inside', 
   '✚ Trạm hồi sinh   ▬ Xe   ■ Tiếp tế   ● Đồng đội': '✚ Recall station   ▬ Vehicle   ■ Supplies   ● Ally',
@@ -36,7 +39,7 @@ addEnglish({
   'Bản đồ đảo': 'Island map', 'Đóng bản đồ': 'Close map', 'Nhảy khỏi máy bay': 'Jump out', 'Bung dù': 'Deploy', 'Cắt dù': 'Cut chute',
   'Chờ cứu · {0}s': 'Awaiting rescue · {0}s', 'Đang theo dõi': 'Spectating', 'Nhặt {0}': 'Pick up {0}', 'Nạp': 'Reload',
   'Lái xe': 'Drive', 'Xuống xe': 'Exit', 'Giữ để cứu': 'Hold to revive', 'Giữ để hồi sinh': 'Hold to recall', 'Dùng thang': 'Use ladder',
-  'Nhặt giáp': 'Take armor', 'Lấy hộp cứu thương': 'Take medkit', 'Máy {0}': 'Bot {0}', 'Dùng hộp cứu thương': 'Use medkit',
+   'Máy {0}': 'Bot {0}', 'Dùng hộp cứu thương': 'Use medkit',
 })
 // Biển hiệu trên đảo giữ nguyên tiếng Việt ở cả hai ngôn ngữ
 addEnglish(Object.fromEntries(['PHỞ GIA TRUYỀN', 'BÚN CHẢ', 'CƠM TẤM', 'TẠP HÓA', 'SỬA XE MÁY', 'CẮT TÓC', 'THUỐC TÂY', 'TIỆM VÀNG', 'NHÀ SÁCH', 'MAY ĐO', 'GIÀY DÉP', 'HOA TƯƠI', 'ĐIỆN NƯỚC', 'TRÀ SỮA', 'HẢI SẢN', 'CHÈ BA MÀU', 'BÚN BÒ HUẾ', 'TRÀ ĐÁ', 'XÔI CHÈ', '  ★  SỐ ', 'CHỢ BẾN THÀNH', 'BƯU ĐIỆN SÀI GÒN', 'CHÙA CẦU · HỘI AN'].map((s) => [s, s])))

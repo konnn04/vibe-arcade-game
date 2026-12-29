@@ -2,6 +2,14 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.16.0
+
+- Survival now has a bag. Walk up to loot or a loot box to see a list and tap only what you want. In the bag you can use items, swap guns or drop things. Space is limited, and a backpack adds more.
+- Survival settings: crosshair style, size and colour, turn speed, gyro aiming, hold Fire to aim, aim assist, auto-fire and ammo auto-pickup.
+- Rebuilt vehicles: an open-top Jeep replaces the three-wheeler, drivers sit in the seat and hold the wheel or handlebars, wheels roll and vehicles lean into turns. They slide along walls instead of bouncing, no longer pass through market stalls, and hurt rivals they hit.
+- Matches open and close inside the game. You sit in the cabin, look around and jump from the rear ramp. Winners walk to the helicopter and fly home together.
+- Bots retreat to cover before healing and take an energy drink before running for the zone.
+
 ## 0.15.0
 
 - **Survival plays slower and has real scarcity.** You land with a pistol. Guns lie on the ground next to matching ammo, with four ammo types, medkits and energy drinks that take time to use. Eliminated players leave a loot box. Matches come in three lengths, about 6, 10 or 15 minutes with bots.

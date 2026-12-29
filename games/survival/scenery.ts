@@ -1,14 +1,14 @@
-import { AMMO, AMMOS, ARMOR, DRINK, has, KIT } from './items'
+import { AMMO, AMMOS, ARMOR, DRINK, has, KIT, PACK } from './items'
 import type { Pile } from './sim'
 import { GUNS } from '../fps/kit'
 import * as T from 'three'
 import { Builder, canvasTex, scatter, tint } from '@arcade/kit3d'
 import { rng } from '@arcade/sdk'
-import { boats, cars, drops, dropY, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
+import { boats, drops, STALLS, dropY, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
 import { BAMBOO, FL, MODELS, type Kind } from './plans'
 import { gear, stuff } from './models'
 import { paper } from './paper'
-import { ammoShape, boxShape, canShape, gunMesh, gunShape, shipModel } from './craft'
+import { ammoShape, boxShape, canShape, gunMesh, gunShape, packShape, shipModel } from './craft'
 
 const pi = Math.PI, ink = '#202941', white = '#fff7dd', gold = '#ffc344', tileC = '#b9543c'
 type V3 = [number, number, number]
@@ -275,7 +275,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
   const free = (x: number, z: number, m = .6) => !houses.some((h) => Math.abs(h.x - x) < h.w / 2 + m && Math.abs(h.z - z) < h.d / 2 + m) && !trees.some((t) => Math.hypot(t.x - x, t.z - z) < .9)
   const lay = (k: string, x: number, z: number, r: number, s = 1) => { if (ground(x, z) > .6) (spot[k] ??= []).push({ x, y: ground(x, z), z, r, s }) }
   for (const h of houses) if (h.kind === 'ong' || h.kind === 'hoian') { const n = h.kind === 'ong' ? 7.9 : 6.2; for (const s of [-1, 1]) { const [dx, dz] = turn(h.r, s * 1.5, n), x = h.x + dx, z = h.z + dz, k = rand(); if (roads.every((r) => gap(r, x, z) > .5)) lay(k < .3 ? 'ban' : k < .5 ? 'chau' : k < .6 ? 'ghe' : k < .72 ? 'den' : 'none', x, z, h.r * pi / 2) } }
-  for (const [x, z, r] of [[24, 196, 0], [34, 196, 0], [14, 196, .4], [2, 190, 1.5], [46, 190, 1.5], [-30, -300, 0], [40, -164, 0]]) if (free(x, z)) lay('sap', x, z, r)
+  for (const [x, z, r] of STALLS) if (free(x, z)) lay('sap', x, z, r)
   for (let i = 0; i < 26; i++) { const x = -298 + rand() * 180, z = 96 + rand() * 146; if (free(x, z, 3) && ground(x, z) > 1.8 && roads.every((r) => gap(r, x, z) > 2)) lay('rom', x, z, rand() * 6, 2) }
   const table = new Builder().cyl(.42, .42, .05, '#2f7fd0', [0, .55, 0], undefined, 10).cyl(.05, .28, .54, '#2468b0', [0, .27, 0], undefined, 6); for (let i = 0; i < 4; i++) { const a = i * pi / 2 + .5, x = Math.sin(a) * .85, z = Math.cos(a) * .85; table.box(.34, .06, .34, '#e0342a', [x, .34, z]); for (const p of [-1, 1]) table.box(.05, .34, .3, '#c02a22', [x + p * .13, .17, z]) } table.cyl(.13, .1, .1, white, [.1, .63, .1], undefined, 8).cyl(.1, .08, .16, '#c98a3a', [-.15, .66, -.1], undefined, 7)
   pool(table.build(), spot.ban ?? [], 90); pool(tint(gear.chau), spot.chau ?? [], 90); pool(tint(gear.ghe), spot.ghe ?? [], 90); pool(tint(gear.sap, '#ff6a4a'), spot.sap ?? [], 170); pool(tint(stuff.rom), spot.rom ?? [], 150); pool(tint(stuff.denlong, '#ff5a3a'), (spot.den ?? []).map((p) => ({ ...p, y: p.y + .02, s: 1.4 })), 90)
@@ -296,23 +296,22 @@ export function scenery(scene: T.Scene, phone: boolean) {
   const signsUp = stations.map((p) => { const b = new Builder(), y = ground(p.x, p.z); b.cyl(1.8, 2, .26, ink, [p.x, y + .1, p.z]).box(.6, 3, .6, '#1a8d73', [p.x, y + 1.6, p.z]); for (const a of [0, pi / 2]) b.box(2, 2, .3, '#10c986', [p.x, y + 3.3, p.z], [0, a, 0]).box(1.44, .44, .38, white, [p.x, y + 3.3, p.z], [0, a, 0]).box(.44, 1.44, .38, white, [p.x, y + 3.3, p.z], [0, a, 0]); const m = object(b); scene.add(m); return m })
   // Đồ nhặt: súng thật nằm nghiêng, túi thuốc, áo giáp, có vòng sáng dưới chân
   const vest = new Builder().bevel(.62, .7, .3, .09, '#2f8fe0', [0, .36, 0]).box(.4, .3, .1, '#bfe4ff', [0, .42, .17]).box(.14, .3, .32, '#1d5f9c', [-.22, .78, 0]).box(.14, .3, .32, '#1d5f9c', [.22, .78, 0]).build()
-  const kinds = [...new Set(drops.map((d) => d.type))], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k === ARMOR ? vest : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k >= AMMO ? ammoShape(k - AMMO, AMMOS[k - AMMO].color) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
+  const kinds = [...new Set(drops.map((d) => d.type))], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k === ARMOR ? vest : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k >= AMMO ? ammoShape(k - AMMO, AMMOS[k - AMMO].color) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
   // Hòm đồ người bị loại và súng vứt xuống đất
-  const box = new T.InstancedMesh(boxShape(), lootMat, 60), lamp = new T.InstancedMesh(new T.CylinderGeometry(.05, .3, 2.6, 8, 1, true).translate(0, 1.9, 0), new T.MeshBasicMaterial({ color: '#7dffc8', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }), 60), cast = Array.from({ length: 14 }, () => { const o = gunMesh(0); o.visible = false; o.scale.setScalar(1.35); scene.add(o); return o })
+  const box = new T.InstancedMesh(boxShape(), lootMat, 60), lamp = new T.InstancedMesh(new T.CylinderGeometry(.05, .3, 2.6, 8, 1, true).translate(0, 1.9, 0), new T.MeshBasicMaterial({ color: '#7dffc8', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }), 60), cast = Array.from({ length: 22 }, () => { const o = gunMesh(0); o.visible = false; o.scale.setScalar(1.35); scene.add(o); return o })
   for (const o of [box, lamp]) { o.frustumCulled = false; o.count = 0; scene.add(o) }
   function boxes(list: Pile[], p: Point, wide: boolean, tone: (i: number) => string) {
     let n = 0, m = 0
     for (const q of list) {
-      if (wide || Math.abs(q.x - p.x) > 130 || Math.abs(q.z - p.z) > 130) continue
+      const far = q.who === -1 ? 45 : 130; if (wide || Math.abs(q.x - p.x) > far || Math.abs(q.z - p.z) > far) continue
       dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, q.x * 3 + q.z, 0); dummy.scale.setScalar(1)
-      if (q.who >= 0) { dummy.updateMatrix(); box.setMatrixAt(n, dummy.matrix); lamp.setMatrixAt(n, dummy.matrix); box.setColorAt(n++, col.set(tone(q.who)).lerp(WHITE, .35)) }
-      else if (m < cast.length && q.g >= 0) { const o = cast[m++]; o.visible = true; o.geometry = gunShape(q.g); o.position.set(q.x, q.y + .3, q.z); o.rotation.set(-.12, q.x, .5) }
+      if (q.who !== -1) { dummy.updateMatrix(); box.setMatrixAt(n, dummy.matrix); lamp.setMatrixAt(n, dummy.matrix); box.setColorAt(n++, col.set(q.who < 0 ? '#ffc344' : tone(q.who)).lerp(WHITE, .35)) }
+      else if (m < cast.length && q.g >= 0) { const o = cast[m++]; o.visible = true; const gun = q.g < ARMOR; o.geometry = gun ? gunShape(q.g) : loot.get(q.g)!.geometry; o.position.set(q.x, q.y + (gun ? .3 : .06), q.z); o.rotation.set(gun ? -.12 : 0, q.x, gun ? .5 : 0) }
     }
     for (; m < cast.length; m++) cast[m].visible = false
     box.count = lamp.count = n; box.instanceMatrix.needsUpdate = lamp.instanceMatrix.needsUpdate = true; if (box.instanceColor) box.instanceColor.needsUpdate = true
   }
   const halo = new T.InstancedMesh(new T.RingGeometry(.52, .74, 22).rotateX(-pi / 2), new T.MeshBasicMaterial({ transparent: true, opacity: .75, depthWrite: false }), drops.length); halo.frustumCulled = false; scene.add(halo)
-  const vehicles = cars.map((_, i) => { const m = new T.Mesh(i % 2 ? tint(stuff.xemay, ['#d8342a', '#2f7fd0', '#f0b52e'][i % 3]) : tint(gear.lam, ['#2f9c8c', '#e8a020', '#4f86d8'][(i >> 1) % 3]), solid); m.scale.setScalar(i % 2 ? 1.25 : 1.5); m.castShadow = true; scene.add(m); return m })
   // Cỏ quanh chân
   const blade = new Builder(); for (let i = 0; i < 5; i++) blade.add(new T.ConeGeometry(.05, .55, 3), i % 2 ? '#6fae48' : '#9acb5a', { at: [Math.sin(i * 2.4) * .16, .22, Math.cos(i * 2.4) * .16], rot: [Math.cos(i * 2.4) * .35, 0, -Math.sin(i * 2.4) * .35] })
   const tufts = new T.InstancedMesh(blade.build(), solid, phone ? 420 : 800); tufts.frustumCulled = false; tufts.receiveShadow = true; scene.add(tufts)
@@ -349,7 +348,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
       if (has(taken, i) || Math.abs(d.x - p.x) > 62 || Math.abs(d.z - p.z) > 62) return
       const y = dropY(d, ruins), gun = d.type < ARMOR, far = Math.hypot(d.x - p.x, d.z - p.z) > R || Math.abs(y - p.y) > 9, o = loot.get(d.type)!, k = count.get(d.type)!
       dummy.position.set(d.x, y + (gun ? .3 : .06), d.z); dummy.rotation.set(gun ? -.12 : 0, i * 1.3, gun ? .5 : 0); dummy.scale.setScalar(gun ? 1.35 : 1.15); dummy.updateMatrix(); if (!far) { o.setMatrixAt(k, dummy.matrix); count.set(d.type, k + 1) }
-      dummy.position.y = y + .07; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); halo.setMatrixAt(n, dummy.matrix); halo.setColorAt(n++, col.set(d.type === ARMOR ? '#4fb4ff' : d.type === KIT ? '#5dff9a' : d.type === DRINK ? '#3fe6f5' : d.type >= AMMO ? AMMOS[d.type - AMMO].color : [3, 4, 7].includes(d.type) ? '#d98aff' : '#ffd23e'))
+      dummy.position.y = y + .07; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); halo.setMatrixAt(n, dummy.matrix); halo.setColorAt(n++, col.set(d.type === ARMOR ? '#4fb4ff' : d.type === KIT ? '#5dff9a' : d.type === DRINK ? '#3fe6f5' : d.type === PACK ? '#b7d86a' : d.type >= AMMO ? AMMOS[d.type - AMMO].color : [3, 4, 7].includes(d.type) ? '#d98aff' : '#ffd23e'))
     })
     loot.forEach((o, k) => { o.count = count.get(k)!; o.instanceMatrix.needsUpdate = true }); halo.count = n; halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true
     if (!wide) meadow(p); tufts.visible = !wide
@@ -368,7 +367,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
     dome.position.copy(cam); sea.material.uniforms.t.value = time; aim.position.set(p.x, p.y, p.z); const g = 116 / M * 4; aim.position.x = Math.round(aim.position.x / g) * g; aim.position.z = Math.round(aim.position.z / g) * g; sun.position.copy(aim.position).addScaledVector(RAY, 1.2); sun.shadow.autoUpdate = !wide
     for (let i = 0; i < flagP.count; i++) { const x = flagP.getX(i); flagP.setZ(i, Math.sin(x * 1.3 - time * 5) * .09 * x) } flagP.needsUpdate = true
   }
-  return { vehicles, gas, fumes, signs: signsUp, refresh, frame, boxes }
+  return { gas, fumes, signs: signsUp, refresh, frame, boxes }
 }
 /** Tối dần xuống chân tường và mặt dưới, cho nhà bám đất. */
 function shade(g: T.BufferGeometry) {

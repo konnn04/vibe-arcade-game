@@ -1,5 +1,5 @@
-import { tr } from '@arcade/sdk'
-import { AREAS, clock, dist, FLY, INTRO, ground, place, stations, yacht } from './island'
+import { tr, wrapAngle } from '@arcade/sdk'
+import { ARRIVE, AREAS, clock, dist, FLY, INTRO, ground, place, stations, yacht } from './island'
 import { chartMap } from './paper'
 import { ABOARD, DOWN, GLIDE, LIVE, OUT, type Actor, type Match } from './sim'
 import { look } from './look'
@@ -24,7 +24,6 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     if(!W || !H)return
     if(canvas.width!==W || canvas.height!==H){canvas.width=W;canvas.height=H}
     g.clearRect(0,0,W,H)
-    if(s.time<INTRO||s.over)return
     const h=H/390, big=phone ? look.map : chart, size=big?H*.91:Math.min(H*(phone?.23:.26),W*.19)
     const zone=s.zone, danger=dist(p,zone)>zone.r, red=s.red && dist(p,s.red)<42
     if (danger && p.f>=LIVE && !roam){g.fillStyle='#9cb82a40';g.fillRect(0,0,W,H)}
@@ -36,6 +35,14 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     }
     const line=(text:string,x:number,y:number,font:number,hot:boolean)=>{g.font='800 '+font+'px "Baloo 2",sans-serif';g.textAlign='right';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=font*.28;g.strokeStyle='#0d2033b0';g.strokeText(text,x,y);g.fillStyle=hot?'#ffdc79':'#eaf4f6';g.fillText(text,x,y)}
     const t=s.time
+    if(s.over){
+      // Trận xong: chỉ còn một dòng nhắc ra trực thăng
+      const o=s.over,T=t-o.t,d=Math.round(dist(p,o)),y=H*(phone?.24:.12),side=wrapAngle(Math.atan2(o.x-p.x,o.z-p.z)-yaw)
+      if(phone&&!look.out&&p.v!==-2)label(T<ARRIVE?tr('Chiến thắng! Trực thăng tới sau {0}s',clock(ARRIVE-T)):(side>.5?'◀  ':'')+tr('Ra trực thăng · {0} m',d)+(side<-.5?'  ▶':''),W*.5,y,16*h,'#fff3cf')
+      else if(o.go<0&&p.v===-2&&!look.out&&phone)label(tr('Chờ đồng đội lên'),W*.5,y,15*h)
+      else if(T<7&&(look.out||!phone))label(tr('{0} chiến thắng',tag(s.actors.indexOf(p))),W*.5,y,(phone?16:20)*h,'#fff3cf')
+      return
+    }
     if(scoped){
       const R=H*.44, a=g.createRadialGradient(W/2,H/2,R*.93,W/2,H/2,R);a.addColorStop(0,'#05080d00');a.addColorStop(1,'#05080d')
       g.fillStyle=a;g.beginPath();g.rect(0,0,W,H);g.fill();g.fillStyle='#101820';g.fillRect(W/2-R,H/2-.75,R*2,1.5);g.fillRect(W/2-.75,H/2-R,1.5,R*2)
@@ -80,7 +87,8 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
       const q=t-since
       if(now && q<3.4 && t>INTRO+1){g.globalAlpha=Math.min(1,q*3,(3.4-q)*2);g.font='800 '+27*h+'px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5*h;g.lineJoin='round';g.strokeStyle='#0d2033';g.fillStyle='#fff3cf';g.strokeText(tr(now),W*.5,H*.3);g.fillText(tr(now),W*.5,H*.3);g.globalAlpha=1}
     }
-    if (p.f===ABOARD) label(tr('Cửa đã mở · Tự nhảy sau {0}s',clock(INTRO+FLY-t)),W*.5,H*.29,16*h)
+    if(t<INTRO)label(tr('Chuẩn bị nhảy · {0}s',clock(INTRO-t)),W*.5,H*(phone?.24:.12),15*h)
+    else if (p.f===ABOARD) label(tr('Cửa đã mở · Tự nhảy sau {0}s',clock(INTRO+FLY-t)),W*.5,H*.29,16*h)
     else if(p.f<LIVE) label(tr('Độ cao {0} m', Math.max(0,Math.round(p.y-ground(p.x,p.z)))),W*.5,H*.8,15*h)
     if(phone && !big && look.out)label(tag(me)+'  ·  '+tr('{0} lần hạ',p.k),W*.5,H*.79,13*h)
     if(phone && !big && p.f===LIVE){

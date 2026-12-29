@@ -1,4 +1,4 @@
-import { AMMO, ARMOR, DRINK, FEED, KIT } from './items'
+import { AMMO, PACK, ARMOR, DRINK, FEED, KIT } from './items'
 import { clamp, lerp, rng } from '@arcade/sdk'
 import { World, type Box, type GameMap } from '../fps/world'
 import { MODELS, type Kind, type Plan } from './plans'
@@ -88,6 +88,8 @@ export const boats: (Point & { a: number; k: number })[] = []
 /** Cột điện theo từng con phố, nối dây lần lượt. */
 export const poles: (Point & { y: number })[][] = []
 const fixed: Box[] = []
+/** Sạp hàng quanh chợ: chỗ và hướng. */
+export const STALLS = [[24, 196, 0], [34, 196, 0], [14, 196, .4], [2, 190, 1.5], [46, 190, 1.5], [-30, -300, 0], [40, -164, 0]] as const
 /** Quay theo góc phần tư, trùng với rotation.y = r·90° của three.js. */
 export function turn(r: number, x: number, z: number): [number, number] { return r === 1 ? [z, -x] : r === 2 ? [-x, -z] : r === 3 ? [-z, x] : [x, z] }
 function put(kind: Kind, x: number, z: number, r = 0, color = '#f3dfb0', levels = 1, y = ground(x, z)) {
@@ -140,10 +142,11 @@ function build() {
   for (const [x, z] of [[286, -272], [262, -296], [306, -246]]) add('be', x, z, 0, pick(['#3d9ad1', '#59b98a', '#e0744a']), 1, .1)
 
   // Cứ mười món có ba bốn khẩu súng, còn lại là đạn, giáp, hộp cứu thương và nước tăng lực
-  const item = () => { const q = random(); return q < .36 ? pick([0, 0, 1, 1, 8, 8, 2, 9, 4, 7, 10, 3]) : q < .62 ? AMMO + pick([0, 1, 1, 2, 3]) : q < .74 ? ARMOR : q < .86 ? KIT : DRINK }
+  const item = () => { const q = random(); return q < .36 ? pick([0, 0, 1, 1, 8, 8, 2, 9, 4, 7, 10, 3]) : q < .62 ? AMMO + pick([0, 1, 1, 2, 3]) : q < .74 ? ARMOR : q < .86 ? KIT : q < .95 ? DRINK : PACK }
   for (const l of found) drops.push({ ...l, type: item() })
   for (const r of rocks) { r.h = Math.max(r.h, 1); for (const [k, u] of [[1, .45], [.74, .8], [.44, 1]]) fixed.push(box(r.x, ground(r.x, r.z) - 2, r.z, r.r * 1.5 * k, r.h * u + 2, r.r * 1.5 * k, '#8c9488')) }
   const free = (x: number, z: number, m: number) => ground(x, z) > .8 && !houses.some((h) => Math.abs(x - h.x) < h.w / 2 + m && Math.abs(z - h.z) < h.d / 2 + m) && !rocks.some((r) => dist(r, { x, z }) < r.r + m)
+  for (const [x, z, r] of STALLS) if (free(x, z, .6)) fixed.push(box(x, ground(x, z), z, r > 1 ? 1.7 : 3, 1.3, r > 1 ? 3 : 1.7, '#b98a52'))
   const lane = (x: number, z: number) => Math.min(...roads.map((r) => gap(r, x, z)))
   let turnNo = 0
   for (const r of roads) for (let i = 1; i < r.p.length; i++) {
@@ -247,8 +250,21 @@ export function clear(w: World, a: Point & { y: number }, b: Point & { y: number
   }
   return w.sees(a.x, a.y + 1.35, a.z, b.x, b.y + 1.2, b.z)
 }
-/** Phim mở đầu và phim trực thăng rước đội thắng, tính bằng giây. */
-export const INTRO = 12, OUTRO = 16.5
+/** Ngồi trong khoang tới lúc đèn xanh, tính bằng giây. */
+export const INTRO = 11
+/** Trực thăng rước đội thắng: bay tới, chờ, rồi cất cánh ở giây go (-1 là chưa). */
+export interface Ride { t: number; x: number; y: number; z: number; a: number; go: number }
+export const ARRIVE = 8, AWAY = 10
+const ease = (a: number, b: number, t: number) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u) }
+/** Tư thế trực thăng ở mỗi thời điểm: mũi về +x, cửa hông về +z trong hệ của nó. */
+export function lift(o: Ride, time: number) {
+  const T = time - o.t, g = o.go < 0 ? 0 : Math.max(0, time - o.go), come = ease(0, 6, T), down = ease(4.4, ARRIVE, T), run = Math.max(0, g - 1.6)
+  const x = -110 * (1 - come) + run * run * 1.5, z = -60 * (1 - come), y = (46 - 32 * come) * (1 - down) + (g < 4 ? g * g * .6 : 9.6 + (g - 4) * 4.8)
+  const c = Math.cos(o.a), s = Math.sin(o.a)
+  return { x: o.x + x * c + z * s, y: o.y + y, z: o.z - x * s + z * c, a: o.a - .5 * (1 - come), tilt: .16 * Math.sin(come * Math.PI) - Math.min(.17, run * .09) }
+}
+/** Chỗ ngồi thứ k ở cửa hông, trong hệ của trực thăng. */
+export const bench = (k: number, n: number) => ({ x: (k - (n - 1) / 2) * .82 - .2, y: 1.1, z: .95 })
 /** Máy bay mở cửa sau phim mở đầu, bay hết đảo trong FLY giây. */
 export const FLY = 32, SPEED = 760 / FLY
 export const route = (time: number) => ({ x: clamp((time - INTRO) / FLY, 0, 1) * 760 - 380, y: 175, z: 0 })

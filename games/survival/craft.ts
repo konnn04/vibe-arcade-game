@@ -40,11 +40,9 @@ export function cabinModel() {
       b.box(1.3,.07,.24,gold,[i,.04,side*.52],[0,side*.62,0])
     }
   }
-  for (const x of [-6,-3]) for(const side of [-1,1]) {
-    b.box(1.9,1.4,1.8,'#927250',[x,.7,side*2.27])
-    for(const d of [-.5,.5]) b.box(.14,1.46,1.85,ink,[x+d,.7,side*2.27])
-  }
-  return object(b)
+  for (const side of [-1,1]) { b.box(1.5,1.2,1.2,'#927250',[8.4,.6,side*2.6]); for(const d of [-.4,.4]) b.box(.14,1.26,1.25,ink,[8.4+d,.6,side*2.6]) }
+  b.box(.2,5,7,'#273650',[10,2,0]).box(.12,2.3,1.5,'#3b4a63',[9.86,1.2,0]).box(.1,.5,.9,'#8fd8ef',[9.8,1.75,0])
+  return new T.Mesh(b.build(),material())
 }
 export function shipModel() {
   const b = new Builder()
@@ -106,6 +104,8 @@ export const plate = (c: string) => new Builder().cyl(.225, .262, .3, '#39414f',
 export function boxShape() {
   return new Builder().bevel(1.15, .5, .66, .06, '#8d95a3', [0, .27, 0]).box(1.2, .1, .72, '#c9ced8', [0, .55, 0]).box(.16, .56, .74, '#ffffff', [-.34, .3, 0]).box(.16, .56, .74, '#ffffff', [.34, .3, 0]).box(.24, .12, .05, '#2b313c', [0, .42, .35]).box(.1, .05, .06, '#9dffd0', [0, .42, .36]).cyl(.03, .03, .34, '#2b313c', [0, .64, 0], [0, 0, pi / 2], 6).build()
 }
+/** Ba lô, nằm dưới đất hay đeo trên lưng. */
+export const packShape = (c = '#6d7f4a') => new Builder().bevel(.5, .62, .26, .08, c, [0, .33, 0]).bevel(.38, .26, .12, .05, '#8b9c62', [0, .2, .17]).box(.52, .07, .28, '#3a4230', [0, .5, 0]).box(.07, .5, .04, '#3a4230', [-.15, .34, -.15]).box(.07, .5, .04, '#3a4230', [.15, .34, -.15]).cyl(.08, .08, .5, '#c9b98a', [0, .68, 0], [0, 0, pi / 2], 10).build()
 /** Hộp đạn, màu theo cỡ. */
 export function ammoShape(k: number, c: string) {
   const b = new Builder().bevel(.56, .32, .32, .04, dimmed(c, .75), [0, .17, 0]).box(.6, .06, .36, c, [0, .35, 0]).box(.5, .12, .34, '#fff3d0', [0, .19, 0])

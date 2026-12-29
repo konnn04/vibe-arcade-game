@@ -79,8 +79,9 @@ test('nhặt đồ, leo từng tầng rồi trở về tầng trệt', () => {
   const i=drops.findIndex(d=>d.house===n&&d.type<=10)
   Object.assign(p,{x:drops[i].x,z:drops[i].z,y:drops[i].y,f:LIVE})
   const use=()=>{sim.input('p0',{use:true});sim.input('p0',{use:false});run(.1)}
-  use()
-  expect(has(sim.state.taken,i)).toBe(true)
+  run(.1);const list=(sim.hud('p0') as any).near,mine=list.find((q:any)=>q[0]==='d'+i);expect(mine).toBeTruthy()
+  sim.input('p0',{ask:1,cmd:'take '+mine[0]});run(.1);sim.input('p0',{ask:1})
+  expect(has(sim.state.taken,i)).toBe(true);expect(p.g).toBe(drops[i].type)
   Object.assign(p,h.stops[0])
   for(const q of [...h.stops.slice(1),h.stops[0]]) {use();expect(p.y).toBeCloseTo(q.y,1)}
 })
@@ -117,7 +118,9 @@ test('lái xe qua cầu Long Biên và nhặt thùng tiếp tế', () => {
   expect(c.y).toBeCloseTo(b.y+.15,1);for(let i=0;i<60&&c.z>=b.z-31;i++)run(.1);expect(c.z).toBeLessThan(b.z-31)
   sim.input('p0',{use:true});run(.1)
   sim.state.crates.push({x:u.x,z:u.z,y:u.y+3,open:false});sim.input('p0',{use:false});run(1);sim.input('p0',{use:true});run(.1)
-  expect(sim.state.crates[0].open).toBe(true);expect(u.armor).toBeGreaterThan(90)
+  expect(sim.state.crates[0].open).toBe(true);expect(u.armor).toBe(0)
+  const near=()=>(sim.hud('p0') as any).near as any[]
+  sim.input('p0',{ask:1,cmd:'take '+near().find(q=>q[1]===11&&q[3]===-2)[0]});expect(u.armor).toBe(100);expect(u.g).toBe(5)
 })
 test('súng ăn đạn dự trữ, hết đạn thì phải nhặt hộp đạn', () => {
   const {sim,run}=make(1), u=sim.units[0], i=drops.findIndex(d=>d.type===AMMO+FEED[1]&&d.house===undefined), d=drops[i]
@@ -125,7 +128,8 @@ test('súng ăn đạn dự trữ, hết đạn thì phải nhặt hộp đạn'
   Object.assign(u,{x:d.x+30,z:d.z,y:land(d.x+30,d.z),f:LIVE,g:1,mag:3,ammo:[0,10,0,0],hp:1e6})
   fire();run(4);expect(u.mag).toBe(10);expect(u.ammo[1]).toBe(0)
   fire();run(3);expect(u.mag).toBe(0)
-  Object.assign(u,{x:d.x,z:d.z,y:d.y});run(.1)
+  Object.assign(u,{x:d.x,z:d.z,y:d.y});run(.1);expect(u.ammo[1]).toBe(0)
+  sim.input('p0',{ask:1,cmd:'take d'+i})
   expect(u.ammo[1]).toBeGreaterThan(0);expect(has(sim.state.taken,i)).toBe(true)
 })
 test('nước tăng lực cần vài giây, trúng đạn thì hỏng; người bị loại để lại hòm đồ', () => {
@@ -137,6 +141,37 @@ test('nước tăng lực cần vài giây, trúng đạn thì hỏng; người 
   ;(sim as any).eliminate(v)
   expect(sim.state.piles.at(-1)).toMatchObject({who:1,g:3,kits:2})
   const near=()=>{const q=sim.state.piles.at(-1)!;Object.assign(u,{x:q.x,z:q.z,y:q.y})}
-  near();sim.input('p0',{use:true});run(.1)
+  near();run(.1);sim.input('p0',{ask:1,cmd:'all'});run(.1)
   expect([u.g,u.alt]).toContain(3);expect(u.ammo[3]).toBeGreaterThanOrEqual(20)
+})
+test('túi đồ có sức chứa, vứt ra nhặt lại được từng món', () => {
+  const {sim,run}=make(1), u=sim.units[0], near=()=>(sim.hud('p0') as any).near as any[]
+  let n=0;const act=(cmd:string)=>sim.input('p0',{ask:++n,cmd})
+  Object.assign(u,{x:-290,z:150,y:land(-290,150),f:LIVE,hp:1e6,kits:2,drinks:1,ammo:[60,90,0,0],g:1,mag:7,alt:3,altMag:2});sim.units.slice(1).forEach(v=>v.f=OUT)
+  act('drop kit 1');act('drop a1 30');act('drop g');run(.1)
+  expect([u.kits,u.ammo[1],u.g,u.mag,u.alt]).toEqual([1,60,3,2,-1])
+  const gun=near().find(q=>q[1]===1&&q[3]===-1&&q[2]===7);expect(gun).toBeTruthy()
+  act('take '+gun[0]);expect([u.g,u.mag,u.alt]).toEqual([1,7,3]);expect(near().some(q=>q[0]===gun[0])).toBe(false)
+  u.ammo=[330,0,0,0];act('take '+near().find(q=>q[1]===AMMO+1&&q[2]===30)[0]);expect(u.ammo[1]).toBeLessThan(30)
+})
+test('thắng trận: tự đi ra trực thăng, lên máy bay rồi trận mới kết thúc', () => {
+  const {sim,run,result}=make(1), u=sim.units[0]
+  Object.assign(u,{x:-20,z:100,y:land(-20,100),f:LIVE,hp:100});sim.units.slice(1).forEach(v=>{v.f=OUT;sim['teams'].delete(v.team)})
+  run(.2);const o=sim.state.over!;expect(o).toBeTruthy()
+  run(9);expect(result.value).toBeNull();if(u.v!==-2)Object.assign(u,{x:o.x+1,z:o.z,y:o.y});run(.2)
+  expect(u.v).toBe(-2);run(9);expect(u.y).toBeGreaterThan(o.y+15);run(4);expect(result.value?.rows[0].rank).toBe(1)
+})
+test('lái xe tông vào nhà: không lọt vào tường, không nhảy vọt, vẫn trượt đi được', () => {
+  const {sim,run}=make(1), u=sim.units[0], s=sim as any; sim.units.slice(1).forEach(v=>v.f=OUT); s.teams.add(99); s.hazards=()=>{}
+  let moved=0
+  for (const k of [0,1]) for (let i=0;i<14;i++) {
+    const c=sim.state.cars[k], h=houses.filter(h=>h.kind==='ong')[i*3], a=i*.45
+    Object.assign(c,{x:h.x+Math.sin(a)*13,z:h.z+Math.cos(a)*13,a:a+Math.PI+.5,s:0,vy:0,driver:0,hp:1e6});c.y=land(c.x,c.z)
+    if(!s.fits(c.x,c.y,c.z,c.a,k===1)||c.y<1)continue
+    Object.assign(u,{f:LIVE,v:k,hp:1e6,x:c.x,z:c.z,y:c.y+.65});sim.input('p0',{z:-1,x:i%3-1})
+    const x=c.x,z=c.z;let far=0
+    for(let n=0;n<150;n++){const y=c.y;run(1/30);expect(s.fits(c.x,c.y,c.z,c.a,k===1)).toBe(true);expect(Math.abs(c.y-y)).toBeLessThan(.7);far=Math.max(far,Math.hypot(c.x-x,c.z-z))}
+    if(far>8)moved++
+  }
+  expect(moved).toBeGreaterThan(12)
 })

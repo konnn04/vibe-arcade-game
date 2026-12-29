@@ -1,18 +1,20 @@
 import { clamp, lerp, msg, rng, round, wrapAngle, type GameHost, type HostCtx } from '@arcade/sdk'
 import { GUNS, PISTOL } from '../fps/kit'
 import { walk, TALL, type Body } from '../fps/world'
-import { cars, clear, dist, drops, dropY, FLY, ground, houses, INTRO, land, OUTRO, route, SPEED, spots, stations, terrain, type Point } from './island'
-import { AMMO, AMMOS, ARMOR, CARRY, DRINK, FEED, has, KIT, mark, none, USE } from './items'
+import { ARRIVE, AWAY, bench, cars, clear, dist, drops, dropY, FLY, ground, houses, INTRO, land, lift, type Ride, route, SPEED, spots, stations, terrain, type Point } from './island'
+import { AMMO, AMMOS, ARMOR, CARRY, DRINK, FEED, has, KIT, LOAD, mark, nameOf, none, PACK, USE } from './items'
 
 export const ABOARD = 0, DIVE = 1, GLIDE = 2, LIVE = 3, DOWN = 4, OUT = 5
 export interface Actor extends Point {
-  y: number; a: number; p: number; team: number; f: number; g: number; hp: number; v: number; k: number
+  y: number; a: number; p: number; team: number; f: number; g: number; hp: number; /** Xe đang lái, -1 đi bộ, -2 ngồi trên trực thăng. */ v: number; k: number
   /** Đang làm gì, cộng các cờ ở dưới. */ m: number
 }
-export const CROUCH = 1, LOADING = 2, AIMING = 4, USING = 8, PLATED = 16, SPRINT = 32, SLIDE = 64
-/** Hòm đồ của người bị loại (who >= 0) hoặc khẩu súng vứt xuống (who = -1). g là khẩu nằm trên cùng. */
-export interface Pile extends Point { y: number; who: number; g: number; guns: [number, number][]; ammo: number[]; kits: number; drinks: number; armor: number }
-interface Vehicle extends Point { y: number; a: number; driver: number; hp: number; s: number }
+export const CROUCH = 1, LOADING = 2, AIMING = 4, USING = 8, PLATED = 16, SPRINT = 32, SLIDE = 64, PACKED = 128
+/** Hòm đồ của người bị loại (who >= 0), thùng tiếp tế đã mở (-2) hoặc một món vứt xuống (-1). g là loại của món nằm trên cùng. */
+export interface Pile extends Point { id: number; y: number; who: number; g: number; guns: [number, number][]; ammo: number[]; kits: number; drinks: number; armor: number; pack: boolean }
+/** Một món ở quanh mình: mã để nhặt, loại, số lượng (đạn trong băng nếu là súng), và nằm trong hòm của ai. */
+export type Near = [id: string, type: number, n: number, who: number]
+interface Vehicle extends Point { y: number; a: number; driver: number; hp: number; s: number; /** Tay lái, -1 tới 1. */ w: number; vy: number }
 interface Circle extends Point { r: number }
 interface Strike extends Point { at: number }
 /** Thùng tiếp tế thả dù: ai tới trước lấy trước. */
@@ -24,24 +26,26 @@ export interface Match {
   time: number; actors: Actor[]; cars: Vehicle[]; zone: Circle; next: Circle; wait: number; close: number
   red: Strike | null; missiles: Strike[]; ruins: number[]; used: number[]; /** Bitmap món đã nhặt, đọc bằng has(). */ taken: string; piles: Pile[]
   shots: Shot[]; crates: Crate[]; feed: Feed[]; alive: number; teams: number; winner: number
-  /** Chỗ trực thăng đáp rước đội thắng. */
-  over: { t: number; x: number; y: number; z: number; a: number } | null
+  /** Trực thăng rước đội thắng. */
+  over: Ride | null
 }
-export interface Controls { x: number; z: number; a: number; p: number; fire: boolean; aim: boolean; jump: number; use: boolean; reload: number; heal: number; swap: number; drink: number; crouch: boolean }
-export const neutral = (): Controls => ({ x: 0, z: 0, a: Math.PI / 2, p: 0, fire: false, aim: false, jump: 0, use: false, reload: 0, heal: 0, swap: 0, drink: 0, crouch: false })
+export interface Controls { x: number; z: number; a: number; p: number; fire: boolean; aim: boolean; jump: number; use: boolean; reload: number; heal: number; swap: number; drink: number; crouch: boolean; /** Tự nhặt đạn đúng súng. */ auto: boolean; /** Lệnh túi đồ, có hiệu lực mỗi khi ask đổi. */ ask: number; cmd: string }
+export const neutral = (): Controls => ({ x: 0, z: 0, a: Math.PI / 2, p: 0, fire: false, aim: false, jump: 0, use: false, reload: 0, heal: 0, swap: 0, drink: 0, crouch: false, auto: false, ask: 0, cmd: '' })
 interface Unit extends Actor, Body {
   i: number; bot: boolean; mag: number; alt: number; altMag: number; shotAt: number; armor: number; kits: number; reload: number; cool: number
   input: Controls; prev: Controls; action: string; timer: number; bleed: number; lastHit: number; by: number
   ammo: number[]; drinks: number; boost: number; using: '' | 'kit' | 'drink'; useAt: number; heat: number; slide: number; ready: number; sight: number; burst: number; got: string; gotAt: number
-  tap: boolean; interact: boolean; protection: number; goal: Point; think: number; target: number; jumpAt: number; steer: number; side: number; lost: number; px: number; pz: number; rank: number; hit: number
+  tap: boolean; interact: boolean; protection: number; goal: Point; think: number; target: number; jumpAt: number; steer: number; side: number; lost: number; px: number; pz: number; rank: number; hit: number; pack: boolean; near: Near[]; rammed: number; asked: number; flee: number; fled: number
 }
 export interface Hud {
-  /** Đang chiếu phim mở đầu hay kết thúc thì ẩn nút. */ filming: boolean; canJump: boolean; f: number; hp: number; g: number; armor: number; kits: number; mag: number; reload: number
+  /** Trận đã xong, chờ trực thăng. */ over: boolean; /** Đã ngồi trên trực thăng. */ aboard: boolean; canJump: boolean; f: number; hp: number; g: number; armor: number; kits: number; mag: number; reload: number
   action: string; progress: number; vehicle: boolean; hurt: boolean; hit: boolean; bleed: number
   /** Khẩu thứ hai đang đeo, -1 là chưa có; hướng vừa bị bắn. */
   alt: number; from: number | null
   /** Đạn dự trữ cho súng đang cầm, nước tăng lực, còn bao lâu sức bật; đang dùng món gì; vừa nhặt gì. */
   ammo: number; drinks: number; boost: number; using: string; got: string; m: number
+  /** Túi đồ: bốn cỡ đạn, đang nặng bao nhiêu trên sức chứa, đạn trong khẩu đeo lưng, và những món nhặt được quanh mình. */
+  bag: number[]; load: number; room: number; pack: boolean; altMag: number; near: Near[]
 }
 const tau = Math.PI * 2
 const choose = (n: unknown, cap = 1) => clamp(Number(n) || 0, -cap, cap)
@@ -93,11 +97,11 @@ export class Survival implements GameHost<Match> {
         i, team, bot: ctx.players[i]?.bot ?? true, ...route(0), a: Math.PI / 2, p: 0, f: ABOARD, hp: 100, k: 0, v: -1,
         h: TALL, vx: 0, vy: 0, vz: 0, gr: false, g: PISTOL, mag: GUNS[PISTOL].mag, alt: -1, altMag: 0, shotAt: -10, armor: 0, kits: 1,
         input: neutral(), prev: neutral(), m: 0, ammo: [36, 0, 0, 0], drinks: 0, boost: 0, using: '', useAt: 0, heat: 0, slide: 0, ready: 0, sight: 0, burst: 0, got: '', gotAt: -9, action: '', timer: 0, bleed: 0, lastHit: -10, by: -1, reload: 0, cool: 0, hit: -10,
-        tap: false, interact: false, protection: 0, goal, jumpAt: INTRO + (goal.x + 380) / SPEED + this.random() * .8, think: this.random() * .32, target: -1, steer: 0, side: 0, lost: 0, px: 0, pz: 0, rank: 0,
+        tap: false, interact: false, protection: 0, goal, jumpAt: INTRO + (goal.x + 380) / SPEED + this.random() * .8, think: this.random() * .32, target: -1, pack: false, near: [], rammed: -9, asked: 0, flee: 0, fled: -99, steer: 0, side: 0, lost: 0, px: 0, pz: 0, rank: 0,
       })
     }
     this.state = {
-      time: 0, actors: this.units, cars: cars.map((p,i) => ({ ...p, y: land(p.x, p.z), driver: -1, s: 0, hp: 150 + (i % 2 ? -40 : 0) })),
+      time: 0, actors: this.units, cars: cars.map((p,i) => ({ ...p, y: land(p.x, p.z), driver: -1, s: 0, w: 0, vy: 0, hp: 150 + (i % 2 ? -40 : 0) })),
       zone: blank(), next: this.zones[1], wait: this.ringAt + WAIT[0] * this.pace, close: this.ringAt + (WAIT[0] + SHRINK[0]) * this.pace, red: null, missiles: [], ruins: [], used: [], taken: none(drops.length), piles: [],
       shots: [], crates: [], feed: [], alive: count, teams: this.teams.size, winner: -1, over: null,
     }
@@ -116,15 +120,16 @@ export class Survival implements GameHost<Match> {
     u.tap ||= !!d.fire && !u.input.fire
     u.interact ||= !!d.use && !u.input.use
     u.input = { x: choose(d.x), z: choose(d.z), a: wrapAngle(choose(d.a, 1000)), p: choose(d.p, 1.35), fire: !!d.fire, aim: !!d.aim,
-      jump: choose(d.jump, 1e6), use: !!d.use, reload: choose(d.reload, 1e6), heal: choose(d.heal, 1e6), swap: choose(d.swap, 1e6), drink: choose(d.drink, 1e6), crouch: !!d.crouch }
+      jump: choose(d.jump, 1e6), use: !!d.use, reload: choose(d.reload, 1e6), heal: choose(d.heal, 1e6), swap: choose(d.swap, 1e6), drink: choose(d.drink, 1e6), crouch: !!d.crouch, auto: !!d.auto, ask: choose(d.ask, 1e6), cmd: typeof d.cmd === 'string' ? d.cmd.slice(0, 24) : '' }
+    if (u.input.ask !== u.asked) { u.asked = u.input.ask; if (u.input.cmd && u.f === LIVE && u.v === -1 && !this.state.over) this.order(u, u.input.cmd) }
   }
   hud(id: string): Hud | null {
     const u = this.player(id)
     if (!u) return null
     const now = this.state.time
-    return { filming: now<INTRO || !!this.state.over, canJump: now>=INTRO && (u.f!==GLIDE || u.y-Math.max(land(u.x,u.z),this.world.floor(u.x,u.y,u.z))>17), f: u.f, g: u.g, mag: u.mag, reload: round(u.reload, 10), armor: Math.ceil(u.armor), hp: Math.ceil(u.hp), kits: u.kits,
+    return { over: !!this.state.over, aboard: u.v === -2, canJump: now>=INTRO && u.v !== -2 && (u.f!==GLIDE || u.y-Math.max(land(u.x,u.z),this.world.floor(u.x,u.y,u.z))>17), f: u.f, g: u.g, mag: u.mag, reload: round(u.reload, 10), armor: Math.ceil(u.armor), hp: Math.ceil(u.hp), kits: u.kits,
       action: u.action, progress: round(u.using ? u.useAt / USE[u.using] : u.timer, 20), bleed: Math.ceil(u.bleed), vehicle: u.v >= 0, hurt: now - u.lastHit < .35, hit: now - u.hit < .17, alt: u.alt,
-      ammo: u.ammo[FEED[u.g]], drinks: u.drinks, boost: Math.ceil(u.boost), using: u.using, got: now - u.gotAt < 1.8 ? u.got : '', m: u.m,
+      ammo: u.ammo[FEED[u.g]], drinks: u.drinks, boost: Math.ceil(u.boost), using: u.using, got: now - u.gotAt < 1.8 ? u.got : '', m: u.m, bag: u.ammo.slice(), load: Math.ceil(this.weight(u)), room: this.room(u), pack: u.pack, altMag: u.altMag, near: u.f === LIVE ? u.near : [],
       from: u.by >= 0 && now - u.shotAt < 1.2 ? round(bearing(u, this.units[u.by]), 100) : null }
   }
   snapshot(): Match {
@@ -132,14 +137,14 @@ export class Survival implements GameHost<Match> {
     return { ...s, time: round(s.time), actors: this.units.map(u => ({
       x: round(u.x), y: round(u.y), z: round(u.z), a: round(u.a, 1000), p: round(u.p, 1000), team: u.team, f: u.f,
       g: u.g, hp: Math.ceil(u.hp), v: u.v, k: u.k, m: u.m,
-    })), cars: s.cars.map(c => ({ ...c, x: round(c.x), y: round(c.y), z: round(c.z), a: round(c.a), s: round(c.s), hp: Math.ceil(c.hp) })),
+    })), cars: s.cars.map(c => ({ ...c, x: round(c.x), y: round(c.y), z: round(c.z), a: round(c.a, 1000), s: round(c.s), w: round(c.w), vy: 0, hp: Math.ceil(c.hp) })),
       shots: s.shots.slice(), ruins: s.ruins.slice(), used: s.used.slice(), piles: s.piles.map(q => ({ x: q.x, y: q.y, z: q.z, who: q.who, g: q.g }) as Pile), missiles: s.missiles.slice(),
       crates: s.crates.map(c => ({ ...c, y: round(c.y) })), feed: s.feed.slice() }
   }
   private exit(u: Unit) {
     if (u.v < 0) return
     const car = this.state.cars[u.v]
-    car.driver = -1; car.s = 0
+    car.driver = -1; car.s = car.w = 0
     u.v = -1
     for (const offset of [Math.PI/2, -Math.PI/2, Math.PI, 0]) {
       const d = Math.abs(offset) === Math.PI/2 ? 2.1 : 3
@@ -169,45 +174,138 @@ export class Survival implements GameHost<Match> {
       }
     }
   }
-  /** Người bị loại để lại hòm đồ: súng, đạn, thuốc, giáp. */
+  /** Người bị loại để lại hòm đồ: súng, đạn, thuốc, giáp, ba lô. */
   private spill(u: Unit) {
     const r = this.random, guns = ([[u.g, u.mag], [u.alt, u.altMag]] as [number, number][]).filter(q => q[0] >= 0 && q[0] !== PISTOL)
     const ammo = u.bot ? [0, 0, 0, 0] : u.ammo.slice()
     if (u.bot) { ammo[0] = 15 + Math.floor(r() * 20); for (const [g] of guns) ammo[FEED[g]] += AMMOS[FEED[g]].pack * (1 + Math.floor(r() * 2)) }
-    this.pile({ x: round(u.x), z: round(u.z), y: round(Math.max(land(u.x, u.z), this.world.floor(u.x, u.y + .1, u.z))), who: u.i, g: guns[0]?.[0] ?? -1, guns, ammo, kits: u.bot ? Math.floor(r() * 2.4) : u.kits, drinks: u.bot ? Math.floor(r() * 2.4) : u.drinks, armor: Math.ceil(u.armor) })
-    u.alt = -1; u.g = PISTOL; u.mag = GUNS[PISTOL].mag; u.ammo = [24, 0, 0, 0]; u.kits = u.drinks = u.armor = 0
+    this.pile({ x: round(u.x), z: round(u.z), y: round(Math.max(land(u.x, u.z), this.world.floor(u.x, u.y + .1, u.z))), who: u.i, guns, ammo, kits: u.bot ? Math.floor(r() * 2.4) : u.kits, drinks: u.bot ? Math.floor(r() * 2.4) : u.drinks, armor: Math.ceil(u.armor), pack: u.bot ? r() < .3 : u.pack })
+    u.alt = -1; u.g = PISTOL; u.mag = GUNS[PISTOL].mag; u.ammo = [24, 0, 0, 0]; u.kits = u.drinks = u.armor = 0; u.pack = false
   }
-  private pile(q: Pile) { this.state.piles = [...this.state.piles.slice(-55), q] }
-  private toss(u: Unit, g: number, mag: number) {
-    if (g < 0 || g === PISTOL) return
-    this.pile({ x: round(u.x + Math.sin(u.a) * .8), z: round(u.z + Math.cos(u.a) * .8), y: round(u.y), who: -1, g, guns: [[g, mag]], ammo: [0, 0, 0, 0], kits: 0, drinks: 0, armor: 0 })
+  private serial = 0
+  private pile(q: Partial<Pile> & Point & { y: number; who: number }) {
+    const p: Pile = { guns: [], ammo: [0, 0, 0, 0], kits: 0, drinks: 0, armor: 0, pack: false, ...q, id: ++this.serial, g: -1 }
+    this.settle(p); this.state.piles = [...this.state.piles.slice(-55), p]
   }
+  /** Món nằm trên cùng để vẽ; hòm rỗng thì dọn đi. */
+  private settle(q: Pile) {
+    const k = q.ammo.findIndex(n => n > 0)
+    q.g = q.guns[0]?.[0] ?? (q.pack ? PACK : q.armor > 0 ? ARMOR : q.kits ? KIT : q.drinks ? DRINK : k >= 0 ? AMMO + k : -1)
+    if (q.g < 0) this.state.piles = this.state.piles.filter(o => o !== q)
+  }
+  /** Vứt xuống trước mặt; món cùng loại rơi gần nhau thì tản ra cho dễ thấy. */
+  private lay(u: Unit, q: Partial<Pile>) {
+    const a = u.a + (this.serial % 5 - 2) * .45, x = u.x + Math.sin(a) * .9, z = u.z + Math.cos(a) * .9, wall = this.world.hit(x, u.y + .3, z, 1), at = wall ? u : { x, z }
+    this.pile({ ...q, x: round(at.x), z: round(at.z), y: round(Math.max(land(at.x, at.z), this.world.floor(at.x, u.y + .3, at.z))), who: -1 })
+  }
+  private toss(u: Unit, g: number, mag: number) { if (g >= 0 && g !== PISTOL) this.lay(u, { guns: [[g, mag]] }) }
   private say(u: Unit, text: string) {
     if (u.bot) return
     u.got = text; u.gotAt = this.state.time
     this.ctx.sound(this.ctx.players[u.i].id, 'pickup')
   }
-  /** Lấy một món, trả về false nếu đã đủ. */
+  private weight(u: Unit) { return u.ammo.reduce((n, a, k) => n + a * LOAD.ammo[k], 0) + u.kits * LOAD.kit + u.drinks * LOAD.drink }
+  private room(u: Unit) { return LOAD.bag + (u.pack ? LOAD.pack : 0) }
+  /** Bỏ n món loại này vào túi, trả về số còn thừa vì túi đầy. */
+  private give(u: Unit, type: number, n: number): number {
+    const left = this.room(u) - this.weight(u) + 1e-6, fit = (w: number) => Math.max(0, Math.min(n, Math.floor(left / w)))
+    if (type === PACK) { if (u.pack) return n; u.pack = true; return 0 }
+    if (type === ARMOR) { if (n <= u.armor) return n; if (u.armor >= 1) this.lay(u, { armor: Math.ceil(u.armor) }); u.armor = n; return 0 }
+    if (type === KIT) { const k = fit(LOAD.kit); u.kits += k; return n - k }
+    if (type === DRINK) { const k = fit(LOAD.drink); u.drinks += k; return n - k }
+    const k = type - AMMO, q = fit(LOAD.ammo[k]); u.ammo[k] += q; return n - q
+  }
+  /** Lấy đúng một món trong danh sách quanh mình. */
+  private pick(u: Unit, [id, type, n, who]: Near) {
+    const s = this.state, full = () => { u.got = 'Túi đầy, vứt bớt đồ'; u.gotAt = s.time }
+    if (id[0] === 'd') {
+      const i = Number(id.slice(1))
+      if (has(s.taken, i)) return
+      if (type < ARMOR) this.take(u, type)
+      else { const over = this.give(u, type, n); if (over === n) { if (type !== ARMOR && type !== PACK) full(); return } if (over) this.lay(u, { ammo: AMMOS.map((_, k) => k === type - AMMO ? over : 0) }) }
+      s.taken = mark(s.taken, i)
+    } else {
+      const [p, slot] = id.slice(1).split(':'), q = s.piles.find(o => o.id === Number(p))
+      if (!q) return
+      if (type < ARMOR) { const at = q.guns[Number(slot)]; if (!at || at[0] !== type) return; q.guns.splice(Number(slot), 1); this.take(u, type, at[1]) }
+      else {
+        const have = type === ARMOR ? q.armor : type === KIT ? q.kits : type === DRINK ? q.drinks : type === PACK ? +q.pack : q.ammo[type - AMMO], over = this.give(u, type, have)
+        if (over === have) { if (type !== ARMOR && type !== PACK) full(); return }
+        if (type === ARMOR) q.armor = over; else if (type === KIT) q.kits = over; else if (type === DRINK) q.drinks = over; else if (type === PACK) q.pack = false; else q.ammo[type - AMMO] = over
+      }
+      this.settle(q)
+    }
+    this.say(u, type < ARMOR ? GUNS[type].name : nameOf(type))
+    void who
+  }
+  /** Món này có đáng lấy khi bấm Lấy đồ cần không: hợp súng đang mang, hoặc tốt hơn đồ đang có. */
+  private wants(u: Unit, [, type, n]: Near) {
+    if (type < ARMOR) return (u.g === PISTOL || u.alt < 0 || u.alt === PISTOL) && type !== u.g && type !== u.alt
+    if (type === ARMOR) return n > u.armor
+    if (type === PACK) return !u.pack
+    if (type === KIT || type === DRINK) return true
+    return [u.g, u.alt].some(g => g >= 0 && FEED[g] === type - AMMO)
+  }
+  /** Lệnh từ túi đồ: lấy một món, lấy hết đồ cần, hoặc vứt bớt. */
+  private order(u: Unit, cmd: string) {
+    const [verb, id = '', count] = cmd.split(' ')
+    this.scan(u)
+    if (verb === 'take') { const q = u.near.find(o => o[0] === id); if (q) this.pick(u, q) }
+    else if (verb === 'all') {
+      // Ba lô trước cho rộng chỗ, rồi súng, để biết cần đạn gì
+      const rank = (q: Near) => q[1] === PACK ? 0 : q[1] < ARMOR ? 1 : q[1] >= AMMO ? 2 : 3
+      for (const type of [...new Set(u.near.slice().sort((a, b) => rank(a) - rank(b)).map(q => q[1]))]) for (let k = 0; k < 8; k++) {
+        const q = u.near.find(o => o[1] === type && this.wants(u, o)), before = u.near.length
+        if (!q) break
+        this.pick(u, q); this.scan(u)
+        if (u.near.length >= before && type !== ARMOR) break
+      }
+    } else if (verb === 'drop') {
+      const n = Math.max(1, Math.floor(Number(count) || 1)), k = id.charCodeAt(1) - 48
+      if (id === 'g' || id === 'alt') {
+        const main = id === 'g', g = main ? u.g : u.alt
+        if (g < 0 || g === PISTOL) return
+        this.toss(u, g, main ? u.mag : u.altMag)
+        if (main) { u.g = u.alt >= 0 ? u.alt : PISTOL; u.mag = u.alt >= 0 ? u.altMag : 0; u.reload = 0; u.cool = .5 }
+        u.alt = -1; u.altMag = 0
+      } else if (id === 'armor') { if (u.armor >= 1) { this.lay(u, { armor: Math.ceil(u.armor) }); u.armor = 0 } }
+      else if (id === 'pack') { if (u.pack) { u.pack = false; this.lay(u, { pack: true }) } }
+      else if (id === 'kit' || id === 'drink') {
+        const key = id === 'kit' ? 'kits' : 'drinks', m = Math.min(n, u[key]); if (m) { u[key] -= m; if (u.using === id) u.using = ''; this.lay(u, { [key]: m }) }
+      } else if (id[0] === 'a' && u.ammo[k] > 0) { const m = Math.min(n, u.ammo[k]); u.ammo[k] -= m; this.lay(u, { ammo: AMMOS.map((_, i) => i === k ? m : 0) }) }
+    }
+    this.scan(u)
+  }
+  /** Lập danh sách món quanh mình, gần trước xa sau, trong hòm thì xếp theo hòm. */
+  private scan(u: Unit) {
+    const s = this.state, near: { d: number; q: Near }[] = []
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i]
+      if (Math.abs(d.x - u.x) > 2.4 || Math.abs(d.z - u.z) > 2.4 || has(s.taken, i) || Math.abs(dropY(d, s.ruins) - u.y) > 1.7) continue
+      const e = dist(d, u); if (e < 2.4) near.push({ d: e, q: ['d' + i, d.type, d.type < ARMOR ? GUNS[d.type].mag : d.type === ARMOR ? 60 : d.type >= AMMO && d.type < PACK ? AMMOS[d.type - AMMO].pack : 1, -1] })
+    }
+    for (const p of s.piles) {
+      const e = dist(p, u); if (e > 2.4 || Math.abs(p.y - u.y) > 1.7) continue
+      const put = (slot: string, type: number, n: number) => { if (n > 0 || type < ARMOR) near.push({ d: e + (p.who === -1 ? 0 : 5), q: ['p' + p.id + ':' + slot, type, n, p.who] }) }
+      p.guns.forEach(([g, mag], k) => put(String(k), g, mag)); put('b', PACK, +p.pack); put('v', ARMOR, p.armor); put('k', KIT, p.kits); put('n', DRINK, p.drinks); p.ammo.forEach((n, k) => put('a' + k, AMMO + k, n))
+    }
+    // Hộp đạn nằm rải rác thì ít nhảy chỗ: xếp theo loại trong cùng tầm gần
+    u.near = near.sort((a, b) => Math.floor(a.d / 5) - Math.floor(b.d / 5) || a.q[3] - b.q[3] || a.q[1] - b.q[1] || (a.q[0] < b.q[0] ? -1 : 1)).slice(0, 16).map(o => o.q)
+  }
+  /** Máy nhặt đồ theo kiểu đơn giản: có gì hợp thì lấy. */
   private stow(u: Unit, type: number) {
     if (type === ARMOR) { if (u.armor >= 60) return false; u.armor = 60 }
     else if (type === KIT) { if (u.kits >= CARRY) return false; u.kits++ }
     else if (type === DRINK) { if (u.drinks >= CARRY) return false; u.drinks++ }
-    else { const k = type - AMMO, q = AMMOS[k]; if (u.ammo[k] >= q.cap) return false; u.ammo[k] = Math.min(q.cap, u.ammo[k] + q.pack) }
+    else if (type === PACK) { if (u.pack) return false; u.pack = true }
     return true
   }
-  /** Mở hòm: đạn, thuốc, giáp lấy hết; súng thì lấy khi còn chỗ. */
   private rob(u: Unit, q: Pile) {
-    AMMOS.forEach((a, k) => { const n = Math.min(q.ammo[k], a.cap - u.ammo[k]); u.ammo[k] += n; q.ammo[k] -= n })
     const kits = Math.min(q.kits, CARRY - u.kits), drinks = Math.min(q.drinks, CARRY - u.drinks)
     u.kits += kits; q.kits -= kits; u.drinks += drinks; q.drinks -= drinks
     if (q.armor > u.armor) { const old = u.armor; u.armor = q.armor; q.armor = old }
-    const full = u.g !== PISTOL && u.alt >= 0 && u.alt !== PISTOL
-    const i = q.guns.findIndex(([g]) => g !== u.g && g !== u.alt)
-    // Đủ hai khẩu rồi thì lần mở thứ hai mới đổi khẩu đang cầm
-    if (i >= 0 && (!full || q.armor < 0)) { const [g, mag] = q.guns.splice(i, 1)[0]; this.take(u, g, mag) }
-    q.armor = q.guns.length ? -1 : 0
-    q.g = q.guns[0]?.[0] ?? -1
-    if (!q.guns.length) this.state.piles = this.state.piles.filter(o => o !== q)
+    if (u.g === PISTOL && q.guns.length) { const [g, mag] = q.guns.shift()!; this.take(u, g, mag) }
+    this.settle(q)
   }
   private damage(u: Unit, dmg: number, by = -1) {
     if (u.f === OUT || u.f === ABOARD || this.teams.size <= 1) return
@@ -230,7 +328,8 @@ export class Survival implements GameHost<Match> {
     if (u.f === ABOARD) {
       Object.assign(u, route(t))
       if (t < INTRO || (!jump && t < INTRO + FLY)) return
-      u.f = DIVE; u.vy = -3
+      // Nhảy ra từ cửa sau
+      u.x -= 11; u.y -= 1.5; u.f = DIVE; u.vy = -3
     } else if (jump) u.f = u.f === DIVE ? GLIDE : DIVE
     const floor = Math.max(land(u.x, u.z), this.world.floor(u.x, u.y, u.z))
     if (u.y - floor < 17) u.f = GLIDE
@@ -244,18 +343,42 @@ export class Survival implements GameHost<Match> {
     u.y += u.vy * dt
     if (u.y <= y) { u.y = y; u.gr = true; u.vy = 0; u.f = LIVE; u.think = 0; u.protection = t + 3 }
   }
+  /** Xe dài: xét cả đầu và đuôi, để mũi xe không lọt vào tường. */
+  private fits(x: number, y: number, z: number, a: number, bike: boolean) {
+    const o = bike ? .45 : 1, r = bike ? .38 : .8
+    return [o, -o].every(k => !this.world.hit(x + Math.sin(a) * k, y + .55, z + Math.cos(a) * k, 1, r))
+  }
   private drive(u: Unit, dt: number) {
-    const c = this.state.cars[u.v], bike = u.v % 2
+    const c = this.state.cars[u.v], bike = u.v % 2 === 1, q = this.state.over ? { x: 0, z: 0 } : u.input
     // Có đà: đạp ga lên dần, buông ga trôi thêm một đoạn, đứng yên thì không quay được đầu
-    const want = -u.input.z * (bike ? 19 : 15) * (u.input.z > 0 ? .45 : 1)
-    c.s += clamp(want - c.s, -(Math.abs(want) < Math.abs(c.s) ? 13 : 8) * dt, 8 * dt)
-    c.a = wrapAngle(c.a - u.input.x * dt * 1.9 * clamp(c.s / 6, -1, 1))
-    const d = c.s * dt
-    const x = c.x + Math.sin(c.a) * d, z = c.z + Math.cos(c.a) * d
-    const y = this.base(x,c.y,z)
-    if (y > 0 && y - c.y < 1.6 && !this.world.hit(x, y + .2, z, 1.65, bike ? .65 : 1.2)) {
-      c.x = u.x = x; c.z = u.z = z; c.y = y; u.y = y + .65
-    } else c.s *= -.25
+    const want = -q.z * (bike ? 19 : 15) * (q.z > 0 ? .4 : 1) * (land(c.x, c.z) < .6 && c.y < .7 ? .35 : 1)
+    c.s += clamp(want - c.s, -(want * c.s < 0 ? 22 : Math.abs(want) < Math.abs(c.s) ? 10 : 8) * dt, (want * c.s < 0 ? 22 : 8) * dt)
+    // Tay lái xoay dần, chạy nhanh thì bẻ ít lại
+    c.w += (-q.x - c.w) * Math.min(1, dt * 7)
+    const a = wrapAngle(c.a + c.w * dt * (bike ? 2.3 : 1.9) * clamp(c.s / 5, -1, 1) / (1 + Math.max(0, Math.abs(c.s) - 9) * .06))
+    const d = c.s * dt, free = (x: number, z: number, a: number) => {
+      const y = this.base(x, c.y, z)
+      return y > 0 && y - c.y < .75 && this.fits(x, y, z, a, bike) ? y : null
+    }
+    const stuck = !this.fits(c.x, c.y, c.z, c.a, bike), dx = Math.sin(a) * d, dz = Math.cos(a) * d
+    let at: [number, number, number] | null = null
+    // Chạm tường thì trượt dọc theo tường thay vì bật ngược lại
+    for (const [x, z, h] of [[c.x + dx, c.z + dz, a], [c.x + dx, c.z + dz, c.a], [c.x + dx, c.z, a], [c.x, c.z + dz, a], [c.x + dx, c.z, c.a], [c.x, c.z + dz, c.a]]) {
+      const y = free(x, z, h) ?? (stuck ? this.base(x, c.y, z) : null)
+      if (y !== null) { at = [x, z, y]; c.a = h; break }
+    }
+    if (at) {
+      const gone = Math.hypot(at[0] - c.x, at[1] - c.z); if (gone < Math.abs(d) * .98) c.s *= Math.max(.2, 1 - dt * 4)
+      c.x = at[0]; c.z = at[1]
+      c.vy = at[2] < c.y - .12 ? c.vy - 20 * dt : 0
+      c.y = Math.max(at[2], c.vy ? c.y + c.vy * dt : lerp(c.y, at[2], Math.min(1, dt * 14)))
+    } else { if (Math.abs(c.s) > 7) c.hp = Math.max(1, c.hp - Math.abs(c.s)); c.s *= -.18 }
+    u.x = c.x; u.z = c.z; u.y = c.y + .65; u.m = 0
+    // Tông trúng người khác phe
+    if (Math.abs(c.s) > 6) for (const v of this.units) if (v.f === LIVE && v.v === -1 && v.team !== u.team && Math.abs(v.x - c.x) < 2.4 && Math.abs(v.z - c.z) < 2.4 && Math.abs(v.y - c.y) < 1.5) {
+      const fx = (v.x - c.x) * Math.sin(c.a) + (v.z - c.z) * Math.cos(c.a), sx = (v.x - c.x) * Math.cos(c.a) - (v.z - c.z) * Math.sin(c.a)
+      if (Math.abs(fx) < (bike ? 1.3 : 2.1) && Math.abs(sx) < (bike ? .7 : 1.2) && this.state.time - v.rammed > .8) { v.rammed = this.state.time; v.vx += Math.sin(c.a) * c.s; v.vz += Math.cos(c.a) * c.s; this.damage(v, Math.abs(c.s) * 3.6, u.i); c.s *= .7 }
+    }
   }
   /** Đeo được hai khẩu: chỗ trống hoặc súng lục bị thay trước, không thì thay khẩu đang cầm. */
   private take(u: Unit, k: number, mag = GUNS[k].mag) {
@@ -307,6 +430,7 @@ export class Survival implements GameHost<Match> {
   }
   private eye(u: Unit) { return u.m & (CROUCH | SLIDE) ? .95 : 1.35 }
   private interact(u: Unit, dt: number) {
+    if (this.state.over) { u.action = u.v >= 0 ? 'exit' : ''; u.near = []; return }
     const s = this.state, q = u.input, tap = u.interact || (q.use && !u.prev.use)
     let action = ''
     if (u.v >= 0) {
@@ -337,51 +461,49 @@ export class Survival implements GameHost<Match> {
       const h = houses.find((h, i) => h.stops.length > 1 && Math.abs(u.x - h.x) < 30 && Math.abs(u.z - h.z) < 30 && !s.ruins.includes(i) && h.stops.some(at))
       const crate = s.crates.find(c => !c.open && dist(c, u) < 3 && Math.abs(c.y - u.y) < 2)
       const car = s.cars.findIndex(c => c.hp > 0 && c.driver < 0 && dist(c, u) < 3.6 && Math.abs(u.y - c.y) < 2)
-      // Món gần nhất cần bấm mới lấy: súng khác loại đang cầm, hoặc giáp
-      let item = -1, near = 2.4
-      for (let i = 0; i < drops.length; i++) {
-        const d = drops[i]
-        if (Math.abs(d.x - u.x) > 2.4 || Math.abs(d.z - u.z) > 2.4 || has(s.taken, i) || Math.abs(dropY(d,s.ruins) - u.y) > 1.7) continue
-        const e = dist(d,u)
-        if (d.type > ARMOR || (d.type === ARMOR && u.armor < 20) || d.type === u.g || d.type === u.alt) {
-          // Đạn, thuốc, nước tự vào túi khi đi ngang; súng trùng loại thì lấy đạn của nó
-          const type = d.type < ARMOR ? AMMO + FEED[d.type] : d.type
-          if (e < 1.7 && this.stow(u,type)) { s.taken = mark(s.taken,i); this.say(u, type === ARMOR ? 'Giáp' : type === KIT ? 'Hộp cứu thương' : type === DRINK ? 'Nước tăng lực' : AMMOS[type - AMMO].name) }
-        } else if (e < near && (d.type !== ARMOR || u.armor < 60)) { near = e; item = i }
-      }
-      const pile = s.piles.filter(q => dist(q,u) < 2.3 && Math.abs(q.y - u.y) < 1.7 && !(u.bot && q.who < 0)).sort((a,b) => dist(a,u) - dist(b,u))[0]
+      if (u.bot) this.grab(u)
       if (crate) {
         action = 'crate'
         if (tap || u.bot) {
-          crate.open = true; u.armor = 100; u.kits = Math.min(CARRY, u.kits + 2); u.drinks = Math.min(CARRY, u.drinks + 2)
-          const g = this.random() < .5 ? 3 : 4; this.take(u, g); for (let k = 0; k < 3; k++) this.stow(u, AMMO + FEED[g])
-          this.say(u, 'Thùng tiếp tế')
+          crate.open = true
+          if (u.bot) { u.armor = 100; u.kits = Math.min(CARRY, u.kits + 2); u.drinks = Math.min(CARRY, u.drinks + 2); this.take(u, this.random() < .5 ? 3 : 4) }
+          else { this.pile({ x: crate.x, z: crate.z, y: round(crate.y), who: -2, guns: [[3, GUNS[3].mag], [4, GUNS[4].mag]], ammo: [0, 60, 0, 20], kits: 2, drinks: 2, armor: 100, pack: true }); this.say(u, 'Thùng tiếp tế') }
         }
       } else if (h) {
         action = 'climb'
         if (tap) { const q = h.stops[(h.stops.findIndex(at) + 1) % h.stops.length]; u.x = q.x; u.y = q.y; u.z = q.z; u.vx = u.vy = u.vz = 0 }
-      } else if (pile && (item < 0 || dist(pile,u) < near)) {
-        action = pile.who < 0 ? 'gun' + pile.g : 'box'
-        if (tap || (u.bot && pile.who >= 0)) { if (pile.who < 0) pile.armor = -1; this.rob(u,pile); this.say(u, pile.who < 0 ? GUNS[u.g].name : 'Hòm đồ') }
-      } else if (item >= 0) {
-        const k = drops[item].type
-        action = k === ARMOR ? 'armor' : 'gun' + k
-        if (tap || (u.bot && (u.g === PISTOL || k === ARMOR))) {
-          if (k === ARMOR) u.armor = 60
-          else this.take(u, k)
-          s.taken = mark(s.taken,item); this.say(u, k === ARMOR ? 'Giáp' : GUNS[k].name)
-        }
       } else if (car >= 0) {
         action = 'drive'
-        if (tap) { u.v = car; s.cars[car].driver = u.i; u.vy = 0 }
+        if (tap) { u.v = car; s.cars[car].driver = u.i; u.vx = u.vz = u.vy = 0; u.reload = 0; u.using = '' }
+      }
+      if (!u.bot) {
+        this.scan(u)
+        if (q.auto && u.near.length) for (const o of u.near) if (o[1] >= AMMO && o[1] < PACK && this.wants(u, o) && this.room(u) - this.weight(u) > LOAD.ammo[o[1] - AMMO] * Math.min(o[2], 10)) { this.pick(u, o); this.scan(u); break }
       }
     }
+    if (u.v !== -1) u.near = []
     u.action = action; u.timer = 0
+  }
+  /** Máy đi ngang: thuốc, nước vào túi; hòm đồ và súng thì đổi khi cần. */
+  private grab(u: Unit) {
+    const s = this.state
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i]
+      if (Math.abs(d.x - u.x) > 1.9 || Math.abs(d.z - u.z) > 1.9 || has(s.taken, i) || Math.abs(dropY(d, s.ruins) - u.y) > 1.7) continue
+      if (d.type < ARMOR) { if (u.g === PISTOL) { this.take(u, d.type); s.taken = mark(s.taken, i) } } else if (this.stow(u, d.type)) s.taken = mark(s.taken, i)
+    }
+    const q = s.piles.find(q => q.who !== -1 && dist(q, u) < 2.3 && Math.abs(q.y - u.y) < 1.7 && (q.kits && u.kits < CARRY || q.drinks && u.drinks < CARRY || q.armor > u.armor + 5 || q.guns.length && u.g === PISTOL))
+    if (q) this.rob(u, q)
   }
   private bot(u: Unit, dt: number) {
     const s = this.state, r = this.random, q = { ...u.input, fire: false, use: false, aim: true }
     u.input = q
     const leader = u.f < LIVE ? this.units.find(v=>!v.bot && v.team===u.team && v.f<DOWN) : undefined
+    if (s.over) {
+      // Thắng rồi: chạy ra trực thăng
+      const o = s.over, d = dist(u,o); q.a = bearing(u,o); q.p = 0; q.x = 0; q.crouch = false; q.z = u.f === LIVE && s.time - o.t < ARRIVE - .5 && d < 11 ? 0 : -1; q.aim = false
+      return
+    }
     if (u.f === ABOARD) {
       if (leader ? leader.f!==ABOARD : s.time >= u.jumpAt) q.jump++
       return
@@ -415,18 +537,18 @@ export class Survival implements GameHost<Match> {
       const away = dist(u,s.next) - s.next.r * .9, late = away > 0 && (s.time > s.wait || (s.wait - s.time) * 4.2 < away + 15)
       if (!danger && !red && enemy < 0 && !late) {
         goal = this.units.find(v => v.team === u.team && v.f === DOWN && dist(u,v) < 55)
-        if (!goal && (u.g === PISTOL || u.armor < 20 || u.kits < 2 || s.time < this.ringAt + 60 * this.pace)) {
+        if (!goal && (u.g === PISTOL || u.armor < 20 || u.kits < 2 || u.drinks < 1 || s.time < this.ringAt + 60 * this.pace)) {
           let near = u.g === PISTOL ? 45 : 24
           for (let i = 0; i < drops.length; i++) {
             const v = drops[i], t = v.type
             if (Math.abs(v.x - u.x) > near || Math.abs(v.z - u.z) > near || has(s.taken,i) || t >= AMMO) continue
-            if (t < ARMOR ? u.g !== PISTOL : t === ARMOR ? u.armor >= 20 : t === KIT ? u.kits > 2 : u.drinks > 2) continue
+            if (t < ARMOR ? u.g !== PISTOL : t === ARMOR ? u.armor >= 20 : t === KIT ? u.kits > 2 : t === PACK || u.drinks > 2) continue
             if (Math.abs(dropY(v,s.ruins) - u.y) > 1.7) continue
             const d = dist(v,u)
             if (d < near) { near = d; goal = v }
           }
         }
-        if (!goal) goal = s.piles.find(q => q.who >= 0 && dist(q,u) < 26 && Math.abs(q.y - u.y) < 1.5 && (q.g >= 0 && u.g === PISTOL || q.kits > 0 && u.kits < 2))
+        if (!goal) goal = s.piles.find(q => q.who !== -1 && dist(q,u) < 26 && Math.abs(q.y - u.y) < 1.5 && (q.guns.length > 0 && u.g === PISTOL || q.kits > 0 && u.kits < 2 || q.drinks > 0 && u.drinks < 2))
         if (!goal) goal = s.crates.find(c => !c.open && dist(c,u) < 75 && dist(c,s.next) < s.next.r)
         if (!goal && this.units.some(v => v.team === u.team && v.f === OUT)) goal = stations.find((v,i) => !s.used.includes(i) && dist(u,v) < 50 && dist(v,s.zone) < s.zone.r)
         if (!goal) goal = this.units.find(v => v.team === u.team && v.i < u.i && v.f === LIVE && dist(v,u) > 16 && dist(v,s.next) < s.next.r)
@@ -459,6 +581,19 @@ export class Survival implements GameHost<Match> {
       }
     }
     const v = this.units[u.target]
+    // Yếu máu giữa lúc đấu súng: chạy ra chỗ khuất rồi mới dùng thuốc, nước
+    if (this.level && v && v.f === LIVE && u.v < 0 && u.flee <= 0 && u.hp < 38 && (u.kits || u.drinks) && dist(u,v) > 9 && s.time - u.fled > 16) {
+      u.fled = s.time; u.flee = 3.2; u.target = -1
+      const away = bearing(v,u); let top = -9
+      for (let k = -4; k <= 4; k++) { const a = away + k * .3, t = Math.min(16, this.world.ray(u.x,u.y + .7,u.z,Math.sin(a),0,Math.cos(a),16).t), x = u.x + Math.sin(a) * t * .9, z = u.z + Math.cos(a) * t * .9, n = (this.world.sees(v.x,v.y + 1.35,v.z,x,u.y + 1,z) ? 0 : 9) + t * .3 - Math.abs(k) * .3; if (n > top) { top = n; u.side = a } }
+    }
+    if (u.flee > 0) {
+      u.flee -= dt; u.target = -1; q.x = 0; q.z = -1; q.a = u.side; q.aim = false; q.crouch = false
+      if (u.flee > 0) return
+      if (u.kits) q.heal++; else q.drink++
+      q.z = 0; q.crouch = true
+      return
+    }
     if (u.v >= 0) {
       q.x = clamp(wrapAngle(s.cars[u.v].a - bearing(u,u.goal)) * 2,-1,1); q.z = -.8
       q.use = (dist(u,u.goal) < 12 || !!v || s.zone.r < 90) && !u.prev.use
@@ -480,7 +615,8 @@ export class Survival implements GameHost<Match> {
       if (u.action === 'help' || u.action === 'recall') { q.use = true; q.z = 0 }
       else if (u.action === 'drive' && dist(u,u.goal) > 110 && s.zone.r > 150) q.use = !u.prev.use
       if (!v && !u.using && u.hp < 60 && u.kits) q.heal++
-      else if (!v && !u.using && u.hp < 85 && u.drinks && u.boost <= 0) q.drink++
+      // Uống khi mất máu, hoặc uống trước khi phải chạy bo
+      else if (!v && !u.using && u.drinks && u.boost <= 0 && (u.hp < 90 || u.drinks > 1 && this.level && !danger && s.zone.r < 330 && dist(u,s.next) > s.next.r)) q.drink++
       if (u.using) { q.z = 0; q.crouch = true }
     }
   }
@@ -504,7 +640,7 @@ export class Survival implements GameHost<Match> {
         if (u.m & SPRINT && !sprint) u.ready = .22
         u.ready = Math.max(0, u.ready - dt)
         const speed = (ground(u.x,u.z) < 0 ? 2.8 : u.slide > 0 ? 4 + u.slide * 7 : u.using ? 2.1 : q.crouch ? 2.3 : q.aim && !u.bot ? 2.9 : sprint ? 6.5 : q.fire ? 3.4 : 4.6) * (u.boost > 0 ? 1.07 : 1) * GUNS[u.g].walk
-        u.m = (q.crouch ? CROUCH : 0) | (u.reload > 0 ? LOADING : 0) | (q.aim && !u.bot || u.bot && u.target >= 0 ? AIMING : 0) | (u.using ? USING : 0) | (u.armor > 0 ? PLATED : 0) | (sprint ? SPRINT : 0) | (u.slide > 0 ? SLIDE : 0)
+        u.m = (q.crouch ? CROUCH : 0) | (u.reload > 0 ? LOADING : 0) | (q.aim && !u.bot || u.bot && u.target >= 0 ? AIMING : 0) | (u.using ? USING : 0) | (u.armor > 0 ? PLATED : 0) | (u.pack ? PACKED : 0) | (sprint ? SPRINT : 0) | (u.slide > 0 ? SLIDE : 0)
         walk(this.world,u,q.x,q.z,u.a,speed,jump && !q.crouch,q.crouch || u.slide > 0,dt)
         const d = Math.hypot(u.x,u.z)
         if (d > 440) { u.x *= 440 / d; u.z *= 440 / d }
@@ -573,7 +709,7 @@ export class Survival implements GameHost<Match> {
     if (this.clock < 1 / 30 - 1e-7) return
     const delta = Math.min(this.clock, .05)
     this.clock = 0; s.time += delta
-    if (s.over) { if (s.time - s.over.t >= OUTRO) this.close(); return }
+    if (s.over) { this.leave(delta); return }
     this.hazards()
     for (const c of s.crates) c.y = Math.max(this.base(c.x, c.y, c.z), c.y - 11 * delta)
     s.shots = s.shots.filter(q => q.t > s.time - .12).slice(-24)
@@ -588,10 +724,28 @@ export class Survival implements GameHost<Match> {
     if (s.teams === 1) {
       s.winner = [...this.teams][0]; s.red = null; s.shots = []; s.missiles = []
       const last = this.units.find(u => u.team === s.winner && u.f < OUT) ?? this.units[0]
-      s.over = { t: s.time, ...this.pad(last), a: this.random() * 6.28 }
+      s.over = { t: s.time, ...this.pad(last), a: this.random() * 6.28, go: -1 }
+      for (const u of this.units) if (u.team === s.winner && u.f === DOWN) { u.f = LIVE; u.hp = 40; u.bleed = 0 }
     }
   }
   private ended = false
+  private riders: Unit[] = []
+  /** Đội thắng vẫn tự đi lại, ra tới cửa trực thăng thì lên; đủ người hoặc hết giờ chờ là cất cánh. */
+  private leave(dt: number) {
+    const s = this.state, o = s.over!, crew = this.units.filter(u => u.team === s.winner && u.f < OUT), down = s.time - o.t >= ARRIVE
+    s.shots = s.shots.filter(q => q.t > s.time - .12)
+    for (const u of crew) {
+      if (u.v === -2) { u.a = u.input.a; u.p = u.input.p; u.prev = u.input; u.tap = u.interact = false; continue }
+      if (u.v >= 0 && Math.abs(s.cars[u.v].s) < 1) this.exit(u)
+      this.advance(u, dt)
+      if (down && u.f === LIVE && dist(u, o) < 3.6) this.board(u)
+    }
+    if (o.go < 0 && down && (crew.every(u => u.v === -2) || s.time - o.t > ARRIVE + 24)) { for (const u of crew) this.board(u); o.go = s.time + 1.2 }
+    const q = lift(o, s.time), c = Math.cos(q.a), n = Math.sin(q.a)
+    this.riders.forEach((u, k) => { const b = bench(k, Math.max(3, this.riders.length)); u.x = q.x + b.x * c + b.z * n; u.y = q.y + b.y; u.z = q.z - b.x * n + b.z * c })
+    if (o.go > 0 && s.time - o.go > AWAY) this.close()
+  }
+  private board(u: Unit) { if (u.v === -2) return; this.exit(u); u.f = LIVE; u.v = -2; u.m = 0; u.using = ''; u.near = []; u.action = ''; this.riders.push(u); if (!u.bot) this.ctx.sound(this.ctx.players[u.i].id, 'pickup') }
   /** Bãi trống phẳng gần người thắng nhất để trực thăng đáp. */
   private pad(u: Point) {
     const free = (x: number, z: number) => {

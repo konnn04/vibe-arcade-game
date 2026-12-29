@@ -3,7 +3,7 @@ import './en'
 
 export default {
   id: 'survival', title: 'Đấu Trường Sơn Màu: Sinh Tồn', tagline: 'Đổ bộ Đảo Mắt Bão, thoát màn khí độc từ du thuyền',
-  contributors: ['Konnn04'], accent: '#14857c', orientation: 'landscape', usesTilt: false, kind: 'action',
+  contributors: ['Konnn04'], accent: '#14857c', orientation: 'landscape', usesTilt: true, kind: 'action',
   tags: "bắn súng sơn đảo sinh tồn nhảy dù battle royale squad paintball fps",
   minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, cast: () => [], phoneView: () => true,
   howto: [
@@ -11,7 +11,7 @@ export default {
     'Chọn lúc nhảy, kéo cần để lượn. Bung và cắt dù nhiều lần, đáp xuống mái nhà để lấy lợi thế.',
     'Cần trái di chuyển, kéo bên phải để nhìn. Giữ Bắn và kéo để ngắm.',
     'Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.',
-    'Mang được hai súng, chạm ô súng để đổi. Mỗi súng ăn một cỡ đạn, đi ngang hộp đạn là tự nhặt.',
+    'Mang được hai súng, chạm ô súng để đổi. Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó.',
     'Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.',
     'Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.',
     'Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.',

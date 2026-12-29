@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md)
 
+## 0.16.0
+
+- Sinh Tồn có túi đồ. Lại gần đồ hay hòm đồ thì hiện danh sách, chạm món nào lấy món đó. Trong túi có thể dùng, đổi súng hoặc vứt bớt. Túi có sức chứa, nhặt ba lô được thêm chỗ.
+- Sinh Tồn thêm bảng cài đặt: kiểu, cỡ và màu hồng tâm, tốc độ xoay, ngắm bằng nghiêng máy, giữ Bắn để ngắm, trợ ngắm, tự bắn và tự nhặt đạn.
+- Làm lại xe: Jeep mui trần thay xe lam, người lái ngồi đúng ghế và nắm tay lái, bánh lăn, xe nghiêng khi cua. Xe trượt dọc tường thay vì bật lại, không còn xuyên qua sạp hàng, tông trúng đối thủ thì gây sát thương.
+- Mở trận và kết trận diễn ngay trong game. Bạn ngồi trong khoang, tự nhìn quanh rồi nhảy từ cửa sau. Thắng thì tự đi ra trực thăng và bay về cùng đội.
+- Máy chơi biết rút ra chỗ khuất để dùng thuốc, và uống nước tăng lực trước khi chạy bo.
+
 ## 0.15.0
 
 - **Game sinh tồn chậm lại và phải lùng đồ thật.** Đáp xuống chỉ có súng lục. Súng nằm dưới đất kèm đúng loại đạn, có bốn cỡ đạn, hộp cứu thương và nước tăng lực cần thời gian để dùng. Người bị loại để lại hòm đồ. Có ba độ dài trận, khoảng 6, 10 hoặc 15 phút với máy.
