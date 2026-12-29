@@ -25,6 +25,7 @@ type Server struct {
 	static    fs.FS
 	songs     string // thư mục nhạc người chơi tự thêm
 	ip        string
+	public    bool // chế độ internet: không lộ địa chỉ mạng trong
 	httpPort  int
 	httpsPort int
 
@@ -40,8 +41,13 @@ type sseSession struct {
 func (sv *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
+		ips := []string{}
+		if !sv.public {
+			ips = append(ips, lanIPs(sv.ip)...)
+		}
 		writeJSON(w, map[string]any{
-			"version": version, "ips": lanIPs(sv.ip), "httpPort": sv.httpPort, "httpsPort": sv.httpsPort,
+			"public":  sv.public,
+			"version": version, "ips": ips, "httpPort": sv.httpPort, "httpsPort": sv.httpsPort,
 			"feedback": sv.feedback.Webhook != "", "donate": sv.feedback.Donate,
 			"update": sv.update.Load(), "branding": sv.branding,
 		})
@@ -94,7 +100,7 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 	c.SetReadLimit(maxMessage)
 	s := newSession()
 	s.ip = sv.peerIP(r)
-	if localDisplay(r) {
+	if !sv.public && localDisplay(r) {
 		s.wakeDisplay = wakeDisplay
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -147,6 +153,9 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 
 // peerIP là địa chỉ LAN của máy đang nối; mở ngay trên máy chủ thì lấy địa chỉ của máy chủ.
 func (sv *Server) peerIP(r *http.Request) string {
+	if sv.public {
+		return ""
+	}
 	h, _, _ := net.SplitHostPort(r.RemoteAddr)
 	if ip := net.ParseIP(h); ip == nil || ip.IsLoopback() {
 		if l := lanIPs(sv.ip); len(l) > 0 {
@@ -163,7 +172,7 @@ func (sv *Server) sseOpen(w http.ResponseWriter, r *http.Request) {
 	sv.sseMu.Lock()
 	s := newSession()
 	s.ip = sv.peerIP(r)
-	if localDisplay(r) {
+	if !sv.public && localDisplay(r) {
 		s.wakeDisplay = wakeDisplay
 	}
 	sv.sse[id] = &sseSession{Session: s, seen: time.Now()}

@@ -13,9 +13,10 @@ import (
 
 const (
 	maxPlayers = 8
-	maxScreens = 2
-	maxRooms   = 50
-	outQueue   = 256
+	// Trên internet mỗi người xem mở một màn hình riêng
+	publicScreens = 20
+	maxRooms      = 50
+	outQueue      = 256
 
 	hostGrace    = 15 * time.Second
 	playerGrace  = 3 * time.Minute
@@ -88,10 +89,12 @@ type Room struct {
 type Hub struct {
 	mu    sync.Mutex
 	rooms map[string]*Room
-	now   func() time.Time
+	// screens: số màn hình tối đa mỗi phòng
+	screens int
+	now     func() time.Time
 }
 
-func newHub() *Hub { return &Hub{rooms: map[string]*Room{}, now: time.Now} }
+func newHub() *Hub { return &Hub{rooms: map[string]*Room{}, now: time.Now, screens: 2} }
 
 type inMsg struct {
 	T       string          `json:"t"`
@@ -273,7 +276,7 @@ func (h *Hub) hello(s *Session, m *inMsg) {
 		}
 	}
 	if me == nil {
-		slot := room.freeSlot(m.Role, now)
+		slot := room.freeSlot(m.Role, h.screens, now)
 		if slot < 0 {
 			fail(s, "full_"+m.Role)
 			return
@@ -308,10 +311,10 @@ func (h *Hub) hello(s *Session, m *inMsg) {
 	}
 }
 
-func (r *Room) freeSlot(role string, now time.Time) int {
+func (r *Room) freeSlot(role string, screens int, now time.Time) int {
 	limit := maxPlayers
 	if role == "screen" {
-		limit = maxScreens
+		limit = screens
 	}
 	used := map[int]*Member{}
 	for _, m := range r.members {

@@ -10,6 +10,11 @@ export default help({
       '64': ['64 đấu thủ, bao gồm máy. Phù hợp máy chủ yếu hơn.', '64 contestants including bots. Recommended for slower hosts.'],
       '100': ['100 đấu thủ, bao gồm máy. Giao tranh dày hơn trên cùng đảo.', '100 contestants including bots. More encounters on the same island.'],
     },
+    length: {
+      short: ['Khoảng 6 phút, bo thu nhanh.', 'About 6 minutes with a fast-closing zone.'],
+      mid: ['Khoảng 10 phút, đủ giờ lùng đồ trước khi chạy bo.', 'About 10 minutes, with time to loot before you move.'],
+      long: ['Khoảng 15 phút, đi chậm, nhặt kỹ.', 'About 15 minutes for slow, careful play.'],
+    },
     level: {
       easy: ['Máy phản ứng chậm, bắn kém chính xác.', 'Bots react slowly and miss more often.'],
       mid: ['Máy biết giữ khoảng cách, lấy đồ và né khí độc.', 'Bots keep their distance, loot and avoid gas.'],
@@ -17,6 +22,13 @@ export default help({
     },
   },
   guide: [
+    [['Xem trên TV', 'Watching on TV'],
+      ['Tự động chọn cảnh hay, Bám người theo một đấu thủ, Tự do bay bằng W A S D, chuột xoay, Shift bay nhanh. Bấm M mở bản đồ, lăn chuột để phóng.', 'Auto picks the action, Follow sticks with one contestant, and Free lets you fly with W A S D, mouse look and Shift for speed. Press M for the map and scroll to zoom.'],
+      ['Bấm tên trong danh sách để xem người đó. Ai còn sống xếp trên, rồi tới số lần hạ.', 'Click a name in the list to watch that player. Survivors come first, then the most eliminations.']],
+    [['Đồ đạc', 'Gear'],
+      ['Vào trận chỉ có súng lục và vài băng đạn. Hộp đạn có màu theo cỡ: vàng cho tiểu liên và súng lục, xanh lá cho súng trường, đỏ cho hoa cải, xanh dương cho súng ngắm.', 'You start with a pistol and a little ammo. Ammo boxes are colour coded: yellow for SMGs and pistols, green for rifles, red for shotguns, blue for snipers.'],
+      ['Đạn, thuốc và nước tự vào túi khi đi ngang. Súng khác loại và hòm đồ thì bấm nút.', 'Ammo, medkits and drinks are picked up as you walk past. Press the button for other guns and loot boxes.'],
+      ['Hộp cứu thương mất gần 4 giây, hồi 65 máu. Nước tăng lực mất hơn 2 giây, hồi dần trong 45 giây và chạy nhanh hơn. Bắn, nhảy hoặc trúng đạn thì hỏng.', 'A medkit takes almost 4 seconds and heals 65. An energy drink takes over 2 seconds, then heals slowly for 45 seconds and speeds you up. Firing, jumping or getting hit cancels it.']],
     [['Đổ bộ', 'Drop in'],
       ['Máy bay đi từ tây sang đông. Dù mở chậm giúp đáp nhanh, mở sớm để đi xa.', 'The plane flies west to east. Open late for a fast landing or early to travel farther.'],
       ['Khi sát đất, dù tự mở. Nút nhảy khi đang rơi từ mái cũng bung dù.', 'The chute opens automatically near the ground. Jump during a fall from a roof to open it.']],

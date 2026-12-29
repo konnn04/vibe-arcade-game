@@ -2,6 +2,15 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.15.0
+
+- **Survival plays slower and has real scarcity.** You land with a pistol. Guns lie on the ground next to matching ammo, with four ammo types, medkits and energy drinks that take time to use. Eliminated players leave a loot box. Matches come in three lengths, about 6, 10 or 15 minutes with bots.
+- Characters now hold their guns in both hands, aim, reload, sprint, slide and fall properly, and shots leave the muzzle. Your own view has arms, sprint, reload and aim animations.
+- Survival opens with a flight scene: escort jets, a red-lit cabin, the rear door and your squad. A helicopter lands to pick up the winners.
+- Pinch, drag or double-tap the island map on the phone. On TV, choose an automatic, follow or free camera, and watch anyone from a list sorted by survivors and eliminations.
+- **Tall Tale Diner and Shell Roulette show lives on a small heart monitor on the table.** Hearts drop and the pulse climbs as a player gets close to the end. Both games now use 3 to 5 lives, and Tall Tale Diner heats up with extra bullets as hits land.
+- **Internet mode.** Run the host on a public server with `ALLOW_INTERNET=1` and a `PASSWORD`. Strangers see only the password page. Up to 20 screens can watch a room. A Dockerfile and [deployment guide](docs/DEPLOY.md) are included.
+
 ## 0.14.0
 
 - **Paintball Arena: Survival** is a separate game for 1–8 phones. Play solo, in squads of four or alone against squads. Bots fill the island to 64 or 100 contestants.

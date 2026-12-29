@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, lerpAngle, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { Bandages, Builder, canvasTex, Hero, mesh, paint, Particles, POSES, Stage, WRAPS } from '@arcade/kit3d'
+import { Bandages, Monitor, Builder, canvasTex, Hero, mesh, paint, Particles, POSES, Stage, WRAPS } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { onLadder, placeOf, tableNo } from '@arcade/sdk'
@@ -12,7 +12,7 @@ const TABLE = 2.15, SEAT = 2.86
 /** Mép sau chân ghế, trục để ghế lật ngửa. */
 const BACK = 0.44
 
-interface Person { root: THREE.Group; chair: THREE.Group; tilt: THREE.Group; hero: Hero; look: number; dead: number; cuffs: Cuffs; wraps: Bandages; worn: number; hp: number; live: boolean; flinch: number; hop: number; el: HTMLElement; a: number; fall: number; jolt: number; key: string; items: THREE.Object3D[]; ikey: string }
+interface Person { root: THREE.Group; chair: THREE.Group; tilt: THREE.Group; hero: Hero; mon: Monitor; look: number; dead: number; cuffs: Cuffs; wraps: Bandages; worn: number; hp: number; live: boolean; flinch: number; hop: number; el: HTMLElement; a: number; fall: number; jolt: number; key: string; items: THREE.Object3D[]; ikey: string }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
   const stage = new Stage(el, { maxDpr: 1.75 })
@@ -115,7 +115,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
     const e = document.createElement('div')
     e.className = 'b-seat'
     hud.append(e)
-    return { root, chair, tilt, hero, look: 0, dead: -1, cuffs, wraps: new Bandages(hero), worn: 0, hp: 9, live: true, flinch: 0, hop: 0, el: e, a, fall: 0, jolt: 0, key: '', items: [], ikey: '' }
+    root.updateWorldMatrix(true, false)
+    const mon = new Monitor(p.color); mon.root.scale.setScalar(n > 6 ? 0.64 : 0.74); mon.root.position.copy(root.localToWorld(v3(n > 6 ? 0.68 : 0.82, TOP, 1.22))); scene.add(mon.root)
+    return { root, chair, tilt, hero, mon, look: 0, dead: -1, cuffs, wraps: new Bandages(hero), worn: 0, hp: 9, live: true, flinch: 0, hop: 0, el: e, a, fall: 0, jolt: 0, key: '', items: [], ikey: '' }
   })
 
   const gun = new Gun(), arms = gun.root
@@ -260,6 +262,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
         // Máu, băng gạc chỉ đổi khi động tác tới nhịp
         const lag = using && (s.item === 'pill' || s.item === 'patch') && i === s.turn && useT < HIT[s.item]!
         if (!lag) { o.hp = st.hp; o.live = st.alive }
+        o.mon.update(dt, cam.position, Math.max(0, o.hp), s.maxHp, o.live)
         const want = o.hp >= s.maxHp ? 0 : Math.max(1, Math.round((1 - o.hp / s.maxHp) * WRAPS))
         if (want !== o.worn) { const off = o.wraps.show(want); o.worn = want; for (const m of off) { const q = m.clone(); q.geometry = m.geometry; const p = m.getWorldPosition(v3()); q.position.set(0, 0, 0); const g = new THREE.Group(); g.add(q); m.geometry.computeBoundingSphere(); q.position.copy(m.geometry.boundingSphere!.center).negate(); q.scale.setScalar(1); g.scale.setScalar(1.15); toss(g, m.localToWorld(m.geometry.boundingSphere!.center.clone()) ?? p, v3((Math.random() - 0.5) * 1.2, 1.2, (Math.random() - 0.5) * 1.2), 'puff', 5, 0.05) } }
         if (winding >= 0 && i === s.turn) o.wraps.wind(5, Math.max(winding, o.worn > 5 ? 1 : 0)); else if (o.worn <= 5 && o.wraps.list[5].visible) o.wraps.show(o.worn)
@@ -380,8 +383,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       seats.forEach((o, i) => {
         const st = s.seats[i]
         if (ctx.options.mode === 'team' || ctx.options.mode === 'ladder') o.el.style.setProperty('--team', st.team ? '#2f8cff' : '#ff4b3e')
-        const kk = [o.hp, st.cuffed, o.live, s.turn === i, getLang()].join()
-        if (kk !== o.key) { o.key = kk; o.el.className = `b-seat ${s.turn === i ? 'on' : ''} ${o.live ? '' : 'dead'}`; o.el.innerHTML = `<b></b><span class="hp">${Array.from({ length: s.maxHp }, (_, j) => `<i class="${j < o.hp ? '' : 'off'}"></i>`).join('')}</span>${st.cuffed ? `<em>${tr('bị còng')}</em>` : ''}`; o.el.querySelector('b')!.textContent = ctx.players[i].name }
+        const kk = [st.cuffed, o.live, s.turn === i, getLang()].join()
+        if (kk !== o.key) { o.key = kk; o.el.className = `b-seat ${s.turn === i ? 'on' : ''} ${o.live ? '' : 'dead'}`; o.el.innerHTML = `<b></b>${st.cuffed ? `<em>${tr('bị còng')}</em>` : ''}`; o.el.querySelector('b')!.textContent = ctx.players[i].name }
         V.copy(o.root.position).setY(2.72 - o.fall * 1.5).project(cam)
         const on = V.z < 1 && Math.abs(V.x) < 1.1 && o.root.visible && s.phase !== 'load' && (n < 5 || !aiming || i === s.turn || i === s.target)
         const close = i === s.turn && (!!frame?.eye || (aiming && s.target === s.turn))
@@ -392,6 +395,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
     },
     resize() { stage.resize(); layout() },
-    dispose() { playMusic(null); stage.dispose() },
+    dispose() { playMusic(null); seats.forEach((o) => o.mon.dispose()); stage.dispose() },
   }
 }

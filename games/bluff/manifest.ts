@@ -20,7 +20,7 @@ export default {
   options: [
     { id: 'mode', label: 'Trò chơi', scene: true, default: 'mon', choices: [...PLAYS.map((p) => ({ value: p.id as string, label: p.name })), ladderChoice()] }, ladderOption(),
     { id: 'house', label: 'Luật nhà', default: 'std', when: (o) => open(o) && !slot(o) || o.mode === 'may' || o.mode === 'vong', choices: [{ value: 'std', label: 'Chuẩn' }, { value: 'fast', label: 'Nhanh' }, { value: 'hard', label: 'Khắc nghiệt' }] },
-    { id: 'lives', label: 'Số mạng', default: '1', when: open, choices: [{ value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }] },
+    { id: 'lives', label: 'Số mạng', default: '3', when: open, choices: [{ value: '3', label: '3' }, { value: '4', label: '4' }, { value: '5', label: '5' }] },
     { id: 'tell', label: 'Lộ tật khi xạo', default: 'on', when: (o) => open(o) && (isCards(o.mode as Play) || o.mode === 'xx' || o.mode === 'xxdo' || o.mode === 'may'), choices: [{ value: 'on', label: 'Có' }, { value: 'off', label: 'Không' }] },
     { id: 'level', when: open, label: 'Độ khó của máy', default: 'mid', choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }] },
     { id: 'time', label: 'Thời gian mỗi lượt', default: '30', choices: [{ value: '15', label: '15 giây' }, { value: '30', label: '30 giây' }, { value: '60', label: '60 giây' }] },

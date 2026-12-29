@@ -1,8 +1,18 @@
 import { addEnglish } from '@arcade/sdk'
 import '../fps/en'
 addEnglish({
+  'Chuyến bay Mắt Bão': 'Storm Eye flight', '{0} đấu thủ': '{0} contestants', 'Mở cửa sau': 'Rear door opening', 'Trực thăng tới rước': 'Your ride is here', 'CHIẾN THẮNG': 'VICTORY',
   'Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.': 'The island brings together Hanoi, Saigon, Hoi An, Sa Pa, Ha Long and the Mekong. Enter any house to loot it.',
-  'Mang được hai súng, chạm ô súng để đổi. Thùng tiếp tế thả dù có đồ hiếm.': 'Carry two guns and tap the gun slot to swap. Supply crates that parachute in hold rare gear.',
+  'Mang được hai súng, chạm ô súng để đổi. Mỗi súng ăn một cỡ đạn, đi ngang hộp đạn là tự nhặt.': 'Carry two guns and tap the gun slot to swap. Each gun takes one ammo type; walk over ammo to pick it up.',
+  'Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.': 'Loot the box an eliminated rival leaves behind. Medkits heal at once; energy drinks heal over time and make you faster.',
+  'Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.': 'Push the stick fully forward to sprint. Crouch while sprinting to slide.',
+  'Độ dài trận': 'Match length', 'Ngắn': 'Short', 'Dài': 'Long',
+  'Đạn nhẹ': 'Light ammo', 'Đạn súng trường': 'Rifle ammo', 'Đạn hoa cải': 'Shells', 'Đạn nặng': 'Heavy ammo', 'Giáp': 'Armor', 'Hộp cứu thương': 'Medkit', 'Nước tăng lực': 'Energy drink', 'Thùng tiếp tế': 'Supply crate', 'Hòm đồ': 'Loot box',
+  'Lục hòm đồ': 'Loot the box', 'Ngồi, trượt': 'Crouch, slide', 'Uống nước tăng lực': 'Drink energy drink', 'Hết đạn, tìm hộp đạn': 'Out of ammo, find an ammo box',
+  'Người trước': 'Previous player', 'Người sau': 'Next player', 'Phóng to': 'Zoom in', 'Thu nhỏ': 'Zoom out',
+  'Tự động': 'Auto', 'Bám người': 'Follow', 'Tự do': 'Free cam', 'Bản đồ': 'Map', 'Còn {0} người · {1} đội': '{0} alive · {1} teams', '{0} lần hạ': '{0} tags',
+  'Lăn chuột để phóng, kéo để di chuyển, M để đóng': 'Scroll to zoom, drag to move, M to close',
+  'W A S D bay · kéo chuột để nhìn · Q E xuống, lên · Shift nhanh': 'WASD to fly · drag to look · Q E down, up · Shift for speed', '← → đổi người · C tự do · M bản đồ': '← → switch player · C free cam · M map',
   'Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.': 'Climb ladders to rooftops or drive ahead of the gas. Vehicles can cross bridges.',
   'Đồng đội cần cứu · {0} m': 'Ally down · {0} m',
   'Đấu Trường Sơn Màu: Sinh Tồn': 'Paintball Arena: Survival',

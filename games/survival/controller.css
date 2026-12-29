@@ -6,16 +6,18 @@
 .sr-pad .pad-btn.sr-gold { --btn: #ffc451; --btn-ink: #14223a; }
 .sr-pad .pad-btn.sr-gold .pad-ico { filter: none; }
 .sr-pad .pad-btn.sr-med { --btn-ink: #7dffd2; }
-.sr-med em { position: absolute; right: -3px; top: -3px; min-width: 1.5em; padding: 0 .3em; border-radius: 9px; background: #18b887; color: #fff; font: 800 11px/1.5em 'Baloo 2', sans-serif; }
+.sr-med em, .sr-can em { position: absolute; right: -3px; top: -3px; min-width: 1.5em; padding: 0 .3em; border-radius: 9px; background: #18b887; color: #fff; font: 800 11px/1.5em 'Baloo 2', sans-serif; }
 .sr-pad .pad-btn.sr-use { --btn: rgba(18,142,112,.88); border-color: #bffff0; overflow: visible; }
 .sr-use span { position: absolute; top: calc(100% + 3px); left: 50%; translate: -50%; white-space: nowrap; font: 800 12px/1.2 'Baloo 2', sans-serif; text-shadow: 0 0 3px #0b1826, 0 1px 2px #0b1826; }
 .sr-gun-ico { display: block; width: calc(var(--d) * .7); height: calc(var(--d) * .5); }
 .sr-ring { position: absolute; inset: -7px; rotate: -90deg; fill: none; stroke: #ffda56; stroke-width: 3; }
-button.sr-map-btn, button.sr-close-map { position: absolute; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; transform: none; }
+button.sr-map-btn { position: absolute; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; transform: none; }
 .sr-pad .pad-stick-base { background: rgba(12,26,42,.34); border: 2px solid rgba(255,255,255,.5); }
 .sr-pad .pad-stick-knob { background: radial-gradient(circle at 40% 30%, #fff, #dfe9f0); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(5,14,26,.4); opacity: .92; }
 .sr-map-btn { z-index: 3; top: 2vh; left: 2vh; width: 23vh; height: 23vh; }
-.sr-close-map { inset: 0; z-index: 5; width: 100%; height: 100%; }
+.sr-close-map { position: absolute; inset: 0; z-index: 5; touch-action: none; }
+.sr-close-map nav { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.sr-close-map nav button { width: 15vh; height: 15vh; min-width: 44px; min-height: 44px; padding: 0; border: 2px solid #ffffff90; border-radius: 50%; background: #0d2033c8; color: #fff; font: 800 6.500vh/1 'Baloo 2', sans-serif; box-shadow: none; }
 .sr-drag { position: absolute; inset: 0 0 0 42%; touch-action: none; }
 .sr-bar { position: absolute; z-index: 3; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); translate: -50%; display: flex; align-items: center; gap: 12px; font: 800 16px/1 'Baloo 2', sans-serif; text-shadow: 0 1px 3px #0b1826; pointer-events: none; }
 .sr-hp { display: flex; align-items: center; gap: 6px; color: #8dffc4; }
@@ -23,13 +25,23 @@ button.sr-map-btn, button.sr-close-map { position: absolute; background: none; b
 .sr-hp i { position: relative; display: block; width: 25vh; height: 6px; border-radius: 4px; background: #0b182690; }
 .sr-hp s { display: block; height: 100%; border-radius: 4px; background: currentColor; }
 .sr-hp u { position: absolute; left: 0; top: -5px; height: 3px; border-radius: 2px; background: #6fc6ff; }
-.sr-bar .sr-guns { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; background: none; border: 0; box-shadow: none; color: #fff; font: inherit; text-shadow: inherit; pointer-events: auto; }
 .sr-guns:disabled { opacity: 1; }
-.sr-guns b { min-width: 1.4em; font-size: 20px; color: #ffd36a; }
+.sr-arms { position: absolute; z-index: 3; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 20px)); translate: -50%; }
+.sr-arms .sr-guns { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 4px; background: none; border: 0; box-shadow: none; color: #fff; font: 800 15px/1 'Baloo 2', sans-serif; text-shadow: 0 1px 3px #0b1826; }
+.sr-guns b { min-width: 1.2em; text-align: right; font-size: 27px; } .sr-guns b.dry { color: #ff6a55; }
+.sr-guns i { min-width: 1.6em; font-style: normal; font-size: 16px; text-align: left; }
+.sr-boost { font: 800 12px/1 'Baloo 2', sans-serif; color: #5cf0ff; }
+.sr-pad .pad-btn.sr-can { --btn-ink: #6ff1ff; } .sr-can em { background: #1494a8; }
+.sr-got { position: absolute; left: 50%; bottom: 27%; translate: -50%; white-space: nowrap; pointer-events: none; font: 800 14px/1 'Baloo 2', sans-serif; color: #ffe9a8; text-shadow: 0 0 3px #0b1826, 0 1px 3px #0b1826; }
+.sr-got.warn { bottom: 34%; color: #ff9a86; }
+.sr-watch { position: absolute; left: 50%; bottom: 5%; translate: -50%; display: flex; align-items: center; gap: 12px; }
+.sr-watch b { padding: .4em 1em; border-radius: 99px; background: #0b2034b8; white-space: nowrap; }
+.sr-watch button { width: 52px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: #0b2034c8; color: #ffdc79; font: 800 28px/1 'Baloo 2', sans-serif; box-shadow: none; }
 .sr-guns svg { width: 38px; height: 26px; filter: drop-shadow(0 1px 2px #0b1826); }
 .sr-guns small svg { width: 24px; height: 17px; opacity: .65; }
 .sr-cross { position: absolute; left: 50%; top: 50%; pointer-events: none; }
-.sr-cross i { position: absolute; width: 2px; height: 8px; margin: -4px -1px; background: #fff; box-shadow: 0 0 2px #0b1826; }
+.sr-cross::after { content: ''; position: absolute; width: 2px; height: 2px; margin: -1px; background: #fff; box-shadow: 0 0 2px #0b1826; }
+.sr-cross i { position: absolute; width: 1.5px; height: 7px; margin: -3.5px -.75px; background: #fff; box-shadow: 0 0 2px #0b1826; }
 .sr-cross i:nth-child(1) { translate: 0 -10px; } .sr-cross i:nth-child(2) { translate: 0 10px; }
 .sr-cross i:nth-child(3) { rotate: 90deg; translate: -10px 0; } .sr-cross i:nth-child(4) { rotate: 90deg; translate: 10px 0; }
 .sr-cross.hit { rotate: 45deg; } .sr-cross.hit i { background: #ff5a3c; height: 11px; }

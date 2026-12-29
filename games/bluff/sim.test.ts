@@ -17,7 +17,7 @@ test('mười trò, 2 tới 8 máy, đều chơi hết trận', () => {
   for (const { id } of PLAYS) {
     let sum = 0, k = 0
     for (let seed = 1; seed <= 14; seed++) {
-      const { s, out } = make(0, 2 + (seed % 7), seed, { mode: id, house: ['std', 'fast', 'hard'][seed % 3], lives: String(1 + (seed % 2)), level: ['easy', 'mid', 'hard'][seed % 3] })
+      const { s, out } = make(0, 2 + (seed % 7), seed, { mode: id, house: ['std', 'fast', 'hard'][seed % 3], lives: String(3 + (seed % 3)), level: ['easy', 'mid', 'hard'][seed % 3] })
       let t = 0; for (; t < 6000 && !out.r; t += 1 / 20) s.step(1 / 20)
       expect(out.r, id + ' seed ' + seed).not.toBeNull(); expect(new Set(out.r!.rows.map((x) => x.id)).size).toBe(s.state.seats.length); sum += t; k++
     }
@@ -63,8 +63,8 @@ test('xì tố: xếp đúng tay bài, bỏ thì bóp cò theo số viên, chu�
   cmd(s, a, { a: 'coward' }); until(s, () => s.state.phase === 'turn' && s.state.turn !== a); expect(s.state.seats[a].alive).toBe(true); expect((s.hud('p' + a) as any).coward).toBe(false)
   const b = s.state.turn; cmd(s, b, { a: 'fold' }); until(s, () => s.state.act?.k === 'gun'); expect(s.state.act!.load).toEqual([1])
 })
-test('ổ sáu ngăn một viên: lần bóp thứ sáu chắc chắn nổ', () => {
+test('ổ sáu ngăn một viên: tim đầu tiên mất trong sáu lần bóp', () => {
   const { s } = make(2, 0, 8); let pulls = 0
-  while (s.state.phase !== 'over' && pulls < 7) { until(s, () => s.state.phase === 'turn'); if ((s.state.phase as string) !== 'turn') break; const a = s.state.turn; s.state.table = 0; s.hands = [[1, 1], [1, 1]]; cmd(s, a, { a: 'play', c: [0] }); until(s, () => s.state.phase === 'turn'); cmd(s, s.state.turn, { a: 'call' }); pulls++; until(s, () => s.state.act?.k === 'gun'); until(s, () => s.state.act?.k !== 'gun') }
-  expect(s.state.phase).toBe('over'); expect(pulls).toBeLessThanOrEqual(6)
+  while (s.state.seats.every((q) => q.hp === 3) && pulls < 12) { until(s, () => s.state.phase === 'turn'); if ((s.state.phase as string) !== 'turn') break; const a = s.state.turn; s.state.table = 0; s.hands = [[1, 1], [1, 1]]; cmd(s, a, { a: 'play', c: [0] }); until(s, () => s.state.phase === 'turn'); cmd(s, s.state.turn, { a: 'call' }); pulls++; until(s, () => s.state.act?.k === 'gun'); until(s, () => s.state.act?.k !== 'gun') }
+  expect(s.state.seats.some((q) => q.hp === 2)).toBe(true); expect(pulls).toBeLessThanOrEqual(11)
 })

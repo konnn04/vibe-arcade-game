@@ -43,7 +43,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
 | Cờ Tướng Sân Đình | 1 đến 8 người, chia hai bên: cờ mở, cờ úp, thế cờ đố, leo bậc với máy | điện thoại hoặc TV |
 | Trống Đồng Đại Chiến | 1 đến 8: đấu tướng hai làng tới 4 đấu 4, 8 tướng, bản đồ hai đường hoặc một đường | điện thoại, TV tường thuật |
-| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống hòn đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây, nhặt đồ, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
+| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống hòn đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây, nhặt súng và đúng loại đạn, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
 | Đấu Trường Sơn Màu | 1 đến 8: bắn súng sơn góc nhìn thứ nhất, 4 sân, đấu đội, giữ vòng, đặt bom sơn, mua súng BO5, cúp 8 trận | điện thoại, TV là khán đài |
 | Bóng Phủi Xóm Mình | 1 đến 8: đá banh mini 3 đến 5 người mỗi đội, Cúp Xóm 8 trận, luân lưu | TV |
 | Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |
@@ -65,6 +65,10 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 Nút trên điện thoại kéo đổi chỗ, đổi cỡ, đổi tay được: bấm **Chỉnh nút** ở menu game hoặc lúc tạm dừng. Mỗi điện thoại nhớ riêng từng game.
 
 Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi và hình của mọi game đều tự làm; tiếng động và nhạc là bản thu CC0, ghi nguồn ở [CREDITS.vi.md](packages/sdk/src/sound/CREDITS.vi.md) và [của Ban Nhạc Xóm](games/band/assets/CREDITS.vi.md).
+
+## Chơi qua internet
+
+Đặt `ALLOW_INTERNET=1` và `PASSWORD` để đưa máy chủ lên internet. Người lạ phải nhập mật khẩu rồi mới thấy trang phòng. Các bước với Docker và Coolify nằm trong [Triển khai lên internet](docs/DEPLOY.vi.md).
 
 Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
 

@@ -40,7 +40,7 @@ export class BluffSim implements GameHost<BluffGame> {
   constructor(raw: HostCtx) {
     const o = ladderRules(raw.options, TABLES), n = raw.players.length, ctx = (this.ctx = { ...raw, options: o })
     this.r = rng(ctx.seed); this.skill = ladderSkill(o, TABLES); this.tellOn = o.tell !== 'off'
-    const play = (o.play ?? (o.mode && o.mode !== 'ladder' ? o.mode : 'mon')) as Play, h = HOUSE[o.house] ?? HOUSE.std, hp = Number(o.lives) || 1
+    const play = (o.play ?? (o.mode && o.mode !== 'ladder' ? o.mode : 'mon')) as Play, h = HOUSE[o.house] ?? HOUSE.std, hp = Number(o.lives) || 3
     this.m = ctx.players.map((p, i) => ({ bot: p.bot, auto: false, think: 0, soul: SOULS[(p.slot + i + ctx.seed) % SOULS.length], chat: 3 + this.r() * 8, said: -9 }))
     this.stats = ctx.players.map(() => ({ lies: 0, clean: 0, caught: 0, calls: 0, right: 0, pulls: 0, talk: 0, out: 99 }))
     this.state = {
@@ -64,6 +64,7 @@ export class BluffSim implements GameHost<BluffGame> {
   private get s() { return this.state.seats }
   alive = () => this.s.flatMap((q, i) => (q.alive ? [i] : []))
   private after(i: number, ok: (i: number) => boolean = (j) => this.s[j].alive) { const n = this.s.length; for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (ok(j)) return j } return i }
+  private lv = 0
   private load(i: number) { const { size, bul } = this.state; this.guns[i] = shuffle(this.r, Array.from({ length: size }, (_, k) => k < bul)); this.s[i].left = size }
   private ping(i: number, v: number | number[], snd?: string) { if (this.m[i].bot) return; this.ctx.vibrate(this.s[i].id, v); if (snd) this.ctx.sound(this.s[i].id, snd) }
   private turn(i: number) {
@@ -95,13 +96,19 @@ export class BluffSim implements GameHost<BluffGame> {
     })
     this.then(() => { if (!this.over()) f() })
   }
-  private hurt(i: number) { const q = this.s[i]; if (!q.alive) return; q.hp--; this.ping(i, q.hp > 0 ? [300, 80, 200] : [600, 100, 600], 'hurt'); if (q.hp <= 0) this.kill(i) }
+  private hurt(i: number) { const q = this.s[i]; if (!q.alive) return; q.hp--; this.heat(); this.ping(i, q.hp > 0 ? [300, 80, 200] : [600, 100, 600], 'hurt'); if (q.hp <= 0) this.kill(i) }
+  /** Bàn nóng dần: cứ mất thêm số tim bằng nửa số người thì ổ đạn nạp thêm viên, ly ớt bớt đi, nón bớt ô tim. */
+  private heat() {
+    const s = this.state, lv = Math.min(3, Math.floor(this.s.reduce((a, q) => a + s.maxHp - Math.max(0, q.hp), 0) / this.s.length / 0.55)); if (lv <= this.lv) return
+    this.lv = lv; s.bul = Math.min(s.size - 2, s.bul + 1); s.cups = 1; s.tim = Math.max(1, s.tim - 1)
+    this.s.forEach((q, i) => { if (!q.alive) return; q.cups = 1; if (s.play !== 'to') this.load(i) }); this.ev.push('hot')
+  }
   private kill(i: number) { const q = this.s[i]; q.alive = false; q.n = 0; q.hp = 0; q.fold = true; this.hands[i] = []; this.dice[i] = []; this.stats[i].out = this.s.filter((x) => x.alive).length }
   private sip(who: number[], f: () => void) {
     // Ai cũng ngã một lượt thì người còn nhiều sức nhất gượng lại
     const dead = who.map((i) => this.s[i].cups <= 1 && this.s[i].hp <= 1); if (dead.filter(Boolean).length === this.alive().length) dead[dead.length - 1] = false
     this.run({ k: 'drink', a: who[0], who, hit: dead, h: 2.7, d: dead.some(Boolean) ? 5.6 : 4.3 }, () => {
-      who.forEach((i, k) => { const q = this.s[i]; q.cups--; this.ping(i, [120, 60, 120], 'gulp'); if (q.cups <= 0) { if (dead[k]) this.hurt(i); else { if (q.hp > 1) q.hp--; q.cups = q.hp > 1 || this.state.maxHp > 1 ? this.state.cups : 1 } } })
+      who.forEach((i, k) => { const q = this.s[i]; q.cups--; this.ping(i, [120, 60, 120], 'gulp'); if (q.cups <= 0) { if (dead[k]) this.hurt(i); else { if (q.hp > 1) { q.hp--; this.heat() } q.cups = q.hp > 1 || this.state.maxHp > 1 ? this.state.cups : 1 } } })
       this.ev.push('sip')
     })
     this.then(() => { if (!this.over()) f() })
@@ -211,7 +218,7 @@ export class BluffSim implements GameHost<BluffGame> {
   /* ---------- Xì tố ---------- */
   private pokerRound(i: number) {
     const s = this.state, d = (this.stock = shuffle(this.r, Array.from({ length: 52 }, (_, k) => k))); s.board = []; s.hands = null; s.all = false; this.stage = 0; this.swapped = s.seats.map(() => false); this.swap = null
-    this.hands = s.seats.map((q) => { q.fold = !q.alive; q.bet = q.alive ? 1 : 0; return q.alive ? d.splice(0, 2) : [] }); this.count(); this.acted = s.seats.map(() => false)
+    this.hands = s.seats.map((q) => { q.fold = !q.alive; q.bet = q.alive ? 1 + this.lv : 0; return q.alive ? d.splice(0, 2) : [] }); this.count(); this.acted = s.seats.map(() => false)
     this.run({ k: 'ante', a: i, d: 3.2 }); this.then(() => this.turn(i))
   }
   inHand = () => this.s.flatMap((q, i) => (q.alive && !q.fold ? [i] : []))

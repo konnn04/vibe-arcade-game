@@ -202,6 +202,6 @@ export class Net {
 }
 
 export interface Branding { name: string; mascot: string; introText: string; introMs: number; showAuthor: boolean; author: string }
-export interface Info { feedback?: boolean; donate?: string; branding?: Branding; version: string; ips: string[]; httpPort: number; httpsPort: number; update?: { version: string; url: string } | null }
+export interface Info { /** Máy chủ mở ra internet sau cổng mật khẩu. */ public?: boolean; feedback?: boolean; donate?: string; branding?: Branding; version: string; ips: string[]; httpPort: number; httpsPort: number; update?: { version: string; url: string } | null }
 export const getInfo = (signal?: AbortSignal): Promise<Info> => fetch('/api/info', { signal }).then((r) => r.json())
 export const getRooms = (): Promise<{ code: string; players: number; screens: number }[]> => fetch('/api/rooms').then((r) => r.json())

@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, lerpAngle, onLadder, placeOf, tableNo, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { Bandages, Builder, Hero, mesh, Particles, POSES, Stage, WRAPS, type Pose } from '@arcade/kit3d'
+import { Bandages, Monitor, Builder, Hero, mesh, Particles, POSES, Stage, WRAPS, type Pose } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { pic, TINT } from './faces'
@@ -12,7 +12,7 @@ import type { Act, BluffGame } from './sim'
 const SEAT = 2.86, BACK = 0.44, HIP = 0.63
 interface Glass { root: THREE.Group; full: THREE.Mesh; dry: THREE.Mesh }
 interface Person {
-  root: THREE.Group; chair: THREE.Group; tilt: THREE.Group; hero: Hero; wraps: Bandages; worn: number; a: number; gun: Gun; cup: THREE.Mesh; jar: THREE.Mesh; shots: Glass[]; slot: Slot | null
+  root: THREE.Group; chair: THREE.Group; tilt: THREE.Group; hero: Hero; mon: Monitor; wraps: Bandages; worn: number; a: number; gun: Gun; cup: THREE.Mesh; jar: THREE.Mesh; shots: Glass[]; slot: Slot | null
   look: number; dead: number; jolt: number; flinch: number; nerv: number; mood: number; moodT: number; hot: number; el: HTMLElement; key: string; say: HTMLElement; sayKey: string; talk: string; talkT: number; L: V; R: V; lw: number; rw: number; fall: number
 }
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
@@ -43,9 +43,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
     const gun = new Gun(M), cup = mesh(part('cup'), M.plain), jar = mesh(part('jar', p.color), M.gloss); scene.add(gun.root, cup, jar)
     const shots = [0, 1].map(() => { const r = new THREE.Group(), full = mesh(part('shot'), M.gloss), dry = mesh(part('dry'), M.gloss); dry.visible = false; r.add(full, dry); r.scale.setScalar(1.55); scene.add(r); return { root: r, full, dry } })
     const e = document.createElement('div'); e.className = 'bl-seat'; e.style.setProperty('--c', p.color); const say = document.createElement('div'); say.className = 'bl-say'; say.style.display = 'none'; hud.append(e, say)
-    return { root, chair, tilt, hero, wraps: new Bandages(hero), worn: 0, a, gun, cup, jar, shots, slot: null, look: 0, dead: -1, jolt: 0, flinch: 0, nerv: 0, mood: -1, moodT: 0, hot: 0, el: e, key: '', say, sayKey: '', talk: '', talkT: 0, L: v3(0.3, 1.1, 0.7), R: v3(-0.3, 1.1, 0.7), lw: 0, rw: 0, fall: 0 }
+    const mon = new Monitor(p.color); mon.root.scale.setScalar(n > 6 ? 0.64 : 0.74); scene.add(mon.root)
+    return { root, chair, tilt, hero, mon, wraps: new Bandages(hero), worn: 0, a, gun, cup, jar, shots, slot: null, look: 0, dead: -1, jolt: 0, flinch: 0, nerv: 0, mood: -1, moodT: 0, hot: 0, el: e, key: '', say, sayKey: '', talk: '', talkT: 0, L: v3(0.3, 1.1, 0.7), R: v3(-0.3, 1.1, 0.7), lw: 0, rw: 0, fall: 0 }
   })
   seats.forEach((o) => o.root.updateWorldMatrix(true, true))
+  seats.forEach((o) => o.mon.root.position.copy(o.root.localToWorld(v3(n > 6 ? 0.68 : 0.86, TOP, 1.3))))
   const loc = (i: number, p: V) => seats[i].root.localToWorld(p), sq = (i: number, r: THREE.Quaternion) => seats[i].root.quaternion.clone().multiply(r), headOf = (i: number, y = 1.72) => v3(sin(seats[i].a) * SEAT, y, cos(seats[i].a) * SEAT)
   // Chủ quán đội nón lá, đứng sau quầy; tới trò Vòng Quay Lớn thì ra đứng cạnh bánh xe
   const boss = new Hero([...Array(8).keys()].find((k) => !ctx.players.some((p) => p.slot === k)) ?? 6, '#fff0d0'), hat = new THREE.Group(); hat.add(mesh(new Builder().cone(0.44, 0.3, '#e8cf8a', [0, 1.78, 0], undefined, 24).build(), M.plain)); boss.attach(2, hat); boss.root.scale.setScalar(1.3); scene.add(boss.root)
@@ -88,6 +90,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
         else if (e.k === 'bang') { sfx('pistol', 1.1); sfx('cork', 1.2); wh = 0.8; shake = 0.34; stop = 0.13; const hits = act?.who?.flatMap((w, j) => (act!.hit?.[j] ? [act!.to?.[j] ?? w] : [])) ?? []; for (const b of hits) { const h = headOf(b, 1.62); cotton(h, ctx.players[b].color); seats[b].jolt = 1; flash.position.copy(h).setY(2.1); flash.intensity = 120 } act?.who?.forEach((w, j) => { seats[w].gun.kick = 1; if (act!.hit?.[j] && gunny) { const c = mesh(part('cork'), M.plain); c.scale.setScalar(1.5); toss(c, seats[w].gun.tip(), v3(Math.random() * 3 - 1.5, 2.6, Math.random() * 3 - 1.5), 'drop') } }); seats.forEach((o, i) => { if (!hits.includes(i)) o.flinch = 1 }) }
         else if (e.k === 'click') { sfx('empty', 1.4); act?.who?.forEach((w) => { seats[w].gun.kick = 0.25; if (act!.to?.[0] === w || !act!.to) { const h = headOf(w, 2.05); fx.emit({ x: h.x, y: h.y, z: h.z, n: 6, spread: 0.7, vy: 0.5, color: '#bfe6ff', size: 0.1, life: 0.7, gravity: 3 }) } }) }
         else if (e.k === 'sip') { act?.who?.forEach((w, j) => { const h = headOf(w, 1.7), o = seats[w]; o.hot = 1; if (act!.hit?.[j]) { o.jolt = 1; shake = 0.25; stop = 0.1; sfx('fire', 0.9); sfx('gasp', 1); fx.emit({ x: h.x, y: h.y, z: h.z, n: 34, spread: 1.8, vy: 2.4, color: '#ff7a2a', size: 0.4, grow: 0.5, life: 0.7, glow: 0.9, drag: 2 }) } else sfx('groan', 0.8); for (const x of [0.34, -0.34]) { const e2 = loc(w, v3(x, 1.8, 0.05)); fx.emit({ x: e2.x, y: e2.y, z: e2.z, vx: x * 3 * -cos(o.a), vz: x * 3 * sin(o.a), vy: 1, n: 12, spread: 0.4, color: '#a49c98', size: 0.09, grow: 0.35, life: 0.9, drag: 1.5 }) } }) }
+        else if (e.k === 'hot') setTimeout(() => { if (hud.isConnected) { sfx('cylinder', 1); mark(tr(dicey ? 'Ớt cay hơn, một ly là gục!' : slotty ? 'Nón bớt ô tim!' : 'Bàn nóng lên: nạp thêm đạn!'), 'bad', 2) } }, 1900)
         else if (e.k === 'tim') { sfx('heal', 1); mark(tr('SỐNG!'), 'good') }
         else if (e.k === 'bomb') { sfx('boom', 0.7); shake = 0.4; mark(tr('Ô BOM!'), 'bad', 2); fx.boom(0, 2.8, -4.4, 0.5) }
         else if (e.k === 'good') { sfx('win', 0.8); mark(tr('Cửa {0}!', tr(DISH[doorOf(act?.v ?? 0)])), 'gold', 2) }
@@ -136,6 +139,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
         const st = s.seats[i], alive = st.alive, D = (p: V) => loc(i, p)
         o.jolt = damp(o.jolt, 0, 3.6, dt); o.flinch = damp(o.flinch, 0, 3.2, dt); o.nerv = max(0, o.nerv - dt); o.moodT = max(0, o.moodT - dt); o.talkT = max(0, o.talkT - dt); o.hot = damp(o.hot, 0, 0.8, dt); if (o.hot > 0.02) o.hero.flash('#ff2a10', o.hot * 0.55); else if (o.hot > 0) { o.hot = 0; o.hero.flash('#000000', 0) }
         const wn = st.hp >= s.maxHp || !alive && s.maxHp < 2 ? 0 : min(WRAPS, Math.round((1 - st.hp / s.maxHp) * WRAPS)); if (wn !== o.worn) { o.wraps.show(wn); o.worn = wn; if (wn) sfx('wrap', 0.6) } o.wraps.update(dt)
+        o.mon.update(dt, cam.position, st.hp, s.maxHp, alive)
         if (alive) { o.dead = -1; o.fall = 0; const a = -max(0, sin(o.jolt * 3.1)) * 0.32 * o.jolt; o.chair.rotation.set(a, 0, 0); o.tilt.rotation.set(a, 0, 0); o.tilt.position.set(0, 0, -BACK); o.chair.position.set(0, 0, -BACK) }
         else {
           // Bật ngửa cùng ghế nhựa, đập nền, ghế nảy đi, nằm im
@@ -300,7 +304,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
       const lastPile = s.pile.at(-1), quiet = k === 'show' || k === 'gun' || k === 'deal' || k === 'roll' || k === 'fate' || k === 'lift' || k === 'drink'
       seats.forEach((o, i) => {
         const st = s.seats[i], pip = (a: number, m: number, c = '') => Array.from({ length: m }, (_, j) => `<i class="${c} ${j < a ? '' : 'no'}"></i>`).join('')
-        const body = [s.maxHp > 1 ? `<span><u>♥</u> ${st.hp}</span>` : '', isCards(s.play) && st.alive && s.phase !== 'over' ? `<span>${tr('{0} lá', st.n)} · ${pip(st.left, s.size)}</span>` : '', dicey ? `<span>${pip(st.cups, s.cups, 'cup')}</span>` : '', s.play === 'to' && st.alive ? `<span>${st.fold ? tr('đã bỏ') : pip(st.bet, 8, 'red')}</span>` : '', slotty || big ? `<span>${tr('{0} điểm', st.pts)}${k === 'bare' && t > 1.4 && act!.cards![i] ? ` (${act!.cards![i] > 0 ? '+' : ''}${act!.cards![i]})` : ''}</span>` : '', s.phase === 'over' && i !== s.win ? `<span>${tr(s.titles[i] ?? '')}</span>` : ''].join('')
+        const body = [isCards(s.play) && st.alive && s.phase !== 'over' ? `<span>${tr('{0} lá', st.n)} · ${pip(st.left, s.size)}</span>` : '', dicey ? `<span>${pip(st.cups, s.cups, 'cup')}</span>` : '', s.play === 'to' && st.alive ? `<span>${st.fold ? tr('đã bỏ') : pip(st.bet, 8, 'red')}</span>` : '', slotty || big ? `<span>${tr('{0} điểm', st.pts)}${k === 'bare' && t > 1.4 && act!.cards![i] ? ` (${act!.cards![i] > 0 ? '+' : ''}${act!.cards![i]})` : ''}</span>` : '', s.phase === 'over' && i !== s.win ? `<span>${tr(s.titles[i] ?? '')}</span>` : ''].join('')
         const kk = [body, s.phase === 'turn' && s.turn === i, st.alive].join('|'); if (kk !== o.key) { o.key = kk; o.el.className = `bl-seat ${s.phase === 'turn' && s.turn === i ? 'on' : ''} ${st.alive ? '' : 'off'}`; o.el.innerHTML = '<b></b>' + body; o.el.firstElementChild!.textContent = nm(i) }
         P.copy(o.root.position).setY(2.66 - o.fall * 1.6).project(cam); const vis = P.z < 1 && abs(P.x) < 1.05 && P.y > -1.1 && o.root.visible, x = ((P.x + 1) / 2) * stage.W, y0 = ((1 - P.y) / 2) * stage.H, y = clamp(y0, stage.H * (o.sayKey ? 0.3 : 0.235), stage.H * 0.97), hide = k === 'show' || (k === 'gun' && !many && i !== act!.to![0]); o.el.style.opacity = vis && !hide ? '' : '0'; o.el.style.left = x + 'px'; o.el.style.top = y + 'px'
         // Bong bóng: câu khịa đè lên, còn lại là lời tuyên bố gần nhất
@@ -320,6 +324,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
       stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], raw)
     },
     resize() { stage.resize(); layout() },
-    dispose() { playMusic(null); stage.dispose(); forget(); void CELLS },
+    dispose() { playMusic(null); seats.forEach((o) => o.mon.dispose()); stage.dispose(); forget(); void CELLS },
   }
 }

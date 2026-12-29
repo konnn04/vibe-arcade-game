@@ -67,7 +67,7 @@ export default function BluffPad({ send, hud: h, me, players }: ControllerProps<
   }
   return (
     <div className={`pad cp bp ${live ? 'mine' : ''} ${isDice(h.play) ? 'dc' : ''}`}>
-      <header><b>{me.name}{h.max > 1 ? ' ♥' + h.hp : ''}</b>{status}</header>
+      <header><b>{me.name}</b><span className="bp-hp" aria-label={tr('{0} mạng', h.hp)}>{Array.from({ length: h.max }, (_, i) => <i key={i} className={i < h.hp ? '' : 'off'}>♥</i>)}</span>{status}</header>
       <h2>{title}</h2><p className={`sub ${live && h.time <= 5 ? 'low' : ''}`}>{sub}</p>
       <div className="body">{body}</div>
       {acts && <div className="acts">{acts}</div>}

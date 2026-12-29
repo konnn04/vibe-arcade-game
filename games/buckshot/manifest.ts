@@ -20,7 +20,7 @@ export default {
   options: [
     { id: 'mode', label: 'Kiểu chơi', scene: true, default: 'ffa', choices: [{ value: 'ffa', label: 'Mạnh ai nấy chơi' }, { value: 'team', label: 'Chia hai đội' }, ladderChoice()] }, ladderOption(),
     { id: 'set', when: open, label: 'Độ dài', default: '1', choices: [{ value: '1', label: 'Một ván' }, { value: '3', label: 'Ba ván, khó dần' }] },
-    { id: 'hp', label: 'Số mạng', default: '4', when: (o) => open(o) && o.set !== '3', choices: [{ value: '2', label: '2' }, { value: '3', label: '3' }, { value: '4', label: '4' }] },
+    { id: 'hp', label: 'Số mạng', default: '4', when: (o) => open(o) && o.set !== '3', choices: [{ value: '3', label: '3' }, { value: '4', label: '4' }, { value: '5', label: '5' }] },
     { id: 'items', label: 'Đồ nghề', default: 'on', when: (o) => open(o) && o.set !== '3', choices: [{ value: 'on', label: 'Có' }, { value: 'off', label: 'Không' }] },
     { id: 'level', when: open, label: 'Độ khó của máy', default: 'mid', choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }] },
     { id: 'time', label: 'Thời gian mỗi lượt', default: '30', choices: [{ value: '20', label: '20 giây' }, { value: '30', label: '30 giây' }, { value: '60', label: '60 giây' }] },

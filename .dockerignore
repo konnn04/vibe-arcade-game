@@ -1,0 +1,11 @@
+.git
+.claude
+.taste-skill
+**/node_modules
+artifacts
+release
+_site
+android
+host/webdist
+*.jks
+.env*

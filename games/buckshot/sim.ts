@@ -29,20 +29,20 @@ type Act = { a: 'shoot'; to: number } | { a: 'item'; i: number; to?: number }
 const ALL = Object.keys(ITEMS) as Item[]
 const MAX_ITEMS = 6
 /** Giải ba ván: mạng và đồ nghề tăng dần, điểm cũng vậy. */
-export const LEGS = [{ hp: 2, items: 0 }, { hp: 4, items: 2 }, { hp: 5, items: 4 }]
+export const LEGS = [{ hp: 3, items: 0 }, { hp: 4, items: 2 }, { hp: 5, items: 4 }]
 
-/** Mười bàn: phe bạn đấu phe nhà. hp là mạng phe bạn, foe là mạng đối thủ, gift là số đồ mỗi lần nạp. */
+/** Mười bàn: phe bạn đấu phe nhà. hp là mạng phe bạn, foe là mạng đối thủ, hurt là số mạng họ mất sẵn, gift là số đồ mỗi lần nạp. */
 export const TABLES: LadderTable[] = [
-  { foes: 1, skill: 0, note: 'Tay đôi, chưa có đồ nghề', o: { hp: '3', foe: '2', gift: '0' } },
+  { foes: 1, skill: 0, note: 'Tay đôi, chưa có đồ nghề', o: { hp: '4', foe: '3', gift: '0' } },
   { foes: 1, skill: 0, note: 'Mỗi lần nạp được hai món', o: { hp: '3', foe: '3', gift: '2' } },
-  { foes: 2, skill: 0, note: 'Hai đối thủ một lúc', o: { hp: '5', foe: '2', gift: '3' } },
+  { foes: 2, skill: 0, note: 'Hai đối thủ đang bị thương', o: { hp: '5', foe: '3', hurt: '1', gift: '3' } },
   { foes: 1, skill: 1, note: 'Đối thủ biết đếm đạn', o: { hp: '4', foe: '4', gift: '2' } },
-  { foes: 2, skill: 1, note: 'Ít đồ nghề hơn', o: { hp: '6', foe: '2', gift: '1' } },
+  { foes: 1, skill: 1, note: 'Ít đồ nghề hơn', o: { hp: '4', foe: '4', gift: '1' } },
   { foes: 1, skill: 1, note: 'Đối thủ dày mạng', o: { hp: '4', foe: '5', gift: '4' } },
-  { foes: 3, skill: 1, note: 'Ba đối thủ mỏng mạng', o: { hp: '7', foe: '1', gift: '3' } },
+  { foes: 3, skill: 0, note: 'Ba đối thủ, ai cũng còn một mạng', o: { hp: '5', foe: '3', hurt: '2', gift: '4' } },
   { foes: 1, skill: 1, note: 'Không có đồ nghề, chỉ còn trí nhớ', o: { hp: '4', foe: '4', gift: '0' } },
-  { foes: 2, skill: 1, note: 'Nhiều đồ, nhiều mạng', o: { hp: '7', foe: '3', gift: '4' } },
-  { foes: 1, skill: 1, note: 'Vua Bàn, tám mạng', o: { hp: '6', foe: '8', gift: '4' } },
+  { foes: 2, skill: 1, note: 'Nhiều đồ, hai tay lão luyện', o: { hp: '5', foe: '3', gift: '4' } },
+  { foes: 1, skill: 1, note: 'Vua Bàn, bạn chỉ có ba mạng', o: { hp: '3', foe: '5', gift: '4' } },
 ]
 /** Thời lượng động tác của từng món, giây. */
 export const USE: Record<Item, number> = { glass: 3.4, patch: 3.6, soda: 3.7, saw: 4.5, cuffs: 3.6, flip: 2.9, phone: 3.9, pill: 3.9, steal: 3.2 }
@@ -77,7 +77,7 @@ export class BuckSim implements GameHost<BuckGame> {
     this.gift = this.leg >= 0 ? LEGS[this.leg].items : lad ? Number(o.gift) : ctx.options.items === 'off' ? 0 : 3
     this.limit = Number(ctx.options.time) || 30
     this.state = {
-      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp: lad && !isUs(ctx, i) ? Number(o.foe) : hp, items: [], dealt: 0, cuffed: false, alive: true, team: lad ? Number(!isUs(ctx, i)) : this.team ? i % 2 : i })),
+      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp: lad && !isUs(ctx, i) ? Number(o.foe) - (Number(o.hurt) || 0) : hp, items: [], dealt: 0, cuffed: false, alive: true, team: lad ? Number(!isUs(ctx, i)) : this.team ? i % 2 : i })),
       show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, luck: null, time: 0, round: 0, maxHp: lad ? Math.max(hp, Number(o.foe)) : hp, ev: this.ev.list,
     }
     for (const p of ctx.players) { this.m.set(p.id, { known: new Map(), note: '', think: 0, bot: p.bot, auto: false }); this.stats.set(p.id, { hit: 0, self: 0 }) }

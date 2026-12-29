@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md)
 
+## 0.15.0
+
+- **Game sinh tồn chậm lại và phải lùng đồ thật.** Đáp xuống chỉ có súng lục. Súng nằm dưới đất kèm đúng loại đạn, có bốn cỡ đạn, hộp cứu thương và nước tăng lực cần thời gian để dùng. Người bị loại để lại hòm đồ. Có ba độ dài trận, khoảng 6, 10 hoặc 15 phút với máy.
+- Nhân vật cầm súng bằng hai tay, có dáng ngắm, nạp đạn, chạy nhanh, trượt và ngã, đạn bay ra từ đầu nòng. Góc nhìn của bạn có tay cầm súng và hoạt ảnh chạy, nạp, ngắm.
+- Mở trận bằng cảnh trên máy bay: tiêm kích hộ tống, khoang đèn đỏ, cửa sau mở ra và cả đội đứng chờ nhảy. Hết trận có trực thăng đáp xuống rước đội thắng.
+- Bản đồ đảo trên điện thoại chụm để phóng, kéo và chạm đúp được. Trên TV chọn camera tự động, bám người hoặc bay tự do, có danh sách người chơi xếp theo còn sống rồi tới số lần hạ.
+- **Quán Nói Xạo và Vòng Quay Đạn hiện mạng trên máy đo nhịp tim nhỏ đặt ở bàn.** Mất mạng thì tim tắt và nhịp đập nhanh dần. Cả hai game giờ có 3 đến 5 mạng, Quán Nói Xạo càng nhiều người trúng thì ổ đạn càng nhiều viên.
+- **Chế độ internet.** Chạy máy chủ công khai với `ALLOW_INTERNET=1` và `PASSWORD`. Người lạ chỉ thấy trang hỏi mật khẩu. Một phòng có tối đa 20 màn hình cùng xem. Có sẵn Dockerfile và [hướng dẫn triển khai](docs/DEPLOY.vi.md).
+
 ## 0.14.0
 
 - Thêm game riêng **Đấu Trường Sơn Màu: Sinh Tồn** cho 1 đến 8 điện thoại. Chơi đơn, đội bốn người hoặc một mình đấu đội. Máy bù đủ 64 hoặc 100 đấu thủ.

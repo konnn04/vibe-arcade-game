@@ -1,3 +1,4 @@
+import { AMMO, ARMOR, DRINK, FEED, KIT } from './items'
 import { clamp, lerp, rng } from '@arcade/sdk'
 import { World, type Box, type GameMap } from '../fps/world'
 import { MODELS, type Kind, type Plan } from './plans'
@@ -138,7 +139,8 @@ function build() {
   for (const [x, z] of [[-60, 92], [196, 96], [60, -96], [-90, -70], [176, -140], [-290, -10], [20, 98]]) add('ngoi', x, z, Math.floor(random() * 4), pick(PAINT))
   for (const [x, z] of [[286, -272], [262, -296], [306, -246]]) add('be', x, z, 0, pick(['#3d9ad1', '#59b98a', '#e0744a']), 1, .1)
 
-  const item = () => pick([0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 12])
+  // Cứ mười món có ba bốn khẩu súng, còn lại là đạn, giáp, hộp cứu thương và nước tăng lực
+  const item = () => { const q = random(); return q < .36 ? pick([0, 0, 1, 1, 8, 8, 2, 9, 4, 7, 10, 3]) : q < .62 ? AMMO + pick([0, 1, 1, 2, 3]) : q < .74 ? ARMOR : q < .86 ? KIT : DRINK }
   for (const l of found) drops.push({ ...l, type: item() })
   for (const r of rocks) { r.h = Math.max(r.h, 1); for (const [k, u] of [[1, .45], [.74, .8], [.44, 1]]) fixed.push(box(r.x, ground(r.x, r.z) - 2, r.z, r.r * 1.5 * k, r.h * u + 2, r.r * 1.5 * k, '#8c9488')) }
   const free = (x: number, z: number, m: number) => ground(x, z) > .8 && !houses.some((h) => Math.abs(x - h.x) < h.w / 2 + m && Math.abs(z - h.z) < h.d / 2 + m) && !rocks.some((r) => dist(r, { x, z }) < r.r + m)
@@ -226,6 +228,16 @@ build()
 { // Bỏ món đồ rơi trúng gốc cây hay cột điện
   const w = terrain([]), ok = drops.filter((d) => d.house !== undefined || !w.hit(d.x, d.y + .1, d.z, 1.5, .5))
   drops.splice(0, drops.length, ...ok)
+  // Súng nằm cùng một hai hộp đạn đúng cỡ
+  ok.forEach((d, i) => {
+    if (d.type > 10) return
+    for (let k = 0, n = 0; k < 8 && n < (i % 3 ? 1 : 2); k++) {
+      const a = i * 2.4 + k * .8, q = { ...d, x: d.x + Math.sin(a) * .85, z: d.z + Math.cos(a) * .85, type: AMMO + FEED[d.type] }
+      if (d.house === undefined) q.y = ground(q.x, q.z)
+      if (w.hit(q.x, q.y + .1, q.z, 1.5, .4) || Math.abs(Math.max(ground(q.x, q.z), w.floor(q.x, q.y + .2, q.z)) - q.y) > .3) continue
+      drops.push(q); n++; k += 2
+    }
+  })
 }
 export function clear(w: World, a: Point & { y: number }, b: Point & { y: number }) {
   const dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y
@@ -235,7 +247,11 @@ export function clear(w: World, a: Point & { y: number }, b: Point & { y: number
   }
   return w.sees(a.x, a.y + 1.35, a.z, b.x, b.y + 1.2, b.z)
 }
-export const route = (time: number) => ({ x: clamp((time - 5) / 20, 0, 1) * 760 - 380, y: 175, z: 0 })
+/** Phim mở đầu và phim trực thăng rước đội thắng, tính bằng giây. */
+export const INTRO = 12, OUTRO = 16.5
+/** Máy bay mở cửa sau phim mở đầu, bay hết đảo trong FLY giây. */
+export const FLY = 32, SPEED = 760 / FLY
+export const route = (time: number) => ({ x: clamp((time - INTRO) / FLY, 0, 1) * 760 - 380, y: 175, z: 0 })
 export function dropY(d: Drop, ruins: number[]) {
   return d.house !== undefined && ruins.includes(d.house) ? ground(d.x, d.z) : d.y
 }

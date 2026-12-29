@@ -145,7 +145,7 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
   useEffect(() => { const f = () => getInfo().then(setInfo).catch(() => {}); f(); const t = setInterval(f, 10_000); return () => clearInterval(t) }, [])
   const ip = info?.ips[ipIx % Math.max(info.ips.length, 1)]
   const base = ip ? `${ip}:${info!.httpPort}` : location.host
-  const url = `http://${base}/?room=${s.room}`
+  const url = `${ip ? 'http://' + base : location.origin}/?room=${s.room}`
   const [qr, setQr] = useState('')
   useEffect(() => { QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1b1530', light: '#fff4dc' } }).then(setQr) }, [url])
   const players = useMemo(() => s.members.filter((m) => m.role === 'player'), [s.members])
@@ -159,7 +159,7 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
         <p className="addr">{base}</p>
         <p className="code" aria-label={tr('Mã phòng')}>{s.room}</p>
         <div className="coins" aria-hidden><i /><i /></div>
-        <p className="hint">{tr('Điện thoại phải dùng chung mạng Wi-Fi với máy này.')}</p>
+        <p className="hint">{info?.public ? tr('Mạng nào cũng vào được. Người mới phải nhập mật khẩu trước.') : tr('Điện thoại phải dùng chung mạng Wi-Fi với máy này.')}</p>
         {info && info.ips.length > 1 && <button onClick={() => setIp(ipIx + 1)}>{tr('Không vào được? Thử địa chỉ khác')}</button>}
         <UpdateNote />
       </aside>

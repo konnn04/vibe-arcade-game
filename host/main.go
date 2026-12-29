@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"time"
 )
 
@@ -55,6 +56,7 @@ func main() {
 	ip := flag.String("ip", "", "ép địa chỉ LAN trên mã QR / force the LAN address in the QR code")
 	noOpen := flag.Bool("no-open", false, "không tự mở trình duyệt / do not open a browser")
 	noUpdate := flag.Bool("no-update-check", false, "không hỏi GitHub xem có bản mới / do not ask GitHub for a newer version")
+	internet := flag.Bool("internet", truthy(os.Getenv("ALLOW_INTERNET")), "mở ra internet sau cổng mật khẩu, mật khẩu lấy từ biến PASSWORD / serve the internet behind a password gate, password from PASSWORD")
 	showVer := flag.Bool("version", false, "in phiên bản / print version")
 	flag.Parse()
 	if *showVer {
@@ -74,6 +76,17 @@ func main() {
 	}
 	app.Donate = feedback.Donate
 	sv := &Server{feedback: feedback, branding: app.Branding, hub: newHub(), static: static, ip: *ip, songs: filepath.Join(*data, "songs"), sse: map[string]*sseSession{}}
+	var gate *Gate
+	if *internet {
+		if gate, err = newGate(os.Getenv("PASSWORD"), *data); err != nil {
+			log.Fatal(err)
+		}
+		sv.public, sv.hub.screens = true, publicScreens
+		*noOpen = true
+		if p, err := strconv.Atoi(os.Getenv("PORT")); err == nil && p > 0 {
+			*port = p
+		}
+	}
 	l, hp, err := listen(*port)
 	if err != nil {
 		log.Fatalf("Không mở được cổng / Cannot open port %d: %v", *port, err)
@@ -82,6 +95,13 @@ func main() {
 	h := sv.routes()
 	quiet := log.New(io.Discard, "", 0)
 
+	if gate != nil {
+		// Proxy phía trước lo HTTPS, nên ở đây chỉ mở một cổng HTTP
+		go sv.janitor()
+		log.Printf("Chế độ internet, cổng %d, có mật khẩu / Internet mode on port %d, password required", hp, hp)
+		srv := &http.Server{Handler: gate.wrap(h), ErrorLog: quiet, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
+		log.Fatal(srv.Serve(l))
+	}
 	if sl, sp, err := listen(*sport); err != nil {
 		log.Printf("Không mở được HTTPS, cảm biến nghiêng sẽ tắt / HTTPS unavailable, tilt disabled: %v", err)
 	} else {

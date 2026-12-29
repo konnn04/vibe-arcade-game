@@ -27,6 +27,8 @@ export default help({
   },
   guide: [
     [['Cách thắng', 'How to win'],
+      ['Ai cũng có 3 tới 5 trái tim, hiện trên máy đo nhịp tim trước mặt. Mỗi lần trúng mất một tim.', 'Everyone has 3 to 5 hearts, shown on the heart monitor in front of them. Each hit costs one.'],
+      ['Càng nhiều người trúng thì bàn càng nóng: ổ đạn thêm viên, ly ớt cay hơn, nón bớt ô tim.', 'The more hits land, the hotter it gets: extra bullets, stronger chili and fewer hearts on the wheel.'],
       ['Đa số trò: là người cuối cùng còn sống.', 'In most games, be the last one standing.'],
       ['Vòng Quay Lớn: hết mười vòng ai nhiều điểm nhất.', 'In The Big Wheel, have the most points after ten rounds.']],
     [['Lượt chơi', 'On your turn'],
