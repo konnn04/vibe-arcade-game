@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://konnn04.is-a.dev/vibe-arcade-game/sitemap.xml

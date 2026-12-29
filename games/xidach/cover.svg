@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#3c1220"/><ellipse cx="160" cy="118" rx="150" ry="76" fill="#7a2436" stroke="#1b1530" stroke-width="5"/><g stroke="#1b1530" stroke-width="5" font-family="sans-serif" font-weight="800" font-size="36" text-anchor="middle">
+<g transform="translate(120 104) rotate(-10)"><rect x="-32" y="-48" width="64" height="96" rx="9" fill="#fffaf0"/><g stroke="none" fill="#1b1530"><text x="-13" y="-12">A</text><path transform="translate(8 16)" d="M0-24C8-12 23-5 23 7 23 19 7 19 3 10L8 24H-8L-3 10C-7 19-23 19-23 7-23-5-8-12 0-24z"/></g></g>
+<g transform="translate(176 102) rotate(9)"><rect x="-32" y="-48" width="64" height="96" rx="9" fill="#fffaf0"/><g stroke="none" fill="#d8232f"><text x="-13" y="-12">K</text><path transform="translate(8 16)" d="M0 24C-9 12-24 4-24-9-24-26-5-27 0-12 5-27 24-26 24-9 24 4 9 12 0 24z"/></g></g>
+<ellipse cx="250" cy="156" rx="27" ry="11" fill="#ffb61e"/>
+<ellipse cx="250" cy="146" rx="27" ry="11" fill="#ffb61e"/>
+<ellipse cx="250" cy="136" rx="27" ry="11" fill="#ffb61e"/>
+<ellipse cx="250" cy="126" rx="27" ry="11" fill="#ffb61e"/>
+</g></svg>

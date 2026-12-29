@@ -1,0 +1,5292 @@
+{
+  "version": "0.12.1",
+  "donate": "https://ko-fi.com/konnn04",
+  "contributors": {
+    "Konnn04": {
+      "type": "github",
+      "name": "Konnn04",
+      "url": "https://github.com/konnn04",
+      "avatar": "https://avatars.githubusercontent.com/u/85620049?v=4&s=96"
+    },
+    "ai:Claude": {
+      "type": "ai",
+      "name": "Claude"
+    }
+  },
+  "games": [
+    {
+      "id": "wolf",
+      "shareImage": "games/wolf/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#3b3f8f",
+      "tags": "ma soi werewolf mafia lang co an vai bo phieu tien tri",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/wolf/cover.svg",
+      "video": "games/wolf/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Werewolf Village",
+        "tagline": "An old village at night: who is a wolf in disguise?",
+        "howto": [
+          "Everyone has a secret role on their phone. Let nobody see it",
+          "Night: everyone picks someone on their phone. The phone says what the pick is for",
+          "Day: work out who is a wolf, nominate someone, then vote hang or spare",
+          "The village wins when all wolves are hanged. Wolves win when they match everyone else"
+        ],
+        "guide": [
+          {
+            "title": "Who wins?",
+            "lines": [
+              "The village wins when every wolf is hanged.",
+              "Wolves win when they match everyone else in number.",
+              "A few roles play alone and win their own way. Their card says how."
+            ]
+          },
+          {
+            "title": "What happens at night?",
+            "lines": [
+              "Your phone tells you what your pick does: bite, read, guard, save...",
+              "Pick someone, then press the gold button to confirm.",
+              "People without powers pick too, so looking around gives nothing away.",
+              "Then everyone gets a letter. Flip it to see what you learned."
+            ]
+          },
+          {
+            "title": "What happens by day?",
+            "lines": [
+              "The screen shows who died in the night.",
+              "Discussion: talk it out. Tap someone on your phone to speak or take notes about them.",
+              "Nomination: whoever gets the most picks steps into the yard.",
+              "Vote: more hang votes than spare votes and that person dies."
+            ]
+          },
+          {
+            "title": "Keep it secret",
+            "lines": [
+              "Press Hide to cover your screen. At night it covers itself once you are done.",
+              "By day your role is face down. Tap the card to look.",
+              "Lying is fine. Showing your phone to others is not."
+            ]
+          },
+          {
+            "title": "Dead but still playing",
+            "lines": [
+              "Ghosts see every role. Don’t tell the living!",
+              "Each night and day, guess who dies next. A hit is worth 1 point."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Press Roles to see which roles are in play and what they do.",
+              "Open Notes to reread your letters, take notes and see your achievements.",
+              "As Fortune Teller, time your news: too early and the wolves come, too late and the village hangs the wrong person."
+            ]
+          }
+        ],
+        "modes": [
+          "Basic",
+          "Brain teaser",
+          "Chaos",
+          "Custom"
+        ]
+      },
+      "vi": {
+        "title": "Ma Sói",
+        "tagline": "Đêm làng cổ, ai là sói đội lốt người",
+        "howto": [
+          "Mỗi người có một vai bí mật trên điện thoại. Đừng cho ai thấy",
+          "Đêm: ai cũng chọn một người trên điện thoại. Điện thoại nói rõ chọn để làm gì",
+          "Ngày: bàn xem ai là sói, đề cử một người rồi bỏ phiếu treo hay tha",
+          "Dân làng thắng khi treo hết sói. Sói thắng khi đông bằng phe còn lại"
+        ],
+        "guide": [
+          {
+            "title": "Ai thắng?",
+            "lines": [
+              "Dân làng thắng khi treo hết sói.",
+              "Sói thắng khi đông bằng số người còn lại.",
+              "Vài vai đánh một mình và có cách thắng riêng, ghi rõ trên lá bài của họ."
+            ]
+          },
+          {
+            "title": "Ban đêm làm gì?",
+            "lines": [
+              "Điện thoại nói rõ bạn chọn người để làm gì: cắn, soi, bảo vệ, cứu...",
+              "Chọn một người, rồi bấm nút vàng ở dưới để xác nhận.",
+              "Người không có phép cũng chọn. Vì vậy nhìn quanh không đoán được ai là gì.",
+              "Sau đó ai cũng nhận một lá tin. Lật ra để xem bạn biết được gì."
+            ]
+          },
+          {
+            "title": "Ban ngày làm gì?",
+            "lines": [
+              "Màn hình cho biết đêm qua ai chết.",
+              "Bàn cãi: nói chuyện với nhau. Chạm vào một người trên điện thoại để nói hoặc ghi chú về họ.",
+              "Đề cử: ai bị nhiều người chọn nhất phải ra giữa sân.",
+              "Bỏ phiếu: phiếu treo nhiều hơn phiếu tha thì người đó chết."
+            ]
+          },
+          {
+            "title": "Giữ bí mật",
+            "lines": [
+              "Bấm Che để giấu màn hình. Chọn xong ban đêm thì điện thoại tự che.",
+              "Ban ngày vai của bạn được úp lại. Chạm vào lá bài để xem.",
+              "Bạn được nói dối, trừ khi đưa điện thoại cho người khác xem."
+            ]
+          },
+          {
+            "title": "Chết rồi vẫn chơi",
+            "lines": [
+              "Hồn ma thấy vai của mọi người. Đừng mách người sống!",
+              "Mỗi đêm và mỗi ngày, đoán xem ai chết tiếp. Trúng được 1 điểm."
+            ]
+          },
+          {
+            "title": "Mẹo nhỏ",
+            "lines": [
+              "Bấm Các vai để xem trong làng có những vai nào và làm được gì.",
+              "Mở Sổ để đọc lại tin đã nhận, ghi chú và xem thành tích của bạn.",
+              "Thầy Bói nên khéo báo tin: khai sớm quá thì sói cắn, giữ kín quá thì làng treo nhầm."
+            ]
+          }
+        ],
+        "modes": [
+          "Cơ bản",
+          "Rối não",
+          "Hỗn loạn",
+          "Tự chọn vai"
+        ]
+      }
+    },
+    {
+      "id": "goose",
+      "shareImage": "games/goose/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#2f9ec4",
+      "tags": "ngỗng vịt ma sói suy luận xã hội goose duck among us social deduction kẻ giả mạo chợ nổi phố cổ",
+      "minPlayers": 6,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": true,
+      "phoneView": true,
+      "cover": "games/goose/cover.svg",
+      "video": "games/goose/clip.mp4",
+      "images": [
+        "games/goose/pics/map-0.webp",
+        "games/goose/pics/map-1.webp",
+        "games/goose/pics/map-2.webp",
+        "games/goose/pics/mode-co.webp",
+        "games/goose/pics/mode-dem.webp",
+        "games/goose/pics/mode-lay.webp",
+        "games/goose/pics/mode-nhanh.webp"
+      ],
+      "en": {
+        "title": "True Goose, Sly Duck",
+        "tagline": "Do village chores, watch for hidden ducks, then meet and argue",
+        "howto": [
+          "Follow the yellow trail to your chore and press the green button",
+          "Geese win when the village work bar is full, or when every duck is thrown out",
+          "Ducks fake chores and strike in secret until the sides are equal",
+          "Found a fallen bird? Press Report. Everyone meets, argues and votes one bird out",
+          "Stay silent while working. No peeking at other phones"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Geese: fill the village work bar, or throw out every duck.",
+              "Ducks: strike until both sides are equal, or let a big sabotage run out.",
+              "Loners: each has its own way to win, written on the role card."
+            ]
+          },
+          {
+            "title": "Doing chores",
+            "lines": [
+              "The yellow trail leads to the nearest chore. Press the green button when you arrive.",
+              "Tap the small map to see all chores and pick another one.",
+              "Chores with a hand icon need two birds holding two spots.",
+              "When something breaks the trail turns red: drop your chore and fix it first."
+            ]
+          },
+          {
+            "title": "When someone falls",
+            "lines": [
+              "Get close and press Report to call everyone to a meeting.",
+              "Suspicious without proof? Ring the bell at the middle table, once per bird.",
+              "Fallen birds become ghosts: keep working and play pranks, but do not tell."
+            ]
+          },
+          {
+            "title": "Meetings",
+            "lines": [
+              "Say where you were first, then tap a bird to say something about it.",
+              "Claims show on the TV for everyone. Lying is allowed.",
+              "Vote: the most votes gets thrown out, a tie means nobody goes."
+            ]
+          },
+          {
+            "title": "Using your power",
+            "lines": [
+              "The purple button is your power. The bird it targets has a purple ring.",
+              "Press, then stay close until the ring around the button fills.",
+              "The result shows on a card and is kept in your notebook for the meeting."
+            ]
+          },
+          {
+            "title": "Tips for ducks",
+            "lines": [
+              "The map still points to fake chores. Stand there long enough to look real.",
+              "Cut the power before you strike: geese can barely see.",
+              "The Sabotage button also lets you lock the doors of a room."
+            ]
+          }
+        ],
+        "modes": [
+          "Classic",
+          "Quick",
+          "Night hunt",
+          "Duck flu outbreak"
+        ]
+      },
+      "vi": {
+        "title": "Ngỗng Thật Vịt Gian",
+        "tagline": "Làm việc làng, coi chừng vịt trà trộn, rồi họp mà cãi",
+        "howto": [
+          "Đi theo vệt vàng dưới chân tới chỗ làm việc, bấm nút xanh để làm",
+          "Phe Ngỗng thắng khi thanh Việc làng đầy, hoặc khi đuổi sạch vịt gian",
+          "Vịt gian giả vờ làm việc, rình lúc vắng để hạ ngỗng cho tới khi đông bằng nhau",
+          "Thấy con gục thì bấm Báo. Cả làng về họp, cãi nhau rồi bỏ phiếu đuổi một con",
+          "Lúc làm việc thì giữ im lặng. Đừng ngó điện thoại người khác"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Ngỗng: làm đầy thanh Việc làng, hoặc đuổi sạch vịt.",
+              "Vịt: hạ ngỗng tới khi hai bên đông bằng nhau, hoặc để một vụ Phá lớn hết giờ.",
+              "Phe lẻ: mỗi con một cách thắng riêng, ghi trên thẻ vai."
+            ]
+          },
+          {
+            "title": "Đi làm việc",
+            "lines": [
+              "Vệt vàng dưới chân dẫn tới việc gần nhất. Tới nơi thì bấm nút xanh.",
+              "Chạm bản đồ nhỏ để xem mọi việc và chọn việc khác.",
+              "Việc có hình bàn tay cần hai con cùng giữ ở hai chỗ.",
+              "Làng có chuyện thì vệt đổi sang đỏ: bỏ việc, đi sửa trước."
+            ]
+          },
+          {
+            "title": "Khi có con gục",
+            "lines": [
+              "Lại gần rồi bấm Báo để gọi cả làng về họp.",
+              "Nghi ai mà chưa có bằng chứng thì ra bàn giữa làng gõ kẻng, mỗi con một lần.",
+              "Gục rồi thành hồn ma: vẫn làm việc, trêu người sống, nhưng đừng mách."
+            ]
+          },
+          {
+            "title": "Buổi họp",
+            "lines": [
+              "Khai mình ở đâu trước, rồi chạm thẻ một con để nói về nó.",
+              "Lời khai hiện trên TV cho cả làng đọc. Nói xạo cũng được.",
+              "Bỏ phiếu: đông phiếu nhất thì bị đuổi, hoà thì không ai đi."
+            ]
+          },
+          {
+            "title": "Dùng tài riêng",
+            "lines": [
+              "Nút tím là tài riêng. Con đang được nhắm có vòng tím dưới chân.",
+              "Bấm rồi đứng gần nó tới khi vòng quanh nút chạy đầy.",
+              "Kết quả hiện trên thẻ và được ghi vào sổ tay để đọc lại lúc họp."
+            ]
+          },
+          {
+            "title": "Mẹo cho vịt",
+            "lines": [
+              "Bản đồ vẫn chỉ việc giả cho bạn. Đứng làm đủ lâu cho giống thật.",
+              "Cắt điện rồi hãy ra tay: ngỗng chỉ thấy được sát bên.",
+              "Nút Phá mở bảng phá hoại, ở đó khoá cửa được từng phòng."
+            ]
+          }
+        ],
+        "modes": [
+          "Kinh điển",
+          "Nhanh gọn",
+          "Săn trong đêm",
+          "Cúm vịt lây lan"
+        ]
+      }
+    },
+    {
+      "id": "draw",
+      "shareImage": "games/draw/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#c2532f",
+      "tags": "ve vời đoán chữ tam sao thất bản gartic draw guess hoạ sĩ truyền tay",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/draw/cover.svg",
+      "video": "games/draw/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Scribble Telephone",
+        "tagline": "Write, draw, pass it on, then howl at the reveal",
+        "howto": [
+          "Draw and write on your phone, everyone has a secret job",
+          "The TV opens each book and replays every stroke",
+          "React with emoji and heart your favourite",
+          "Bad drawings welcome, the wonkier the better"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "The passing games are mainly for laughs, and points come from the hearts others give you.",
+              "Quick Guess and Fake Artist score for correct guesses and successful bluffs."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Your phone tells you whether to write, draw or guess. Tap Done when finished.",
+              "You can still tap Edit again after submitting while time remains.",
+              "When the TV opens the albums, heart the pictures you love."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Draw with your finger. There is Pen, Eraser, Fill, Line, Rectangle and Ellipse.",
+              "Undo removes your last stroke.",
+              "To guess, type and tap Guess. No accents needed."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Bad drawings are fine, the wonkier the funnier.",
+              "Draw the most recognisable part first, details later."
+            ]
+          }
+        ],
+        "modes": [
+          "Pass It On",
+          "Blindfold",
+          "Deadline Dash",
+          "Sandwich",
+          "Pile It On",
+          "Patch Job",
+          "Flipbook",
+          "From Memory",
+          "Story Chain",
+          "Masterpiece",
+          "Shared Wall",
+          "Quick Guess",
+          "Fake Artist"
+        ]
+      },
+      "vi": {
+        "title": "Vẽ Bậy Đoán Bừa",
+        "tagline": "Viết, vẽ, chuyền tay, rồi cười bò khi mở sổ",
+        "howto": [
+          "Vẽ và viết trên điện thoại, mỗi người một việc bí mật",
+          "TV mở sổ từng cuốn, diễn lại từng nét vẽ",
+          "Thả mặt cười, thả tim bức ưng nhất",
+          "Xấu cũng được, càng méo càng vui"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Trò chuyền tay chủ yếu để cười, điểm tính theo số tim người khác thả.",
+              "Đoán Nhanh Tay và Hoạ Sĩ Giả thì tính điểm đoán trúng và lừa được."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Nhìn điện thoại để biết tới lượt viết, vẽ hay đoán. Làm xong bấm Xong.",
+              "Đã nộp vẫn bấm Sửa lại được khi còn giờ.",
+              "Lúc TV mở sổ thì thả tim bức ưng nhất."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Vẽ bằng ngón tay. Có Bút, Tẩy, Đổ màu, Đường thẳng, Chữ nhật, Bầu dục.",
+              "Hoàn tác để bỏ nét vừa vẽ.",
+              "Đoán thì gõ chữ rồi bấm Đoán, không dấu cũng được."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Xấu cũng được, càng méo càng vui.",
+              "Vẽ cái dễ nhận ra nhất trước, chi tiết sau."
+            ]
+          }
+        ],
+        "modes": [
+          "Chuyền Tay",
+          "Bịt Mắt Vẽ",
+          "Vẽ Chạy Deadline",
+          "Bánh Mì Kẹp",
+          "Thêm Mắm Dặm Muối",
+          "Vá Tranh",
+          "Phim Hoạt Hoạ",
+          "Chép Trí Nhớ",
+          "Truyện Nối Đuôi",
+          "Kiệt Tác Để Đời",
+          "Bức Tường Chung",
+          "Đoán Nhanh Tay",
+          "Hoạ Sĩ Giả"
+        ]
+      }
+    },
+    {
+      "id": "party",
+      "shareImage": "games/party/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#c8402e",
+      "tags": "party mario minigame warioware tiệc tùng hội làng trò chơi dân gian",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": true,
+      "phoneView": false,
+      "cover": "games/party/cover.svg",
+      "video": "games/party/clip.mp4",
+      "images": [
+        "games/party/pics/board-lang.webp",
+        "games/party/pics/board-ma.webp",
+        "games/party/pics/board-mix.webp",
+        "games/party/pics/board-nui.webp",
+        "games/party/pics/board-song.webp"
+      ],
+      "en": {
+        "title": "Festival of a Hundred Games",
+        "tagline": "Fight for trophies on a 3D festival board, with over forty minigames in between",
+        "howto": [
+          "Brawl board: on your turn use one item, then roll to move",
+          "Bring enough coins to the golden chest for a trophy, most trophies wins",
+          "Run out of health and you drop coins for others to grab",
+          "Each round ends with a minigame, better ranks get coins and go first",
+          "Claim empty land to take coins or health from whoever lands there",
+          "While others aim, guess Hit or Miss to earn coins"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "On the brawl board most trophies wins, coins break ties. Two bonus trophies are given at the end.",
+              "In other modes, do well in each game to score or keep your lives."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "On your turn use one item, then roll. You always stop at the chest: with enough coins you open it for a trophy, then walk your remaining steps. A rocket burns out at the chest.",
+              "Lose all 30 health and you drop many coins and return at a shrine. Later rounds cost more.",
+              "Before each game, read the rule, practise, then tap Ready.",
+              "A duel tile lets you pick someone for a head to head, with coins on the line.",
+              "Your minigame rank decides who goes first next round."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Each game shows just the controls it needs: stick, buttons, swipe, drag, tilt or shake.",
+              "Without motion sensors, drag the round knob or tap repeatedly instead of tilting or shaking."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Hold up to five items. Fists and guns need aiming, the pestle and hammer pick a player, the jackfruit is driven.",
+              "The Scarecrow Coat blocks one hit. Crates on the road hold special gear and refill after three rounds.",
+              "Claim empty land to take coins or health from visitors."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Quick mode tells you the task in a few words, so read fast and act.",
+              "Winning more games unlocks festival hats."
+            ]
+          }
+        ],
+        "modes": [
+          "Brawl board",
+          "Free play",
+          "Tournament",
+          "Village co-op",
+          "Quickfire market"
+        ]
+      },
+      "vi": {
+        "title": "Hội Làng Trăm Trò",
+        "tagline": "Choảng nhau giành cúp trên bàn hội 3D, xen giữa hơn bốn mươi trò",
+        "howto": [
+          "Hội choảng: tới lượt thì dùng một món đồ nghề, rồi đổ xúc xắc để đi",
+          "Mang đủ xu tới rương vàng để đổi cúp, nhiều cúp nhất là thắng",
+          "Hết máu là đo ván, rơi xu ra đường cho người khác nhặt",
+          "Mỗi vòng kết thúc bằng một trò, hạng cao thì được xu và đi trước",
+          "Đất trống chiếm được: thu xu hoặc hút máu ai giẫm vào",
+          "Khi người khác ngắm bắn, đoán Trúng hay Trượt để kiếm xu"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Ở Hội choảng, ai nhiều cúp nhất thắng, bằng cúp thì xét xu. Cuối hội còn hai cúp thưởng.",
+              "Ở các chế độ khác, chơi giỏi từng trò để lấy điểm hoặc giữ mạng."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Tới lượt thì dùng một món đồ, rồi đổ xúc xắc. Tới rương cúp là dừng lại, đủ xu thì mở lấy cúp rồi đi nốt số bước còn dư. Pháo bay tới rương thì tắt.",
+              "Hết 30 máu là đo ván: rơi nhiều xu, hồi sinh ở miếu. Càng về cuối rơi càng nhiều.",
+              "Trước mỗi trò đọc luật, tập thử rồi bấm Sẵn sàng.",
+              "Ô thách đấu cho bạn chọn người so tài tay đôi lấy xu.",
+              "Hạng ở trò cuối vòng quyết định ai đi trước ở vòng sau."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Mỗi trò hiện đúng nút cần dùng: cần gạt, nút bấm, vuốt, kéo, nghiêng hoặc lắc máy.",
+              "Máy không có cảm biến thì kéo nút tròn hoặc gõ liên tục thay cho nghiêng, lắc."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Cầm tối đa năm món. Đồ đánh gần và súng phải ngắm, chày và sét chỉ cần chọn người, quả mít thì tự lái.",
+              "Áo Bù Nhìn đỡ trọn một đòn. Hòm báu trên đường cho đồ xịn, ba vòng sau mới đầy lại.",
+              "Chiếm đất trống để thu xu hoặc hút máu ai giẫm vào."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Chợ chớp nhoáng cho biết việc cần làm trong vài chữ, đọc nhanh rồi làm ngay.",
+              "Thắng nhiều trò thì mở thêm mũ hội."
+            ]
+          }
+        ],
+        "modes": [
+          "Hội choảng",
+          "Chơi từng trò",
+          "Giải đấu",
+          "Cả làng góp sức",
+          "Chợ chớp nhoáng"
+        ]
+      }
+    },
+    {
+      "id": "golf",
+      "shareImage": "games/golf/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#1f9a6a",
+      "tags": "golf gôn mini golf đánh bóng lỗ with your friends golf it",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": true,
+      "cover": "games/golf/cover.svg",
+      "video": "games/golf/clip.mp4",
+      "images": [
+        "games/golf/pics/course-fair.webp",
+        "games/golf/pics/course-hills.webp",
+        "games/golf/pics/course-river.webp",
+        "games/golf/pics/course-town.webp"
+      ],
+      "en": {
+        "title": "Delta Mini Golf",
+        "tagline": "Pull, release, roll over monkey bridges, sampans and the Tet fair",
+        "howto": [
+          "Drag down for power and let go to shoot; drag back to the start to cancel",
+          "Swipe sideways to aim, up or down to change the view",
+          "Fewest strokes wins. Water or out of bounds costs one extra"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Get your ball into the hole with the red flag in as few strokes as you can.",
+              "Par is the typical stroke count for a hole. Under par is good."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Watch your coloured dotted line on the TV or your phone.",
+              "Everyone plays at once, and you can shoot again as soon as your ball stops.",
+              "Get near an obstacle and its name and behaviour appear."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Swipe sideways to aim, up or down to change the view. Use the arrows for fine adjustments.",
+              "Drag down on the big pad for power and release to shoot. Drag back to cancel.",
+              "Overview shows the whole hole, Style changes your ball, trail and hat."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Falling in water or off the course costs 1 stroke and returns your ball to where you shot from.",
+              "A ball arriving too fast skips over the cup, so take some pace off.",
+              "Every hole has a safe way round and a riskier shortcut."
+            ]
+          }
+        ],
+        "modes": [
+          "Stroke play",
+          "Skins",
+          "Race to the hole",
+          "Party brawl",
+          "Co-op",
+          "Star challenge",
+          "Journey"
+        ]
+      },
+      "vi": {
+        "title": "Mini Golf Miền Tây",
+        "tagline": "Kéo, thả, lăn qua cầu khỉ, xuồng ghe và hội chợ Tết",
+        "howto": [
+          "Kéo ngón tay xuống để lấy lực, thả ra là đánh; kéo về chỗ cũ là huỷ",
+          "Vuốt ngang để ngắm, vuốt dọc để đổi tầm nhìn",
+          "Ít gậy nhất là thắng. Rơi nước mất thêm một gậy"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đưa bóng vào lỗ cắm cờ đỏ bằng càng ít gậy càng tốt.",
+              "Chuẩn là số gậy trung bình của lỗ đó. Ít hơn chuẩn là giỏi."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Nhìn đường chấm màu của mình trên TV hoặc điện thoại.",
+              "Mọi người đánh cùng lúc, bóng dừng là đánh tiếp được ngay.",
+              "Lại gần vật cản thì tên và cách nó hoạt động hiện lên."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Vuốt ngang để ngắm, vuốt dọc để đổi tầm nhìn. Dùng hai mũi tên để chỉnh nhẹ.",
+              "Kéo xuống ở ô lớn để lấy lực, thả ra là đánh. Kéo về chỗ cũ là huỷ.",
+              "Toàn sân để xem cả lỗ, Trang trí để đổi bóng, vệt bay và nón."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Rơi xuống nước hay ra khỏi sân mất thêm 1 gậy, bóng trả về chỗ vừa đánh.",
+              "Bóng tới miệng lỗ quá nhanh sẽ liệng qua: gạt vừa tay.",
+              "Lỗ nào cũng có đường vòng an toàn và đường tắt liều hơn."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu gậy",
+          "Ăn xu từng lỗ",
+          "Đua tới lỗ",
+          "Tiệc phá nhau",
+          "Đồng đội",
+          "Thử thách sao",
+          "Hành trình"
+        ]
+      }
+    },
+    {
+      "id": "tower",
+      "shareImage": "games/tower/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#c8572a",
+      "tags": "tower defense thủ thành phòng thủ tháp thánh gióng kingdom rush co-op",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/tower/cover.svg",
+      "video": "games/tower/clip.mp4",
+      "images": [
+        "games/tower/pics/duel-1.webp",
+        "games/tower/pics/duel-2.webp",
+        "games/tower/pics/map-10.webp",
+        "games/tower/pics/map-16.webp",
+        "games/tower/pics/map-19.webp",
+        "games/tower/pics/map-3.webp",
+        "games/tower/pics/map-7.webp",
+        "games/tower/pics/stage-1.webp",
+        "games/tower/pics/stage-10.webp",
+        "games/tower/pics/stage-11.webp",
+        "games/tower/pics/stage-12.webp",
+        "games/tower/pics/stage-13.webp",
+        "games/tower/pics/stage-14.webp",
+        "games/tower/pics/stage-15.webp",
+        "games/tower/pics/stage-16.webp",
+        "games/tower/pics/stage-17.webp",
+        "games/tower/pics/stage-18.webp",
+        "games/tower/pics/stage-19.webp",
+        "games/tower/pics/stage-2.webp",
+        "games/tower/pics/stage-20.webp",
+        "games/tower/pics/stage-3.webp",
+        "games/tower/pics/stage-4.webp",
+        "games/tower/pics/stage-5.webp",
+        "games/tower/pics/stage-6.webp",
+        "games/tower/pics/stage-7.webp",
+        "games/tower/pics/stage-8.webp",
+        "games/tower/pics/stage-9.webp"
+      ],
+      "en": {
+        "title": "Giong Village Defence",
+        "tagline": "Build towers and lead heroes against the Black Wind raiders",
+        "howto": [
+          "Push the stick to run, your hero fights foes in range, hold Attack to strike faster",
+          "Stand on a plot with your colour ring and tap Build, tap again to upgrade",
+          "Stand on the path and tap Trap to lay spikes, fences or oil",
+          "Stand next to a downed teammate to revive them",
+          "Check the next wave on the TV: flying, stealth and armoured foes need the right towers",
+          "Lightning hits wet foes, fire sets oil ablaze, rocks shatter ice",
+          "Bosses warn with red zones: dodge, then split up to step on the glowing plates"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Foes walk the roads into your village. Each one that gets in costs health, and at zero you lose.",
+              "Survive every wave of the stage to win."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Pick a hero on your phone, each has three skills.",
+              "Stand on a round plot and tap Build to raise a tower. Stand on the road to lay a trap.",
+              "Check Coming up on the TV and the red arrows on the roads to see what is coming and from where.",
+              "Heroes attack foes in range on their own. Stand beside a fallen friend to revive them."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to run. Sword button: attack faster. Three round buttons: skills.",
+              "The gold button changes with where you stand: Build, Trap, Upgrade or Gate.",
+              "Call early: once more than half the players tap it, the wave starts at once for bonus coins."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Flyers need Crossbow, Wasps or Sky Lantern. Armour needs piercing, lightning or boiling oil.",
+              "Water Jar then Thunder Pillar, Oil Cauldron then Sacred Torch: combos hit far harder.",
+              "At level 4 a tower takes one of two branches.",
+              "Bosses warn with red zones: dodge, then split up onto the glowing plates."
+            ]
+          }
+        ],
+        "modes": [
+          "Campaign",
+          "Endless",
+          "Daily challenge",
+          "Village versus village"
+        ]
+      },
+      "vi": {
+        "title": "Thủ Thành Làng Gióng",
+        "tagline": "Cùng dựng tháp, cầm quân giữ làng trước giặc Hắc Phong",
+        "howto": [
+          "Đẩy cần để chạy, tướng tự đánh giặc trong tầm, giữ nút Đánh để đánh nhanh hơn",
+          "Đứng lên ô đất có vòng màu của bạn rồi bấm Xây để dựng tháp, bấm tiếp để nâng cấp",
+          "Đứng giữa đường bấm Bẫy để đặt chông, rào, dầu",
+          "Đồng đội gục thì đứng cạnh để cứu",
+          "Xem đợt sắp tới trên TV: giặc bay, tàng hình, giáp dày cần đúng loại tháp",
+          "Sét đánh giặc ướt, lửa gặp dầu bùng cháy, đá đập vỡ băng",
+          "Chúa trùm báo trước bằng vùng đỏ: né ra, rồi chia nhau đạp các bệ sáng"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Giặc đi theo đường vào làng. Mỗi con lọt vào làm làng mất máu, hết máu là thua.",
+              "Sống qua hết số đợt của màn là thắng."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Chọn tướng trên điện thoại, mỗi tướng ba chiêu.",
+              "Đứng lên ô đất tròn rồi bấm Xây để dựng tháp. Đứng giữa đường thì đặt được bẫy.",
+              "Xem khung Sắp tới trên TV và mũi tên đỏ trên đường để biết giặc gì, vào từ đâu.",
+              "Tướng tự đánh giặc trong tầm. Đồng đội gục thì đứng cạnh để cứu."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần bên trái để chạy. Nút kiếm: đánh nhanh. Ba nút tròn: chiêu.",
+              "Nút vàng đổi theo chỗ đang đứng: Xây, Bẫy, Nâng cấp hoặc Cổng.",
+              "Gọi sớm: quá nửa số người bấm thì đợt tới ngay, được thêm xu."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Giặc bay cần Nỏ, Ong hoặc Đèn Trời. Giặc giáp cần xuyên giáp, sét, dầu sôi.",
+              "Chum Nước rồi Cột Sấm, Lò Dầu rồi Đuốc Thiêng: phối hợp đau gấp bội.",
+              "Tháp lên cấp 4 phải chọn một trong hai nhánh.",
+              "Chúa trùm báo trước bằng vùng đỏ: né ra rồi chia nhau đạp bệ sáng."
+            ]
+          }
+        ],
+        "modes": [
+          "Chiến dịch",
+          "Vô tận",
+          "Thử thách hôm nay",
+          "Đối đầu hai làng"
+        ]
+      }
+    },
+    {
+      "id": "movers",
+      "shareImage": "games/movers/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#e8a020",
+      "tags": "chuyển nhà khiêng đồ hợp tác vật lý moving out movers co-op physics sofa tủ lạnh xe tải dọn nhà",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/movers/cover.svg",
+      "video": "games/movers/clip.mp4",
+      "images": [
+        "games/movers/pics/arena-0.webp",
+        "games/movers/pics/arena-1.webp",
+        "games/movers/pics/arena-2.webp",
+        "games/movers/pics/arena-3.webp",
+        "games/movers/pics/map-1.webp",
+        "games/movers/pics/map-10.webp",
+        "games/movers/pics/map-11.webp",
+        "games/movers/pics/map-12.webp",
+        "games/movers/pics/map-13.webp",
+        "games/movers/pics/map-14.webp",
+        "games/movers/pics/map-15.webp",
+        "games/movers/pics/map-16.webp",
+        "games/movers/pics/map-17.webp",
+        "games/movers/pics/map-18.webp",
+        "games/movers/pics/map-19.webp",
+        "games/movers/pics/map-2.webp",
+        "games/movers/pics/map-20.webp",
+        "games/movers/pics/map-21.webp",
+        "games/movers/pics/map-22.webp",
+        "games/movers/pics/map-23.webp",
+        "games/movers/pics/map-24.webp",
+        "games/movers/pics/map-3.webp",
+        "games/movers/pics/map-4.webp",
+        "games/movers/pics/map-5.webp",
+        "games/movers/pics/map-6.webp",
+        "games/movers/pics/map-7.webp",
+        "games/movers/pics/map-8.webp",
+        "games/movers/pics/map-9.webp",
+        "games/movers/pics/venue-0.webp",
+        "games/movers/pics/venue-1.webp",
+        "games/movers/pics/venue-2.webp"
+      ],
+      "en": {
+        "title": "Moving Day Madness",
+        "tagline": "Haul wardrobes, chase pigs, catch the truck together",
+        "howto": [
+          "Walk up to an item and tap Grab. The item goes where you push the stick",
+          "Heavy items need two or three people on different ends pulling the same way",
+          "Stuck in a door? Turn it by pulling opposite ways, or tap Flip to tilt it or stand it up",
+          "Hold Throw and release to toss. For heavy items everyone releases together",
+          "Once it is all loaded, tap Tie down at the truck. Sloppy ties lose things on the road"
+        ],
+        "guide": [
+          {
+            "title": "What to do",
+            "lines": [
+              "Carry everything with a yellow arrow into the truck bed before time runs out.",
+              "Once everything is loaded, go to the truck and tap Tie down before it drives off.",
+              "Sloppy ties or things hanging over the edge fall off and add time."
+            ]
+          },
+          {
+            "title": "Carrying",
+            "lines": [
+              "Get close to see the name and how many people it needs. Red means you need more hands.",
+              "Each carrier pulls their own end. Pull the same way to move, opposite ways to turn.",
+              "If the sofa will not fit through a door, turn it or tap Flip to stand it up.",
+              "You can still drag heavy things alone, just very slowly."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to move. Grab or Drop, Throw or Smack, Jump and Flip are on the right.",
+              "Hold Flip for over a second while carrying to send the item back, for when it is stuck.",
+              "Collect stars to unlock gear, switch it with the middle button when your hands are empty."
+            ]
+          },
+          {
+            "title": "Watch out",
+            "lines": [
+              "Fragile things chip when bumped. A broken one adds time.",
+              "Unplug electrical things before carrying them off.",
+              "Motorbikes, waves, wind, ghosts and firecrackers get in the way, depending on the area."
+            ]
+          }
+        ],
+        "modes": [
+          "Journey",
+          "Team versus",
+          "Move into the new house",
+          "House of the day",
+          "Endless shift",
+          "Mini games"
+        ]
+      },
+      "vi": {
+        "title": "Chuyển Nhà Cấp Tốc",
+        "tagline": "Cả nhóm khiêng tủ, lùa heo, chạy cho kịp chuyến xe",
+        "howto": [
+          "Lại gần món đồ rồi bấm Cầm. Đẩy cần về đâu thì kéo món đó về phía đó",
+          "Món nặng cần hai, ba người cầm ở các đầu và cùng kéo một hướng",
+          "Kẹt cửa thì xoay bằng cách kéo ngược nhau, hoặc bấm Lật để ngả hay dựng đứng món đồ",
+          "Giữ nút Ném rồi thả để quăng. Món nặng thì mọi người cùng thả một lúc",
+          "Đủ đồ rồi thì ra xe bấm Buộc dây, chằng ẩu là rớt dọc đường"
+        ],
+        "guide": [
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Khiêng hết đồ có mũi tên vàng lên thùng xe tải trước khi hết giờ.",
+              "Đủ đồ rồi thì cả nhóm ra xe bấm Buộc dây, rồi xe mới chạy.",
+              "Chằng ẩu hay chất lòi ra ngoài thì đồ rớt dọc đường, bị cộng giờ."
+            ]
+          },
+          {
+            "title": "Khiêng đồ",
+            "lines": [
+              "Tới gần là thấy tên món và cần mấy người. Đỏ là còn thiếu người.",
+              "Ai cầm đầu nào thì kéo đầu đó. Cùng kéo một hướng thì đi nhanh, kéo ngược nhau thì xoay.",
+              "Sofa không qua cửa thì xoay cho đúng chiều, hoặc bấm Lật để dựng đứng.",
+              "Một mình vẫn lê được món nặng, chỉ là rất chậm."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để đi. Cầm / Thả, Ném hay Đập, Nhảy, Lật ở bên phải.",
+              "Giữ Lật hơn một giây khi đang cầm thì món đồ quay về chỗ cũ, dùng khi bị kẹt.",
+              "Gom đủ sao sẽ mở đồ nghề, đổi trước khi cầm đồ bằng nút ở giữa."
+            ]
+          },
+          {
+            "title": "Coi chừng",
+            "lines": [
+              "Đồ dễ vỡ va mạnh là sứt, vỡ thì bị cộng giờ.",
+              "Đồ cắm điện phải bấm Rút phích trước khi khiêng đi.",
+              "Xe máy, sóng, gió, ma và pháo tuỳ vùng sẽ phá đám."
+            ]
+          }
+        ],
+        "modes": [
+          "Hành trình",
+          "Đấu hai đội",
+          "Dọn vào nhà mới",
+          "Nhà hôm nay",
+          "Ca không nghỉ",
+          "Trò nhỏ"
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "shareImage": "games/hide/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#2fa56a",
+      "tags": "trốn tìm đồ vật prop hunt hide seek biến hình thợ săn chợ quê hội an tết chợ nổi",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": true,
+      "cover": "games/hide/cover.svg",
+      "video": "games/hide/clip.mp4",
+      "images": [
+        "games/hide/pics/map-0.webp",
+        "games/hide/pics/map-1.webp",
+        "games/hide/pics/map-2.webp",
+        "games/hide/pics/map-3.webp",
+        "games/hide/pics/map-4.webp",
+        "games/hide/pics/map-5.webp"
+      ],
+      "en": {
+        "title": "Object Hideaway",
+        "tagline": "Turn into a clay jar or a leaf hat and hide from the hunters",
+        "howto": [
+          "Hiders aim at an object and press Change, line up with the others, then press Hold still to match their angle. Once locked, push the stick to fly the camera and watch the hunters",
+          "Hiders whistle by themselves now and then. Taunt gives your spot away but scores, more when a hunter is close",
+          "When spotted, throw flour to blind the hunters and run, or leave a decoy to fool them",
+          "Shooting a real object costs a hunter their deposit. With none left they go and wash dishes",
+          "Pepper bombs make fakes sneeze, the clay rooster shakes when a hider is near, the bamboo net pins one spot",
+          "With Hunter view on the main screen, anyone may watch. Full view shows every hiding spot, so hunters must not look"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Hiders try not to be found before time runs out.",
+              "Hunters keep shooting a fake object until the person inside is caught.",
+              "Points come from time hidden, taunts, and people caught."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Hiders get a short time to hide while the hunters are blindfolded.",
+              "Aim at a nearby object and tap Change to become it. Once the hunt starts you can only change a few times.",
+              "Hiders whistle now and then, so hunters can listen for the area.",
+              "Shooting a real object costs hunters their deposit. When it runs out they wash dishes for a while."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to move, drag on the screen to look around.",
+              "Hiders: Change, Hold still to lock in place, Rotate to line the object up, Jump.",
+              "Hiders during the hunt: Decoy, Flour, Taunt.",
+              "Hunters: fire, Jump, Pepper bomb, Bamboo net, Clay rooster."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Decoy: leaves an identical copy. A hunter who shoots it loses deposit.",
+              "Flour: blinds and slows nearby hunters while you run faster.",
+              "Taunt: gives away your spot for points, more the closer a hunter is.",
+              "Pepper bomb makes fakes sneeze. The bamboo net pins them in place. The clay rooster buzzes harder when a hider is near."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Stand in a row with the same objects and turn to face the same way.",
+              "Firing nonstop overheats your gun and you have to wait.",
+              "In Classic you can still tap the decoy whistle after being caught to help your team."
+            ]
+          }
+        ],
+        "modes": [
+          "Classic",
+          "Infection",
+          "Role swap"
+        ]
+      },
+      "vi": {
+        "title": "Đồ Vật Trốn Tìm",
+        "tagline": "Biến thành cái chum, cái nón mà trốn thợ săn",
+        "howto": [
+          "Người trốn ngắm một món đồ rồi bấm Biến, đứng vào hàng, bấm Đứng im để khớp hướng. Khoá rồi thì gạt cần để bay camera đi ngó thợ săn",
+          "Lâu lâu người trốn tự huýt sáo. Bấm Trêu thì lộ chỗ nhưng được điểm, thợ săn càng gần càng nhiều",
+          "Bị lộ thì tung bột cho thợ săn mù rồi chạy, hoặc để lại hàng nhái đánh lừa",
+          "Thợ săn bắn nhầm đồ thật mất tiền cọc, hết cọc phải đi rửa chén",
+          "Bom tiêu làm đồ giả hắt xì, gà dò rung khi có người trốn ở gần, nơm tre úp đứng một chỗ",
+          "Màn chính chọn Góc thợ săn thì ai nhìn cũng được. Toàn cảnh lộ hết chỗ trốn, thợ săn đừng ngó"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Người trốn cố không bị tìm ra tới hết giờ.",
+              "Thợ săn bắn trúng đồ giả nhiều phát cho tới khi người trong đó bị bắt.",
+              "Điểm tính theo thời gian trốn, số lần trêu và số người bắt được."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Người trốn có một lúc để giấu mình trong khi thợ săn bịt mắt.",
+              "Ngắm một món đồ ở gần rồi bấm Biến để thành món đó. Đang săn chỉ đổi hình được vài lần.",
+              "Thỉnh thoảng người trốn tự huýt sáo, thợ săn lắng nghe mà đoán khu.",
+              "Thợ săn bắn nhầm đồ thật thì mất tiền cọc. Hết cọc phải đi rửa chén một lúc."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần bên trái để đi, kéo ngón tay trên màn hình để nhìn quanh.",
+              "Người trốn: Biến, Đứng im để khoá tại chỗ, Xoay để quay món đồ cho khớp hàng, Nhảy.",
+              "Người trốn khi đang bị săn: Hàng nhái, Tung bột, Trêu.",
+              "Thợ săn: nút bắn, Nhảy, Bom tiêu, Nơm tre, Gà dò."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Hàng nhái: để lại một món giống hệt, thợ săn bắn vào thì mất cọc.",
+              "Tung bột: làm thợ săn ở gần bị mù và chậm, còn bạn chạy nhanh hơn.",
+              "Trêu: lộ chỗ nhưng được điểm, thợ săn càng gần điểm càng cao.",
+              "Bom tiêu làm đồ giả hắt xì. Nơm tre úp đứng một chỗ. Gà dò rung mạnh khi có người trốn ở gần."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đứng chung hàng với đồ cùng loại rồi xoay cho cùng hướng.",
+              "Bắn liên tục thì súng nóng, phải chờ nguội.",
+              "Ở chế độ Kinh điển, bị bắt rồi vẫn bấm Huýt lạc hướng để giúp đồng đội."
+            ]
+          }
+        ],
+        "modes": [
+          "Kinh điển",
+          "Lây nhiễm",
+          "Đảo vai"
+        ]
+      }
+    },
+    {
+      "id": "dungeon",
+      "shareImage": "games/dungeon/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#7a4ad0",
+      "tags": "hầm ngục dungeon bắn súng roguelike shooter boss trùm thú bông co-op",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/dungeon/cover.svg",
+      "video": "games/dungeon/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Plushie Dungeon",
+        "tagline": "Head underground together, find odd weapons, beat the bosses",
+        "howto": [
+          "Push the stick to run. Hold Shoot to auto-aim at the nearest monster, drag it to aim yourself",
+          "Doors slam shut when you enter a room and open once it is clear. Everyone gets a share of each chest",
+          "Armor recovers when you avoid hits, health does not. Dodge, do not tank",
+          "Melee weapons can slash enemy bullets away",
+          "Stand next to a downed teammate to revive them",
+          "Pick a charm after each floor. Fuse two weapons at the forge for a stronger one"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Clear the rooms, go down the floors and beat the final boss.",
+              "The doors slam shut in a fight room and open once the monsters are gone.",
+              "If the whole team is down with no candles left, you lose."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to run. Hold Shoot to aim at the nearest monster, drag the button to aim yourself.",
+              "The skill button uses your pet’s own move. Dodge roll gets you past bullets.",
+              "Swap weapon switches between the two you carry.",
+              "Pick up also buys items, takes a statue’s blessing, starts a trial and shares energy."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Weapons: walk up to see the name, effect and how it compares with yours. Melee weapons can knock bullets away.",
+              "Forge: spend coins to upgrade a weapon or fuse two into a stronger one.",
+              "Statues: pay coins for a blessing that adds an effect when you use your skill.",
+              "Charms: pick one after each floor. Three from the same set give a bonus."
+            ]
+          },
+          {
+            "title": "Teammates",
+            "lines": [
+              "Armour refills when you avoid hits, health does not.",
+              "Stand next to a downed teammate to revive them. Leave it too long and they stay out until the room is clear.",
+              "Before a trip, pick your pet and starting weapon at the camp and spend lotus seeds on the garden."
+            ]
+          }
+        ],
+        "modes": [
+          "Expedition",
+          "Daily dungeon",
+          "Boss rush",
+          "Endless"
+        ]
+      },
+      "vi": {
+        "title": "Hầm Ngục Thú Bông",
+        "tagline": "Cả nhóm xuống hầm bắn quái, nhặt vũ khí lạ, hạ trùm",
+        "howto": [
+          "Đẩy cần để chạy. Giữ Bắn là tự ngắm con gần nhất, kéo nút để tự chọn hướng",
+          "Vào phòng thì cửa sập, dọn sạch quái mới mở. Rương ai cũng có phần",
+          "Giáp tự hồi khi không trúng đòn, máu thì không. Né đạn, đừng đỡ",
+          "Vũ khí cận chiến chém bay được đạn của quái",
+          "Đồng đội gục thì tới đứng cạnh để cứu",
+          "Qua mỗi tầng chọn một lá bùa. Gộp hai vũ khí ở lò rèn để ra món mạnh hơn"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Dọn từng phòng, xuống từng tầng và hạ trùm cuối.",
+              "Vào phòng quái thì cửa sập, hết quái mới mở.",
+              "Cả đội gục hết và không còn nến thì thua."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để chạy. Giữ Bắn là tự ngắm con gần nhất, kéo nút để tự chọn hướng.",
+              "Nút chiêu dùng chiêu riêng của con thú. Lăn né để tránh đạn.",
+              "Đổi vũ khí giữa hai món đang cầm.",
+              "Nhặt dùng để lấy đồ, mua hàng, rước tượng, bắt đầu thử thách và chia năng lượng."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Vũ khí: lại gần thì thấy tên, tác dụng và so sức với món đang cầm. Vũ khí cận chiến chém bay được đạn.",
+              "Lò rèn: tốn xu để nâng vũ khí hoặc ghép hai món thành món mạnh hơn.",
+              "Tượng: trả xu để được phù hộ, dùng chiêu thì có thêm tác dụng.",
+              "Bùa: qua mỗi tầng chọn một lá. Đủ ba lá cùng bộ được thưởng thêm."
+            ]
+          },
+          {
+            "title": "Bạn cùng đội",
+            "lines": [
+              "Giáp tự hồi khi không trúng đòn, máu thì không.",
+              "Đồng đội gục thì tới đứng cạnh để cứu. Để lâu quá họ ngất tới khi dọn xong phòng.",
+              "Trước chuyến đi, ở Nhà Bông chọn thú, vũ khí mang theo và dùng hạt sen chăm vườn."
+            ]
+          }
+        ],
+        "modes": [
+          "Chuyến đi",
+          "Hầm hôm nay",
+          "Đấu trùm liên tiếp",
+          "Xuống mãi"
+        ]
+      }
+    },
+    {
+      "id": "net",
+      "shareImage": "games/net/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#18a0a8",
+      "tags": "cau long badminton pickleball pickle ball bong chuyen volleyball bai bien tennis the thao vot dap luoi",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 2,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/net/cover.svg",
+      "video": "games/net/clip.mp4",
+      "images": [
+        "games/net/pics/venue-0.webp",
+        "games/net/pics/venue-1.webp",
+        "games/net/pics/venue-2.webp",
+        "games/net/pics/venue-3.webp",
+        "games/net/pics/venue-4.webp"
+      ],
+      "en": {
+        "title": "Over the Net",
+        "tagline": "Badminton, pickleball, volleyball",
+        "howto": [
+          "Run to the ring that marks the landing spot. With Auto-run on, your animal gets there by itself and you only hit",
+          "Hold a button to charge and let go as the ring closes for a Perfect hit. Keep holding and your animal swings for you",
+          "Push the stick as you hit to pick angle and depth",
+          "Each button is a different shot: smash, clear, drop, drive. In volleyball: dig, set, spike, block",
+          "Good hits fill the spirit bar. When full, press Special. Every animal has its own",
+          "With more players than places, players swap in every four rallies"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Land the ball in the other court or force them into an error."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Get to the landing circle.",
+              "Hold a button to wind up and release as the circle closes for a perfect shot. Keep holding and your animal swings on its own.",
+              "Serving: hold the button and release in the gold zone.",
+              "With extra players, subs rotate in every four rallies."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to move, push it while hitting to choose angle and depth.",
+              "Badminton: Clear, Smash, Drop, Drive. Pickleball: Drive, Smash, Dink, Lob.",
+              "Volleyball: Dig then Set, Smash, Drop, Block or Dive.",
+              "You can switch auto-run on or off on the controller."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "Good play fills your meter. When full, tap Special and hit your next shot.",
+              "Each animal has its own: curving ball, dead drop, fake balls, high jump, sprint, knockback, ground stomp, fire smash."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Aim for the spot your opponent just left.",
+              "A deep clear buys time to get back to the middle."
+            ]
+          }
+        ],
+        "modes": [
+          "Friendly",
+          "Cup",
+          "Party rules",
+          "Crate smash",
+          "Longest rally"
+        ]
+      },
+      "vi": {
+        "title": "Sân Lưới",
+        "tagline": "Cầu lông, pickleball, bóng chuyền",
+        "howto": [
+          "Chạy tới vòng tròn báo điểm rơi. Bật Tự chạy thì thú tự tới chỗ, bạn chỉ lo đánh",
+          "Giữ nút để lấy đà, thả đúng lúc vòng tròn khép lại là cú Hoàn hảo. Giữ luôn thì thú tự đánh",
+          "Gạt cần lúc đánh để chọn góc và độ sâu",
+          "Mỗi nút một kiểu cú: đập, phông, bỏ nhỏ, tạt. Bóng chuyền thì đỡ, chuyền, đập, chắn",
+          "Đánh hay làm đầy thanh hứng khởi, đầy thì bấm Chiêu. Mỗi con thú có chiêu riêng",
+          "Đông hơn số chỗ trên sân thì thay người sau mỗi bốn pha"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đánh cho bóng rơi trong sân đối phương, hoặc ép họ đánh hỏng."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Chạy tới vòng tròn báo điểm rơi.",
+              "Giữ nút để lấy đà, thả đúng lúc vòng tròn khép lại là cú Hoàn hảo. Giữ luôn thì thú tự đánh.",
+              "Giao bóng: giữ nút, thả ở vùng vàng.",
+              "Đông hơn số chỗ thì thay người sau mỗi bốn pha."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để đi, gạt lúc đánh để chọn góc và độ sâu.",
+              "Cầu lông: Phông, Đập, Bỏ nhỏ, Tạt. Pickleball: Drive, Đập, Dink, Lob.",
+              "Bóng chuyền: Đỡ rồi Chuyền, Đập, Bỏ nhỏ, Chắn hoặc Nhào.",
+              "Tự chạy bật tắt được ngay trên tay cầm."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Đánh hay làm đầy thanh hứng khởi, đầy thì bấm Chiêu rồi đánh cú kế tiếp.",
+              "Mỗi con thú một chiêu: bóng lượn, rơi chì, bóng giả, nhảy cao, chạy nhanh, đẩy lùi, dậm đất, đập lửa."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đánh về chỗ đối thủ vừa rời đi.",
+              "Phông sâu cho kịp về giữa sân."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu giao hữu",
+          "Giải cúp",
+          "Tiệc luật vui",
+          "Đập trúng thùng",
+          "Giữ bóng lâu nhất"
+        ]
+      }
+    },
+    {
+      "id": "band",
+      "shareImage": "games/band/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#8a3a2a",
+      "tags": "nhạc piano đàn guitar trống sáo kèn violon ban nhạc tự do sandbox",
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "defaultPlayers": 6,
+      "maxSeats": 6,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/band/cover.svg",
+      "video": "games/band/clip.mp4",
+      "images": [
+        "games/band/pics/place-cafe.webp",
+        "games/band/pics/place-dinh.webp",
+        "games/band/pics/place-lights.webp",
+        "games/band/pics/place-river.webp",
+        "games/band/pics/place-studio.webp"
+      ],
+      "en": {
+        "title": "Backyard Band",
+        "tagline": "Every phone is an instrument, everyone is in the band",
+        "howto": [
+          "Pick an instrument and your phone becomes it",
+          "Play freely, no scores, switch instruments any time",
+          "New to music? Lit notes fit the key, so anything you press sounds good",
+          "Record a loop, then play over it",
+          "With headphones, send sound to your phone for instant response"
+        ],
+        "guide": [
+          {
+            "title": "What to do",
+            "lines": [
+              "Pick an instrument and your phone becomes it. Switch at any time.",
+              "Play freely, with no score and no winner.",
+              "If you do not read music, keep the key lock on Always fits."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Loop: record a few bars that repeat, then switch instrument and play over them.",
+              "Perform: solo, confetti, bow, send sound to TV or phone, and auto-play.",
+              "Band: the leader picks the song, key, tempo, backing beat, venue, and records everyone."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Turn on Note hints with a song to see which notes to press.",
+              "Wearing headphones? Send the sound to your phone to hear it instantly."
+            ]
+          }
+        ],
+        "modes": [
+          "Village festival night",
+          "Coffee house",
+          "Big stage",
+          "Riverside",
+          "Studio"
+        ]
+      },
+      "vi": {
+        "title": "Ban Nhạc Xóm",
+        "tagline": "Mỗi điện thoại là một nhạc cụ, cả nhà thành ban nhạc",
+        "howto": [
+          "Chọn nhạc cụ, điện thoại biến thành nhạc cụ đó",
+          "Chơi tự do, không điểm, đổi nhạc cụ lúc nào cũng được",
+          "Chưa biết nhạc? Nốt sáng là nốt hợp giọng, bấm nốt nào cũng êm tai",
+          "Thu một đoạn cho lặp lại rồi chơi chồng lên",
+          "Đeo tai nghe thì cho tiếng ra điện thoại, nghe tức thì"
+        ],
+        "guide": [
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Chọn nhạc cụ là điện thoại biến thành nhạc cụ đó, đổi lúc nào cũng được.",
+              "Chơi tự do, không tính điểm, không thắng thua.",
+              "Chưa biết nhạc thì cứ để khoá giọng Bấm đâu cũng hợp."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Lặp: thu vài ô nhịp rồi tự phát lại, đổi nhạc cụ chơi chồng lên.",
+              "Diễn: solo, pháo giấy, cúi chào, chọn tiếng ra TV hay điện thoại, tự động đệm.",
+              "Ban nhạc: trưởng ban chọn bài, giọng, nhịp, trống nền, sân khấu và thu cả ban."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Bật Gợi ý nốt khi chọn bài để thấy nốt cần bấm.",
+              "Đeo tai nghe thì cho tiếng ra điện thoại, nghe tức thì."
+            ]
+          }
+        ],
+        "modes": [
+          "Sân đình đêm hội",
+          "Quán cà phê",
+          "Sân khấu lớn",
+          "Bờ sông",
+          "Phòng thu"
+        ]
+      }
+    },
+    {
+      "id": "bluff",
+      "shareImage": "games/bluff/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#17685f",
+      "tags": "noi xao boc phet nói dối xì tố xúc xắc liar bluff poker dice",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/bluff/cover.svg",
+      "video": "games/bluff/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Tall Tale Diner",
+        "tagline": "Ten bluffing games at a night-time snail stall",
+        "howto": [
+          "Your cards, dice and reels show only on your phone",
+          "Tell the truth or lie, as long as they believe you",
+          "Catch a liar and they pay; call wrong and you pay",
+          "Watch the screen: liars tend to fidget"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "In most games, be the last one standing.",
+              "In The Big Wheel, have the most points after ten rounds."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Tell the truth or bluff, as long as they buy it.",
+              "If you think the last player lied, tap LIAR!",
+              "Cards and dice show only on your phone, keep them to yourself."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Card games: tap your cards then Play. Dice games: set count and face then tap Bid.",
+              "Poker: Stay, Fold, Swap a card, All in.",
+              "Use Say something to tease the others."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Beer counts as the table’s dish. The Chili card must be played alone.",
+              "Slam: if called, the whole table shoots. Boss: if called, you pick who takes the shot."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Watch the big screen, liars often show a tell.",
+              "Remember the revealed cards to spot unlikely claims."
+            ]
+          }
+        ],
+        "modes": [
+          "Order Up",
+          "Hot Chili",
+          "Food Fight",
+          "Long Feast",
+          "Total Mayhem",
+          "Coconut Cups",
+          "Wild Ones",
+          "Cork Poker",
+          "Slot Bluff",
+          "The Big Wheel",
+          "Ten tables"
+        ]
+      },
+      "vi": {
+        "title": "Quán Nói Xạo",
+        "tagline": "Mười trò nói dối ở quán ốc đêm",
+        "howto": [
+          "Bài, xúc xắc, ô máy chỉ hiện trên điện thoại của bạn",
+          "Nói thật hay nói xạo đều được, miễn người ta tin",
+          "Bắt trúng kẻ xạo thì họ bị phạt, bắt sai thì bạn bị",
+          "Nhìn kỹ màn hình: ai xạo hay lộ tật"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đa số trò: là người cuối cùng còn sống.",
+              "Vòng Quay Lớn: hết mười vòng ai nhiều điểm nhất."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Nói thật hay xạo đều được, miễn người ta tin.",
+              "Nghĩ người trước xạo thì bấm NÓI XẠO!",
+              "Bài và xúc xắc chỉ hiện trên điện thoại của bạn, đừng cho ai xem."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Trò bài: chạm chọn lá rồi bấm Úp. Trò xúc xắc: chỉnh số lượng và mặt rồi bấm Cược.",
+              "Xì tố: Theo, Bỏ bài, Đổi một lá, Tất tay.",
+              "Khịa một câu để chọc người khác."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Bia thay được món của bàn. Lá Ớt phải đánh một mình.",
+              "Đập Bàn: ai bắt thì cả bàn nổ súng. Chủ Quán: ai bắt thì bạn chọn người bắn."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Nhìn màn hình lớn, ai xạo hay lộ tật.",
+              "Nhớ số lá đã lật để biết ai đang nói khó tin."
+            ]
+          }
+        ],
+        "modes": [
+          "Gọi Món",
+          "Lá Ớt",
+          "Loạn Quán",
+          "Tiệc Dài",
+          "Loạn Tới Bến",
+          "Gáo Dừa",
+          "Gáo Một Nút",
+          "Xì Tố Đạn",
+          "Máy Kéo",
+          "Vòng Quay Lớn",
+          "Leo mười bàn"
+        ]
+      }
+    },
+    {
+      "id": "poker",
+      "shareImage": "games/poker/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "card",
+      "accent": "#1f6a4c",
+      "tags": "bài xì tố texas holdem omaha poker tố",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/poker/cover.svg",
+      "video": "games/poker/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Poker",
+        "tagline": "Play-chip Texas Hold'em: read them, size the pot, dare to go all-in",
+        "howto": [
+          "Make the best five cards from your hole cards and the board",
+          "Each street: fold, check, call or raise; a raise must at least match the last one",
+          "Straight flush > quads > full house > flush > straight > trips > two pair > pair",
+          "All-in only wins what you covered; the rest goes to side pots",
+          "Play chips only: no purchases, no prizes"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Make the best five card hand from your cards and the shared ones.",
+              "Or bet so that everyone else folds, with no need to show.",
+              "From weak to strong: pair, two pair, trips, straight, flush, full house, quads, straight flush."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Fold leaves the hand. Check bets nothing. Call matches the bet. Raise pushes it higher.",
+              "Blinds are the forced bets two players post before the deal.",
+              "If you are all in you can only win what you covered, the rest forms a side pot."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Hold your cards to peek, or tap Keep open.",
+              "Drag the slider or tap 1/2 pot or Pot to size a raise.",
+              "Before your turn you can pre-choose check or fold. Need more time, tap the extra 30 seconds button."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Fold weak hands early and save your chips.",
+              "Chips are just for fun, no purchases and no prizes."
+            ]
+          }
+        ],
+        "modes": [
+          "Tournament",
+          "Cash table",
+          "Turbo",
+          "Short deck 6+",
+          "Pot-limit Omaha",
+          "Ten tables"
+        ]
+      },
+      "vi": {
+        "title": "Poker",
+        "tagline": "Texas Hold'em chip ảo: đọc bài, canh pot, dám tất tay",
+        "howto": [
+          "Ghép bộ năm lá mạnh nhất từ bài tẩy trên điện thoại và bài chung trên bàn",
+          "Mỗi vòng: bỏ, xem, theo hoặc tố; tố ít nhất bằng lần tố trước",
+          "Thùng phá sảnh > tứ quý > cù lũ > thùng > sảnh > sám > hai đôi > đôi",
+          "Tất tay thì chỉ ăn được phần chip mình theo nổi, phần dư thành pot phụ",
+          "Chip ảo, chơi cho vui, không nạp, không đổi thưởng"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Ghép bộ năm lá mạnh nhất từ bài của bạn và bài chung.",
+              "Hoặc tố cho người khác bỏ hết, khỏi cần khoe bài.",
+              "Mạnh dần: đôi, hai đôi, sám, sảnh, thùng, cù lũ, tứ quý, thùng phá sảnh."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Bỏ: rời ván. Xem: không đặt thêm. Theo: đặt cho bằng. Tố: nâng mức cược.",
+              "Mù là tiền hai người bắt buộc đặt trước khi chia bài.",
+              "Tất tay thì chỉ ăn được phần mình theo nổi, phần dư thành pot phụ."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Chạm giữ vào bài để hé xem, hoặc bấm Để ngửa.",
+              "Kéo thanh hoặc bấm 1/2 pot, Pot để chọn số tố.",
+              "Chưa tới lượt có thể chọn trước Xem hoặc Bỏ. Hết giờ nghĩ thì bấm Thêm 30 giây."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Bài yếu thì bỏ sớm cho đỡ tốn.",
+              "Chip chỉ để chơi cho vui, không nạp, không đổi thưởng."
+            ]
+          }
+        ],
+        "modes": [
+          "Giải đấu",
+          "Bàn tự do",
+          "Nhanh",
+          "Short deck 6+",
+          "Omaha giới hạn pot",
+          "Leo mười bàn"
+        ]
+      }
+    },
+    {
+      "id": "fps",
+      "shareImage": "games/fps/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#ff6a3a",
+      "tags": "bắn súng fps pubg free fire cs đột kích sơn paintball shooter góc nhìn thứ nhất",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": true,
+      "phoneView": true,
+      "cover": "games/fps/cover.svg",
+      "video": "games/fps/clip.mp4",
+      "images": [
+        "games/fps/pics/map-0.webp",
+        "games/fps/pics/map-1.webp",
+        "games/fps/pics/map-2.webp",
+        "games/fps/pics/map-3.webp"
+      ],
+      "en": {
+        "title": "Paint Arena",
+        "tagline": "First-person paint shooter, right on your phone",
+        "howto": [
+          "Everyone plays on their own phone. The TV is the grandstand and finds the fights by itself",
+          "Left stick to run, swipe the right half to look, hold Fire and drag to shoot while aiming",
+          "Aim narrows your spread, and crouching tightens it more",
+          "Respawn in a few seconds, or next round in bomb mode",
+          "Hold for 3 seconds to plant at A or B, 5 to defuse",
+          "Stay in cover for a few seconds to heal. The Red Toad in the middle is the strongest gun",
+          "Gear button: turn speed, auto-fire on target, aim by tilting"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Drain an opponent’s health to score. In Hold the zone you have to stand in the circle.",
+              "Except in bomb mode, wait a few seconds to respawn. You can change guns then."
+            ]
+          },
+          {
+            "title": "Plant the bomb",
+            "lines": [
+              "Walk over the dropped bomb to pick it up. Stand still at A or B and hold Plant for 3 seconds. Defenders hold Defuse beside it for 5 seconds. Moving, releasing or taking a hit resets progress.",
+              "Attackers win by detonating the bomb or eliminating the defenders. Defenders win by defusing, or if time or attackers run out before planting.",
+              "Watch a teammate until the next round when out. Switch sides after round 2. Win 3 rounds to take the match."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to run, swipe the right half to look.",
+              "Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload, Paint bomb.",
+              "Scoped guns: hold Fire to open the scope and release to shoot. A quick tap fires at once. Press Aim while holding to cancel.",
+              "Tap the gun picture to switch guns. The gear button sets turn speed, auto-fire and tilt aiming."
+            ]
+          },
+          {
+            "title": "Weapons",
+            "lines": [
+              "Dragonfly is quick and close range, Red Crane works at any range, Buffalo has a big magazine but is heavy.",
+              "Owl finishes anyone up close. Scope in before firing the Eagle.",
+              "The Red Toad on the field launches paint bombs with a wide blast. Health kits and paint bombs can be picked up too."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Stay out of fire for a few seconds and your health comes back.",
+              "Crouching and aiming tightens your spread.",
+              "Headshots hurt more."
+            ]
+          }
+        ],
+        "modes": [
+          "Team match",
+          "Bomb",
+          "Hold the zone",
+          "Free for all",
+          "Paint Cup"
+        ]
+      },
+      "vi": {
+        "title": "Đấu Trường Sơn Màu",
+        "tagline": "Bắn súng sơn góc nhìn thứ nhất, ngay trên điện thoại",
+        "howto": [
+          "Mỗi người chơi ngay trên điện thoại của mình, TV là khán đài tự tìm chỗ đang đánh nhau",
+          "Cần trái để chạy, vuốt nửa phải để nhìn, giữ nút Bắn rồi kéo để vừa bắn vừa ngắm",
+          "Nút Ngắm thu tâm súng lại, ngồi xuống thì bắn chụm hơn",
+          "Dính sơn thì đợi vài giây để vào lại. Riêng Đặt bom phải chờ hiệp sau",
+          "Đặt bom ở A hoặc B, giữ 3 giây để đặt, 5 giây để gỡ",
+          "Núp vài giây là tự hồi máu. Cóc Tía ở giữa sân là súng mạnh nhất",
+          "Nút bánh răng: tốc độ xoay, tự bắn khi đúng tâm, ngắm bằng nghiêng máy"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Bắn đối thủ cho hết máu để ghi điểm. Ở Giữ vòng chiếm thì phải đứng trong vòng.",
+              "Trừ Đặt bom, hết máu thì đợi vài giây rồi vào lại và có thể đổi súng."
+            ]
+          },
+          {
+            "title": "Luật đặt bom",
+            "lines": [
+              "Đi qua bom rơi để nhặt. Đứng yên ở A hoặc B, giữ Đặt 3 giây. Phe thủ đứng sát bom, giữ Gỡ 5 giây. Di chuyển, thả tay hoặc trúng đạn thì phải làm lại.",
+              "Công thắng khi bom nổ hoặc hạ hết phe thủ. Thủ thắng khi gỡ bom hoặc khi chưa đặt mà hết giờ hay hết người phe công.",
+              "Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2. Thắng 3 hiệp là thắng trận."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để chạy, vuốt nửa bên phải để nhìn.",
+              "Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn, Bom sơn.",
+              "Súng có ống ngắm: giữ nút Bắn để mở ngắm, thả ra thì bắn. Chạm nhanh thì bắn ngay. Đang giữ mà bấm Ngắm là thôi không bắn.",
+              "Chạm hình súng để đổi súng. Nút bánh răng chỉnh tốc độ xoay, tự bắn, ngắm bằng nghiêng máy."
+            ]
+          },
+          {
+            "title": "Vũ khí",
+            "lines": [
+              "Chuồn Chuồn chạy nhanh đánh gần, Sếu Đỏ tầm nào cũng ổn, Trâu Rừng băng to nhưng nặng.",
+              "Cú Mèo sát mặt là xong. Đại Bàng nên mở ngắm rồi hãy bắn.",
+              "Cóc Tía trên sân là súng phóng bom sơn, nổ rộng. Hộp cứu thương và bom sơn cũng nhặt được trên sân."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Núp vài giây không trúng đạn là máu tự hồi.",
+              "Ngồi xuống và bấm Ngắm thì đạn chụm hơn.",
+              "Bắn trúng đầu đau hơn."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu đội",
+          "Đặt bom",
+          "Giữ vòng chiếm",
+          "Mạnh ai nấy bắn",
+          "Cúp Sơn Màu"
+        ]
+      }
+    },
+    {
+      "id": "moba",
+      "shareImage": "games/moba/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#c8862a",
+      "tags": "moba liên quân liên minh tốc chiến đấu tướng trống đồng chòi lính rơm arena",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 6,
+      "maxSeats": 6,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": true,
+      "cover": "games/moba/cover.svg",
+      "video": "games/moba/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Bronze Drum Brawl",
+        "tagline": "Two villages, hero battles on your phone",
+        "howto": [
+          "Everyone plays on their own phone screen, the TV is a live broadcast for spectators",
+          "Push the stick to run, hold Attack to hit the nearest enemy",
+          "Skills: tap to auto aim, hold and drag to aim, drag onto × to cancel",
+          "Last-hit straw soldiers for more gold. Buy items at any time",
+          "Break the towers from the outside in, then smash the other village's bronze drum to win",
+          "Never walk into an enemy tower's range without soldiers in front",
+          "Tall grass hides you. Slay the River Serpent to power up your whole village"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Break the watchtowers from the outside in, then smash the enemy bronze drum.",
+              "If the match drags on both drums start cracking, faster for the village that is behind."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Pick a hero and tap Lock in.",
+              "Land the last hit on straw soldiers for more gold, and tap + to upgrade skills when you level.",
+              "Do not walk into an enemy tower without straw soldiers in front."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to move, hold the attack button to hit the nearest enemy.",
+              "Skills: tap to auto aim, hold and drag to aim yourself, drag onto the × to cancel.",
+              "Heal restores some health. Recall takes you home after a few seconds.",
+              "Tap your gold to open the Shop, you can buy at any time."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "Shade Cat is the assassin, Slingshot Bunny shoots from range, Fire Fox casts fire.",
+              "Bronze Buffalo tanks, Flag Dog hooks enemies in, Water Elephant slows them.",
+              "Doc Bamboo heals and shields, Stripe Tiger brawls and drains health."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Hide in the bushes and enemies cannot see you.",
+              "Jungle camps grant a temporary buff: stronger slowing attacks, or faster skills.",
+              "Killing the river serpent powers up your whole village for a while."
+            ]
+          }
+        ],
+        "modes": [
+          "Two lanes, 8 to 11 minutes",
+          "One lane, 5 to 6 minutes"
+        ]
+      },
+      "vi": {
+        "title": "Trống Đồng Đại Chiến",
+        "tagline": "Hai làng đấu tướng ngay trên điện thoại",
+        "howto": [
+          "Mỗi người xem trận đấu của mình ngay trên điện thoại, TV là màn tường thuật cho khán giả",
+          "Đẩy cần để chạy, giữ Đánh để đánh kẻ gần nhất",
+          "Chiêu: chạm là tự ngắm, giữ rồi kéo để chọn hướng, kéo vào dấu × để huỷ",
+          "Đánh nhát cuối lên lính rơm được nhiều vàng. Mua đồ lúc nào cũng được",
+          "Phá chòi theo thứ tự từ ngoài vào, rồi phá trống đồng của làng kia là thắng",
+          "Đừng vào tầm chòi địch khi không có lính rơm đi trước",
+          "Nấp trong bụi cỏ thì địch không thấy. Hạ Thuồng Luồng giữa sông, cả làng mạnh lên"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Phá chòi canh từ ngoài vào trong, rồi phá trống đồng của làng kia.",
+              "Trận kéo dài quá thì hai trống tự nứt, làng đang lép vế nứt nhanh hơn."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Chọn tướng rồi bấm Chốt.",
+              "Đánh nhát cuối lên lính rơm để được nhiều vàng, lên cấp thì bấm dấu + nâng chiêu.",
+              "Đừng vào tầm chòi địch khi không có lính rơm đi trước."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để chạy, giữ nút đánh để đánh kẻ gần nhất.",
+              "Chiêu: chạm là tự ngắm, giữ rồi kéo để chọn hướng, kéo vào dấu × để huỷ.",
+              "Hồi sức hồi một phần máu. Về làng đứng chờ vài giây để về.",
+              "Bấm túi vàng để mở Cửa hàng, mua lúc nào cũng được."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Mèo Mun sát thủ, Thỏ Ná bắn xa, Cáo Lửa phép thuật.",
+              "Trâu Đồng đỡ đòn, Cún Cờ kéo địch về, Voi Nước làm chậm.",
+              "Thầy Lang Trúc chữa và che chắn, Cọp Rằn đánh gần và tự hồi máu."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Nấp trong bụi cỏ thì địch không thấy.",
+              "Quái rừng cho bùa một lúc: đòn đánh đau và làm chậm, hoặc hồi chiêu nhanh hơn.",
+              "Hạ Thuồng Luồng thì cả làng mạnh lên một lúc."
+            ]
+          }
+        ],
+        "modes": [
+          "Hai đường, 8 đến 11 phút",
+          "Một đường, 5 đến 6 phút"
+        ]
+      }
+    },
+    {
+      "id": "duck",
+      "shareImage": "games/duck/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#2f8a4a",
+      "tags": "bắn vịt duck hunt súng ngắm con quay hội chợ",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": true,
+      "phoneView": false,
+      "cover": "games/duck/cover.svg",
+      "video": "games/duck/clip.mp4",
+      "images": [
+        "games/duck/pics/stage-1.webp",
+        "games/duck/pics/stage-10.webp",
+        "games/duck/pics/stage-11.webp",
+        "games/duck/pics/stage-12.webp",
+        "games/duck/pics/stage-2.webp",
+        "games/duck/pics/stage-3.webp",
+        "games/duck/pics/stage-4.webp",
+        "games/duck/pics/stage-5.webp",
+        "games/duck/pics/stage-6.webp",
+        "games/duck/pics/stage-7.webp",
+        "games/duck/pics/stage-8.webp",
+        "games/duck/pics/stage-9.webp"
+      ],
+      "en": {
+        "title": "Duck Boss",
+        "tagline": "Your phone is the gun, point it at the TV",
+        "howto": [
+          "Hold the phone upright and point its top at the TV like a gun",
+          "Press the red button to shoot, point up to reload",
+          "If the aim drifts, point at the middle of the TV and press Centre",
+          "Hits in a row multiply your points, up to triple",
+          "Spare ducklings and hens, shoot crates for power-ups",
+          "No motion sensor? Drag on the screen to aim"
+        ],
+        "guide": [
+          {
+            "title": "Holding the gun",
+            "lines": [
+              "Hold the phone upright and point its top edge at the TV with your thumb on the red button.",
+              "Pointing needs the secure connection, found in the tilt section where you type your name.",
+              "If the crosshair drifts, point at the middle of the TV and press Centre.",
+              "Without a sensor, drag on the screen to aim."
+            ]
+          },
+          {
+            "title": "Scoring",
+            "lines": [
+              "Every five hits in a row adds half a multiplier, up to triple. One miss resets it.",
+              "A dead centre hit adds 40 points.",
+              "Shooting ducklings or hens costs points."
+            ]
+          },
+          {
+            "title": "Three guns",
+            "lines": [
+              "The Cork Gun has six quick shots.",
+              "The Scatter Gun has two shots that hit several ducks.",
+              "The Sharpshooter has three precise shots worth half as much again."
+            ]
+          },
+          {
+            "title": "Watch for",
+            "lines": [
+              "An egg that reaches the screen blinds everyone and breaks all combos.",
+              "Gift crates give rapid fire, double points, firework shots or sleepy ducks.",
+              "Bombs hit everything nearby, bosses included."
+            ]
+          }
+        ],
+        "modes": [
+          "12-stage hunt",
+          "Score battle",
+          "Two teams"
+        ]
+      },
+      "vi": {
+        "title": "Trùm Bắn Vịt",
+        "tagline": "Điện thoại là súng, chĩa lên TV mà bắn",
+        "howto": [
+          "Cầm dọc điện thoại, chĩa đầu máy vào TV như cầm súng",
+          "Bấm nút đỏ để bắn, chĩa lên trời để nạp đạn",
+          "Tâm ngắm bị lệch thì chĩa vào giữa TV rồi bấm Về giữa",
+          "Bắn trúng liền tay thì điểm nhân lên, tới gấp ba",
+          "Đừng bắn vịt con và gà nhà, bắn thùng quà để lấy đồ xịn",
+          "Máy không có cảm biến thì vuốt trên màn hình để ngắm"
+        ],
+        "guide": [
+          {
+            "title": "Cầm súng",
+            "lines": [
+              "Cầm dọc điện thoại, đầu máy chĩa vào TV, ngón cái đặt lên nút đỏ.",
+              "Muốn ngắm bằng cách chĩa máy thì vào phòng bằng kết nối bảo mật, ở mục nghiêng máy lúc nhập tên.",
+              "Tâm ngắm bị lệch thì chĩa vào giữa TV rồi bấm Về giữa.",
+              "Không có cảm biến thì vuốt ngón tay trên màn hình để ngắm."
+            ]
+          },
+          {
+            "title": "Ghi điểm",
+            "lines": [
+              "Cứ năm phát trúng liền nhau thì điểm nhân thêm nửa lần, tới gấp ba. Bắn trượt là mất chuỗi.",
+              "Trúng ngay giữa con vịt được thêm 40 điểm.",
+              "Bắn vịt con hoặc gà nhà bị trừ điểm."
+            ]
+          },
+          {
+            "title": "Ba khẩu súng",
+            "lines": [
+              "Súng Nút Chai sáu phát, bắn nhanh.",
+              "Súng Hoa Cải hai phát, trúng nhiều con một lúc.",
+              "Súng Ngắm ba phát, phải chuẩn nhưng điểm nhân rưỡi."
+            ]
+          },
+          {
+            "title": "Để ý",
+            "lines": [
+              "Trứng bay vào màn hình mà không bắn vỡ thì cả nhóm mất chuỗi và bị che mắt.",
+              "Thùng quà cho đạn liên thanh, nhân đôi điểm, đạn pháo hoa hoặc làm vịt buồn ngủ.",
+              "Bom nổ trúng mọi con ở gần, kể cả trùm."
+            ]
+          }
+        ],
+        "modes": [
+          "Đi săn 12 màn",
+          "Đấu điểm",
+          "Hai đội"
+        ]
+      }
+    },
+    {
+      "id": "dance",
+      "shareImage": "games/dance/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#7a2a78",
+      "tags": "nhạc nhảy rhythm ngón tay",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/dance/cover.svg",
+      "video": "games/dance/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Fingertip Ball",
+        "tagline": "Two fingers are your feet, dance to the beat",
+        "howto": [
+          "Nine-tile mat: hold the phone upright and let two thumbs be your feet",
+          "Hit a tile when its ring closes in",
+          "Hold tiles with an arc until it runs out, and hit both when two light up",
+          "Lanes: upright for four lanes, sideways for fewer, tap when a shoe reaches the circle",
+          "Hold long ribbons, and slide across when a ribbon bends to an arrow",
+          "Fill the Fever bar to double your points",
+          "A laggy TV is fine, the game adjusts to your timing"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Stomp on the beat to score, and long combos add more.",
+              "Accurate dancing fills Fever, which doubles your points for a while."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Nine-tile mat: hold the phone upright and hit a tile as its ring closes in.",
+              "Hold tiles with an arc until the arc runs out.",
+              "Lanes: hold the phone upright for four lanes, sideways for fewer. Change it under Phone grip.",
+              "Tap the lane when a shoe reaches the circle.",
+              "Hold long ribbons to the end. When a ribbon bends to an arrow, hold and slide across.",
+              "Two shoes at once means both feet."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Got your own music? Open Song and press Add your own music. The game finds the beat itself.",
+              "Listen to the music, do not just watch.",
+              "A laggy TV is fine, the game adjusts to your timing."
+            ]
+          }
+        ],
+        "modes": [
+          "Score battle",
+          "12-night tour",
+          "Team dance",
+          "Knockout"
+        ]
+      },
+      "vi": {
+        "title": "Vũ Hội Ngón Tay",
+        "tagline": "Hai ngón tay là hai chân, nhảy đúng nhịp",
+        "howto": [
+          "Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân",
+          "Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó",
+          "Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai",
+          "Kiểu Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang, giày tới vòng tròn thì dậm",
+          "Dải dài thì giữ, dải uốn có mũi tên thì giữ rồi miết sang làn bên",
+          "Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi",
+          "Tivi trễ tiếng cũng không sao, game tự bù theo nhịp của bạn"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Dậm đúng nhịp để lấy điểm, chuỗi dài được thêm điểm.",
+              "Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi một lúc."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Thảm chín ô: cầm dọc máy, vòng sáng thu khít ô nào thì dậm ô đó.",
+              "Ô có vòng cung thì giữ tới khi cung chạy hết.",
+              "Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang. Đổi được ở mục Cầm máy.",
+              "Giày chạy tới vòng tròn thì dậm đúng làn.",
+              "Dải dài thì giữ tới hết. Dải uốn có mũi tên thì giữ rồi miết sang bên.",
+              "Hai giày cùng lúc thì dậm cả hai chân."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Có nhạc riêng thì vào mục Bài nhạc, bấm Thêm nhạc của bạn. Game tự tìm nhịp.",
+              "Nghe nhạc mà dậm, đừng chỉ nhìn.",
+              "Tivi trễ tiếng cũng không sao, game tự bù theo nhịp của bạn."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu điểm",
+          "Lưu diễn 12 đêm",
+          "Chung sức",
+          "Loại dần"
+        ]
+      }
+    },
+    {
+      "id": "raid",
+      "shareImage": "games/raid/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#4f7a3a",
+      "tags": "bắn súng đồng đội chạy và bắn co-op",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/raid/cover.svg",
+      "video": "games/raid/clip.mp4",
+      "images": [
+        "games/raid/pics/mission-1.webp",
+        "games/raid/pics/mission-10.webp",
+        "games/raid/pics/mission-11.webp",
+        "games/raid/pics/mission-12.webp",
+        "games/raid/pics/mission-2.webp",
+        "games/raid/pics/mission-3.webp",
+        "games/raid/pics/mission-4.webp",
+        "games/raid/pics/mission-5.webp",
+        "games/raid/pics/mission-6.webp",
+        "games/raid/pics/mission-7.webp",
+        "games/raid/pics/mission-8.webp",
+        "games/raid/pics/mission-9.webp"
+      ],
+      "en": {
+        "title": "Fence Breakers",
+        "tagline": "Dig, smash and rescue friends through 12 long missions",
+        "howto": [
+          "Dirt, brick and wood all break, and fall without support",
+          "Smash the generators and beat the reinforcements to open each steel gate",
+          "Free caged friends for a team heart and a new hero to play",
+          "Stand next to a downed teammate to revive them",
+          "Push the stick up into a wall to climb, or keep jumping",
+          "Kick digs, launches foes and deflects bullets",
+          "Pick one upgrade at every camp"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Push through: wreck the generators and clear reinforcements to open steel gates, then beat any boss.",
+              "The team shares a pool of hearts. Freeing a caged friend adds one."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Dirt, brick and wood all break, and unsupported parts collapse.",
+              "Stand next to a downed teammate to revive them.",
+              "At each camp, everyone picks one upgrade."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick moves and aims eight ways. Shoot or Slash attacks.",
+              "Jump: on a wall, push diagonally up or keep jumping to climb.",
+              "Kick digs, shoves enemies and returns bullets. Special works while you have charges."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "Pea Gunner is rapid fire with a melon bomb. Corn Popper blasts up close.",
+              "Melon Cannoneer wrecks structures fastest. Blade is sturdy and slashes bullets back.",
+              "Ray Engineer pierces whole lines. Egg Lobber lobs over cover and places a turret."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "If enemies sit up high, shoot out what they stand on.",
+              "Stick together, falling too far behind costs a heart."
+            ]
+          }
+        ],
+        "modes": [
+          "Campaign",
+          "Random mission"
+        ]
+      },
+      "vi": {
+        "title": "Biệt Đội Phá Rào",
+        "tagline": "Cùng nhau đào, phá, cứu bạn qua 12 màn dài",
+        "howto": [
+          "Đất, gạch, gỗ đều phá được, mất chân đỡ là sập",
+          "Phá máy phát, dẹp tiếp viện thì cổng thép mới mở",
+          "Cứu bạn trong lồng để cả đội thêm một tim và bạn đổi sang nhân vật mới",
+          "Đồng đội gục thì tới đứng cạnh để cứu",
+          "Đẩy cần chếch lên khi bám tường để leo, hoặc nhảy liên tục",
+          "Nút Đá đào được đất, hất địch và bật đạn ngược lại",
+          "Mỗi trại cho chọn một món nâng cấp"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đi hết màn: phá máy phát và dẹp tiếp viện để mở cổng thép, rồi hạ trùm nếu có.",
+              "Cả đội dùng chung quỹ tim. Cứu bạn trong lồng được thêm một tim."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Đất, gạch, gỗ đều phá được, mất chân đỡ là sập.",
+              "Đồng đội gục thì tới đứng cạnh để cứu.",
+              "Tới trại thì mỗi người chọn một món nâng cấp."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để đi và ngắm tám hướng. Nút Bắn hoặc Chém để đánh.",
+              "Nhảy: bám tường thì đẩy cần chếch lên hoặc nhảy liên tục để leo.",
+              "Đá đào đất, hất địch và bật đạn ngược lại. Chiêu dùng được khi còn lượt."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Xạ Thủ Đậu bắn liên thanh, ném bom dưa. Thợ Nổ Bắp bắn chùm tầm gần.",
+              "Pháo Thủ Dưa phá công trình nhanh nhất. Kiếm Khách máu dày, chém bật đạn.",
+              "Kỹ Sư Tia bắn xuyên cả hàng. Thợ Lò Trứng ném vòng cung, đặt được ụ súng."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Địch nấp trên cao thì bắn sập chỗ chúng đứng.",
+              "Đi cùng nhau, ai tụt lại quá xa bị kéo về và mất tim."
+            ]
+          }
+        ],
+        "modes": [
+          "Chiến dịch",
+          "Màn ngẫu nhiên"
+        ]
+      }
+    },
+    {
+      "id": "dash",
+      "shareImage": "games/dash/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#1f7f7c",
+      "tags": "vượt chướng ngại vật",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/dash/cover.svg",
+      "video": "games/dash/clip.mp4",
+      "images": [
+        "games/dash/pics/map-bao.webp",
+        "games/dash/pics/map-be.webp",
+        "games/dash/pics/map-bi.webp",
+        "games/dash/pics/map-bun.webp",
+        "games/dash/pics/map-chim.webp",
+        "games/dash/pics/map-cho.webp",
+        "games/dash/pics/map-coi.webp",
+        "games/dash/pics/map-dieu.webp",
+        "games/dash/pics/map-do.webp",
+        "games/dash/pics/map-dua.webp",
+        "games/dash/pics/map-hoi.webp",
+        "games/dash/pics/map-la.webp",
+        "games/dash/pics/map-ngo.webp",
+        "games/dash/pics/map-nuoc.webp",
+        "games/dash/pics/map-quat.webp",
+        "games/dash/pics/map-quay.webp",
+        "games/dash/pics/map-sau.webp",
+        "games/dash/pics/map-sen.webp",
+        "games/dash/pics/map-thap.webp",
+        "games/dash/pics/map-thung.webp",
+        "games/dash/pics/map-thuyen.webp",
+        "games/dash/pics/map-trai.webp",
+        "games/dash/pics/map-tre.webp",
+        "games/dash/pics/map-trung.webp",
+        "games/dash/pics/map-vit.webp"
+      ],
+      "en": {
+        "title": "Floating Market Dash",
+        "tagline": "Twenty-six floating market contests, one crown to win",
+        "howto": [
+          "Jump, then dive to fly further",
+          "Hold Grab at a ledge to pull yourself up",
+          "Grab to hold others back, dive into them to knock them over",
+          "Fall in the water and a buoy returns you to the last flag",
+          "The buoy also tows you up if you fall far behind",
+          "Crown show: three knockout rounds, then the final",
+          "Knocked out? Throw water balloons from the stands and back a winner",
+          "Coins and crowns unlock hats, outfits and patterns in the Wardrobe",
+          "Single contest mode awards medals for time"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "It depends on the contest: finish first, survive, collect the most, or win as a team. Read the hint at the start.",
+              "Fall in and a float returns you to the last checkpoint. It also pulls you up if you lag too far."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to run. Jump then Dive to fly further.",
+              "Hold Grab to pull up onto ledges or hold back a rival. Diving into someone knocks them down.",
+              "In Longboat Race the buttons become Row and Burst."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Out of the Crown show? Splash, throw Flowers, or Switch who you follow.",
+              "Guessing the champion earns extra coins.",
+              "Coins and crowns unlock hats, shirts and patterns in the Wardrobe."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Steady beats reckless."
+            ]
+          }
+        ],
+        "modes": [
+          "Points festival",
+          "Knockout",
+          "Crown show",
+          "Single contest, timed"
+        ]
+      },
+      "vi": {
+        "title": "Vượt Ải Chợ Nổi",
+        "tagline": "Đại hội hai mươi sáu bài thi chợ nổi, tranh vương miện",
+        "howto": [
+          "Nhảy rồi bổ nhào để bay xa hơn",
+          "Giữ Nắm khi chạm mép sàn để đu lên",
+          "Nắm để ghì bạn khác, bổ nhào trúng thì họ ngã",
+          "Rơi xuống nước thì phao đưa về mốc gần nhất",
+          "Bị bỏ xa quá phao cũng kéo bạn lên",
+          "Đại hội vương miện: ba vòng loại dần rồi chung kết",
+          "Bị loại thì ngồi khán đài ném bóng nước, đoán nhà vô địch",
+          "Xu và vương miện mở mũ, áo, hoạ tiết trong Tủ đồ",
+          "Chế độ một bài có huy chương theo thời gian"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Tuỳ bài: về đích sớm, trụ lại lâu, gom nhiều điểm, hoặc đội mình thắng. Đọc dòng gợi ý đầu mỗi bài.",
+              "Rơi xuống nước thì phao đưa về mốc gần nhất, bị bỏ xa quá phao cũng kéo lên."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để chạy. Nhảy rồi Bổ nhào để bay xa hơn.",
+              "Giữ Nắm khi chạm mép sàn để đu lên, hoặc ghì bạn khác. Bổ nhào trúng thì họ ngã.",
+              "Ở bài Đua Ghe Ngo, hai nút đổi thành Chèo và Bứt tốc."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Bị loại ở Đại hội vương miện thì Ném nước, Tung hoa, Đổi bạn để theo người khác.",
+              "Đoán đúng nhà vô địch được thêm xu.",
+              "Xu và vương miện mở mũ, áo, hoạ tiết trong Tủ đồ."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Chậm mà không rơi thường hơn chạy ẩu."
+            ]
+          }
+        ],
+        "modes": [
+          "Hội thi cộng điểm",
+          "Loại dần",
+          "Đại hội vương miện",
+          "Một bài, tính giờ"
+        ]
+      }
+    },
+    {
+      "id": "snake",
+      "shareImage": "games/snake/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#4a8a3a",
+      "tags": "rắn săn mồi",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/snake/cover.svg",
+      "video": "games/snake/clip.mp4",
+      "images": [
+        "games/snake/pics/garden-cross.webp",
+        "games/snake/pics/garden-holes.webp",
+        "games/snake/pics/garden-maze.webp",
+        "games/snake/pics/garden-open.webp",
+        "games/snake/pics/garden-pillars.webp",
+        "games/snake/pics/garden-rooms.webp",
+        "games/snake/pics/garden-spiral.webp",
+        "games/snake/pics/garden-wrap.webp"
+      ],
+      "en": {
+        "title": "Hungry Snake Garden",
+        "tagline": "Fight over fruit, snip tails or corral hedgehogs together",
+        "howto": [
+          "Swipe on the phone to turn, no need to lift your finger",
+          "Hit a wall or a body and you are out",
+          "Head to head, the longer snake wins",
+          "Hold Boost to get ahead, but you shrink",
+          "In the 20 gardens, surround hedgehogs with your body to catch them",
+          "A beaten snake leaves golden seeds for everyone"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Run into a wall or a snake body and you are out.",
+              "In a head on crash the longer snake wins."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Swipe on the phone to turn without lifting your finger.",
+              "Hold Boost to surge ahead, but you shrink. Too short and you cannot boost."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Apples add one length, melons three, gold seeds two. A mouse adds six.",
+              "Chilli speeds you up, the magnet pulls fruit, the ghost passes through.",
+              "Scissors snip another tail, the star doubles points."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Loop your body fully around a hedgehog to catch it.",
+              "A fallen snake leaves gold seeds, grab them."
+            ]
+          }
+        ],
+        "modes": [
+          "Survival",
+          "Fruit feast",
+          "20 gardens, co-op"
+        ]
+      },
+      "vi": {
+        "title": "Vườn Rắn Ham Ăn",
+        "tagline": "Tranh trái cây, cắt đuôi nhau hoặc cùng quây nhím",
+        "howto": [
+          "Vuốt trên điện thoại để rẽ, không cần nhấc tay",
+          "Đâm vào tường hay thân rắn là thua",
+          "Đụng đầu nhau thì rắn dài hơn thắng",
+          "Giữ Tăng tốc để vượt lên, nhưng thân ngắn dần",
+          "Trong 20 vườn, quây kín nhím bằng thân rắn để bắt",
+          "Rắn thua để lại hạt vàng cho cả vườn"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đâm vào tường hay thân rắn là thua.",
+              "Đụng đầu nhau thì rắn dài hơn thắng."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Vuốt trên điện thoại để rẽ, không cần nhấc tay.",
+              "Giữ Tăng tốc để vượt lên, nhưng thân ngắn dần. Quá ngắn thì không tăng tốc được."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Táo dài thêm một, dưa thêm ba, hạt vàng thêm hai. Chuột thêm sáu.",
+              "Ớt cay chạy nhanh, nam châm hút trái, bóng ma đi xuyên.",
+              "Kéo cắt đuôi rắn khác, sao nhân đôi điểm."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Quây kín nhím bằng thân mình để bắt.",
+              "Rắn thua để lại hạt vàng, tranh thủ ăn."
+            ]
+          }
+        ],
+        "modes": [
+          "Sinh tồn",
+          "Tiệc trái cây",
+          "20 vườn, cùng đội"
+        ]
+      }
+    },
+    {
+      "id": "tycoon",
+      "shareImage": "games/tycoon/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "board",
+      "accent": "#22566a",
+      "tags": "cờ tỷ phú",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/tycoon/cover.svg",
+      "video": "games/tycoon/clip.mp4",
+      "images": [
+        "games/tycoon/pics/map-cho.webp",
+        "games/tycoon/pics/map-dao.webp",
+        "games/tycoon/pics/map-lang.webp"
+      ],
+      "en": {
+        "title": "Market Street Fortune",
+        "tagline": "Buy stalls, build up, get rich",
+        "howto": [
+          "Walk with one die or ride with two",
+          "Buy free land or let the table bid for it",
+          "Visitors to your stalls pay you",
+          "Own a whole ward to build all the way up",
+          "Docks ferry you across, the shrine yard lights a lantern",
+          "After the last round the biggest fortune wins"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "When rounds end, the biggest fortune wins: cash plus land and buildings.",
+              "Short of cash, sell buildings or pawn land, or go bust."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Walk rolls one die, Ride rolls two. Doubles move again, three in a row jams you.",
+              "Land on an empty plot to buy it, otherwise everyone bids for it.",
+              "Visitors to your stall pay you. On your turn you can build and offer trades.",
+              "Stuck on the bridge? Pay, use a card, or try for doubles."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Own a whole ward to double bare land fees and build up to towers.",
+              "At a dock you can ferry to another one. Owning more docks earns more.",
+              "Shrine Yard: hang a lantern to double one stall. Tea Stall: find some cash.",
+              "Every few rounds the town changes: rain, festivals, cheap building."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Keep some cash for other people's stalls."
+            ]
+          }
+        ],
+        "modes": [
+          "Lakeside Village (24)",
+          "Two Banks Market (32)",
+          "Windy Isle (40)"
+        ]
+      },
+      "vi": {
+        "title": "Phố Chợ Phát Tài",
+        "tagline": "Mua sạp, xây lầu, làm giàu cả phố",
+        "howto": [
+          "Đi bộ đổ một xúc xắc, đi xe đổ hai",
+          "Ghé đất trống thì mua, không mua thì cả bàn đấu giá",
+          "Khách ghé sạp của bạn phải trả tiền",
+          "Giữ trọn một phường thì được xây tới lầu",
+          "Ghé bến thì đi đò sang bến khác, ghé sân đình thì treo lồng đèn",
+          "Hết vòng, ai có gia tài lớn nhất là thắng"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Hết vòng, ai có gia tài lớn nhất là thắng: tiền cộng đất và nhà.",
+              "Thiếu tiền trả thì bán nhà hoặc cầm đất, không đủ thì sập tiệm."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Đi bộ đổ một xúc xắc, đi xe đổ hai. Đổ đôi được đi tiếp, ba lần liền thì kẹt cầu.",
+              "Ghé đất trống thì mua, không mua thì cả bàn đấu giá.",
+              "Khách ghé sạp của bạn phải trả tiền. Trong lượt mình bạn xây thêm và rủ đổi đất được.",
+              "Kẹt cầu thì trả tiền, dùng thẻ, hoặc thử đổ đôi."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Đủ trọn một phường thì phí đất trống gấp đôi và xây được tới lầu.",
+              "Ghé bến thì đi đò sang bến khác, nhiều bến thì thu nhiều hơn.",
+              "Sân Đình: treo lồng đèn cho một sạp để thu gấp đôi. Quán Nước: nhặt được tiền.",
+              "Cứ vài vòng khu phố lại có biến: mưa, lễ hội, giảm giá xây."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Giữ ít tiền mặt phòng khi ghé sạp người khác."
+            ]
+          }
+        ],
+        "modes": [
+          "Làng Ven Hồ (24 ô)",
+          "Chợ Hai Bờ (32 ô)",
+          "Đảo Mùa Gió (40 ô)"
+        ]
+      }
+    },
+    {
+      "id": "tuong",
+      "shareImage": "games/tuong/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "board",
+      "accent": "#8a2f22",
+      "tags": "co tuong cờ tướng cờ úp cờ thế xiangqi chess",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/tuong/cover.svg",
+      "video": "games/tuong/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Village Xiangqi",
+        "tagline": "Chinese chess, hidden chess and forty puzzles",
+        "howto": [
+          "Leave the enemy General with no way out to win",
+          "Tap a piece, then a lit point to move",
+          "With more people, two sides take turns move by move",
+          "Hidden chess: face-down pieces move by their starting point, then flip",
+          "Puzzles: check every move until mate",
+          "Repeating the same check three times loses"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Leave the enemy General no way out to win.",
+              "Repeating the same check three times loses."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Tap a piece, then a highlighted spot.",
+              "You can Offer draw or Resign. Against bots you also get Hint and Undo."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "The Chariot moves any distance in a line. The Horse moves in an L and can be blocked.",
+              "The Cannon moves like a Chariot but must jump exactly one piece to capture.",
+              "The Elephant moves two diagonally and cannot cross the river. Advisors and the General stay in the palace.",
+              "Soldiers move forward, and sideways once across the river."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Develop your Chariots early and keep your General covered."
+            ]
+          }
+        ],
+        "modes": [
+          "Play",
+          "Ten tables",
+          "Puzzles"
+        ]
+      },
+      "vi": {
+        "title": "Cờ Tướng Sân Đình",
+        "tagline": "Cờ tướng, cờ úp và bốn mươi thế cờ",
+        "howto": [
+          "Ăn hết đường của Tướng bên kia là thắng",
+          "Chạm quân rồi chạm ô sáng để đi",
+          "Đông người thì chia hai phe, mỗi người đi một nước",
+          "Cờ úp: quân nằm sấp đi theo chỗ đang đứng, đi rồi mới lật",
+          "Cờ thế: chiếu liên tục tới khi chiếu hết",
+          "Chiếu dai một thế ba lần là thua"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Ăn hết đường của Tướng bên kia là thắng.",
+              "Chiếu dai một thế ba lần là thua."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Chạm quân rồi chạm ô sáng để đi.",
+              "Có Xin hoà, Xin thua. Đấu với máy thì thêm Gợi ý và Đi lại."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Xe đi thẳng bao xa cũng được. Mã đi chữ nhật, bị cản chân thì kẹt.",
+              "Pháo đi như Xe nhưng ăn phải nhảy qua đúng một quân.",
+              "Tượng đi chéo hai ô, không qua sông. Sĩ và Tướng ở trong cung.",
+              "Tốt đi thẳng, qua sông được đi ngang."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Ra Xe sớm, đừng để Tướng trống trải."
+            ]
+          }
+        ],
+        "modes": [
+          "Đánh cờ",
+          "Leo mười bàn",
+          "Cờ thế"
+        ]
+      }
+    },
+    {
+      "id": "caro",
+      "shareImage": "games/caro/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "board",
+      "accent": "#2458c8",
+      "tags": "co caro cờ ca rô gomoku tic tac toe x o",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/caro/cover.svg",
+      "video": "games/caro/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Schoolyard Gomoku",
+        "tagline": "Five in a row on squared paper",
+        "howto": [
+          "Line up five marks to win",
+          "Tap a square to preview, tap again to draw",
+          "Teams: teammates take turns",
+          "Own marks: with four or more players, four in a row wins",
+          "Flash: everyone draws at once, four in a row scores",
+          "Flash: take the star to rub out rivals' marks around it"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Line up enough marks across, down or diagonally.",
+              "Flash gomoku counts points, highest at time up wins. Points double near the end."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Tap a square to preview, then tap again or press Draw.",
+              "Against bots you get Hint and Undo."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "In team play, teammates take turns.",
+              "In Flash gomoku, claim the star to wipe nearby rival marks."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Making two threats at once is very hard to stop.",
+              "Block an open three at once."
+            ]
+          }
+        ],
+        "modes": [
+          "X against O",
+          "Own marks",
+          "Flash gomoku",
+          "Ten tables",
+          "Puzzles"
+        ]
+      },
+      "vi": {
+        "title": "Caro Sân Trường",
+        "tagline": "Năm nét thẳng hàng trên trang vở ô ly",
+        "howto": [
+          "Xếp năm nét thẳng hàng là thắng",
+          "Chạm ô để ướm, chạm lần nữa để đánh",
+          "Đấu phe: người cùng phe thay nhau đánh",
+          "Mỗi người một nét: từ bốn người thì bốn ô thẳng hàng là thắng",
+          "Caro chớp: ai cũng đánh cùng lúc, bốn ô thẳng hàng ăn điểm",
+          "Caro chớp: chiếm ngôi sao thì tẩy sạch nét người khác quanh đó"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Xếp đủ số nét thẳng hàng: ngang, dọc hay chéo đều được.",
+              "Caro chớp tính điểm, hết giờ ai nhiều nhất thắng. Cuối trận điểm nhân đôi."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Chạm ô để ướm, chạm lần nữa hoặc bấm Đánh để đánh.",
+              "Đấu với máy thì có Gợi ý và Đi lại."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Đấu phe: người cùng phe thay nhau đánh.",
+              "Caro chớp: chiếm ngôi sao thì tẩy sạch nét người khác quanh đó."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Tạo hai đường bốn hoặc bốn kèm ba cùng lúc là khó đỡ.",
+              "Thấy đối thủ có ba nét thoáng thì chặn ngay."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu X và O",
+          "Mỗi người một nét",
+          "Caro chớp",
+          "Leo mười bàn",
+          "Thế đố"
+        ]
+      }
+    },
+    {
+      "id": "cook",
+      "shareImage": "games/cook/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#e0503a",
+      "tags": "nấu ăn đầu bếp overcooked nhà hàng món việt phở bánh mì cook kitchen",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/cook/cover.svg",
+      "video": "games/cook/clip.mp4",
+      "images": [
+        "games/cook/pics/map-0.webp",
+        "games/cook/pics/map-1.webp",
+        "games/cook/pics/map-2.webp"
+      ],
+      "en": {
+        "title": "Alley Kitchen",
+        "tagline": "One kitchen, many cooks, hungry guests",
+        "howto": [
+          "Follow the tickets: fetch, chop, cook, plate and serve",
+          "Take: pick up, put down, fill pots, plate food. Work: chop, wash, put out fires, or throw food to a friend",
+          "When food is done, bring a plate to the pot or pan",
+          "Overcooked pots catch fire and it spreads: grab the extinguisher",
+          "Serve tickets in order to multiply tips up to four times",
+          "Cook-off: two teams, same menu, most points wins"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Watch the order tickets and serve each dish before the customer leaves.",
+              "Serving tickets in order multiplies the tip, up to four times."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Fetch, chop, cook, plate and serve.",
+              "When food is done, bring a plate to the pot or pan.",
+              "An overcooked pot catches fire and spreads. Grab the extinguisher."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to move. Take picks up, puts down, fills pots and plates.",
+              "Work chops, washes, puts out fires, or throws raw food to a friend.",
+              "Dash for a quick burst."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Split the work: one chops, one watches the stove, one serves and washes."
+            ]
+          }
+        ],
+        "modes": [
+          "Co-op",
+          "Cook-off",
+          "Endless shift"
+        ]
+      },
+      "vi": {
+        "title": "Bếp Xóm Đỏ Lửa",
+        "tagline": "Cả nhà chung một bếp, khách đang đợi",
+        "howto": [
+          "Nhìn phiếu trên màn hình: lấy đồ, thái, nấu, bày ra đĩa rồi giao",
+          "Nút Lấy: nhặt, đặt, bỏ vào nồi, bày lên đĩa. Nút Làm: thái, rửa, dập lửa, hoặc ném đồ sống cho bạn",
+          "Đồ chín thì cầm đĩa tới nồi hoặc chảo mà múc",
+          "Nồi để quá lửa sẽ cháy và lan ra bàn bên, lấy bình chữa cháy mà dập",
+          "Giao đúng thứ tự phiếu thì tiền thưởng nhân lên tới bốn lần",
+          "Thi bếp: hai đội cùng thực đơn, ai nhiều điểm hơn thì thắng"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Nhìn phiếu trên màn hình và giao đúng món trước khi khách bỏ về.",
+              "Giao đúng thứ tự phiếu thì tiền thưởng nhân lên tới bốn lần."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Lấy đồ, thái, nấu, bày ra đĩa rồi giao.",
+              "Đồ chín thì cầm đĩa tới nồi hoặc chảo mà múc.",
+              "Nồi để quá lửa sẽ cháy và lan, lấy bình chữa cháy mà dập."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để đi. Lấy: nhặt, đặt, bỏ vào nồi, bày lên đĩa.",
+              "Làm: thái, rửa, dập lửa, hoặc ném đồ sống cho bạn.",
+              "Lướt để chạy nhanh một đoạn."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Chia việc: một người thái, một người canh bếp, một người giao và rửa."
+            ]
+          }
+        ],
+        "modes": [
+          "Hợp sức",
+          "Thi bếp",
+          "Ca không nghỉ"
+        ]
+      }
+    },
+    {
+      "id": "ball",
+      "shareImage": "games/ball/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#22a85a",
+      "tags": "đá banh bóng đá sút football soccer fifa penalty luân lưu mini",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/ball/cover.svg",
+      "video": "games/ball/clip.mp4",
+      "images": [
+        "games/ball/pics/pitch-0.webp",
+        "games/ball/pics/pitch-1.webp",
+        "games/ball/pics/pitch-2.webp",
+        "games/ball/pics/pitch-3.webp"
+      ],
+      "en": {
+        "title": "Alley Football",
+        "tagline": "Small-sided football in a few minutes",
+        "howto": [
+          "With the ball: Pass goes to the mate you point at, hold it for a lob. Hold Shoot to power up, then let go",
+          "Without it: Slide to steal, or Call so a computer mate passes to you",
+          "Hold Sprint to go faster until you run out of breath",
+          "The ball bounces off the boards, so play never stops",
+          "Passes and steals fill the fire bar. When full, your next shot is a Fire shot",
+          "Penalties: the kicker picks a corner, the keeper guesses, everyone takes turns"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "The side with more goals at full time wins.",
+              "The ball bounces off the fence, so there are no throw ins and play never stops."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to move. Hold Sprint to speed up, then wait for stamina to return.",
+              "With the ball: Pass where the stick points, hold for a lofted pass. Hold Shoot to charge, then release.",
+              "Without it: Slide to tackle, Call to get a pass from a bot mate."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Passing and tackling fill the fire meter. When full, your next shot is a fire shot."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Passing beats dribbling alone.",
+              "Do not slide blindly, a miss leaves you out of place."
+            ]
+          }
+        ],
+        "modes": [
+          "Friendly",
+          "Alley Cup",
+          "Penalties"
+        ]
+      },
+      "vi": {
+        "title": "Bóng Phủi Xóm Mình",
+        "tagline": "Đá banh mini, một trận vài phút",
+        "howto": [
+          "Có bóng: Chuyền tới bạn theo hướng cần gạt, giữ lâu thì chuyền bổng. Giữ Sút để lấy đà rồi thả",
+          "Không có bóng: Xoạc để cướp, hoặc Gọi bóng để đồng đội máy chuyền cho bạn",
+          "Giữ Chạy để tăng tốc, hết hơi thì đợi hồi",
+          "Bóng dội tường lưới, không có ném biên nên chơi liên tục",
+          "Chuyền và cướp bóng làm đầy thanh lửa. Đầy thanh thì cú sút kế tiếp là Sút lửa",
+          "Luân lưu: người sút chọn góc, người bắt đoán hướng, lần lượt từng người"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đội ghi nhiều bàn hơn khi hết giờ thì thắng.",
+              "Bóng dội tường lưới, không có ném biên nên chơi liên tục."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để chạy. Giữ Chạy để tăng tốc, hết hơi thì đợi hồi.",
+              "Có bóng: Chuyền theo hướng cần gạt, giữ lâu thì chuyền bổng. Giữ Sút lấy đà rồi thả.",
+              "Không bóng: Xoạc để cướp, Gọi để đồng đội máy chuyền cho."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Chuyền và cướp bóng làm đầy thanh lửa. Đầy thì cú sút kế là Sút lửa."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Chuyền nhiều nhanh hơn một mình rê bóng.",
+              "Đừng xoạc bừa, hụt là mất vị trí."
+            ]
+          }
+        ],
+        "modes": [
+          "Đá giao hữu",
+          "Cúp Xóm",
+          "Luân lưu"
+        ]
+      }
+    },
+    {
+      "id": "ludo",
+      "shareImage": "games/ludo/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "board",
+      "accent": "#8a4a2c",
+      "tags": "cờ cá ngựa",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/ludo/cover.svg",
+      "video": "games/ludo/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Horse Race Board",
+        "tagline": "Kick rivals home on a board of up to eight arms",
+        "howto": [
+          "Roll 1 or 6 to bring a horse out",
+          "A 6 gives another turn, three in a row loses it",
+          "Land on a rival horse to kick it home",
+          "Folk rule: you cannot jump over another horse",
+          "Finish the lap and climb the stable, first with all horses home wins",
+          "Stop on a star to pick up a spell"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Go round the board into your stable. First to bring every horse home wins."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Roll: a 1 or 6 brings a horse out. With several horses, pick which to move.",
+              "A 6 rolls again, but three in a row loses your turn.",
+              "Land exactly on a rival to kick it back to the yard."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Pick number, Double, Flying horse, Straw shield: move further or stay safe.",
+              "Open gate brings a horse out. Headwind, Swap and Mud puddle disrupt others."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Do not park right in front of a rival.",
+              "Keeping several horses out gives you more choices."
+            ]
+          }
+        ],
+        "modes": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "vi": {
+        "title": "Cờ Cá Ngựa",
+        "tagline": "Đá nhau về chuồng, bàn nở tới tám cánh",
+        "howto": [
+          "Đổ được 1 hoặc 6 thì đưa ngựa ra quân",
+          "Đổ được 6 thì đi thêm lượt, ba lần 6 liền thì mất lượt",
+          "Dừng đúng ô có ngựa địch thì đá nó về sân",
+          "Luật dân gian: không được nhảy qua đầu ngựa khác",
+          "Đi hết vòng thì lên chuồng, ai về đủ ngựa trước là thắng",
+          "Dừng ở ô sao để nhặt thẻ phép"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đi hết vòng thì lên chuồng, ai về đủ ngựa trước là thắng."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Đổ xúc xắc, được 1 hoặc 6 thì đưa ngựa ra quân. Có nhiều ngựa thì chọn con cần đi.",
+              "Đổ 6 được đi thêm, ba lần 6 liền thì mất lượt.",
+              "Dừng đúng ô có ngựa địch thì đá nó về sân."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Chọn số, Nhân đôi, Ngựa bay, Khiên rơm: giúp mình đi xa hoặc khỏi bị đá.",
+              "Mở cổng đưa ngay ngựa ra quân. Gió ngược, Đổi chỗ, Vũng bùn để phá người khác."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đừng đậu ngay trước ngựa địch.",
+              "Có nhiều ngựa trên đường thì khó bị kẹt lượt."
+            ]
+          }
+        ],
+        "modes": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "stick",
+      "shareImage": "games/stick/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#e0532f",
+      "tags": "stick fight stickman đánh nhau que",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/stick/cover.svg",
+      "video": "games/stick/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Stickman Scrap",
+        "tagline": "Seconds-long rounds, guns from the sky, shields that bounce bullets",
+        "howto": [
+          "Knock out or shoot everyone else to win the round",
+          "Hold Attack and drag to aim; headshots hurt double",
+          "Raise your shield just in time to bounce bullets; hold too long and it breaks",
+          "Weapons fall from the sky, touch to grab; throwing them hurts too",
+          "Cling to walls and jump to climb, and do not fall",
+          "Tower: climb 20 floors together, a boss every 5"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Knock everyone else off the map or shoot them down.",
+              "If a round drags on, lava rises."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to run. Hold Attack or Shoot and drag to aim. Headshots hurt double.",
+              "Jump: cling to walls and jump to climb.",
+              "A well timed Shield reflects bullets, held too long it breaks. Throw hurls your weapon."
+            ]
+          },
+          {
+            "title": "Weapons",
+            "lines": [
+              "Weapons fall from the sky. Touch to grab, gone when the ammo or uses run out.",
+              "The sword hits hard, the bat sends people flying.",
+              "The SMG sprays fast, the shotgun rules up close, the rail gun has few but deadly shots.",
+              "Rockets and grenades explode, so mind your own feet."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Near the edge you are easy to push off."
+            ]
+          }
+        ],
+        "modes": [
+          "Free for all",
+          "Teams",
+          "Climb the tower"
+        ]
+      },
+      "vi": {
+        "title": "Người Que Ẩu Đả",
+        "tagline": "Ván vài giây, súng rơi từ trời, giơ khiên bật đạn",
+        "howto": [
+          "Đánh văng hoặc bắn gục mọi người khác là thắng ván",
+          "Giữ nút Đánh rồi kéo để ngắm; trúng đầu đau gấp đôi",
+          "Giơ khiên đúng lúc thì đạn bật ngược lại, giơ lâu thì khiên vỡ",
+          "Vũ khí rơi từ trời, chạm là nhặt; ném vào mặt cũng rất đau",
+          "Bám tường rồi nhảy để leo, đừng rơi xuống vực",
+          "Tháp: cả đội leo 20 tầng, cứ 5 tầng gặp một trùm"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đánh văng hoặc bắn gục mọi người khác.",
+              "Kéo dài quá thì dung nham dâng lên."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để chạy. Giữ Đánh hoặc Bắn rồi kéo để ngắm, trúng đầu đau gấp đôi.",
+              "Nhảy: bám tường rồi nhảy để leo.",
+              "Khiên giơ đúng lúc thì đạn bật ngược, giơ lâu thì vỡ. Ném để quăng vũ khí."
+            ]
+          },
+          {
+            "title": "Vũ khí",
+            "lines": [
+              "Vũ khí rơi từ trời, chạm là nhặt, hết đạn hay hết lượt thì mất.",
+              "Kiếm chém đau, gậy bóng chày đánh văng xa.",
+              "Súng máy xả nhanh, súng hoa cải mạnh tầm gần, súng tia ít đạn mà rất đau.",
+              "Pháo và súng phóng lựu nổ lan, cẩn thận tự dính."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đứng gần mép là dễ bị đẩy rơi."
+            ]
+          }
+        ],
+        "modes": [
+          "Loạn đả",
+          "Chia đội",
+          "Leo tháp cùng nhau"
+        ]
+      }
+    },
+    {
+      "id": "bomb",
+      "shareImage": "games/bomb/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#1f9fd0",
+      "tags": "boom đặt bom bomber bnb bong bóng nước mê cung",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/bomb/cover.svg",
+      "video": "games/bomb/clip.mp4",
+      "images": [
+        "games/bomb/pics/map-0.webp",
+        "games/bomb/pics/map-1.webp",
+        "games/bomb/pics/map-2.webp",
+        "games/bomb/pics/map-3.webp",
+        "games/bomb/pics/map-4.webp",
+        "games/bomb/pics/map-5.webp",
+        "games/bomb/pics/map-6.webp",
+        "games/bomb/pics/map-7.webp"
+      ],
+      "en": {
+        "title": "Splash Alley",
+        "tagline": "Drop water bombs and trap friends in bubbles",
+        "howto": [
+          "Drop a water bomb and run: it sprays four ways",
+          "Water traps you in a bubble; a teammate frees you, a rival pops you",
+          "Use a pin to escape your own bubble",
+          "Break crates for extra bombs, range, speed, kicking shoes, pins and life vests",
+          "Push the light wooden boxes; with kicking shoes you can kick bombs",
+          "Co-op: clear 20 stages of critters, a boss every 5"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Soak rivals with water bombs, then touch their bubble or wait for it to burst.",
+              "If a round drags on, the floor fills in from the edges."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to move. Bomb, then run: water blasts in four directions.",
+              "Stuck in a bubble? Press Pin to break free. A teammate can also free you by touch."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Break crates to find items.",
+              "Extra bombs, stronger water and running shoes: more bombs, longer reach, faster feet.",
+              "Kick boots let you boot bombs. The pin frees you and the life vest guards against water."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Always have an escape route before you drop a bomb.",
+              "Push the light wooden crates to block paths."
+            ]
+          }
+        ],
+        "modes": [
+          "Free for all",
+          "Teams",
+          "Co-op"
+        ]
+      },
+      "vi": {
+        "title": "Bom Nước Xóm Nhỏ",
+        "tagline": "Đặt bom nước, nhốt bạn vào bong bóng",
+        "howto": [
+          "Đặt bom nước rồi chạy: nước bắn ra bốn phía",
+          "Trúng nước thì mắc trong bong bóng; đồng đội chạm vào là cứu, địch chạm vào là thua",
+          "Mắc bóng thì dùng kim chọc để tự thoát",
+          "Phá thùng để nhặt đồ: thêm bom, nước mạnh, giày chạy, giày đá, kim, áo phao",
+          "Đẩy được thùng gỗ sáng màu, có giày đá thì đá được cả bom",
+          "Hợp sức: cả đội dẹp quái qua 20 ải, cứ 5 ải gặp một trùm"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đặt bom nước cho địch dính nước, rồi chạm vào bong bóng hoặc chờ nó vỡ.",
+              "Kéo dài quá thì sàn bị lấp dần từ ngoài vào."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để đi. Đặt bom rồi chạy, nước bắn ra bốn phía.",
+              "Mắc bong bóng thì bấm Kim để tự thoát. Đồng đội chạm vào cũng cứu được."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Phá thùng để nhặt đồ.",
+              "Thêm bom, nước mạnh, giày chạy giúp đặt nhiều, bắn xa, chạy nhanh.",
+              "Giày đá thì đá được bom. Kim để tự thoát, áo phao đỡ nước."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đặt bom xong phải có đường chạy.",
+              "Đẩy được thùng gỗ sáng màu để chặn đường."
+            ]
+          }
+        ],
+        "modes": [
+          "Loạn đả",
+          "Chia đội",
+          "Hợp sức"
+        ]
+      }
+    },
+    {
+      "id": "fish",
+      "shareImage": "games/fish/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#1f8f86",
+      "tags": "ban ca săn cá lưới xuồng sông nước miền tây chợ nổi",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/fish/cover.svg",
+      "video": "games/fish/clip.mp4",
+      "images": [
+        "games/fish/pics/reg-0.webp",
+        "games/fish/pics/reg-1.webp",
+        "games/fish/pics/reg-2.webp",
+        "games/fish/pics/reg-3.webp"
+      ],
+      "en": {
+        "title": "Flood Season",
+        "tagline": "Mekong net guns: fill your boat to win",
+        "howto": [
+          "Hold Fire and drag to turn the gun; the dots show the shot",
+          "Small nets save ammo, big nets suit big fish; catches refill ammo",
+          "Spears pierce a whole line, Bait gathers fish, a full Storm strikes nine",
+          "Blast snails, electric catfish, sleepy turtles and golden carp all trigger something",
+          "A boss glowing red is about to ram a boat: focus fire to stop it",
+          "Journey: score, catch the right species, guard the pen and beat bosses across four waters"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Net fish for points. Each catch gives ammo back."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Hold Fire and drag to aim. The dots show the path.",
+              "Change net size: small saves ammo, big is for large fish.",
+              "Spear pierces a line, Bait draws fish in, a full Storm zaps nine."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "The bomb snail blasts nearby fish, the electric catfish chains to others.",
+              "The sleepy turtle freezes the school, the golden carp boosts your points for a while."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "A boss flashing red is about to ram. Focus fire to stop it.",
+              "Do not waste big nets on small fry."
+            ]
+          }
+        ],
+        "modes": [
+          "Points race",
+          "Teams",
+          "Journey"
+        ]
+      },
+      "vi": {
+        "title": "Mùa Nước Nổi",
+        "tagline": "Bắn cá miền Tây, đầy khoang thì thắng",
+        "howto": [
+          "Giữ nút Bắn rồi kéo để xoay nòng, chấm sáng chỉ hướng đạn",
+          "Lưới nhỏ đỡ hao đạn, lưới to dành cho cá lớn; bắt được cá thì đạn hồi thêm",
+          "Xiên xuyên qua cả hàng cá, Mồi gọi cá lại một chỗ, Sấm đầy thì đánh chín con",
+          "Ốc nổ, trê điện, rùa ngủ gật và chép vàng đều có phép riêng khi bắt được",
+          "Trùm nháy đỏ là sắp húc xuồng: cùng bắn dồn để chặn",
+          "Đi chặng: gom điểm, bắt đúng loài, giữ bè cá, hạ trùm qua bốn vùng sông nước"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Bắn lưới bắt cá lấy điểm. Bắt được cá thì đạn hồi thêm."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Giữ Bắn rồi kéo để xoay nòng, chấm sáng chỉ hướng đạn.",
+              "Đổi cỡ lưới: lưới nhỏ đỡ hao đạn, lưới to cho cá lớn.",
+              "Xiên xuyên cả hàng cá, Mồi gọi cá lại, Sấm đầy thì đánh chín con."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Ốc nổ làm nổ cá xung quanh, trê điện giật lan sang mấy con.",
+              "Rùa ngủ gật làm cả đàn đứng yên, chép vàng cho bạn thưởng điểm một lúc."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Trùm nháy đỏ là sắp húc xuồng, cùng bắn dồn để chặn.",
+              "Đừng tốn lưới to cho cá con."
+            ]
+          }
+        ],
+        "modes": [
+          "Đua điểm",
+          "Chia đội",
+          "Đi chặng"
+        ]
+      }
+    },
+    {
+      "id": "fight",
+      "shareImage": "games/fight/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#a82f3c",
+      "tags": "đối kháng đánh nhau võ",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/fight/cover.svg",
+      "video": "games/fight/clip.mp4",
+      "images": [
+        "games/fight/pics/arena-dock.webp",
+        "games/fight/pics/arena-dojo.webp",
+        "games/fight/pics/arena-lava.webp",
+        "games/fight/pics/arena-roof.webp"
+      ],
+      "en": {
+        "title": "Beast Ring",
+        "tagline": "Eight fighters, combos, blocks, throws, finishers and tag teams",
+        "howto": [
+          "Three punches launch your foe, press Special to follow up",
+          "Hold Block; crouch for sweeps, stand for overheads; block too long and your guard breaks",
+          "Block + Punch throws and beats a block; throw at the same moment to escape",
+          "Special, Forward + Special and Back + Special are three moves; with full rage, Down + Special is the finisher",
+          "Block + Special powers it up; press Special while being hit to break free",
+          "Tag teams: Swap brings a teammate in, Down + Swap calls an assist"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Drain your rival, or have more health when time runs out."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to move, up jumps, down crouches. Three Punches launch, then Special to follow up.",
+              "Hold Block: crouch for sweeps, stand for overheads. Block too long and your guard breaks.",
+              "Block plus Punch throws through guard. Throw at the right moment to escape.",
+              "With full rage, Down plus Special unleashes your ultimate."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "Flash Cat is fast, Steel Bear hits hard and endures, Spring Bunny jumps high.",
+              "Bubble Elephant controls space, Mirage Fox tricks, Champion Buffalo grapples.",
+              "Wise Pup zones and traps, Volt Tiger shoots precise lightning."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "While being hit, press Special to break out.",
+              "Punish openings right after you block."
+            ]
+          }
+        ],
+        "modes": [
+          "Winner stays",
+          "10-floor tower",
+          "Team match",
+          "Training"
+        ]
+      },
+      "vi": {
+        "title": "Võ Đài Thú",
+        "tagline": "Tám võ sĩ, liên hoàn, đỡ, vật, tuyệt chiêu và đấu đội",
+        "howto": [
+          "Đấm liền ba cái là hất tung, bấm Chiêu để nối tiếp",
+          "Giữ Đỡ để chặn; ngồi đỡ chặn quét chân, đứng đỡ chặn đòn bổ; đỡ mãi thì vỡ thế",
+          "Đỡ + Đấm là vật, phá được thế đỡ; bấm vật đúng lúc để thoát",
+          "Chiêu, Tiến + Chiêu, Lùi + Chiêu là ba chiêu; đầy nộ thì Xuống + Chiêu ra tuyệt chiêu",
+          "Đỡ + Chiêu cường hoá; đang bị đánh bấm Chiêu để thoát đòn",
+          "Đấu đội: bấm Đổi để đồng đội vào sân, Xuống + Đổi gọi hỗ trợ"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đánh cho đối thủ cạn máu, hoặc còn nhiều máu hơn khi hết giờ."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để đi, lên là nhảy, xuống là ngồi. Đấm liền ba cái hất tung, bấm Chiêu nối tiếp.",
+              "Giữ Đỡ để chặn: ngồi đỡ chặn quét chân, đứng đỡ chặn đòn bổ. Đỡ mãi thì vỡ thế.",
+              "Đỡ và Đấm cùng lúc là vật, phá được đỡ. Bấm vật đúng lúc để thoát.",
+              "Đầy nộ thì Xuống và Chiêu ra tuyệt chiêu."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Mèo Chớp nhanh, Gấu Thép đòn nặng và lì, Thỏ Lò Xo nhảy cao.",
+              "Voi Bong Bóng khống chế từ xa, Cáo Ảo Ảnh lừa đòn, Trâu Vô Địch vật giỏi.",
+              "Cún Thông Thái đánh xa gài bẫy, Cọp Điện phóng sét chính xác."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đang bị đánh thì bấm Chiêu để thoát đòn.",
+              "Đỡ xong đối thủ hở thì phản công."
+            ]
+          }
+        ],
+        "modes": [
+          "Giữ võ đài",
+          "Leo tháp 10 tầng",
+          "Đấu đội",
+          "Luyện tập"
+        ]
+      }
+    },
+    {
+      "id": "brawl",
+      "shareImage": "games/brawl/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#2f6a8a",
+      "tags": "đánh nhau trên không",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/brawl/cover.svg",
+      "video": "games/brawl/clip.mp4",
+      "images": [
+        "games/brawl/pics/map-berg.webp",
+        "games/brawl/pics/map-cake.webp",
+        "games/brawl/pics/map-isle.webp",
+        "games/brawl/pics/map-jelly.webp",
+        "games/brawl/pics/map-lake.webp",
+        "games/brawl/pics/map-meteor.webp",
+        "games/brawl/pics/map-press.webp",
+        "games/brawl/pics/map-rise.webp",
+        "games/brawl/pics/map-saw.webp",
+        "games/brawl/pics/map-twin.webp"
+      ],
+      "en": {
+        "title": "Cloud Scuffle",
+        "tagline": "Grab gear from the sky and knock each other off",
+        "howto": [
+          "Short rounds, last one standing wins",
+          "Tap attack to target the nearest rival, hold and drag to aim yourself",
+          "Double jump, wall jump, and dash to dodge or save yourself",
+          "Grab parachute crates for weapons, throw them when you like",
+          "Hit an incoming shot to send it back",
+          "The lower your health, the further you fly"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Knock others off the island or drain their health.",
+              "The lower your health, the further you fly."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to run. Tap Strike to auto aim at the nearest, hold and drag to aim yourself.",
+              "Double jump and wall jump. Dash to dodge and recover.",
+              "Throw hurls what you are holding."
+            ]
+          },
+          {
+            "title": "Weapons",
+            "lines": [
+              "Grab parachute crates for weapons, and throw them when empty.",
+              "The pan launches far, the wooden sword hurts, the rail gun hits huge.",
+              "The grappling hook drags rivals towards you."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Strike an incoming bullet to send it back.",
+              "Save a jump to get back to the island."
+            ]
+          }
+        ],
+        "modes": [
+          "Free for all",
+          "Two teams",
+          "Together vs 10 waves"
+        ]
+      },
+      "vi": {
+        "title": "Loạn Đả Mây",
+        "tagline": "Nhặt đồ rơi từ trời, đánh văng nhau khỏi đảo",
+        "howto": [
+          "Ván ngắn, ai còn trụ cuối cùng là thắng",
+          "Bấm nút đánh là tự nhắm người gần nhất, giữ rồi kéo để tự ngắm",
+          "Nhảy hai lần, bám tường rồi nhảy, lướt để né và cứu mình",
+          "Nhặt thùng thả dù để lấy vũ khí, hết đạn thì ném luôn",
+          "Đánh trúng đạn đang bay tới là bật ngược lại",
+          "Càng ít máu càng văng xa"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đánh văng người khác khỏi đảo hoặc làm họ cạn máu.",
+              "Càng ít máu càng văng xa."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để chạy. Bấm Đánh tự nhắm người gần nhất, giữ rồi kéo để tự ngắm.",
+              "Nhảy hai lần được, bám tường rồi nhảy tiếp. Lướt để né và cứu mình.",
+              "Ném để quăng vũ khí đang cầm."
+            ]
+          },
+          {
+            "title": "Vũ khí",
+            "lines": [
+              "Nhặt thùng thả dù để lấy vũ khí, hết đạn thì ném luôn.",
+              "Chảo gang đánh văng xa, kiếm gỗ chém đau, súng tia một phát rất mạnh.",
+              "Móc dây kéo đối thủ lại gần."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đánh trúng đạn đang bay tới là bật ngược lại.",
+              "Giữ lại một lần nhảy để quay về đảo."
+            ]
+          }
+        ],
+        "modes": [
+          "Mạnh ai nấy đánh",
+          "Chia hai đội",
+          "Cùng chống 10 đợt"
+        ]
+      }
+    },
+    {
+      "id": "kart",
+      "shareImage": "games/kart/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "race",
+      "accent": "#e8432f",
+      "tags": "đua xe",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 4,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": true,
+      "phoneView": false,
+      "cover": "games/kart/cover.svg",
+      "video": "games/kart/clip.mp4",
+      "images": [
+        "games/kart/pics/track-aurora.webp",
+        "games/kart/pics/track-bay.webp",
+        "games/kart/pics/track-canyon.webp",
+        "games/kart/pics/track-city.webp",
+        "games/kart/pics/track-dawn.webp",
+        "games/kart/pics/track-dusk.webp",
+        "games/kart/pics/track-lava.webp",
+        "games/kart/pics/track-moon.webp",
+        "games/kart/pics/track-snow.webp"
+      ],
+      "en": {
+        "title": "Kart Race",
+        "tagline": "Drift, grab items, finish first",
+        "howto": [
+          "The kart drives itself, you just steer",
+          "Hold Drift in corners, release for a boost",
+          "Drive through gift boxes to get items",
+          "Stay right behind another kart for a slipstream boost",
+          "Press Drift when the countdown shows 1 for a fast start",
+          "Five karts that drive differently, pick yours on the phone before the start"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Complete the laps and cross the line first."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "The car drives itself, you steer by tilting or with Turn left and Turn right.",
+              "Hold Drift through corners and release to boost. There is also Brake.",
+              "Press Drift right on the count of 1 for a fast start."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Drive into a gift box, then press Use item.",
+              "Boost, shield, oil slick dropped behind, and a rocket at the car ahead.",
+              "Trailing drivers get stronger items: lightning that hits those ahead, an invincible star, and item theft."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "Five cars to choose: balanced, a quick light one, and a heavy fast one.",
+              "The surfer charges drifts fast, the rocket car boosts longer."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Tuck in behind a car to catch its slipstream."
+            ]
+          }
+        ],
+        "modes": [
+          "Single race",
+          "Tournament",
+          "Journey"
+        ]
+      },
+      "vi": {
+        "title": "Đua Kart",
+        "tagline": "Trượt cua, nhặt vật phẩm, về nhất",
+        "howto": [
+          "Xe tự chạy, bạn chỉ cần lái",
+          "Giữ nút Trượt khi vào cua, thả ra để tăng tốc",
+          "Đâm vào hộp quà để lấy vật phẩm",
+          "Bám sát sau xe khác để được gió đẩy",
+          "Bấm Trượt đúng lúc đếm số 1 để xuất phát nhanh",
+          "Năm loại xe chạy khác nhau, chọn trên điện thoại trước khi xuất phát"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Chạy đủ số vòng và về đích trước."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Xe tự chạy, bạn chỉ cần lái: nghiêng điện thoại hoặc bấm Rẽ trái, Rẽ phải.",
+              "Giữ Trượt khi vào cua, thả ra để tăng tốc. Có thêm Phanh.",
+              "Bấm Trượt đúng lúc đếm số 1 để xuất phát nhanh."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Đâm vào hộp quà để lấy, rồi bấm Dùng vật phẩm.",
+              "Tăng tốc, khiên, dầu trơn thả phía sau, tên lửa nhắm xe phía trước.",
+              "Người tụt sau dễ được đồ mạnh: tia sét làm choáng xe phía trước, ngôi sao bất khả xâm phạm, trộm đồ."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Năm loại xe chọn trước khi đua: cân bằng, hạt tiêu vọt nhanh, ông voi nặng và nhanh.",
+              "Lướt ván trượt tích lực nhanh, tên lửa tăng tốc lâu hơn."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Bám sát sau xe khác để được gió đẩy."
+            ]
+          }
+        ],
+        "modes": [
+          "Đua một trận",
+          "Giải đấu",
+          "Hành trình"
+        ]
+      }
+    },
+    {
+      "id": "zombie",
+      "shareImage": "games/zombie/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#3f8f3a",
+      "tags": "bắn súng thây ma",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": true,
+      "phoneView": false,
+      "cover": "games/zombie/cover.svg",
+      "video": "games/zombie/clip.mp4",
+      "images": [
+        "games/zombie/pics/map-bridge.webp",
+        "games/zombie/pics/map-farm.webp",
+        "games/zombie/pics/map-grave.webp",
+        "games/zombie/pics/map-harbor.webp",
+        "games/zombie/pics/map-town.webp"
+      ],
+      "en": {
+        "title": "Zombie Night",
+        "tagline": "A 12-mission campaign, or wave survival",
+        "howto": [
+          "Left stick to run, hold Fire and drag to aim while shooting",
+          "Stand next to a downed teammate to revive them",
+          "Pick up supplies to change guns",
+          "Survival: pick a skill on your phone after every wave"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Campaign: finish the objective shown on screen.",
+              "Survival: outlast all the waves."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick to run. Hold Fire and drag to aim while shooting.",
+              "Use Grenade to clear a crowd."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Stand by a downed teammate to revive them before time runs out.",
+              "Grab supply crates to swap weapons."
+            ]
+          },
+          {
+            "title": "Weapons",
+            "lines": [
+              "The SMG sprays, the shotgun rules up close, the rifle hits hard at range.",
+              "The rocket blows up groups, the flamethrower burns at short range."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Stay close and keep a way out."
+            ]
+          }
+        ],
+        "modes": [
+          "Campaign",
+          "Survival"
+        ]
+      },
+      "vi": {
+        "title": "Đêm Zombie",
+        "tagline": "Chiến dịch 12 màn, hoặc cầm cự từng đợt",
+        "howto": [
+          "Cần trái để chạy, giữ nút Bắn rồi kéo để vừa ngắm vừa bắn",
+          "Đồng đội gục thì đứng cạnh để cứu",
+          "Nhặt thùng tiếp tế để đổi súng",
+          "Sinh tồn: xong mỗi đợt được chọn một kỹ năng trên điện thoại"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Chiến dịch: làm xong nhiệm vụ hiện trên màn hình.",
+              "Sinh tồn: sống qua hết số đợt."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái để chạy. Giữ Bắn rồi kéo để vừa ngắm vừa bắn.",
+              "Lựu đạn để dọn đám đông."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Đồng đội gục thì đứng cạnh để cứu trước khi hết giờ.",
+              "Nhặt thùng tiếp tế để đổi súng."
+            ]
+          },
+          {
+            "title": "Vũ khí",
+            "lines": [
+              "Tiểu liên xả nhanh, súng săn mạnh tầm gần, súng trường bắn xa đau.",
+              "Phóng lựu nổ cả đám, súng phun lửa đốt tầm ngắn."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đứng gần nhau và chừa đường lui."
+            ]
+          }
+        ],
+        "modes": [
+          "Chiến dịch",
+          "Sinh tồn"
+        ]
+      }
+    },
+    {
+      "id": "duo",
+      "shareImage": "games/duo/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "team",
+      "accent": "#e0567a",
+      "tags": "hai người giải đố co-op lửa và nước fire water đền",
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "defaultPlayers": 2,
+      "maxSeats": 2,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/duo/cover.svg",
+      "video": "games/duo/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Two of Us",
+        "tagline": "An adventure for exactly two, stuck without each other",
+        "howto": [
+          "Each player has their own ability, new in every chapter",
+          "Hold the ability button to help your friend through",
+          "Stand in the light together to finish the level"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Both stand in the glowing circle at the end to clear the level.",
+              "Exactly two players, one cannot do it alone."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Stick to run, plus Jump, Pull lever and Call buttons.",
+              "Hold your ability button to help your partner across."
+            ]
+          },
+          {
+            "title": "Characters",
+            "lines": [
+              "Back garden: Gust and Stone. Magnet works: Pull and Push.",
+              "Attic: Lantern and Shadow. Clock tower: Time stop and Glide.",
+              "Temple: fire and water. Mushroom marsh: giant and tiny. Snow peak: swap places and build ice."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Talk through what you are about to do.",
+              "Falling returns you to a checkpoint, so just retry."
+            ]
+          }
+        ],
+        "modes": [
+          "First steps",
+          "Heavy one, light one",
+          "Tunnel of fire",
+          "The metal ride",
+          "Two-way doors",
+          "The turntable",
+          "Bridge of light",
+          "The room of eyes",
+          "Up to the roof",
+          "The lazy clock",
+          "Wind on the high tower",
+          "Twelve at midnight",
+          "Hot bank, cold bank",
+          "Brazier and lotus",
+          "The changing stream",
+          "The sleeping boiler",
+          "Raft across the tar",
+          "Steps of stone and steam",
+          "Hall of jets",
+          "Heart of the temple",
+          "The bean and the giant",
+          "The fragile leaf",
+          "Long throw",
+          "The marsh frog king",
+          "Swapping in the snow",
+          "Ice fortress",
+          "Blizzard at your heels",
+          "The giant snowman",
+          "Windshift Pass",
+          "Home across the Glacier"
+        ]
+      },
+      "vi": {
+        "title": "Hai Đứa",
+        "tagline": "Phiêu lưu cho đúng hai người, thiếu một là kẹt",
+        "howto": [
+          "Mỗi người một khả năng riêng, đổi mới theo từng chương",
+          "Giữ nút khả năng để giúp bạn mình đi qua",
+          "Cùng đứng vào vòng sáng cuối màn để qua màn"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Cùng đứng vào vòng sáng cuối màn để qua màn.",
+              "Đúng hai người, thiếu một là kẹt."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần để chạy, có nút Nhảy, Gạt cần và Gọi bạn.",
+              "Giữ nút khả năng để giúp bạn mình đi qua."
+            ]
+          },
+          {
+            "title": "Nhân vật",
+            "lines": [
+              "Vườn sau nhà: Thổi gió và Hoá đá. Xưởng nam châm: Hút và Đẩy.",
+              "Gác mái: Đèn lồng và Hoá bóng. Tháp đồng hồ: Ngưng giờ và Lướt gió.",
+              "Đền: lửa và nước. Đầm nấm: khổng lồ và tí hon. Núi tuyết: đổi chỗ và đắp băng."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Nói cho nhau nghe mình định làm gì.",
+              "Rớt thì quay lại điểm lưu, cứ thử tiếp."
+            ]
+          }
+        ],
+        "modes": [
+          "Bước chân đầu tiên",
+          "Người nặng, người nhẹ",
+          "Đường hầm lửa",
+          "Chuyến xe kim loại",
+          "Cửa hai chiều",
+          "Đĩa quay",
+          "Cây cầu ánh sáng",
+          "Căn phòng nhiều mắt",
+          "Về tới mái nhà",
+          "Chiếc đồng hồ lười",
+          "Gió trên tháp cao",
+          "Mười hai giờ đêm",
+          "Hai bờ nóng lạnh",
+          "Lò than và đài sen",
+          "Dòng chảy đổi màu",
+          "Nồi hơi ngủ quên",
+          "Chuyến bè qua hồ nhựa",
+          "Bậc đá gọi hơi nước",
+          "Hành lang vòi phun",
+          "Trái tim ngôi đền",
+          "Hạt đậu và người khổng lồ",
+          "Chiếc lá mong manh",
+          "Ném thật xa",
+          "Vua ếch đầm lầy",
+          "Đổi chỗ trong tuyết",
+          "Thành băng",
+          "Bão tuyết đuổi sau",
+          "Người tuyết khổng lồ",
+          "Đèo gió đổi chiều",
+          "Đường về qua sông băng"
+        ]
+      }
+    },
+    {
+      "id": "tank",
+      "shareImage": "games/tank/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#d86a1f",
+      "tags": "xe tăng",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/tank/cover.svg",
+      "video": "games/tank/clip.mp4",
+      "images": [
+        "games/tank/pics/map-desert.webp",
+        "games/tank/pics/map-forge.webp",
+        "games/tank/pics/map-port.webp",
+        "games/tank/pics/map-snow.webp",
+        "games/tank/pics/map-toy.webp",
+        "games/tank/pics/map-yard.webp"
+      ],
+      "en": {
+        "title": "Tank Battle",
+        "tagline": "Bouncing shells, mines and toy tanks",
+        "howto": [
+          "Left stick drives; tap Fire to shoot, hold and drag it to aim",
+          "Shells bounce once, and your own can hurt you",
+          "Drop a mine and run; bricks break, bubbles give special shells",
+          "Co-op: pick a tank upgrade every two stages; red circles on the ground show where mortar shells land"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Blow up every enemy tank.",
+              "Long rounds make the arena shrink."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Left stick drives. Tap Fire to shoot, hold and drag to aim.",
+              "Mine: drop it and drive off."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "Bricks break. Boxes give triple shot, bouncing shells, rockets, shield, speed, mines or health."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Shells bounce once, and your own rebound hurts too.",
+              "A red circle marks where a mortar will land."
+            ]
+          }
+        ],
+        "modes": [
+          "Free for all",
+          "Two teams",
+          "Co-op, 24 stages"
+        ]
+      },
+      "vi": {
+        "title": "Bắn Tăng",
+        "tagline": "Đạn dội tường, mìn và xe tăng đồ chơi",
+        "howto": [
+          "Cần trái lái xe; bấm nút Bắn để bắn, giữ rồi kéo để ngắm",
+          "Đạn dội tường một lần, dội trúng mình cũng mất máu",
+          "Đặt mìn rồi chạy; gạch vỡ được, nhặt hộp để có đạn lạ",
+          "Hợp sức: cứ hai ải được chọn một nâng cấp cho xe; vòng đỏ dưới đất là chỗ đạn cối rơi"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Bắn nổ hết xe địch.",
+              "Đấu lâu quá thì sàn thu hẹp dần."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Cần trái lái xe. Bấm Bắn để bắn, giữ rồi kéo để ngắm.",
+              "Mìn: đặt rồi chạy đi."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Gạch vỡ được, nhặt hộp để có đạn chùm ba, đạn nảy, pháo, khiên, tốc độ, mìn hay hồi máu."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đạn dội tường một lần, dội trúng mình cũng mất máu.",
+              "Vòng đỏ dưới đất là chỗ đạn cối rơi."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu đơn",
+          "Chia hai đội",
+          "Hợp sức 24 ải"
+        ]
+      }
+    },
+    {
+      "id": "pool",
+      "shareImage": "games/pool/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "board",
+      "accent": "#0f7a62",
+      "tags": "bida bi-a",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/pool/cover.svg",
+      "video": "games/pool/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "3D Billiards",
+        "tagline": "Eight-ball, nine-ball and carom",
+        "howto": [
+          "Swipe on your phone to aim, swipe slowly for fine control",
+          "Pull the power bar down and let go to shoot",
+          "Tap the cue ball to choose where to hit it: top, back, left or right spin"
+        ],
+        "guide": [
+          {
+            "title": "Controls",
+            "lines": [
+              "Swipe to aim. Swipe slowly for fine adjustments.",
+              "Pull the power bar down and release to shoot.",
+              "Tap the cue ball to choose spin: top, back, left or right."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "A legal pot lets you shoot again.",
+              "A foul or running out of time gives your rival ball in hand.",
+              "Potting the 8 at the wrong time loses the game."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Use measured power and plan where the cue ball stops."
+            ]
+          }
+        ],
+        "modes": [
+          "Eight-ball",
+          "Nine-ball",
+          "Carom",
+          "Trick shots"
+        ]
+      },
+      "vi": {
+        "title": "Bida 3D",
+        "tagline": "Bida lỗ 8 bi, 9 bi và bida phăng",
+        "howto": [
+          "Vuốt trên điện thoại để ngắm, vuốt chậm để chỉnh thật kỹ",
+          "Kéo thanh lực xuống rồi thả tay để đánh",
+          "Chạm vào bi trắng để chọn điểm đánh: xoáy trên, dưới, trái, phải"
+        ],
+        "guide": [
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Vuốt trên điện thoại để ngắm, vuốt chậm để chỉnh thật kỹ.",
+              "Kéo thanh lực xuống rồi thả tay để đánh.",
+              "Chạm vào bi trắng để chọn điểm đánh: xoáy trên, dưới, trái, phải."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Ăn bi hợp lệ thì đánh tiếp.",
+              "Phạm luật hay hết giờ thì đối thủ được đặt bi cái ở đâu cũng được.",
+              "Làm rơi bi 8 sai lúc là thua ván."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đánh vừa lực, tính sẵn bi cái dừng ở đâu."
+            ]
+          }
+        ],
+        "modes": [
+          "Lỗ 8 bi",
+          "Lỗ 9 bi",
+          "Bida phăng",
+          "Giải thế bi"
+        ]
+      }
+    },
+    {
+      "id": "buckshot",
+      "shareImage": "games/buckshot/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "party",
+      "accent": "#7a2438",
+      "tags": "súng cân não",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/buckshot/cover.svg",
+      "video": "games/buckshot/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Shell Roulette",
+        "tagline": "One shotgun, live shells and blanks",
+        "howto": [
+          "Remember how many live shells and blanks are loaded",
+          "On your turn: shoot someone, or yourself",
+          "Shoot yourself with a blank and you go again",
+          "The magnifier and burner phone tell only you"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Be the last one alive, or be on the last team standing.",
+              "In the three game set, points from all three count."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "When the gun is loaded, remember how many shells are live and blank. Their order is shuffled.",
+              "Choose to shoot someone else or yourself.",
+              "Shoot yourself with a blank and you go again.",
+              "Run out of time and the gun fires at a random opponent."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "Tap a name to shoot them, or tap Shoot yourself.",
+              "Tap an item to read it, then tap Use. Using items does not end your turn."
+            ]
+          },
+          {
+            "title": "Items",
+            "lines": [
+              "The magnifier shows the chambered shell. The burner phone reveals a later one. Only you see these.",
+              "Soda ejects the current shell. The inverter swaps live and blank.",
+              "The saw doubles the next shot. Handcuffs make someone miss a turn.",
+              "A bandage heals 1. The strange pill heals 2 or costs 1. The sticky glove takes a random item from someone."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "When blanks outnumber live shells, shooting yourself keeps your turn.",
+              "If the shell is surely live, saw the gun before firing."
+            ]
+          }
+        ],
+        "modes": [
+          "Free for all",
+          "Two teams",
+          "Ten tables"
+        ]
+      },
+      "vi": {
+        "title": "Vòng Quay Đạn",
+        "tagline": "Một khẩu súng săn, đạn thật lẫn đạn giả",
+        "howto": [
+          "Nhớ số đạn thật và đạn giả lúc nạp",
+          "Tới lượt: bắn người khác, hoặc tự bắn mình",
+          "Tự bắn trúng đạn giả thì được đi tiếp",
+          "Kính lúp và điện thoại lạ chỉ báo riêng cho bạn"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Sống sót tới cuối, hoặc đội bạn là đội còn lại.",
+              "Chơi ba ván thì cộng điểm cả ba."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Lúc nạp, nhớ số đạn thật và đạn giả. Thứ tự trong súng đã bị xáo.",
+              "Chọn bắn người khác hoặc tự bắn mình.",
+              "Tự bắn mà đạn giả thì được đi tiếp.",
+              "Hết giờ thì súng tự bắn một đối thủ bất kỳ."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Chạm tên người để bắn họ, hoặc bấm Tự bắn mình.",
+              "Chạm món đồ để xem công dụng rồi bấm Dùng. Dùng đồ không mất lượt."
+            ]
+          },
+          {
+            "title": "Vật phẩm",
+            "lines": [
+              "Kính lúp xem viên trong nòng. Điện thoại lạ báo một viên phía sau. Cả hai chỉ mình bạn thấy.",
+              "Nước ngọt bỏ viên hiện tại. Máy đảo đổi thật thành giả và ngược lại.",
+              "Cưa cho phát tới đau gấp đôi. Còng tay làm một người mất lượt.",
+              "Băng cá nhân hồi 1 mạng. Viên thuốc lạ hên thì hồi 2, xui thì mất 1. Găng tay lấy ngẫu nhiên một món của người khác."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đạn giả còn nhiều thì tự bắn để giữ lượt.",
+              "Nòng gần chắc đạn thật thì cưa súng rồi hãy bắn."
+            ]
+          }
+        ],
+        "modes": [
+          "Mạnh ai nấy chơi",
+          "Chia hai đội",
+          "Leo mười bàn"
+        ]
+      }
+    },
+    {
+      "id": "uno",
+      "shareImage": "games/uno/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "card",
+      "accent": "#2b3f78",
+      "tags": "bài uno",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/uno/cover.svg",
+      "video": "games/uno/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Last Card",
+        "tagline": "Match color or number, and shout on your last card",
+        "howto": [
+          "Play a card matching the color or number on the table",
+          "Nothing to play? Draw one card",
+          "With two cards left, press last card. Forget and you may be caught for 2 cards",
+          "+2 and +4 stack up, and the last player draws them all"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Empty your hand before anyone else."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Play a card matching the colour or number on the pile.",
+              "If you cannot, draw one.",
+              "With two cards, press LAST CARD or get caught and draw 2.",
+              "Spot someone who forgot? Press Catch."
+            ]
+          },
+          {
+            "title": "Special cards",
+            "lines": [
+              "Skip, reverse, +2, wild and wild draw four."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Save wild cards for when you are stuck."
+            ]
+          }
+        ],
+        "modes": [
+          "Open table",
+          "Ten tables"
+        ]
+      },
+      "vi": {
+        "title": "Lá Cuối",
+        "tagline": "Cùng màu hoặc cùng số, nhớ hô khi còn một lá",
+        "howto": [
+          "Đánh lá cùng màu hoặc cùng số với lá giữa bàn",
+          "Không có thì rút một lá",
+          "Còn hai lá thì bấm hô lá cuối, quên là bị bắt phạt 2 lá",
+          "Lá +2 và +4 chồng được lên nhau, người cuối rút hết"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Đánh hết bài trên tay trước mọi người."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Đánh lá cùng màu hoặc cùng số với lá giữa bàn.",
+              "Không có thì rút một lá.",
+              "Còn hai lá thì bấm Hô LÁ CUỐI, quên là bị bắt phạt 2 lá.",
+              "Thấy người khác quên hô thì bấm Bắt."
+            ]
+          },
+          {
+            "title": "Lá đặc biệt",
+            "lines": [
+              "Lá cấm lượt, đổi chiều, +2, đổi màu và đổi màu cộng 4."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Giữ lá đổi màu cho lúc bí."
+            ]
+          }
+        ],
+        "modes": [
+          "Bàn thường",
+          "Leo mười bàn"
+        ]
+      }
+    },
+    {
+      "id": "tienlen",
+      "shareImage": "games/tienlen/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "card",
+      "accent": "#1f6a4c",
+      "tags": "bài",
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "defaultPlayers": 4,
+      "maxSeats": 4,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/tienlen/cover.svg",
+      "video": "games/tienlen/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Tien Len",
+        "tagline": "Southern or Northern rules: chop twos, freeze, instant wins",
+        "howto": [
+          "13 cards each, first to empty their hand wins",
+          "Play singles, pairs, triples or runs; beat them with a higher set of the same kind",
+          "Twos are highest and lose only to four of a kind or consecutive pairs",
+          "Four consecutive pairs can chop at any time",
+          "If someone wins before you play a card, you are frozen"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Thirteen cards each, first out takes first place.",
+              "If someone wins before you play a card, you are frozen out."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Play singles, pairs, triples or runs, beating with a higher set of the same kind.",
+              "Cannot or will not beat it? Pass and wait for the next round."
+            ]
+          },
+          {
+            "title": "Special cards",
+            "lines": [
+              "Twos are highest. In Southern rules only four of a kind and pair runs beat them.",
+              "Four pair run can chop at any time.",
+              "Holding twos or bombs at the end costs points."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Shed small singles early and keep twos to take rounds."
+            ]
+          }
+        ],
+        "modes": [
+          "Open table",
+          "Ten tables"
+        ]
+      },
+      "vi": {
+        "title": "Tiến Lên",
+        "tagline": "Miền Nam hoặc miền Bắc: chặt heo, cóng, tới trắng",
+        "howto": [
+          "Mỗi người 13 lá, ai hết bài trước thì về nhất",
+          "Đánh lẻ, đôi, ba lá, sảnh; chặn bằng bộ cùng loại lớn hơn",
+          "Heo lớn nhất, chỉ thua tứ quý và đôi thông",
+          "Bốn đôi thông được chặt bất cứ lúc nào",
+          "Chưa đánh lá nào mà có người về nhất là bị cóng"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Mỗi người 13 lá, ai hết bài trước thì về nhất.",
+              "Chưa đánh lá nào mà có người về nhất là bị cóng."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Đánh lẻ, đôi, ba lá, sảnh, chặn bằng bộ cùng loại lớn hơn.",
+              "Không chặn được hay không muốn thì Bỏ lượt, chờ vòng mới."
+            ]
+          },
+          {
+            "title": "Lá đặc biệt",
+            "lines": [
+              "Heo lớn nhất, miền Nam chỉ thua tứ quý và đôi thông.",
+              "Bốn đôi thông được chặt bất cứ lúc nào.",
+              "Cuối ván còn ôm heo hay hàng thì bị trừ điểm."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Xả lá lẻ nhỏ sớm, giữ heo để giành vòng."
+            ]
+          }
+        ],
+        "modes": [
+          "Bàn thường",
+          "Leo mười bàn"
+        ]
+      }
+    },
+    {
+      "id": "xidach",
+      "shareImage": "games/xidach/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "card",
+      "accent": "#7a2436",
+      "tags": "bài blackjack",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "portrait",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/xidach/cover.svg",
+      "video": "games/xidach/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Xi Dach",
+        "tagline": "Vietnamese blackjack where everyone gets to deal",
+        "howto": [
+          "Draw as close to 21 as you can without going over",
+          "Players need 16 to stand, the dealer needs 15 to check hands",
+          "A pair of aces pays 3x, blackjack and five-card hands pay 2x",
+          "If both go over 21 it is a tie",
+          "Tricks work once: peek, redraw, charm, double",
+          "Points only, everyone starts with 100"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Get closer to 21 than the dealer without going over.",
+              "If both bust it is a draw. Points only, everyone starts with 100."
+            ]
+          },
+          {
+            "title": "On your turn",
+            "lines": [
+              "Players bet, then draw or stand. You need 16 to stand.",
+              "The dealer needs 15 to check, one player at a time or all."
+            ]
+          },
+          {
+            "title": "Special cards",
+            "lines": [
+              "Two aces pay triple. Blackjack and five card hands pay double.",
+              "Peek shows your next card, Redraw swaps your last one.",
+              "Charm: losing this round costs nothing. Double: doubles your bet."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "At 17 or 18, standing is usually safest."
+            ]
+          }
+        ],
+        "modes": [
+          "Open table",
+          "Ten tables"
+        ]
+      },
+      "vi": {
+        "title": "Xì Dách",
+        "tagline": "Gần 21 nhất thì ăn, mỗi người làm cái một lần",
+        "howto": [
+          "Rút bài sao cho gần 21 nút mà không vượt",
+          "Nhà con đủ 16 nút mới được dằn, nhà cái đủ 15 mới được xét",
+          "Xì bàng (hai lá xì) ăn gấp 3, xì dách và ngũ linh ăn gấp 2",
+          "Hai bên cùng quắc thì hoà",
+          "Lá mánh dùng một lần: nhìn trước, đổi lá, bùa đỡ, gấp đôi",
+          "Chỉ chơi điểm, mỗi người bắt đầu với 100"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Gần 21 nút hơn nhà cái mà không vượt.",
+              "Hai bên cùng quắc thì hoà. Chỉ chơi điểm, mỗi người bắt đầu với 100."
+            ]
+          },
+          {
+            "title": "Lượt chơi",
+            "lines": [
+              "Nhà con đặt điểm, rút thêm hoặc dằn. Đủ 16 nút mới được dằn.",
+              "Nhà cái đủ 15 nút mới được xét, xét từng người hoặc xét hết."
+            ]
+          },
+          {
+            "title": "Lá đặc biệt",
+            "lines": [
+              "Xì bàng là hai lá xì, ăn gấp 3. Xì dách và ngũ linh ăn gấp 2.",
+              "Nhìn trước biết lá sắp rút, Đổi lá trả lá cuối lấy lá khác.",
+              "Bùa đỡ: thua vòng này không mất điểm. Gấp đôi: nhân đôi điểm đặt."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Đang 17, 18 nút thì dằn cho chắc."
+            ]
+          }
+        ],
+        "modes": [
+          "Bàn thường",
+          "Leo mười bàn"
+        ]
+      }
+    }
+  ]
+}

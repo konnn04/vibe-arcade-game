@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100e27">
+<base href="../../">
+<title>Zombie Night · Riikon Arcade Games</title>
+<link rel="canonical" href="https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/">
+<meta name="description" content="A 12-mission campaign, or wave survival. Watch gameplay and learn how to play Zombie Night with up to 8 phones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Riikon Arcade Games">
+<meta property="og:title" content="Zombie Night · Riikon Arcade Games">
+<meta property="og:description" content="A 12-mission campaign, or wave survival. Watch gameplay and learn how to play Zombie Night with up to 8 phones.">
+<meta property="og:url" content="https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/">
+<meta property="og:image" content="https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zombie Night · Riikon Arcade Games">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zombie Night · Riikon Arcade Games">
+<meta name="twitter:description" content="A 12-mission campaign, or wave survival. Watch gameplay and learn how to play Zombie Night with up to 8 phones.">
+<meta name="twitter:image" content="https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/share.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Zombie Night","alternateName":"Đêm Zombie","description":"A 12-mission campaign, or wave survival. Watch gameplay and learn how to play Zombie Night with up to 8 phones.","url":"https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/","image":"https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/share.jpg","author":[{"@type":"Person","name":"Konnn04","url":"https://github.com/konnn04"}],"numberOfPlayers":{"@type":"QuantitativeValue","maxValue":8},"inLanguage":["en","vi"],"gamePlatform":["Windows","Linux","Android"]}</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="alien" viewBox="0 0 13 11"><path fill="currentColor" d="M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM2 2h9v1h1v1h1v4h-2V6h-1v3H3V6H2v2H0V4h1V3h1zM2 9h2v1H2zm7 0h2v1H9z"/><path fill="#150f32" d="M3 4h2v2H3zm5 0h2v2H8z"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M10 2h4v9h4v2h-2v2h-2v2h-4v-2H8v-2H6v-2h4zM3 16h3v3h12v-3h3v6H3z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 2h16v2h2v16h-2v2H4v-2H2V4h2zm2 4v3h3V6zm9 0v3h3V6zm-4.5 4.5v3h3v-3zM6 15v3h3v-3zm9 0v3h3v-3z"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><path d="M6 3h6v2h2v5h-2v2H6v-2H4V5h2zM4 14h10v2h2v5H2v-5h2zm12-9h3v2h2v4h-2v2h-3v-2h1V7h-1zm2 10h3v2h2v4h-5z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h9v2h2v2h2v8h-2v2h2v2h3v2h2v3h-5v-2h-2v-2h-2v-2H5v-2H3v-2H1V6h2V4h2zm1 3v2H4v5h2v2h7v-2h2V7h-2V5z"/></symbol>
+</defs></svg>
+<header><nav class="wrap"><a class="brand" href="#home"><svg><use href="#alien"/></svg>Riikon <span>Arcade Games</span></a>
+<div class="links"><a href="#games" data-vi="Kho game">Games</a><a href="#setup" data-vi="Cách chơi">How to play</a><a href="#faq">FAQ</a></div>
+<button id="language" aria-label="English / Tiếng Việt">EN <span>/ VI</span></button>
+<a class="github" href="https://github.com/konnn04/vibe-arcade-game">GitHub ↗</a></nav></header>
+<main>
+<section id="home">
+<span class="meteor" aria-hidden="true"></span>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap opening">
+<div class="lead">
+<h1 aria-label="Riikon Arcade Games"><canvas id="title" width="360" height="136">Riikon Arcade Games</canvas></h1>
+<p data-vi="Biến điện thoại thành tay cầm. Chơi cùng nhau trên một màn hình, ngay cả khi không có Internet.">Turn your phones into controllers. Play together on one big screen, even without internet.</p>
+<div class="actions"><a class="btn ts-button" href="#download"><svg><use href="#down"/></svg><span data-vi="Tải về">Download</span></a>
+<button id="trailer" class="btn hollow"><svg><use href="#play"/></svg><span data-vi="Xem giới thiệu">Watch trailer</span></button></div>
+</div>
+<div class="machine">
+<canvas id="console" width="216" height="171" aria-hidden="true"></canvas>
+<div class="glass"><img id="poster" alt=""><video id="display" muted loop playsinline preload="metadata"></video></div>
+<button id="screen" aria-label="View game"></button>
+<button id="prev" class="channel" aria-label="Previous game">◀</button>
+<button id="next" class="channel" aria-label="Next game">▶</button>
+<button id="motion" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+<button id="tune" aria-label="Random game"><svg><use href="#dice"/></svg></button>
+<button id="caption"></button>
+<button id="cat" aria-label="Pet the cat"><canvas width="36" height="28" aria-hidden="true"></canvas></button>
+</div></div></section>
+<section class="wrap section" id="games">
+<div class="bar"><h2><span data-vi="Kho game">Game library</span> <small id="count"></small></h2>
+<label class="search"><svg><use href="#search"/></svg><input type="search" id="query" aria-label="Search games" placeholder="Search games…"></label></div>
+<div class="filters"><div id="genres"></div><select id="players" aria-label="Players"></select></div>
+<p id="status" role="status">Loading games…</p>
+<noscript><h2>Zombie Night</h2><p>A 12-mission campaign, or wave survival</p><ul><li>Left stick to run, hold Fire and drag to aim while shooting</li><li>Stand next to a downed teammate to revive them</li><li>Pick up supplies to change guns</li><li>Survival: pick a skill on your phone after every wave</li></ul> <a href="https://github.com/konnn04/vibe-arcade-game/releases/latest">Download v0.12.1</a></noscript><div id="grid"></div>
+<button class="btn hollow" id="more" hidden></button>
+</section>
+<section class="wrap band" id="pick">
+<canvas id="prize" width="42" height="42" aria-hidden="true"></canvas>
+<div><h2 data-vi="Chơi gì tối nay?">What’s on tonight?</h2><p data-vi="Bốc thăm một trò trong danh sách vừa lọc.">Draw a game from your current selection.</p></div>
+<button class="btn" id="random"><svg><use href="#dice"/></svg><span data-vi="Bốc thăm">Surprise me</span></button>
+</section>
+<section class="wrap section setup" id="setup">
+<div><h2 data-vi="Cách chơi">How to play</h2>
+<ol>
+<li><b data-vi="Mở máy chủ">Start the host</b><p data-vi="Chạy Riikon Arcade Games trên máy Windows, Linux hoặc Android. Cả nhóm dùng chung Wi-Fi.">Run Riikon Arcade Games on Windows, Linux or Android. Connect everyone to the same Wi-Fi.</p></li>
+<li><b data-vi="Mở phòng">Open a room</b><p data-vi="Trên TV hoặc laptop, mở địa chỉ máy chủ, chọn Màn hình rồi Mở phòng mới.">Open the host address on your TV or laptop. Choose Screen, then Open a new room.</p></li>
+<li><b data-vi="Quét mã để chơi">Scan to join</b><p data-vi="Mỗi người dùng điện thoại quét mã QR. Người vào đầu tiên chọn game.">Scan the QR code with each phone. The first player picks the game.</p></li>
+</ol></div>
+<video controls playsinline preload="none" poster="share.jpg" src="media/trailer.mp4"></video>
+</section>
+<section class="pad-demo">
+<div class="wrap"><div><h2 data-vi="Thử tay cầm">Test the controls</h2>
+<p data-vi="Thử bản mô phỏng ngay đây. Dùng phím mũi tên hoặc nút bên cạnh để đưa mèo tới đồng xu.">Try this demo. Use the arrow keys or the buttons to guide the cat to the coin.</p>
+<output id="score" aria-live="polite"></output></div>
+<div class="demo"><canvas width="216" height="117" id="board"></canvas>
+<div id="pad"><button data-dir="Up">▲</button><button data-dir="Left">◀</button><button data-dir="Right">▶</button><button data-dir="Down">▼</button></div></div></div>
+</section>
+<section class="wrap section" id="faq"><h2 data-vi="Hỏi đáp">FAQ</h2>
+<details><summary data-vi="Điện thoại có phải cài ứng dụng không?">Do phones need an app?</summary><p data-vi="Chỉ máy chủ cần chạy Riikon Arcade Games. Tay cầm mở trong trình duyệt điện thoại.">Only the host runs Riikon Arcade Games. Each controller opens in the phone’s browser.</p></details>
+<details><summary data-vi="Có chơi được khi mất Internet không?">Can we play without internet?</summary><p data-vi="Có, hãy tải máy chủ trước. Khi chơi chỉ cần mạng nội bộ. Gửi góp ý lên Discord, kiểm tra cập nhật và ủng hộ cần Internet.">Yes. Download the host in advance. Games run over your local network. Update checks, Discord feedback and donations use the internet.</p></details>
+<details><summary data-vi="Chơi ít người được không?">What if we’re short on players?</summary><p data-vi="Máy có thể lấp chỗ trống. Giới hạn số điện thoại tùy game và chế độ.">Bots can fill empty seats. Phone limits depend on the game and mode.</p></details>
+<details><summary data-vi="Tiến độ lưu ở đâu?">Where is progress saved?</summary><p data-vi="Trình duyệt trên màn hình chính lưu tiến độ của các game có hỗ trợ. Dùng mục Tiến độ trên máy này để xuất và nhập tệp.">Supported games save progress in the main screen’s browser. Use the progress menu there to export or import a save.</p></details>
+</section>
+<section id="download"><div class="wrap"><h2 data-vi="Tải Riikon Arcade Games">Download Riikon Arcade Games</h2><p data-vi="Chọn hệ điều hành của máy chủ.">Choose the device that will host your games.</p><div class="actions" id="platforms"></div>
+<a href="https://github.com/konnn04/vibe-arcade-game/releases/latest" data-vi="Tất cả bản tải và mã kiểm tra ↗">All downloads and checksums ↗</a></div></section>
+<section class="wrap contribute"><h2 data-vi="Tạo game của bạn">Build your own game</h2><a class="btn hollow" id="guide" href="https://github.com/konnn04/vibe-arcade-game/blob/main/docs/ADD_GAME.md" data-vi="Hướng dẫn lập trình ↗">Developer guide ↗</a></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><svg><use href="#alien"/></svg>Riikon <span>Arcade Games</span></a><a href="https://github.com/konnn04/vibe-arcade-game" id="version">GitHub ↗</a><a id="donate" hidden data-vi="Ủng hộ ↗">Support ↗</a><a href="games.json">games.json</a></div></footer>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
+</body></html>
