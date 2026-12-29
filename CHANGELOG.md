@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.9.2
+
+- Sửa phòng chờ không cuộn được khi dùng điện thoại làm màn hình: danh sách game, mã phòng và ghế người chơi đều hiện đủ, cả khi cầm ngang lẫn cầm dọc.
+- Màn chọn kiểu chơi trên màn hình thấp rộng hơn, mã phòng không còn đè lên hướng dẫn.
+- App Android: màn hình chiếu không còn dải trống phía trên.
+
 ## 0.9.1
 
 - Đấu Trường Sơn Màu thêm bốn khẩu: Cò Trắng bắn tỉa từng phát, Chích Chòe mỗi lần bóp ra ba viên, Bìm Bịp hoa cải liên thanh, Diều Hâu ổ quay nòng to.
