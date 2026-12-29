@@ -15,7 +15,12 @@ board: ['Từng người đi trên bàn, dùng đồ nghề choảng nhau, mang 
       ma: ['Hai rương cúp cùng lúc, nhưng Ông Kẹ vồ người gần nó nhất sau mỗi vòng.', 'Two chests at once, but the Bogeyman grabs the nearest player every round.'],
       mix: ['Đường đi và ô xáo lại mỗi ván, thiên thạch rơi bất ngờ.', 'The path and tiles change every match, and meteors fall without warning.'],
     },
-    turns: { _: ['Mỗi vòng cả nhà đi một lượt rồi đấu một trò. 8 vòng với 4 người khoảng 15 phút.', 'Each round everyone moves once, then plays a game. 8 rounds with 4 players take about 15 minutes.'] },
+    turns: { _: ['Mỗi vòng cả nhà đi một lượt rồi đấu một trò. 8 vòng với 4 người khoảng 30 phút.', 'Each round everyone moves once, then plays a game. 8 rounds with 4 players take about 30 minutes.'] },
+    pace: {
+      slow: ['Nhân vật đi bộ thong thả, đủ lúc đọc chuyện gì vừa xảy ra. Hợp lần đầu chơi.', 'A relaxed walk with time to read what just happened. Best for first games.'],
+      mid: ['Bớt thời gian đứng xem giữa các lượt.', 'Less waiting between turns.'],
+      fast: ['Đi và diễn nhanh, dành cho nhóm đã quen.', 'Quick walks and scenes for groups who know the game.'],
+    },
     goal: { _: ['Đặt số cúp thì ai đủ trước là thắng ngay, khỏi đợi hết vòng.', 'Set a trophy count and the first to reach it wins right away.'] },
     game: { _: ['Chọn một trò cụ thể, hoặc để Ngẫu nhiên. Luật hiện trước khi chơi và được tập thử.', 'Pick a specific game or leave it random. The rules appear first and you can practise.'] },
     level: { _: ['Độ giỏi của máy khi chơi cùng.', 'How good the bots are.'] },

@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { makeActor, moveActor, type View } from './actors'
 import { makeBoard, TILE, tileIcon, type BoardView } from './boardview'
 import { boardById, type Tile } from './boards'
-import { HP } from './board'
+import { HP, SHOW } from './board'
 import { W, WEAPONS } from './weapons'
 import { KIND_NAME, TEAM, TEAM_C, type Theme } from './core'
 import { icon } from './icons'
@@ -34,7 +34,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
   const hud = document.createElement('div'); hud.className = 'hv'; stage.hud.append(hud)
   hud.innerHTML = '<div class="hv-tags"></div><div class="hv-head"></div><div class="hv-clock"></div><div class="hv-note"></div><div class="hv-big"></div><div class="hv-bars"></div><div class="hv-chips"></div><div class="hv-side"></div><div class="hv-card"></div>'
   const $ = (c: string) => hud.querySelector('.hv-' + c) as HTMLElement
-  const size = () => hud.style.setProperty('--u', String(max(7, min(34, min(stage.W / 70, stage.H / 39))))); size()
+  const size = () => { const tall = stage.W < stage.H; hud.classList.toggle('tall', tall); hud.style.setProperty('--u', String(tall ? stage.W / 38 : max(7, min(34, min(stage.W / 70, stage.H / 39))))) }; size()
   const tags = $('tags')
   let wasBoard = false, theme: Theme | '' = '', sc: Scene | null = null, dome: THREE.Object3D | null = null, board: BoardView | null = null, boardId = '', t = 0, music = '', lastSec = -1
   const actors = new Map<string, View>()
@@ -76,6 +76,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
     for (const [id, v] of props) if (!seen.has(id)) { drop(v.p.o); v.label?.remove(); props.delete(id) }
   }
 
+  /** Đứng chung ô với người đang đổ xúc xắc thì giấu bớt thẻ tên cho khỏi đè lên viên xúc xắc. */
+  const crowd = (s: PartyGame, a: PartyGame['p'][number]) => { const b = s.board!, i = s.p.indexOf(a); return b.cur >= 0 && i !== b.cur && ['turn', 'menu', 'dice'].includes(b.sub) && b.seats[i].at === b.seats[b.cur].at }
   function syncActors(s: PartyGame, dt: number) {
     const inBoard = s.phase === 'board' && !!board
     const shown = inBoard ? s.p.filter((a) => s.board!.seats.length > s.p.indexOf(a)) : s.p.filter((a) => s.who.includes(a.id))
@@ -84,8 +86,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
       let a = a0, pk: number | undefined, gone = false, rom = false
       if (inBoard) {
         const b = s.board!, i = s.p.indexOf(a0), q = b.seats[i], u = min(1, q.hop), B = board!, to = B.spot(b, i), from = u < 1 ? B.pos(q.from) : to, p = from.clone().lerp(to, u), A = b.act?.by === i ? b.act : null, fly = b.act?.k === W.phao && A
-        let pose = 'idle', ry = u < 1 ? Math.atan2(to.x - from.x, to.z - from.z) : 0, y = p.y + (u < 1 && !fly ? sin(u * PI) * 0.95 : 0); pk = undefined
-        if (u < 1) pose = 'jump'
+        let pose = 'idle', ry = u < 1 ? Math.atan2(to.x - from.x, to.z - from.z) : 0, y = p.y; pk = undefined
+        if (u < 1 && !fly) pose = 'run'
+        // Nhảy lên cụng xúc xắc đúng lúc nó dừng
+        if (b.sub === 'dice' && b.cur === i) { const w = (SHOW + 0.42 - b.t) / 0.62; if (w > 0 && w < 1) { pose = 'jump'; y += sin(w * PI) * 1.15 } else if (w >= 1) pose = 'cheer' }
         const g0 = b.cur === i ? b.aim : null
         if (g0) { pose = WEAPONS[g0.k].aim === 'dir' ? 'aim' : 'idle'; ry = WEAPONS[g0.k].aim === 'dir' ? g0.a : 0 }
         if (A) { pk = min(0.99, (A.t / A.hit) * 0.45); const to0 = A.to[0] !== undefined && A.to[0] !== i ? B.spot(b, A.to[0]) : null
@@ -100,7 +104,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
       }
       let v = actors.get(a.id); if (!v) { v = makeActor(a, tags); actors.set(a.id, v); scene.add(v.g); v.g.position.set(a.x, a.y, a.z); v.h.root.rotation.y = a.ry }
       moveActor(v, a, t, dt, pk)
-      v.g.visible = !gone && !(s.mini === 'soi' && a.y < -1.5); v.tag.hidden = gone
+      v.g.visible = !gone && !(s.mini === 'soi' && a.y < -1.5); v.tag.hidden = gone || (inBoard && crowd(s, a0))
       const sh = v.g.getObjectByName('rom'); if (rom && !sh) { const m = model('w9', '#ffffff', 0.62); m.name = 'rom'; m.position.set(-0.75, 0, -0.45); v.g.add(m) } else if (!rom && sh) sh.removeFromParent()
       const txt = a.txt ? tr(a.txt) : ''
       html(v.tag, `<b>${esc(a.n)}</b>${txt ? `<i>${esc(txt)}</i>` : ''}`)
@@ -135,15 +139,19 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
   function boardHud(s: PartyGame) {
     const b = s.board!, B = boardById(b.id), last = b.round === b.rounds, menu = b.sub === 'menu' && b.cur >= 0
     html($('head'), `<b>${esc(tr(last ? 'Vòng cuối!' : 'Vòng {0}/{1}', b.round, b.rounds))}</b><span>${esc(tr(b.goal ? 'Ai đủ {0} cúp trước là thắng' : 'Nhiều cúp nhất là thắng', b.goal))}</span>${b.order.length && b.sub !== 'open' ? `<div class="ord">${b.order.map((i) => `<i style="--c:${s.p[i].c}" class="${i === b.cur ? 'on' : b.order.indexOf(i) < b.order.indexOf(b.cur) ? 'past' : ''}">${esc(s.p[i].n.slice(0, 1))}</i>`).join('')}</div>` : ''}`)
-    html($('note'), b.sub === 'open' ? '' : esc(tr(b.ask ? b.ask.hint : b.note)))
+    html($('note'), b.sub === 'open' || b.sub === 'turn' || b.sub === 'order' || b.sub === 'event' ? '' : esc(tr(b.ask ? b.ask.hint : b.note)))
     html($('clock'), (menu || b.sub === 'aim' || b.sub === 'ask') && b.t < 10 ? String(Math.ceil(max(0, b.t))) : '')
-    html($('big'), b.sub === 'open' ? `<span class="say">${esc(tr(B.name))}</span>` : b.sub === 'event' && b.t > 1.4 ? `<span class="say red">${esc(tr(B.danger))}</span>` : '')
+    const me = b.cur >= 0 ? s.p[b.cur] : null, q0 = b.cur >= 0 ? b.seats[b.cur] : null, legend = b.sub === 'open'
+    html($('big'), b.sub === 'turn' && me && q0 ? `<div class="hv-turn" style="--c:${me.c}"><small>${esc(tr('Tới lượt'))}</small><b>${esc(me.n)}</b><p>${q0.hp} ♥ · ${q0.coins} 🪙 · ${q0.cups} 🏆</p></div>` : b.sub === 'order' ? `<div class="hv-ordr"><small>${esc(tr(last ? 'Vòng cuối!' : 'Vòng {0}/{1}', b.round, b.rounds))}</small><b>${esc(tr('Thứ tự đi vòng này'))}</b><div>${b.order.map((i, k) => `<span style="--c:${s.p[i].c}"><i>${k + 1}</i>${esc(s.p[i].n)}</span>`).join('')}</div></div>` : b.sub === 'event' && b.t < 5.2 && b.t > 2.6 ? `<span class="say red">${esc(tr(B.danger))}</span>` : '')
     html($('bars'), ''); html($('chips'), '')
-    const legend = b.sub === 'open'
-    html($('card'), legend ? `<p>${esc(tr(B.about))}</p><div class="hv-legend">${(Object.keys(TILE) as Tile[]).filter((k) => k !== 'start').map((k) => `<span><img src="${tileIcon(k)}">${esc(tr(TILE[k][1]))}</span>`).join('')}</div>` : menu ? `<div class="mn" style="--c:${s.p[b.cur].c}"><b>${esc(s.p[b.cur].n)}</b><span>🎲 ${esc(tr('Đổ xúc xắc'))}</span><span class="${b.seats[b.cur].items.length && !b.seats[b.cur].stink ? '' : 'no'}">🎒 ${esc(tr('Dùng đồ'))} ${b.seats[b.cur].items.map((k) => WEAPONS[k].e).join(' ')}</span><span>🗺️ ${esc(tr('Xem bàn'))}</span></div>` : b.sub === 'aim' && b.aim ? `<div class="mn" style="--c:${s.p[b.cur].c}"><b>${WEAPONS[b.aim.k].e} ${esc(tr(WEAPONS[b.aim.k].n))}</b><span>${esc(tr(WEAPONS[b.aim.k].d))}</span></div>` : '')
-    $('card').className = legend ? 'hv-card board' : menu || b.sub === 'aim' ? 'hv-card menu' : 'hv-card'
+    const S: [string, string][] = [['Giành nhiều cúp nhất', 'Gom xu trên đường, mang đủ 30 xu tới rương vàng là đổi được một cúp. Hết số vòng ai nhiều cúp nhất thì thắng.'], ['Tới lượt thì làm gì', 'Bấm trên điện thoại: dùng một món đồ nếu muốn, rồi đổ xúc xắc. Nhân vật tự đi, gặp ngã rẽ thì bạn chọn đường.'], ['Mỗi ô một chuyện', ''], [B.name, B.about], ['Máu và trò chơi', 'Hết 30 máu là đo ván, rơi xu rồi hồi sinh ở miếu. Đi hết một vòng, cả nhà đấu một trò để lấy thêm xu.']], sl = S[b.slide]
+    const C = b.card && b.sub === 'land' ? b.card : null
+    html($('card'), legend ? `<h3>${esc(tr(sl[0]))}</h3>${sl[1] ? `<p>${esc(tr(sl[1]))}</p>` : `<div class="hv-legend">${(Object.keys(TILE) as Tile[]).filter((k) => k !== 'start').map((k) => `<span><img src="${tileIcon(k)}">${esc(tr(TILE[k][1]))}</span>`).join('')}</div>`}<div class="dots">${S.map((_, i) => `<i class="${i === b.slide ? 'on' : ''}"></i>`).join('')}<em>${esc(tr('Bấm trên điện thoại để vào chơi luôn'))}</em></div>`
+      : C ? `<img src="${tileIcon(C.k)}"><div><b>${esc(tr(C.n))}</b><p>${esc(tr(C.d))}</p></div>`
+      : menu ? `<div class="mn" style="--c:${me!.c}"><b>${esc(me!.n)}</b><span>${esc(tr(q0!.items.length && !q0!.stink ? 'Dùng đồ hoặc đổ xúc xắc' : 'Đổ xúc xắc để đi'))}</span>${q0!.items.length ? `<span class="${q0!.stink ? 'no' : ''}">${q0!.items.map((k) => WEAPONS[k].e).join(' ')}</span>` : ''}</div>` : b.sub === 'aim' && b.aim ? `<div class="mn two" style="--c:${me!.c}"><b>${WEAPONS[b.aim.k].e} ${esc(tr(WEAPONS[b.aim.k].n))}</b><span>${esc(tr(WEAPONS[b.aim.k].d))}</span></div>` : b.act ? `<div class="mn two" style="--c:${s.p[b.act.by].c}"><b>${WEAPONS[b.act.k].e} ${esc(tr(WEAPONS[b.act.k].n))}</b><span>${esc(tr(WEAPONS[b.act.k].d))}</span></div>` : '')
+    $('card').className = legend ? 'hv-card guide' : C ? 'hv-card tile ' + C.c : menu || b.sub === 'aim' || b.act ? 'hv-card menu' : 'hv-card'
     const rank = b.seats.map((q, i) => ({ q, a: s.p[i], i })).sort((x, y) => y.q.cups - x.q.cups || y.q.coins - x.q.coins)
-    html($('side'), legend ? '' : rank.map(({ q, a, i }, k) => `<div style="--c:${a.c}" class="${i === b.cur ? 'on' : ''}${q.hp <= 0 ? ' ko' : ''}"><i>${k + 1}</i><b>${esc(a.n)}</b><span class="f">🏆${q.cups}</span><span>🪙${q.coins}</span><u><s style="width:${Math.round((q.hp / HP) * 100)}%"></s><em>${q.hp}</em></u><small>${q.rom ? '🛡️' : ''}${q.stink ? '🤢' : ''}${q.items.map((x) => WEAPONS[x].e).join('')}</small></div>`).join('') + (b.awards.length ? `<div class="aw">${b.awards.map((w) => `<p><b>🏆 ${esc(tr(w.name))}</b> ${esc(tr(w.text))}: ${esc(w.who.map((id) => s.p.find((a) => a.id === id)!.n).join(', '))}</p>`).join('')}</div>` : ''))
+    html($('side'), legend || b.sub === 'order' ? '' : rank.map(({ q, a, i }, k) => `<div style="--c:${a.c}" class="${i === b.cur ? 'on' : ''}${q.hp <= 0 ? ' ko' : ''}"><i>${k + 1}</i><b>${esc(a.n)}</b><span class="f">🏆${q.cups}</span><span>🪙${q.coins}</span><u><s style="width:${Math.round((q.hp / HP) * 100)}%"></s><em>${q.hp}</em></u><small>${q.rom ? '🛡️' : ''}${q.stink ? '🤢' : ''}${q.items.map((x) => WEAPONS[x].e).join('')}</small></div>`).join('') + (b.awards.length ? `<div class="aw">${b.awards.map((w) => `<p><b>🏆 ${esc(tr(w.name))}</b> ${esc(tr(w.text))}: ${esc(w.who.map((id) => s.p.find((a) => a.id === id)!.n).join(', '))}</p>`).join('')}</div>` : ''))
   }
 
   function miniHud(s: PartyGame) {
@@ -205,7 +213,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PartyGame> {
       syncActors(s, dt)
       if (s.rain) fx.emit({ x: (Math.random() - 0.5) * 22, y: 9, z: (Math.random() - 0.5) * 14, vy: -16, color: '#a8d8ff', n: 6, spread: 1.5, size: 0.16, life: 0.55 })
       // Số xúc xắc hiện trên đầu từng người
-dice.forEach((e, i) => { const B = inBoard ? s.board : null, a = B && B.cur === i && actors.get(s.p[i].id), n = !a || !B ? 0 : B.sub === 'dice' ? (B.t > 0.55 ? 1 + Math.floor(t * 18) % 9 : B.roll) : B.sub === 'move' || (B.sub === 'ask' && B.ask?.k === 'branch') ? B.seats[i].steps : 0; e.hidden = !n; if (n && a) { html(e, String(n)); e.classList.toggle('roll', B!.sub === 'dice'); e.style.setProperty('--c', s.p[i].c); place(e, V.copy(a.g.position).setY(a.g.position.y + 3.4).clone()) } })
+dice.forEach((e, i) => { const B = inBoard ? s.board : null, a = B && B.cur === i && actors.get(s.p[i].id), n = !a || !B ? 0 : B.sub === 'move' || (B.sub === 'ask' && B.ask?.k === 'branch') ? B.seats[i].steps : 0; e.hidden = !n; if (n && a) { html(e, String(n)); e.style.setProperty('--c', s.p[i].c); place(e, V.copy(a.g.position).setY(a.g.position.y + 3.4).clone()) } })
       // Đổi giữa bàn cờ và sân chơi thì xoá chữ nổi cũ cho khỏi lạc chỗ
       if (inBoard !== wasBoard) { wasBoard = inBoard; for (const p of pops) p.e.remove(); pops.length = 0 }
       events.read(s.ev, (e) => onEvent(e.k, e, s))

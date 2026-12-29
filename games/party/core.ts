@@ -32,7 +32,9 @@ export interface Obj { id: number; k: string; x: number; y: number; z: number; r
 export type PadKind = 'stick' | 'tap' | 'two' | 'swipe' | 'pick' | 'drag' | 'tilt' | 'shake' | 'wait'
 export interface Btn { t: Text; c?: string; off?: boolean; on?: boolean; big?: string; /** Dòng giải thích nhỏ. */ sub?: Text }
 export interface Dot { x: number; y: number; k: 'dot' | 'ring' | 'line' | 'text' | 'box'; c?: string; t?: Text; s?: number; x2?: number; y2?: number }
-export interface Pad { ui: PadKind; /** Đồ đang có, chỉ để xem. */ bag?: Btn[]; /** Chữ dưới cần gạt. */ st?: Text; hint?: Text; big?: Text; a?: Text; b?: Text; items?: Btn[]; cols?: number; draw?: Dot[]; meter?: number; zone?: [number, number] }
+/** Bảng trên điện thoại khi chơi hội choảng. */
+export interface BoardPad { k: 'open' | 'menu' | 'ask' | 'wait' | 'stick'; hp: number; coins: number; cups: number; round: number; rounds: number; near: number; cost: number; cur: { n: string; c: string } | null; now: Text; ord: { n: string; c: string; s: 0 | 1 | 2 }[]; /** Dùng đồ được không. */ use: boolean }
+export interface Pad { ui: PadKind; board?: BoardPad; /** Đồ đang có, chỉ để xem. */ bag?: Btn[]; /** Chữ dưới cần gạt. */ st?: Text; hint?: Text; big?: Text; a?: Text; b?: Text; items?: Btn[]; cols?: number; draw?: Dot[]; meter?: number; zone?: [number, number] }
 
 export type Icon = 'stick' | 'tap' | 'two' | 'swipe' | 'pick' | 'drag' | 'trace' | 'tilt' | 'shake' | 'hold' | 'circle' | 'eye'
 export type Kind = 'ffa' | 'one' | 'team' | 'coop' | 'duel'

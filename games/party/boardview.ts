@@ -3,8 +3,10 @@ import { canvasTex, scatter, sky, type Particles } from '@arcade/kit3d'
 import { rng } from '@arcade/sdk'
 import { sfx } from '@arcade/sdk/audio'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { boardById, type BoardId, type Tile } from './boards'
 import type { BoardState } from './board'
+import { SHOW } from './board'
 import { W, WEAPONS } from './weapons'
 import { geo, MAT, model, solid, sprite } from './props'
 
@@ -35,6 +37,14 @@ const icons = new Map<Tile, string>()
 export const tileIcon = (k: Tile) => { let u = icons.get(k); if (!u) icons.set(k, (u = (face(k).image as HTMLCanvasElement).toDataURL())); return u }
 const faces = new Map<Tile, THREE.Material>()
 const faceMat = (k: Tile) => { let m = faces.get(k); if (!m) faces.set(k, (m = new THREE.MeshStandardMaterial({ map: face(k), roughness: 0.55, emissive: '#ffffff', emissiveMap: face(k), emissiveIntensity: 0.16 }))); return m }
+
+/** Mặt xúc xắc: số to, viền vàng. */
+const nums = new Map<number, THREE.MeshStandardMaterial>()
+const dieFace = (v: number) => { let m = nums.get(v); if (!m) nums.set(v, (m = new THREE.MeshStandardMaterial({ roughness: 0.32, emissive: '#ffffff', emissiveIntensity: 0.22, map: canvasTex(200, 200, (g) => {
+  const q = g.createLinearGradient(0, 0, 0, 200); q.addColorStop(0, '#e8483a'); q.addColorStop(1, '#a81e2a'); g.fillStyle = q; g.fillRect(0, 0, 200, 200); g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.beginPath(); g.roundRect(17, 17, 166, 166, 30); g.stroke()
+  g.fillStyle = '#ffd23f'; for (const [x, y] of [[36, 36], [164, 36], [36, 164], [164, 164]]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill() }
+  g.font = `800 ${v > 9 ? 112 : 142}px 'Baloo 2', sans-serif`; g.textAlign = 'center'; g.lineWidth = 16; g.lineJoin = 'round'; g.strokeStyle = '#5a0e18'; g.strokeText(String(v), 100, 150); g.fillStyle = '#fff6dc'; g.fillText(String(v), 100, 150)
+}) }))), (m.emissiveMap = m.map); return m }
 
 interface Look { sky: [string, string, string]; stars?: boolean; sun: number; amb: number; sunC: string; fog: [string, number, number]; top: string[]; path: string; rock: string[]; sea: string; seaY: number; glow?: number; edge: number }
 const LOOK: Record<BoardId, Look> = {
@@ -90,7 +100,7 @@ export function makeBoard(id: string, seed: number): BoardView {
   const put = (name: string, cnt: number, s: [number, number], d0: number, d1: number, o: { sea?: boolean; face?: boolean; gap?: number } = {}) => {
     const tall = ['tree', 'nha1', 'nha2', 'dua', 'caykho'].includes(name) // vật cao không đứng chắn giữa ống kính và ô
     const l: { x: number; y: number; z: number; s: number; r: number }[] = []
-    for (let k = 0; k < cnt * 60 && l.length < cnt; k++) { const x = (r() - 0.5) * (o.sea ? 90 : 58), z = (r() - 0.5) * (o.sea ? 60 : 44), [h, d, p] = field(x, z), D = o.sea ? d : min(p, d + 1.6); if (o.sea ? d < 6 || d > 26 : p < d0 || d > d1) continue; if (tall && !o.sea && n.some((q) => abs(q.x - x) < 1.7 && z > q.z && z - q.z < 4.6 + q.y * 0.2)) continue; if (D < 0 || busy.some(([a, b, q]) => hypot(a - x, b - z) < q + (o.gap ?? 0.9))) continue; const q = s[0] + r() * (s[1] - s[0]); busy.push([x, z, (o.gap ?? 0.9) * 0.8]); l.push({ x, y: o.sea ? L.seaY : h - 0.12, z, s: q, r: o.face ? (r() - 0.5) * 0.7 : r() * 6.28 }) }
+    for (let k = 0; k < cnt * 60 && l.length < cnt; k++) { const x = (r() - 0.5) * (o.sea ? 90 : 58), z = (r() - 0.5) * (o.sea ? 60 : 44), [h, d, p] = field(x, z), D = o.sea ? d : min(p, d + 1.6); if (o.sea ? d < 6 || d > 26 : p < d0 || d > d1) continue; if (tall && !o.sea && n.some((q) => abs(q.x - x) < (name === 'tree' ? 3.1 : name === 'dua' ? 2.4 : 1.9) && z > q.z - 0.4 && z - q.z < (name === 'tree' ? 7.5 : 5.6) + q.y * 0.2)) continue; if (D < 0 || busy.some(([a, b, q]) => hypot(a - x, b - z) < q + (o.gap ?? 0.9))) continue; const q = s[0] + r() * (s[1] - s[0]); busy.push([x, z, (o.gap ?? 0.9) * 0.8]); l.push({ x, y: o.sea ? L.seaY : h - 0.12, z, s: q, r: o.face ? (r() - 0.5) * 0.7 : r() * 6.28 }) }
     if (l.length) g.add(scatter(geo(name), MAT, l))
   }
   const busy: [number, number, number][] = []
@@ -99,7 +109,7 @@ export function makeBoard(id: string, seed: number): BoardView {
   if (B.id === 'nui') { put('da', 60, [0.5, 1.25], 1.45, 2.4, { gap: 0.6 }); put('caykho', 14, [0.6, 0.95], 1.5, 2.3); put('denda', 12, [0.7, 0.9], 1.35, 2.2) }
   if (B.id === 'ma') { put('bia', 55, [0.7, 1.1], 1.5, 2.9, { face: true, gap: 0.7 }); put('caykho', 20, [0.8, 1.3], 1.6, 2.9, { gap: 1.1 }); put('denda', 18, [0.8, 1], 1.35, 2.4); put('da', 12, [0.4, 0.8], 1.5, 3) }
   if (B.id === 'mix') { const cry = solid('crys', (b) => { for (const [x, z, h, a, c] of [[0, 0, 1.5, 0, '#ff8ad8'], [0.35, 0.1, 0.9, -0.35, '#8af0ff'], [-0.32, 0.12, 1.0, 0.3, '#c8a0ff']] as const) b.cone(0.24, h, c, [x, h / 2 - 0.1, z], [0, 0, a], 5) }, true); const pts: any[] = []; for (let k = 0; k < 900 && pts.length < 34; k++) { const x = (r() - 0.5) * 56, z = (r() - 0.5) * 42, [h, d, p] = field(x, z); if (p < 1.6 || d > 2.4 || busy.some(([a, c, q]) => hypot(a - x, c - z) < q + 0.7)) continue; busy.push([x, z, 0.8]); pts.push({ x, y: h - 0.1, z, s: 0.6 + r() * 0.8, r: r() * 6 }) } g.add(scatter(cry.geometry, cry.material as THREE.Material, pts)); put('tree', 8, [0.5, 0.7], 2, 2.5, { gap: 1.2 }); put('da', 16, [0.4, 0.9], 1.5, 2.8) }
-  const beside = (i: number, d = 1.55): THREE.Vector3 => { const a = n[i], b = n[a.next[0]], yaw = atan2(b.x - a.x, b.z - a.z); let best: THREE.Vector3 | null = null, bd = -1; for (const s of [-1, 1]) { const x = a.x + cos(yaw) * s * d, z = a.z - sin(yaw) * s * d, far = min(...n.map((q, j) => (j === i ? 9 : hypot(q.x - x, q.z - z)))) - (z > a.z ? 0.6 : 0); if (far > bd) { bd = far; best = new V3(x, a.y, z) } } return best! }
+  const beside = (i: number, d = 1.55): THREE.Vector3 => { const a = n[i], b = n[a.next[0]], yaw = atan2(b.x - a.x, b.z - a.z); let best: THREE.Vector3 | null = null, bd = -1; for (const s of [-1, 1]) { const x = a.x + cos(yaw) * s * d, z = a.z - sin(yaw) * s * d, far = min(...n.map((q, j) => (j === i ? 9 : hypot(q.x - x, q.z - z)))) - (z > a.z + 0.3 ? 1.6 : 0); if (far > bd) { bd = far; best = new V3(x, a.y, z) } } return best! }
   n.forEach((a, i) => { if (a.grave) { const m = model('mieu', '#ffffff', 0.85); m.position.copy(beside(i, 1.7)); g.add(m) } if (a.k === 'shop') { const m = model('sap', '#ffffff', 0.9); m.position.copy(beside(i, 1.9)); g.add(m) } })
 
   // ---------- vật động ----------
@@ -115,13 +125,14 @@ export function makeBoard(id: string, seed: number): BoardView {
   const pestle = add(model('w7', '#ffffff', 1.25)), rocket = add(model('w8', '#ffffff', 1.1)), jar = add(model('w13', '#ffffff', 0.7)), box = add(model('w10', '#ffffff', 1.2)), drum = add(model('w11', '#ffffff', 1)), hive = add(model('w3', '#ffffff', 0.9)), bowl = add(model('w2', '#ffffff', 0.8))
   const bees = new THREE.InstancedMesh(geo('ong1'), MAT, 26); bees.frustumCulled = false; add(bees); const D = new THREE.Object3D()
   const boltM = new THREE.MeshBasicMaterial({ color: '#fff8c0', toneMapped: false }), bolt = add(new THREE.Group()); { let y = 0, x = 0, z = 0; for (let k = 0; k < 9; k++) { const y2 = y + 2, x2 = (r() - 0.5) * 1.6, z2 = (r() - 0.5) * 1; const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13 + k * 0.02, 0.1 + k * 0.02, hypot(x2 - x, 2, z2 - z) + 0.1, 6), boltM); m.position.set((x + x2) / 2, y + 1, (z + z2) / 2); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), new V3(x2 - x, 2, z2 - z).normalize()); bolt.add(m); y = y2; x = x2; z = z2 } }
-  const herd = B.id === 'lang' ? [0, 1, 2].map(() => add(model('trau', '#ffffff', 1))) : [], peak = n.length && B.id === 'nui' ? new V3(0, 9.4, 0) : null, dragon = peak ? add(new THREE.Group(), true) : null, meteors = B.id === 'mix' ? [...Array(10)].map(() => add(solid('met', (b) => { b.ball(0.7, '#5a3a4a'); b.ball(0.5, '#ff7a2a', [0.2, 0.3, 0.2]) }, true))) : []
+  const herd = B.id === 'lang' ? [0, 1, 2].map(() => add(model('trau', '#ffffff', 1))) : [], peak = n.length && B.id === 'nui' ? new V3(0, 10.1, -19.5) : null, dragon = peak ? add(new THREE.Group(), true) : null, meteors = B.id === 'mix' ? [...Array(10)].map(() => add(solid('met', (b) => { b.ball(0.7, '#5a3a4a'); b.ball(0.5, '#ff7a2a', [0.2, 0.3, 0.2]) }, true))) : []
   if (dragon && peak) { const head = model('rong', '#ffffff', 1.15); head.position.set(0, 1.4, 0.6); dragon.add(head); for (let k = 0; k < 7; k++) { const a = k * 0.9, m = model('dot', '#ffffff', 1.1 - k * 0.06); m.position.set(sin(a) * 1.5, 0.2 + max(0, 0.9 - k * 0.2), -0.6 - cos(a) * 1.2); dragon.add(m) } dragon.position.copy(peak); dragon.userData.head = head }
+  const die = add(new THREE.Mesh(new RoundedBoxGeometry(1.3, 1.3, 1.3, 4, 0.2), [4, 7, 2, 5, 1, 8].map(dieFace))); die.castShadow = true; let dieN = 0
   const arrows = [0, 1, 2].map(() => { const m = add(solid('arr3', (b) => { b.box(0.34, 0.14, 0.8, '#ffd23f', [0, 0, -0.2]); b.cone(0.5, 0.7, '#ffd23f', [0, 0, 0.5], [PI / 2, 0, 0], 3) }, true)); return m })
   const marker = add(solid('mark', (b) => { b.cone(0.32, 0.5, '#ffd23f', [0, 0, 0], [PI, 0, 0], 4) }, true))
   const spot = (s: BoardState, i: number) => { const q = s.seats[i], here = s.seats.map((o, j) => (o.at === q.at ? j : -1)).filter((j) => j >= 0 && j !== s.cur), k = here.indexOf(i), c = here.length, a = n[q.at], v = new V3(a.x, a.y + 0.17, a.z); if (i === s.cur || (c === 1 && s.seats[s.cur]?.at !== q.at)) return v; const R = c > 4 ? 1.5 : 1.12, u = (k / c) * PI * 2 + 0.6; return v.add(new V3(cos(u) * R, a.air ? 0 : -0.1, sin(u) * R)) }
   const pos = (i: number) => new V3(n[i].x, n[i].y + 0.17, n[i].z), mid = new V3(), P = new V3(0, 30, 28), T = new V3(), wantP = new V3(), wantT = new V3(); let shake = 0, keT = -9, cut = true, stormT = 0
-  const over = () => { wantT.set(-1.5, 0.5, 1.5); wantP.set(-1.5, 30, 25) }
+  const over = () => { if (peak) { wantT.set(0, 1, 0.5); wantP.set(0, 34, 29) } else { wantT.set(-1.5, 0.5, 1.5); wantP.set(-1.5, 30, 25) } }
 
   const v: BoardView = {
     g, look: L, dome, flash: 0, pos, ground, spot,
@@ -138,10 +149,10 @@ export function makeBoard(id: string, seed: number): BoardView {
       if (s.ghost) glide(ghost, s.ghost.at, ghAt, 0.35, [0.7, -0.8]); else ghost.visible = false
       if (s.ke >= 0) { glide(ke, s.ke, keAt, 0.05, [-0.8, -0.7]); ke.rotation.z = sin(t * 3) * 0.05 }
       // Vùng nguy hiểm và mối nguy riêng của bàn
-      const hot = s.sub === 'event', left = s.t; zoneM.opacity = 0.28 + abs(sin(t * 8)) * 0.4; zone.forEach((m, i) => (m.visible = hot && left > 1.35 && s.zone.includes(i)))
+      const hot = s.sub === 'event', left = s.t - 1.1; zoneM.opacity = 0.28 + abs(sin(t * 8)) * 0.4; zone.forEach((m, i) => (m.visible = hot && left > 1.35 && s.zone.includes(i)))
       if (hot && B.id === 'lang') { const u = max(0, min(1, (1.9 - left) / 1.1)) * (s.zone.length + 2) - 1; herd.forEach((m, k) => { const q = u - k * 1.1, i = floor(q), a = s.zone[max(0, min(s.zone.length - 1, i))], b = s.zone[max(0, min(s.zone.length - 1, i + 1))]; m.visible = left < 2 && q > -1 && q < s.zone.length; if (!m.visible) return; const A = pos(a), C = pos(b), f = q - i; m.position.copy(A).lerp(C, max(0, min(1, f))); m.position.y += abs(sin(t * 16 + k)) * 0.35; if (a !== b) m.rotation.y = atan2(C.x - A.x, C.z - A.z); m.rotation.x = sin(t * 16 + k) * 0.12; fx.emit({ x: m.position.x, y: m.position.y + 0.2, z: m.position.z, color: '#e0c8a0', n: 2, spread: 2, size: 0.5, life: 0.5, vy: 1 }) }) } else herd.forEach((m) => (m.visible = false))
       sea.position.y += ((hot && B.id === 'song' && left < 2.3 ? 0.95 : L.seaY) - sea.position.y) * min(1, dt * (hot ? 3.2 : 1.6))
-      if (dragon) { const h = dragon.userData.head as THREE.Object3D, tz = hot && s.zone.length ? pos(s.zone[floor(s.zone.length / 2)]) : null; h.rotation.y += ((tz ? atan2(tz.x, tz.z) : sin(t * 0.4) * 0.5) - h.rotation.y) * min(1, dt * 4); h.position.y = 1.4 + sin(t * 1.4) * 0.12; if (tz && left < 1.9 && left > 0.7) { const from = new V3(sin(h.rotation.y) * 2, peak!.y + 1.9, 0.6 + cos(h.rotation.y) * 2), d = tz.clone().sub(from); for (let k = 0; k < 5; k++) fx.emit({ x: from.x, y: from.y, z: from.z, vx: d.x * 1.7, vy: d.y * 1.7, vz: d.z * 1.7, spread: 2.6, color: k % 2 ? '#ff7a1a' : '#ffd23f', size: 0.7, grow: 1.6, life: 0.62, glow: 1 }) } }
+      if (dragon) { const h = dragon.userData.head as THREE.Object3D, tz = hot && s.zone.length ? pos(s.zone[floor(s.zone.length / 2)]) : null; h.rotation.y += ((tz ? atan2(tz.x - peak!.x, tz.z - peak!.z) : sin(t * 0.4) * 0.5) - h.rotation.y) * min(1, dt * 4); h.position.y = 1.4 + sin(t * 1.4) * 0.12; if (tz && left < 1.9 && left > 0.7) { const from = new V3(peak!.x + sin(h.rotation.y) * 2, peak!.y + 1.9, peak!.z + 0.6 + cos(h.rotation.y) * 2), d = tz.clone().sub(from); for (let k = 0; k < 5; k++) fx.emit({ x: from.x, y: from.y, z: from.z, vx: d.x * 1.7, vy: d.y * 1.7, vz: d.z * 1.7, spread: 2.6, color: k % 2 ? '#ff7a1a' : '#ffd23f', size: 0.7, grow: 1.6, life: 0.62, glow: 1 }) } }
       meteors.forEach((m, k) => { const a = s.zone.length ? n[s.zone[floor((k / meteors.length) * s.zone.length)]] : null, u = (left - 1.45) / 0.8; m.visible = hot && !!a && u > 0 && u < 1.2; if (m.visible && a) { m.position.set(a.x + u * 6, a.y + u * 16, a.z - u * 3); m.rotation.set(t * 5, t * 4, 0); fx.emit({ x: m.position.x, y: m.position.y, z: m.position.z, color: '#ffa03a', n: 2, spread: 0.8, size: 0.6, life: 0.4, glow: 1 }) } })
       // Ngắm: quạt đánh, vòng đỏ dưới người bị nhắm
       const a = s.aim, A = s.act, me = s.cur >= 0 ? pos(s.seats[s.cur].at) : null
@@ -172,14 +183,26 @@ export function makeBoard(id: string, seed: number): BoardView {
       }
       // Mũi tên chỉ ngã rẽ, dấu trên đầu người đang tới lượt
       arrows.forEach((m, i) => { const at = s.ask?.at[i]; m.visible = at !== undefined && !!me; if (m.visible) { const p = pos(at!), d = p.clone().sub(me!); m.position.copy(me!).lerp(p, 0.62 + sin(t * 6) * 0.06); m.position.y += 0.75; m.rotation.y = atan2(d.x, d.z) } })
-      marker.visible = !!me && s.sub !== 'act' && s.sub !== 'aim'; if (marker.visible) { const q = s.seats[s.cur], p = pos(q.from).lerp(pos(q.at), q.hop); marker.position.set(p.x, p.y + 3.05 + sin(t * 5) * 0.12, p.z); marker.rotation.y = t * 2 }
+      die.visible = !!me && !s.map && (s.sub === 'menu' || s.sub === 'dice')
+      if (die.visible) {
+        const u = s.sub === 'dice' ? max(0, s.t - SHOW) : -1, w = s.sub === 'dice' ? max(0, SHOW - s.t) : 0; if (s.sub === 'dice' && dieN !== s.roll) { dieN = s.roll; (die.material as THREE.Material[])[4] = dieFace(s.roll) }
+        // Lăn chậm dần rồi dừng đúng mặt số quay về ống kính
+        if (u < 0) { die.rotation.set(t * 0.7, t * 1.1, 0); die.scale.setScalar(0.86) } else { die.rotation.set(-0.6 + u * 8 + u * u * 5, u * 11 + u * u * 3, u * 4); die.scale.setScalar(1 + (w ? 0.35 * exp(-w * 5) + 0.12 : 0)) }
+        die.position.set(me!.x, me!.y + 3.5 + (u < 0 ? sin(t * 2.4) * 0.12 : u > 0 ? abs(sin(u * 7)) * 0.35 : abs(sin(min(PI, w * 9))) * 0.45), me!.z)
+      }
+      marker.visible = !!me && !die.visible && s.sub !== 'act' && s.sub !== 'aim'; if (marker.visible) { const q = s.seats[s.cur], p = pos(q.from).lerp(pos(q.at), q.hop); marker.position.set(p.x, p.y + 3.05 + sin(t * 5) * 0.12, p.z); marker.rotation.y = t * 2 }
       v.flash = max(v.flash, A?.k === W.loi && !A.done ? -0.7 * min(1, A.t / A.hit) : 0)
     },
     camera(s, t, dt, cam) {
       const q = s.cur >= 0 ? s.seats[s.cur] : null, p = q ? pos(q.from).lerp(pos(q.at), q.hop) : null, A = s.act, a = s.aim; let sp2 = 3.2
       const near = (c: THREE.Vector3, d: number, h = 0.72) => { const o = d * (d > 14 ? 0.13 : 0.07); wantT.set(c.x - o, c.y + 1.1, c.z); wantP.set(c.x - o, c.y + 1 + d * h, c.z + d * 0.86) }
       const two = (x: THREE.Vector3, y: THREE.Vector3) => { mid.copy(x).lerp(y, 0.5); near(mid, max(10.5, x.distanceTo(y) * 1.15 + 5), 0.85) }
-      if (s.sub === 'open') { const c = pos(s.chests[0]), u = 6 - s.t; if (u < 3.4) { const k = u * 0.16 - 0.3; wantT.set(0, 1, 0); wantP.set(sin(k) * 34, 19, cos(k) * 30); if (cut) P.copy(wantP) } else near(c, 11); sp2 = 2 }
+      if (s.sub === 'open') {
+        // Mỗi trang hướng dẫn nhìn đúng thứ đang nói tới
+        const k = sin(s.clock * 0.13) * 0.32, wide = () => { wantT.set(0, 1, 1.5); wantP.set(sin(k) * 33, 20, cos(k) * 31) }
+        if (s.slide === 0) s.clock < 2.6 ? wide() : near(pos(s.chests[0]), 10); else if (s.slide === 1 || s.slide === 4) near(pos(0), 10.5); else if (s.slide === 3 && peak) { wantT.copy(peak).setY(peak.y + 0.5); wantP.set(peak.x + 3, peak.y + 4, peak.z + 15) } else wide()
+        if (cut) P.copy(wantP); sp2 = 1.8
+      }
       else if (s.map && p) { const [x, z] = (s as any).look ?? [0, 0]; wantT.set(x, 0, z); wantP.set(x, 19, z + 15) }
       else if (s.sub === 'event') { if (s.zone.length) { mid.set(0, 0, 0); for (const i of s.zone) mid.add(pos(i)); mid.divideScalar(s.zone.length); const R = max(...s.zone.map((i) => mid.distanceTo(pos(i)))); near(mid, min(36, max(15, R * 1.7 + 6)), 0.95) } }
       else if (t - keT < 2 && s.ke >= 0) near(pos(s.ke), 10)
@@ -193,10 +216,12 @@ export function makeBoard(id: string, seed: number): BoardView {
       else if (A && A.k === W.phao) near(p, 12)
       else if (A && A.to.length && A.to[0] !== A.by) { const o = spot(s, A.to[0]); WEAPONS[A.k].aim === 'dir' || A.k === W.mam || A.k === W.ong ? two(p, o) : near(o, 10) }
       else if (A?.k === W.mit) near(mid.set(A.x, max(0, ground(A.x, A.z)), A.z), 12)
-      else if (s.sub === 'move' || s.sub === 'dice') near(p, 12)
+      else if (s.sub === 'turn') { near(p, 9, 0.5); wantT.y += 1.5; wantP.y += 0.6 }
+      else if (s.sub === 'dice') near(mid.copy(p).setY(p.y + 1.1), 10, 0.66)
+      else if (s.sub === 'move') near(p, 11.5)
       else if (s.sub === 'ask') near(p, s.ask?.k === 'branch' ? 13.5 : 9.5)
       else near(p, 9.5, 0.6)
-      const far = P.distanceTo(wantP) > 26 && s.sub !== 'open' && s.sub !== 'order' && s.sub !== 'event', k = cut || far ? 1 : 1 - exp(-dt * sp2); cut = false
+      const far = P.distanceTo(wantP) > 34 && s.sub !== 'open' && s.sub !== 'order' && s.sub !== 'event', k = cut || far ? 1 : 1 - exp(-dt * sp2); cut = false
       P.lerp(wantP, k); T.lerp(wantT, k); shake = max(0, shake - dt * 2.2); const h = shake * shake * 0.7
       cam.position.set(P.x + sin(t * 47) * h, P.y + sin(t * 53 + 1) * h, P.z); cam.lookAt(T.x + sin(t * 41) * h * 0.5, T.y, T.z)
     },
@@ -204,6 +229,7 @@ export function makeBoard(id: string, seed: number): BoardView {
       const at = (i: number) => spot(s, i), burst = (p: THREE.Vector3, c: string, c2: string, m = 26, sp = 6) => { fx.emit({ x: p.x, y: p.y + 0.9, z: p.z, color: c, n: m, spread: sp, vy: 2, size: 0.3, life: 0.6, gravity: 9 }); fx.emit({ x: p.x, y: p.y + 0.7, z: p.z, color: c2, n: m >> 2, spread: sp * 0.5, size: 0.45, grow: 1, life: 0.35 }) }
       if (k === 'hurt') { shake = max(shake, 0.55); burst(at(e.x), '#ff6a4a', '#fff0d0'); if (e.z) burst(at(e.x), '#ffd23f', '#ffd23f', 14, 5) }
       else if (k === 'die') { shake = 1; burst(at(e.x), '#ff4a3a', '#ffd23f', 50, 9) }
+      else if (k === 'rolled') { const p = at(e.x); for (const c of ['#ffd23f', '#fff6dc', '#ff6a5a']) fx.emit({ x: p.x, y: p.y + 3.5, z: p.z, color: c, n: 12, spread: 5, vy: 1, size: 0.2, life: 0.7, gravity: 6, glow: 0.6 }) }
       else if (k === 'blast') { shake = 1; const y = max(0, ground(e.x, e.z)); fx.emit({ x: e.x, y: y + 0.6, z: e.z, color: '#ffb03a', n: 60, spread: 9, vy: 3, size: 0.8, life: 0.7, glow: 1, gravity: 5 }); fx.emit({ x: e.x, y: y + 0.6, z: e.z, color: '#c8d85a', n: 26, spread: 8, vy: 5, size: 0.4, life: 1, gravity: 14 }); sfx('boom') }
       else if (k === 'ke') { keT = stormT; const p = pos(e.a); fx.emit({ x: p.x, y: p.y + 1, z: p.z, color: '#5a4a8a', n: 40, spread: 4, size: 0.8, grow: 1.5, life: 0.9 }) }
       else if (k === 'strike') { shake = 0.9; if (B.id === 'mix' || B.id === 'nui') for (const i of s.zone) if (Math.random() < 0.6) { const p = pos(i); fx.emit({ x: p.x, y: p.y + 0.4, z: p.z, color: '#ff8a2a', n: 12, spread: 5, vy: 2, size: 0.6, life: 0.6, glow: 1 }) } }

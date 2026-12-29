@@ -11,8 +11,8 @@ const N = (x: number, y: number, z: number, k: Tile, next: number[] = [], e: Par
 /** Trộn loại ô theo nhịp: cứ vài ô lại có một chỗ đáng dừng. */
 const BEAT: Tile[] = ['plus', 'land', 'item', 'trap', 'plus', 'event', 'land', 'heal', 'plus', 'land', 'item', 'plus', 'trap', 'land', 'event', 'plus', 'heal', 'land', 'plus', 'duel', 'land', 'item']
 type At = (u: number) => [number, number, number]
-/** Vòng kín n ô theo một đường cong. */
-function loop(n: number, f: At, base = 0, shift = 0): Node[] { return [...Array(n)].map((_, i) => { const [x, y, z] = f(i / n); return N(x, y, z, BEAT[(i + shift) % BEAT.length], [base + ((i + 1) % n)]) }) }
+/** Vòng kín n ô theo một đường cong, chia đều theo quãng đường để khúc cua gắt không dồn ô. */
+function loop(n: number, f: At, base = 0, shift = 0): Node[] { const M = 600, len = [0]; for (let k = 1; k <= M; k++) { const a = f((k - 1) / M), b = f(k / M); len.push(len[k - 1] + hypot(b[0] - a[0], b[2] - a[2])) } const even = (u: number) => len.findIndex((v) => v >= u * len[M]) / M; return [...Array(n)].map((_, i) => { const [x, y, z] = f(even(i / n)); return N(x, y, z, BEAT[(i + shift) % BEAT.length], [base + ((i + 1) % n)]) }) }
 /** Lối tắt từ ô a tới ô b, cong lên giữa chừng. */
 function link(l: Node[], a: number, b: number, kinds: Tile[], lift = 0, air = false, bend = 0) {
   const A = l[a], B = l[b], first = l.length, L = hypot(B.x - A.x, B.z - A.z) || 1, px = -(B.z - A.z) / L, pz = (B.x - A.x) / L
@@ -33,10 +33,15 @@ function river(): Board {
   return { id: 'song', name: 'Chợ Nổi Nước Dâng', about: 'Ô chấm hỏi gọi nước dâng, ai đứng chỗ thấp là bị cuốn', danger: 'Nước dâng!', nodes: mark(l, { start: [0], shop: [7, 21, base + 9], cache: [base, 12] }, [2, 10, 22, base + 4]), spots: [6, 11, 18, 23, 28, base + 1, base + 7, base + 10], chests: 1, blobs: [[0, 0, 4.4, 1.7], [21, -10, 3, 0.8], [-21, 10, 3, 0.8]] }
 }
 function mountain(): Board {
-  // Đường leo xoắn lên đỉnh rồi tuột xuống bằng cầu
-  const l = [...Array(46)].map((_, i) => { const u = i / 46, a = PI / 2 + u * PI * 4.6, R = 1 - u * 0.68; return N(cos(a) * 23 * R, 0.3 + u * u * 8.5, sin(a) * 16.5 * R, BEAT[i % BEAT.length], [i + 1]) })
-  l[45].next = []; link(l, 45, 0, ['item', 'plus', 'land', 'event', 'plus'], 1, true); link(l, 7, 26, ['land', 'trap'], 0.4, true); link(l, 21, 38, ['cache', 'trap'], 0.6, true); link(l, 30, 14, ['plus', 'heal'], 0.3, true)
-  return { id: 'nui', name: 'Núi Rồng Phun Lửa', about: 'Rồng ngủ trên đỉnh. Giẫm ô chấm hỏi là nó phun lửa vào chỗ đông người', danger: 'Rồng phun lửa!', nodes: mark(l, { start: [0], shop: [11, 33], cache: [43] }, [4, 18, 31, 41]), spots: [8, 15, 22, 28, 35, 40, 44, 47], chests: 1, blobs: [[0, 0, 3.4, 9.3]] }
+  // Bốn bậc thềm xếp như khán đài: bậc sau cao hơn bậc trước nên không ô nào khuất. Leo zíc zắc lên rồi về bằng cầu mé trái
+  const l: Node[] = [], Z = [14.5, 6, -3, -12], Y = [0.4, 1.9, 3.8, 6]
+  for (let r = 0; r < 4; r++) {
+    const d = r % 2 ? -1 : 1
+    for (let i = 0; i < 11; i++) { const x = d * (-18 + i * 3.6); l.push(N(x, Y[r] + sin(x * 0.2 + r) * 0.25, Z[r] + sin(x * 0.19 + r * 1.7) * 1.1, BEAT[l.length % BEAT.length], [l.length + 1])) }
+    if (r < 3) l.push(N(d * 21, (Y[r] + Y[r + 1]) / 2, (Z[r] + Z[r + 1]) / 2, BEAT[l.length % BEAT.length], [l.length + 1]))
+  }
+  l[46].next = []; link(l, 46, 0, ['item', 'plus', 'land', 'event', 'plus', 'heal'], 1.4, true, 8); link(l, 5, 18, ['land', 'trap'], 0.2); link(l, 16, 31, ['cache', 'trap'], 0.2); link(l, 29, 42, ['heal', 'plus'], 0.2)
+  return { id: 'nui', name: 'Núi Rồng Phun Lửa', about: 'Rồng ngủ trên đỉnh. Giẫm ô chấm hỏi là nó phun lửa vào chỗ đông người', danger: 'Rồng phun lửa!', nodes: mark(l, { start: [0], shop: [10, 33], cache: [44] }, [3, 19, 30, 41]), spots: [8, 14, 21, 27, 34, 38, 45, 49], chests: 1, blobs: [[0, -19.5, 3.2, 10]] }
 }
 function haunted(): Board {
   const l = loop(40, (u) => { const a = PI / 2 + u * PI * 2; return [sin(a * 2) * 9 + cos(a) * 15, 0.7 + 0.6 * sin(a * 3), sin(a) * 15] }, 0, 7)

@@ -50,7 +50,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Mùa Nước Nổi | 1 đến 8 xuồng bắn cá miền Tây: đua điểm, chia đội, 16 chặng với bốn trùm | TV |
 | Vượt Ải Chợ Nổi | 1 đến 8, 26 bài thi chạy nhảy: đua, sinh tồn, tranh điểm, đấu đội; đại hội vương miện, loại dần hoặc tính giờ; tủ đồ mở dần | TV |
 | Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
-| Vũ Hội Ngón Tay | 1 đến 8, thảm nhảy chín ô bằng hai ngón cái hoặc làn chạy, 20 bài và thêm được nhạc của bạn, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
+| Vũ Hội Ngón Tay | 1 đến 8, thảm nhảy chín ô bằng hai ngón cái hoặc làn chạy, 21 bài và thêm được nhạc của bạn, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
 | Trùm Bắn Vịt | 1 đến 8, điện thoại là súng chĩa lên TV; 12 màn đi săn có ba trùm, đấu điểm, hai đội | TV |
 | Bắn Tăng | 1 đến 8, đấu đơn, chia đội hoặc hợp sức 24 ải có nâng cấp | TV |
 | Bida 3D | 1 đến 8: 8 bi, 9 bi, phăng, ba băng, 24 thế bi câu đố | TV, ngắm và lấy lực trên điện thoại |

@@ -181,7 +181,7 @@ const S = {
   }],
   // Chạm thật trên sàn nhảy: đọc nốt sắp tới rồi dậm đúng làn, đúng lúc
   dance: [19120, 1, async (l) => {
-    const p = l.pads[0]; await p.setViewport({ width: 667, height: 331, isMobile: true, hasTouch: true }); await l.play('dance', { song: 'dep', level: 'easy' }, 0); await p.waitForSelector('.da-pad canvas')
+    const p = l.pads[0]; await p.setViewport({ width: 667, height: 331, isMobile: true, hasTouch: true }); await l.play('dance', { song: 'still', level: 'easy' }, 0); await p.waitForSelector('.da-pad canvas')
     const st = () => l.tv.evaluate(() => { const g = window.__host.game; return { t: g.state.t, p: g.state.pl[0], n: g.notes.filter((n) => n.t > g.state.t).slice(0, 1).map((n) => ({ t: n.t, l: n.l, d: n.d }))[0] } })
     for (let k = 0; k < 14; k++) { let s = await st(); const n = s.n; if (n.t - s.t > 0.03) await sleep((n.t - s.t) * 1000 - 12); const x = 667 * (n.l + 0.5) / 2, f = await p.touchscreen.touchStart(x, 240); await sleep(n.d ? n.d * 1000 + 40 : 60); await f.end() }
     const s = await st(); console.log('chạm', s.p.h.join('/'), 'bù', s.p.off.toFixed(3)); assert.ok(s.p.h[0] + s.p.h[1] >= 7, 'dậm đúng mà không tính điểm: ' + s.p.h); assert.ok(s.p.sc > 500)
@@ -252,7 +252,7 @@ const S = {
   'full-9': [19260, 2, full([['fish', { time: '2' }], ['fish', { mode: 'trip', stage: '1' }]])],
   'full-8': [19220, 2, full([['stick', { need: '5' }], ['stick', { mode: 'tower' }], ['bomb', { need: '2' }], ['bomb', { mode: 'coop' }]])],
   'english-7': [19140, 2, english(['dance']), 'en'],
-  'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'dep' }]])],
+  'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'still' }]])],
   'english-6': [19060, 2, english(['ludo', 'tycoon']), 'en'],
   'full-6': [19080, 2, full([['ludo', { horses: '1' }], ['tycoon', { map: 'lang', rounds: '10' }]])],
   'english-5': [18960, 2, english(['dash', 'snake']), 'en'],

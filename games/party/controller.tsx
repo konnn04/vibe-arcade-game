@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, PadButton, Stick, useInput, useTilt } from '@arcade/sdk/controls'
+import { BoardBar, BoardPadView } from './boardpad'
 import { icon } from './icons'
 import type { Btn, Dot, Pad } from './core'
 import { HATS, type Hud } from './sim'
@@ -42,15 +43,15 @@ export default function PartyPad({ send, hud: h, me, caps }: ControllerProps<Hud
   const meter = pad.meter !== undefined && <div className="hl-meter">{pad.zone && <u style={{ left: pad.zone[0] * 100 + '%', width: (pad.zone[1] - pad.zone[0]) * 100 + '%' }} />}<i style={{ left: Math.max(0, Math.min(1, pad.meter)) * 100 + '%' }} /></div>
   const items: Btn[] = pad.items ?? [], cols = pad.cols ?? Math.max(1, items.length)
   return (
-    <div className={`hl hlm-${ui}`} style={{ ['--c' as any]: me.color }}>
-      <header className="hl-top">
+    <div className={`hl hlm-${ui}${pad.board ? ' hb' : ''}`} style={{ ['--c' as any]: me.color }}>
+      {pad.board ? <BoardBar b={pad.board} /> : <header className="hl-top">
         <span className="hl-title">{h?.name ? tr(h.name) : me.name}</span>
         {h?.lives !== undefined && <span className="hl-lives">{'♥'.repeat(h.lives)} · {h.score}</span>}
         {h?.phase === 'play' && <span className="hl-score">{h.score}</span>}
         {intro && <button className="hl-hat" onClick={() => setHats(!hats)}>{hats ? tr('Đóng') : tr('Mũ hội')}</button>}
         {intro && <button className={'hl-ready' + (h.ready ? ' on' : '')} disabled={h.ready} onClick={() => { inp.set({ rd: inp.cur.rd + 1 }, true); buzz(30) }}>{h.ready ? tr('Đã sẵn sàng') : tr('Sẵn sàng')}</button>}
-      </header>
-      {(pad.big || pad.hint || h?.rule || h?.goal) && <div className="hl-info">
+      </header>}
+      {(!pad.board || ui === 'stick') && (pad.big || pad.hint || h?.rule || h?.goal) && <div className="hl-info">
         {pad.big !== undefined && pad.big !== '' && <b>{tr(pad.big)}</b>}
         {(h?.rule || pad.hint) && <p>{h?.rule ? tr(h.rule) : tr(pad.hint!)}</p>}
         {h?.rule && pad.hint && <p className="sub">{tr(pad.hint)}</p>}
@@ -67,7 +68,8 @@ export default function PartyPad({ send, hud: h, me, caps }: ControllerProps<Hud
         {ui === 'swipe' && <div className="hl-swipe" onPointerDown={(e) => { capture(e); swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY } }}
           onPointerMove={(e) => { const c = swipe.current; if (!c || c.id !== e.pointerId) return; const dx = e.clientX - c.x, dy = e.clientY - c.y; if (Math.hypot(dx, dy) < 40) return; swipe.current = null; const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0; inp.set({ s: [inp.cur.s[0] + 1, dir] }, true); buzz(15) }}
           onPointerUp={() => (swipe.current = null)} dangerouslySetInnerHTML={{ __html: icon('swipe') }} />}
-        {ui === 'pick' && <>
+        {pad.board && ui !== 'stick' && <BoardPadView pad={pad} pick={(i) => inp.set({ p: [inp.cur.p[0] + 1, i] }, true)} />}
+        {ui === 'pick' && !pad.board && <>
           {draw.length > 0 && <div className="hl-strip"><Marks list={draw} k={2.8} /></div>}
           <div className="hl-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>{items.map((it, i) => <button key={i} disabled={it.off} className={(it.on ? 'on ' : '') + (it.big ? 'tall ' : '') + (tr(it.t).length <= 3 ? 'short' : '')} style={it.c ? { background: it.c } : undefined} onPointerDown={() => { if (it.off) return; inp.set({ p: [inp.cur.p[0] + 1, i] }, true); buzz(15) }}>{it.big && <em>{it.big}</em>}<span>{tr(it.t)}</span>{it.sub && <small>{tr(it.sub)}</small>}</button>)}</div>
         </>}
@@ -83,7 +85,7 @@ export default function PartyPad({ send, hud: h, me, caps }: ControllerProps<Hud
         </div>}
         {ui === 'shake' && <button className={'hl-shake' + (hit % 2 ? ' k' : '')} onPointerDown={() => { askMotion(); setHit(hit + 1); inp.set({ k: inp.cur.k + 1 }, true); buzz(10) }}><span dangerouslySetInnerHTML={{ __html: icon('shake') }} />{tr('Lắc máy, hoặc gõ liên tục')}</button>}
         {ui === 'wait' && draw.length > 0 && <div className="hl-strip"><Marks list={draw} k={2.8} /></div>}
-        {ui === 'wait' && !!pad.bag?.length && <ul className="hl-bag">{pad.bag.map((b, i) => <li key={i}><em>{b.big}</em><p><b>{tr(b.t)}</b>{b.sub && <small>{tr(b.sub)}</small>}</p></li>)}</ul>}
+        {ui === 'wait' && !pad.board && !!pad.bag?.length && <ul className="hl-bag">{pad.bag.map((b, i) => <li key={i}><em>{b.big}</em><p><b>{tr(b.t)}</b>{b.sub && <small>{tr(b.sub)}</small>}</p></li>)}</ul>}
       </main>
       {intro && hats && <div className="hl-hats"><p>{tr('Đã thắng {0} trò', h.wins)}</p><div>{HATS.map((x, i) => <button key={i} disabled={h.wins < x.need} className={h.hat === i ? 'on' : ''} onClick={() => { inp.set({ hat: i }, true); setHats(false) }}>{tr(x.n)}{h.wins < x.need && <small>{tr('thắng {0} trò', x.need)}</small>}</button>)}</div></div>}
     </div>

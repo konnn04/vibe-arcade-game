@@ -1,5 +1,14 @@
 /** [mã tệp, tên bài, tác giả, hai màu, độ khó 1..5, bỏ mấy đoạn 4 ô nhịp đầu, giây của phách đầu nếu biết chắc]. Tất cả CC0, trang nguồn ở games/dance/audio/CREDITS.md. */
 export const SONGS: [id: string, name: string, by: string, color: [string, string], hard: number, skip?: number, first?: number][] = [
+  ['still', 'Still', 'sdacfn', ['#5ad0ff', '#c05aff'], 1, 8],
+  ['flame', 'Liquid Flame', 'Of Far Different Nature', ['#ff5a4a', '#ffc12e'], 2, 2],
+  ['bouncer', 'Bouncer', 'Of Far Different Nature', ['#8be04a', '#3fc8ff'], 2],
+  ['omw', 'OMW To Beat The Big Bad', 'Fupi', ['#ffd23f', '#ff4fa0'], 1],
+  ['slampe', 'Slampe', 'Fupi', ['#ff4fd0', '#5a7af0'], 1],
+  ['moon', 'Moon Chime', 'obscure music', ['#a8b8ff', '#5af0c8'], 2],
+  ['dawn', 'Dawn of Hope', 'Centurion_of_war', ['#ffb03a', '#a45ae8'], 3],
+  ['espelhar', 'Espelhar', 'Fupi', ['#5af0c8', '#ff5a7a'], 3, 1],
+  ['techno', 'Technomania 101', 'Fupi', ['#ff8a3d', '#3f8aff'], 4, 1],
   ['darbuka', 'Darbuka Delight', 'Adiutorium', ['#ffb03a', '#ff5a7a'], 2, 1],
   ['swing', 'Electro Swing', 'G_P', ['#ffd23f', '#a45ae8'], 3],
   ['trance', 'Trance Battle', 'MintoDog', ['#5ad0ff', '#ff4fd0'], 3, 0, 0.0095],

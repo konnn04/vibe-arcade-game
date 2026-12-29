@@ -4,6 +4,15 @@ Các bài thu sẵn đều ghi giấy phép **CC0 1.0** ở trang nguồn, xem n
 
 | Bài | Tác giả | Trang nguồn |
 |---|---|---|
+| Still | sdacfn | https://opengameart.org/content/still |
+| Liquid Flame | Of Far Different Nature | https://opengameart.org/content/liquid-flame |
+| Bouncer | Of Far Different Nature | https://opengameart.org/content/bouncer-0 |
+| OMW To Beat The Big Bad | Fupi | https://opengameart.org/content/omw-to-beat-the-big-bad |
+| Slampe | Fupi | https://opengameart.org/content/slampe-synthwave-house |
+| Moon Chime | obscure music | https://opengameart.org/content/moon-chime |
+| Dawn of Hope | Centurion_of_war | https://opengameart.org/content/dawn-of-hopetechno |
+| Espelhar | Fupi | https://opengameart.org/content/espelhar-loud-melodic-edm |
+| Technomania 101 | Fupi | https://opengameart.org/content/technomania101-2000s-europop-electronic-dance-music |
 | Darbuka Delight | Adiutorium | https://opengameart.org/content/darbuka-delight |
 | Electro Swing | G_P | https://opengameart.org/content/electro-swing-type |
 | Trance Battle | MintoDog | https://opengameart.org/content/trance-battle |

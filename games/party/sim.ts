@@ -48,7 +48,7 @@ export class PartySim implements GameHost<PartyGame> {
     this.state = { mode, phase: 'intro', t: 0, left: 0, mini: '', theme: 'yard', who: [], p: [], o: [], note: '', big: '', bars: null, dark: false, rain: false, red: false, ready: [], table: [], hearts: 3, stage: 0, stages: 0, goal: '', board: null, micro: null, ev: this.ev.list }
     if (mode === 'board') {
       this.fill(4)
-      this.board = new BoardGame(this.p, o.board ?? 'lang', Number(o.turns) || 8, Number(o.goal) || 0, this.r, this.lvl, this.ev, (p, v) => this.buzz(p, v))
+      this.board = new BoardGame(this.p, o.board ?? 'lang', Number(o.turns) || 8, Number(o.goal) || 0, this.r, this.lvl, this.ev, (p, v) => this.buzz(p, v), ({ mid: 1.35, fast: 1.8 } as Record<string, number>)[o.pace] ?? 1)
       this.state.phase = 'board'; this.state.board = this.board.s; this.state.theme = 'field'
     } else if (mode === 'quick') this.startQuick()
     else {

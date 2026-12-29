@@ -9,7 +9,8 @@ export default {
   options: [
     { id: 'mode', label: 'Chế độ', scene: true, default: 'board', choices: [{ value: 'board', label: 'Hội choảng' }, { value: 'free', label: 'Chơi từng trò' }, { value: 'tour', label: 'Giải đấu' }, { value: 'coop', label: 'Cả làng góp sức', mark: (s) => (s.coop ? '♥'.repeat(s.coop) : '') }, { value: 'quick', label: 'Chợ chớp nhoáng', mark: (s) => (s.quick ? '★ ' + s.quick : '') }] },
     { id: 'board', label: 'Bàn hội', scene: true, default: 'lang', when: (o) => o.mode === 'board', choices: BOARDS.map((b) => ({ value: b.id, label: b.name, mark: (s) => (s['b_' + b.id] ? '✔' : '') })) },
-    { id: 'turns', label: 'Số vòng', default: '12', when: (o) => o.mode === 'board', choices: [{ value: '8', label: '8 vòng' }, { value: '12', label: '12 vòng' }, { value: '20', label: '20 vòng' }] },
+    { id: 'turns', label: 'Số vòng', default: '8', when: (o) => o.mode === 'board', choices: [{ value: '5', label: '5 vòng' }, { value: '8', label: '8 vòng' }, { value: '12', label: '12 vòng' }, { value: '20', label: '20 vòng' }] },
+    { id: 'pace', label: 'Nhịp chơi', default: 'slow', when: (o) => o.mode === 'board', choices: [{ value: 'slow', label: 'Thong thả' }, { value: 'mid', label: 'Vừa' }, { value: 'fast', label: 'Nhanh' }] },
     { id: 'goal', label: 'Thắng sớm', default: '0', when: (o) => o.mode === 'board', choices: [{ value: '0', label: 'Không' }, { value: '3', label: '3 cúp' }, { value: '5', label: '5 cúp' }] },
     { id: 'game', label: 'Trò', scene: true, default: 'rand', when: (o) => o.mode === 'free', choices: [{ value: 'rand', label: 'Ngẫu nhiên' }, ...MINIS.map((m) => ({ value: m.id, label: m.name, mark: (s: Save) => stars(s, m.id) }))] },
     { id: 'count', label: 'Số trò', default: '5', when: (o) => o.mode === 'tour', choices: [{ value: '3', label: '3' }, { value: '5', label: '5' }, { value: '8', label: '8' }, { value: '12', label: '12' }] },

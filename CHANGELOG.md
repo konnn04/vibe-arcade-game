@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.10.0
+
+- Hội Làng Trăm Trò: hội choảng đi chậm lại. Nhân vật đi bộ từng ô, mỗi lượt có màn giới thiệu, giẫm ô nào thì hiện bảng giải thích chuyện vừa xảy ra, tai hoạ và quái có đủ thời gian để xem. Thêm mục Nhịp chơi: Thong thả, Vừa, Nhanh.
+- Hội Làng Trăm Trò: hướng dẫn năm trang ngay đầu ván, cả nhà bấm Hiểu rồi thì vào chơi luôn.
+- Hội Làng Trăm Trò: xúc xắc 3D lăn trên đầu nhân vật rồi dừng đúng số.
+- Hội Làng Trăm Trò: dựng lại Núi Rồng Phun Lửa thành bốn bậc như khán đài nên không ô nào bị khuất; các bàn khác dời cây cối khỏi tầm nhìn, ô ở khúc cua không còn chồng lên nhau.
+- Hội Làng Trăm Trò: tay cầm mới có nút xúc xắc lớn, túi đồ thành danh sách kèm công dụng, luôn thấy máu, xu, cúp và đường tới rương; lúc chờ biết ai đang chơi và khi nào tới mình.
+- Vũ Hội Ngón Tay: bỏ tám bài do máy soạn, thay bằng chín bài điện tử thu sẵn: house, electro, synthwave, dubstep, techno, melodic EDM.
+
 ## 0.9.2
 
 - Sửa phòng chờ không cuộn được khi dùng điện thoại làm màn hình: danh sách game, mã phòng và ghế người chơi đều hiện đủ, cả khi cầm ngang lẫn cầm dọc.

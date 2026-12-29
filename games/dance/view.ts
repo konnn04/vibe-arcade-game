@@ -1,12 +1,12 @@
 import { clamp, damp, EventReader, tr, type GameView, type ViewCtx } from '@arcade/sdk'
-import { audioNow, noiseHit, Tape, playMusic, sfx, voice } from '@arcade/sdk/audio'
+import { Tape, playMusic, sfx } from '@arcade/sdk/audio'
 import { blobShadow, Builder, headMesh, torsoMesh, Hero, mesh, paint, Particles, sky, Stage, type Pose } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { drawMat, spot, TILE } from './mat'
 import { geo } from './models'
 import { setup, type DanceGame } from './sim'
-import { chart, LANES, MODS, score, stepOf } from './songs'
+import { chart, LANES, MODS, stepOf } from './songs'
 const { sin, cos, PI, min, max, floor, abs } = Math
 export const LANE = ['#ff4fa0', '#ffc12e', '#3fc8ff', '#7be05a']
 /** Điệu nhảy theo phách: b là số phách đã qua. */
@@ -20,7 +20,7 @@ const DANCE: ((b: number) => Pose)[] = [
   (b) => ({ b: [0, 0, sw(b) * 0.28, 0.02], h: [-0.15, 0, -sw(b) * 0.3], l: [0, 2.3 + sw(b) * 0.4, -0.8], r: [0, 2.3 - sw(b) * 0.4, -0.8], ll: [0, 0.12 + max(0, sw(b)) * 0.7, 0], rl: [0, 0.12 + max(0, -sw(b)) * 0.7, 0] }),
 ]
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DanceGame> {
-  const stage = new Stage(el), { scene } = stage, cam = new THREE.PerspectiveCamera(42, 1, 0.1, 900), mat = paint({ roughness: 0.42 }), fx = new Particles(1400), reader = new EventReader(), who = ctx.players, cfg = setup(ctx.options), S = cfg.song, st = stepOf(S), beat = st * 4, MAT = cfg.pad === 'mat', N = LANES[cfg.lvl], notes = chart(S, cfg.lvl, cfg.mode === 'crew' ? who.length : 0, MAT), snd = score(S), [C0, C1] = S.color
+  const stage = new Stage(el), { scene } = stage, cam = new THREE.PerspectiveCamera(42, 1, 0.1, 900), mat = paint({ roughness: 0.42 }), fx = new Particles(1400), reader = new EventReader(), who = ctx.players, cfg = setup(ctx.options), S = cfg.song, st = stepOf(S), beat = st * 4, MAT = cfg.pad === 'mat', N = LANES[cfg.lvl], notes = chart(S, cfg.lvl, cfg.mode === 'crew' ? who.length : 0, MAT), [C0, C1] = S.color
   scene.add(sky('#1a1238', '#4a2a78', '#8a3a7a', true), fx.points); stage.ambient('#3a2a68', '#8a4a98', '#ff9ac0', '#2a1c48', 0.75); scene.fog = new THREE.Fog('#3a2260', 26, 60)
   const sun = new THREE.DirectionalLight('#fff0dc', 2.2); sun.position.set(-5, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -10, near: 1, far: 40 }); sun.shadow.normalBias = 0.03; scene.add(sun, new THREE.HemisphereLight('#d8c8ff', '#6a3a70', 1.1)); const pt = [new THREE.PointLight(C0, 60, 22), new THREE.PointLight(C1, 60, 22)]; pt[0].position.set(-6, 5, -3); pt[1].position.set(6, 5, -3); scene.add(...pt)
   // Sàn kính sáng theo phách
@@ -53,14 +53,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DanceGame> {
   const P = who.length, half = Math.ceil(P / 2), edge = MAT ? 4.05 : (LW * N) / 2 + 1.25, dn = who.map((p, i) => { const h = new Hero(p.slot, p.color), g = new THREE.Group(), sh = blobShadow(0.6), side = P === 1 ? 1 : i % 2 ? 1 : -1, k = floor(i / 2), ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 8, 32).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: p.color, toneMapped: false, fog: false })); ring.position.y = 0.03; sh.position.y = 0.02; g.add(h.root, sh, ring); const s = half > 2 ? 1.2 : 1.5, col2 = k % 2, row = floor(k / 2); g.scale.setScalar(s); g.position.set(side * (edge + (half > 1 ? col2 * 2.3 + row * 0.5 : 0.7)), 0, half > 2 ? 0.6 - row * 3 : -0.4); g.rotation.y = -side * 0.22; scene.add(g); const tag = document.createElement('div'); tag.className = 'da-tag' + (P > 4 ? ' sm' : ''); tag.style.setProperty('--c', p.color); tag.innerHTML = '<q></q><b></b><span></span><i><s></s></i>'; stage.hud.append(tag); (tag.children[1] as HTMLElement).textContent = p.name; return { h, g, tag, ring, x: g.position.x, jt: 9, bad: 0, spin: 0, y: 0 } })
   const hud = document.createElement('div'); hud.className = 'da'; stage.hud.append(hud); hud.innerHTML = '<div class="da-t"><b></b><span></span><i><s></s></i></div><div class="da-e"><b></b><i><s></s></i></div><div class="da-c"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, txt = (e: Element, t: string) => { if (e.textContent !== t) e.textContent = t }, size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic(null)
-  let time = 0, si = 0, anchor = NaN, lastT = -99, kick = 0, still = 0; const v = new THREE.Vector3()
+  let time = 0, lastT = -99, kick = 0, still = 0; const v = new THREE.Vector3()
   // Bài thu sẵn: cả tệp nhạc chạy theo giờ trận, lệch quá 45 ms thì đặt lại
-  const tape = S.file ? new Tape(S.file, (S.tr?.off ?? 0)) : null
-  /** Xếp tiếng trước 0,2 giây; đồng hồ âm thanh lệch quá 45 ms thì neo lại. */
+  const tape = new Tape(S.file, S.tr.off)
   const music = (t: number, live: boolean) => {
-    if (tape) { tape.at(t, live); for (let k = 1; k <= 4; k++) { const c = -k * beat; if (lastT < c && t >= c && t < 0) sfx(k === 1 ? 'go' : 'tick', 0.7) } return }
-    const now = audioNow(); if (now < 0 || !live) { anchor = NaN; return } if (t < lastT - 0.5) si = 0; const a = now - t; if (Number.isNaN(anchor) || abs(a - anchor) > 0.045) { anchor = a; while (si < snd.length && snd[si].t < t - 0.02) si++ } else anchor += (a - anchor) * 0.02
-    for (; si < snd.length && snd[si].t < t + 0.2; si++) { const q = snd[si], at = anchor + q.t; if (q.w === 'k') { voice('sine', 150, 42, 0.2, 0.75, at); noiseHit('lowpass', 900, 200, 0.03, 0.2, at) } else if (q.w === 's') { noiseHit('highpass', 1700, 1100, 0.14, 0.3 * q.v, at); voice('triangle', 240, 150, 0.09, 0.22 * q.v, at) } else if (q.w === 'h') noiseHit('highpass', 8200, 7000, 0.035, 0.1 * q.v, at); else if (q.w === 'x') noiseHit('highpass', 5200, 2600, 1.1, 0.24, at); else if (q.w === 'b') { voice('triangle', q.f, q.f, max(0.1, q.d), 0.42, at); voice('sawtooth', q.f, q.f, max(0.08, q.d * 0.6), 0.05, at) } else if (q.w === 'c') voice('triangle', q.f, q.f, max(0.12, q.d), 0.07 * q.v, at); else { voice(S.wave, q.f, q.f, max(0.12, q.d), 0.11 * q.v, at); voice('sine', q.f * 2, q.f * 2, max(0.1, q.d * 0.7), 0.05 * q.v, at) } }
+    tape.at(t, live)
     for (let k = 1; k <= 4; k++) { const c = -k * beat; if (lastT < c && t >= c && t < 0) sfx(k === 1 ? 'go' : 'tick', 0.7) }
   }
   return {
@@ -92,6 +89,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DanceGame> {
       const c = $('.da-c'), cd = Math.ceil(-b); txt(c, s.phase !== 'play' ? tr(s.pass < 0 ? 'Chưa đạt!' : 'Hết bài!') : t < 0 ? (cd > 4 ? tr('Chuẩn bị') : String(cd)) : ''); c.style.scale = String(1 + pulse * 0.12)
       fx.update(dt); const asp = stage.W / stage.H, zk = max(1, 1.95 / asp); cam.position.set(sin(time * 0.13) * 0.5 + (Math.random() - 0.5) * kick * 0.1, 5.1 - pulse * 0.04, Z0 + 7.1 * zk); cam.lookAt(0, 1.55, -2.2); stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
     },
-    resize: () => { stage.resize(); size() }, dispose: () => { anchor = NaN; tape?.stop(); stage.dispose() },
+    resize: () => { stage.resize(); size() }, dispose: () => { tape.stop(); stage.dispose() },
   }
 }
