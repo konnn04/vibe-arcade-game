@@ -1,5 +1,5 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -2022,6 +2022,114 @@
       }
     },
     {
+      "id": "survival",
+      "shareImage": "games/survival/share.jpg",
+      "contributors": [
+        "Konnn04"
+      ],
+      "kind": "action",
+      "accent": "#14857c",
+      "tags": "bắn súng sơn đảo sinh tồn nhảy dù battle royale squad paintball fps",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": true,
+      "cover": "games/survival/cover.svg",
+      "video": "games/survival/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Paintball Arena: Survival",
+        "tagline": "Drop onto Storm Eye Island and escape the gas released by the yacht",
+        "howto": [
+          "The Storm Eye yacht runs the hunt, releasing gas and launching missiles at the island.",
+          "Pick your jump, steer with the stick and alternate between freefall and gliding. Land on a roof for high ground.",
+          "Move with the left stick. Drag on the right to look around or drag Fire to aim while shooting.",
+          "The island brings together Hanoi, Saigon, Hoi An, Sa Pa, Ha Long and the Mekong. Enter any house to loot it.",
+          "Carry two guns and tap the gun slot to swap. Supply crates that parachute in hold rare gear.",
+          "Climb ladders to rooftops or drive ahead of the gas. Vehicles can cross bridges.",
+          "Avoid red zones and reach the white circle before the gas arrives. Last team standing wins.",
+          "Hold to revive a downed teammate or bring them back at a station marked with a cross."
+        ],
+        "guide": [
+          {
+            "title": "Drop in",
+            "lines": [
+              "The plane flies west to east. Open late for a fast landing or early to travel farther.",
+              "The chute opens automatically near the ground. Jump during a fall from a roof to open it."
+            ]
+          },
+          {
+            "title": "Map",
+            "lines": [
+              "The north has Hoan Kiem Lake, Khue Van Cac, the Flag Tower and Long Bien Bridge. The south has Ben Thanh Market, Notre-Dame, Bitexco and Landmark 81.",
+              "Around the edges are Hoi An old town, the Sa Pa rice terraces, Ha Long Bay and the Mekong floating market.",
+              "Tap the minimap for the full map. Supply crates parachute in regularly with a beam of light everyone can see."
+            ]
+          },
+          {
+            "title": "Survive",
+            "lines": [
+              "White marks the next safe zone. Red warns of incoming missiles. Buildings may collapse on impact.",
+              "Approach loot, a vehicle or a ladder to interact. Motorbikes are faster than cars.",
+              "Hold for 3 seconds by a downed ally or 5 seconds at a station to redeploy an eliminated ally. Each station works once."
+            ]
+          }
+        ],
+        "modes": [
+          "Solo",
+          "Squads of four",
+          "Solo vs squads"
+        ]
+      },
+      "vi": {
+        "title": "Đấu Trường Sơn Màu: Sinh Tồn",
+        "tagline": "Đổ bộ Đảo Mắt Bão, thoát màn khí độc từ du thuyền",
+        "howto": [
+          "Du thuyền Mắt Bão tổ chức cuộc săn, phun khí độc và bắn tên lửa vào đảo.",
+          "Chọn lúc nhảy, kéo cần để lượn. Bung và cắt dù nhiều lần, đáp xuống mái nhà để lấy lợi thế.",
+          "Cần trái di chuyển, kéo bên phải để nhìn. Giữ Bắn và kéo để ngắm.",
+          "Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.",
+          "Mang được hai súng, chạm ô súng để đổi. Thùng tiếp tế thả dù có đồ hiếm.",
+          "Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.",
+          "Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.",
+          "Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng."
+        ],
+        "guide": [
+          {
+            "title": "Đổ bộ",
+            "lines": [
+              "Máy bay đi từ tây sang đông. Dù mở chậm giúp đáp nhanh, mở sớm để đi xa.",
+              "Khi sát đất, dù tự mở. Nút nhảy khi đang rơi từ mái cũng bung dù."
+            ]
+          },
+          {
+            "title": "Bản đồ",
+            "lines": [
+              "Phía bắc có Hồ Gươm, Khuê Văn Các, Cột cờ và cầu Long Biên. Phía nam có chợ Bến Thành, nhà thờ Đức Bà, Bitexco và Landmark 81.",
+              "Bên rìa đảo là phố cổ Hội An, ruộng bậc thang Sa Pa, vịnh Hạ Long và chợ nổi Miền Tây.",
+              "Chạm bản đồ nhỏ để mở bản đồ lớn. Thùng tiếp tế thả dù đều đặn và có cột sáng, ai cũng thấy."
+            ]
+          },
+          {
+            "title": "Sống sót",
+            "lines": [
+              "Vòng trắng là nơi an toàn kế tiếp. Vùng đỏ báo nơi tên lửa sắp rơi. Nhà trúng tên lửa có thể sập.",
+              "Tiến sát vật phẩm, xe hoặc thang để thấy nút thao tác. Xe máy nhanh hơn ô tô.",
+              "Giữ nút cứu trong 3 giây cạnh người ngã hoặc 5 giây tại trạm để hồi sinh một người đã bị loại. Mỗi trạm chỉ dùng một lần."
+            ]
+          }
+        ],
+        "modes": [
+          "Đơn đấu",
+          "Đội bốn người",
+          "Một mình đấu đội"
+        ]
+      }
+    },
+    {
       "id": "moba",
       "shareImage": "games/moba/share.jpg",
       "contributors": [
@@ -2323,7 +2431,7 @@
         "tagline": "Two fingers are your feet, dance to the beat",
         "howto": [
           "In Free choice, pick your own controls before starting",
-          "Taiko drums use landscape. Red hits the head, blue hits the rim. Hold long notes.",
+          "Taiko drums use landscape, like osu!: red hits the center, blue hits the rim, big notes take both hands, drum along yellow rolls",
           "Nine-tile mat: hold the phone upright and let two thumbs be your feet",
           "Hit a tile when its ring closes in",
           "Hold tiles with an arc until it runs out, and hit both when two light up",
@@ -2374,7 +2482,7 @@
         "tagline": "Hai ngón tay là hai chân, nhảy đúng nhịp",
         "howto": [
           "Tự do cho phép mỗi người chọn kiểu nút riêng trước khi bắt đầu",
-          "Trống Taiko cầm ngang, đỏ gõ mặt, xanh gõ vành, nốt dài thì giữ",
+          "Trống Taiko cầm ngang như osu!: đỏ gõ giữa, xanh gõ vành, nốt to gõ hai tay, dải vàng gõ liên tục",
           "Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân",
           "Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó",
           "Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai",
