@@ -30,7 +30,7 @@ board: ['Từng người đi trên bàn, dùng đồ nghề choảng nhau, mang 
       ['Ở Hội choảng, ai nhiều cúp nhất thắng, bằng cúp thì xét xu. Cuối hội còn hai cúp thưởng.', 'On the brawl board most trophies wins, coins break ties. Two bonus trophies are given at the end.'],
       ['Ở các chế độ khác, chơi giỏi từng trò để lấy điểm hoặc giữ mạng.', 'In other modes, do well in each game to score or keep your lives.']],
     [['Việc cần làm', 'What to do'],
-      ['Tới lượt thì dùng một món đồ, rồi đổ xúc xắc. Dừng hoặc đi qua rương mà đủ xu thì mở lấy cúp.', 'On your turn use one item, then roll. Reach or pass the chest with enough coins to get a trophy.'],
+      ['Tới lượt thì dùng một món đồ, rồi đổ xúc xắc. Tới rương cúp là dừng lại, đủ xu thì mở lấy cúp rồi đi nốt số bước còn dư. Pháo bay tới rương thì tắt.', 'On your turn use one item, then roll. You always stop at the chest: with enough coins you open it for a trophy, then walk your remaining steps. A rocket burns out at the chest.'],
       ['Hết 30 máu là đo ván: rơi nhiều xu, hồi sinh ở miếu. Càng về cuối rơi càng nhiều.', 'Lose all 30 health and you drop many coins and return at a shrine. Later rounds cost more.'],
       ['Trước mỗi trò đọc luật, tập thử rồi bấm Sẵn sàng.', 'Before each game, read the rule, practise, then tap Ready.'],
       ['Ô thách đấu cho bạn chọn người so tài tay đôi lấy xu.', 'A duel tile lets you pick someone for a head to head, with coins on the line.'],

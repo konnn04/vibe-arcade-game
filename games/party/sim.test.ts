@@ -65,3 +65,14 @@ test('sẵn sàng hết thì vào trận, kỷ lục và huy chương được l
   s.step(1 / 30); expect(s.state.phase).toBe('intro'); s.input('p0', { rd: 1 }); for (let i = 0; i < 30; i++) s.step(1 / 30); expect(s.state.phase).toBe('count')
   run(s, out, 100); expect(save.seq).toBeUndefined(); expect(out.r).toBeTruthy()
 })
+test('tới rương cúp là dừng: xúc xắc còn dư thì đi tiếp, pháo thì tắt rồi quay lại lượt', () => {
+  for (const [how, coins] of [['dice', 99], ['dice', 0], ['rocket', 99], ['rocket', 0]] as const) {
+    const b = make(2, 0, { mode: 'board', board: 'nui' }).s.board as any, at = `${how} ${coins}`, s = b.s
+    s.cur = 0; const q = s.seats[0], from = b.B.nodes.findIndex((n: any, i: number) => n.next.length === 1 && b.B.nodes[n.next[0]].next.length === 1 && i > 0), chest = b.B.nodes[b.B.nodes[from].next[0]].next[0]
+    s.chests = [chest]; s.piles = []; s.caches = []; s.owned = []; q.at = q.from = from; q.hop = 1; q.coins = coins; s.act = null
+    if (how === 'dice') { b.roll(5) } else { q.items = [8]; b.used = false; b.set('menu', 30); b.use(8) }
+    const seen: string[] = []; let still = 0, asked = false; for (let i = 0; i < 60 * 30 && !(seen.includes('menu') && how === 'rocket') && s.sub !== 'land' && s.cur === 0; i++) { b.step(1 / 60, b.p); if (q.at === chest) still += 1 / 60; if (s.ask?.k === 'chest') { asked = true; b.p[0].pk = 0 } else if (s.ask) b.p[0].pk = 0; if (seen.at(-1) !== s.sub) seen.push(s.sub) }
+    expect(still, at).toBeGreaterThan(1.2); expect(asked, at).toBe(coins > 0); expect(q.cups, at).toBe(coins ? 1 : 0)
+    if (how === 'rocket') { expect(q.at, at).toBe(chest); expect(s.sub, at).toBe('menu') } else { expect(q.at, at).not.toBe(chest); expect(q.steps, at).toBe(0) }
+  }
+})

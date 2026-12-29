@@ -164,7 +164,7 @@ export class BoardGame {
   /** Đang đứng ở ô vừa tới: có gì phải hỏi không. */
   private stop(i: number) {
     const s = this.s, q = s.seats[i], n = this.B.nodes[q.at]
-    if (s.chests.includes(q.at)) { const c = this.cost(i); if (q.coins >= c) { this.askNow('chest', [{ t: msg('Mở rương, {0} xu', c), big: '🏆', c: '#ffd23f' }, { t: 'Đi tiếp' }], [1, 0], 'Rương cúp ngay đây!', 1); return true } this.pop(i, msg('Rương cần {0} xu', c), '#ffffff') }
+    if (s.chests.includes(q.at)) { const c = this.cost(i); if (q.coins >= c) { this.askNow('chest', [{ t: msg('Mở rương, {0} xu', c), big: '🏆', c: '#ffd23f' }, { t: 'Đi tiếp' }], [1, 0], 'Rương cúp ngay đây!', 1); return true } this.pop(i, msg('Rương cần {0} xu', c), '#ffffff'); if (q.steps > 0 || this.ride) { s.note = msg('{0} dừng ở rương cúp nhưng chưa đủ {1} xu', this.name(i), c); this.set('move', 1.8); return true } }
     if (n.k === 'shop' && q.items.length < BAG) {
       const off = this.ranking().at(-1) === i && this.p.length > 2 ? 2 : 0, pool = [...COMMON, ...COMMON, ...RARE], l: number[] = []; for (let t = 0; t < 20 && l.length < 4; t++) { const k = this.pick(pool); if (!l.includes(k)) l.push(k) }
       if (l.some((k) => WEAPONS[k].price - off <= q.coins)) { this.askNow('shop', [...l.map((k) => ({ t: msg('{0}: {1} xu', msg(WEAPONS[k].n), WEAPONS[k].price - off), big: WEAPONS[k].e, off: WEAPONS[k].price - off > q.coins })), { t: 'Đi tiếp' }], [...l.map((k) => k * 100 + off), -1], 'Hàng xén bán đồ nghề', -1, 24); return true }
@@ -192,6 +192,8 @@ export class BoardGame {
     this.set('move', 0.25)
   }
   private askedShop = -1
+  /** Vừa cưỡi pháo tới rương: xong chuyện mở rương thì quay về chọn đồ hoặc đổ xúc xắc, không tính là hết lượt. */
+  private ride = false
   private land(i: number) {
     const s = this.s, q = s.seats[i], n = this.B.nodes[q.at], x2 = s.round === s.rounds ? 2 : 1; this.set('land', 2.7); const card = (n2: Text, d: Text, c: Card['c'], v = 0) => { s.card = { k: n.k, n: v ? msg(n2 as string, v) : n2, d, c } }
     if (n.k === 'plus' || n.k === 'start') { this.coins(i, 4 * x2); this.sfx('pickup', i); card('Ô lộc: +{0} xu', 'Gom đủ xu rồi mang tới rương vàng để đổi cúp', 'good', 4 * x2) }
@@ -273,15 +275,16 @@ export class BoardGame {
     else if (s.sub === 'act') {
       const A = s.act!; A.t += dt
       if (!A.done && A.t >= A.hit) { A.done = true; this.effect(A) }
-      if (slow && A.done && q!.hop >= 1) { if (q!.steps > 0) this.hopAlong(i); else s.t = min(s.t, 1.2) }
+      if (slow && A.done && q!.hop >= 1) { if (q!.steps > 0 && s.chests.includes(q!.at)) { q!.steps = 0; this.ride = q!.hp > 0; s.t = min(s.t, 0.8) } else if (q!.steps > 0) this.hopAlong(i); else s.t = min(s.t, 1.2) }
       if (s.t <= 0) {
         if (this.duel) { this.stake = true; s.act = null; const d = this.duel; return { mini: 'duel', who: [all[d.a], all[d.b]] } }
         const over = A.note === 'skip' || A.k === W.trao; s.act = null
         if (A.note === 'skip') q!.skip = false
+        if (this.ride && q!.hp > 0 && this.stop(i)) { this.askedShop = q!.at; return null } this.ride = false
         if (q!.hp <= 0 || over) this.set('land', 1.6); else { s.note = msg('Lượt của {0}', this.name(i)); this.set('menu', 25); this.think = 1.2 }
       }
     } else if (s.sub === 'dice') { if (!this.landed && s.t <= SHOW) { this.landed = true; s.note = msg('{0} đi {1} bước', this.name(i), s.roll); this.sfx('stone', i); this.fx('rolled', i, { a: s.roll }) } if (s.t <= 0) this.walkOn() }
-    else if (s.sub === 'move') { if (s.t <= 0 && q!.hop >= 1) { if (this.askedShop !== q!.at && this.stop(i)) { this.askedShop = q!.at; return null } this.askedShop = -1; this.walkOn() } }
+    else if (s.sub === 'move') { if (s.t <= 0 && q!.hop >= 1 && this.ride) { this.ride = false; this.askedShop = -1; s.note = msg('Lượt của {0}', this.name(i)); this.set('menu', 25); this.think = 1.2 } else if (s.t <= 0 && q!.hop >= 1) { if (this.askedShop !== q!.at && this.stop(i)) { this.askedShop = q!.at; return null } this.askedShop = -1; this.walkOn() } }
     else if (s.sub === 'ask') {
       const m = this.q!
       if (bot) { if (this.think <= 0) this.answer(this.botAnswer(m)) }
@@ -331,7 +334,7 @@ export class BoardGame {
         if (k === W.ong) return close.length * 3.5
         if (k === W.mit) return f.some((j) => this.flat(i, j) < 24 && this.flat(i, j) > 4) ? 6 : 0
         if (k === W.trao) return lead !== undefined && q.coins >= this.cost(i) && this.near(s.seats[lead].at) + 4 < d ? 8 : 0
-        if (k === W.phao) return d <= 12 && q.coins >= this.cost(i) ? 9 : 4
+        if (k === W.phao) return d <= 10 && q.coins >= this.cost(i) ? 9 : 4
         if (k === W.qua) return d > 10 ? 4 : 1
         if (k === W.chay) return 5; if (k === W.mam) return 5; if (k === W.loi) return 9; if (k === W.dau) return 7; if (k === W.ma) return s.ghost ? 0 : 7
         return 0

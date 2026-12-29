@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 0.10.2
+
+- Hội Làng Trăm Trò: đi tới rương cúp là dừng lại, kể cả khi chưa đủ xu; mở hoặc bỏ qua xong thì đi nốt số bước xúc xắc còn dư. Pháo Thăng Thiên bay tới rương thì tắt ngay, sau đó vẫn được đổ xúc xắc.
+
 ## 0.10.1
 
 - Vũ Hội Ngón Tay: kiểu Làn chạy bốn làn cầm dọc điện thoại; đường chạy vẽ phối cảnh, trên hẹp dưới rộng, cầm ngang thì nghiêng nhiều hơn. Thêm mục Cầm máy để tự chọn dọc hay ngang.

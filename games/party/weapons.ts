@@ -11,7 +11,7 @@ export const WEAPONS: Weapon[] = [
   { n: 'Mít Nổ', d: 'Lái quả mít tới gần rồi cho nổ, mất 20 máu', e: '🍈', price: 11, aim: 'drive', range: 3, dmg: 20 },
   { n: 'Lá Bùa Tráo Chỗ', d: 'Đổi chỗ với một người, xong là hết lượt', e: '🌀', price: 10, aim: 'who' },
   { n: 'Chày Giã Gạo', d: 'Chày trời giáng xuống một người, mất 12 máu', e: '🪵', price: 9, aim: 'who', dmg: 12 },
-  { n: 'Pháo Thăng Thiên', d: 'Cưỡi pháo bay 10 ô, húc ai trên đường mất 15 máu', e: '🚀', price: 13, aim: 'now', dmg: 15 },
+  { n: 'Pháo Thăng Thiên', d: 'Cưỡi pháo bay 10 ô, tới rương cúp thì tắt, húc ai mất 15 máu', e: '🚀', price: 13, aim: 'now', dmg: 15 },
   { n: 'Áo Bù Nhìn', d: 'Đỡ trọn đòn kế tiếp', e: '🎃', price: 8, aim: 'now' },
   { n: 'Hộp Quà Ông Bụt', d: 'Mở ra mới biết: may thì tới sát rương, xui thì mất lượt', e: '🎁', price: 6, aim: 'now' },
   { n: 'Trống Gọi Ma', d: 'Con ma đi tuần, cuối mỗi vòng hạ người đứng trước nó', e: '🥁', price: 16, aim: 'now', rare: true },
