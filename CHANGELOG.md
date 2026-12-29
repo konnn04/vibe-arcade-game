@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.11.0
+
+- Đấu Trường Sơn Màu: thêm kiểu Đặt bom trên cả bốn sân. Giữ 3 giây để đặt bom sơn ở A hoặc B, phe thủ có 35 giây để tới gỡ. Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2, đội thắng 3 hiệp trước thắng trận.
+- Đấu Trường Sơn Màu: thêm sân Xóm Lò Gốm với ngõ giữa, đường vòng sau xưởng và gác phơi nhìn xuống A. Máy biết nhặt bom, đặt, canh và quay về gỡ.
+- Đấu Trường Sơn Màu: Chợ Làng, Bến Container và Phố Đèn Lồng có thêm góc vát, bậc cao thấp, sạp, xe và thùng kê xiên. Đi sát tường chéo thì trượt dọc tường, lựu đạn nảy và vết sơn bám đúng mặt.
+
 ## 0.10.2
 
 - Hội Làng Trăm Trò: đi tới rương cúp là dừng lại, kể cả khi chưa đủ xu; mở hoặc bỏ qua xong thì đi nốt số bước xúc xắc còn dư. Pháo Thăng Thiên bay tới rương thì tắt ngay, sau đó vẫn được đổ xúc xắc.

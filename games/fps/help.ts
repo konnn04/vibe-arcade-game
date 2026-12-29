@@ -3,11 +3,18 @@ export default help({
   opts: {
     mode: {
       tdm: ['Hai đội bắn nhau, hạ một đối thủ được một điểm. Đội tới mốc điểm trước hoặc hơn khi hết giờ thì thắng.', 'Two teams, one point per takedown. First to the target score, or ahead when time runs out, wins.'],
+      bomb: ['Công đặt bom sơn ở A hoặc B trong 100 giây. Thủ có 35 giây để gỡ. Đổi phe sau hiệp 2, đội thắng 3 hiệp trước thắng trận.', 'Plant at A or B within 100 seconds. Defenders have 35 seconds to defuse. Switch sides after round 2. First to 3 wins.'],
       zone: ['Đội giữ được vòng chiếm thì có điểm, hai đội cùng đứng trong vòng thì không ai được. Vòng đổi chỗ liên tục.', 'Your team scores while it holds the zone, nobody scores if both teams are inside. The zone keeps moving.'],
       ffa: ['Không chia đội, gặp ai bắn nấy. Ai hạ nhiều nhất thì thắng.', 'No teams, shoot anyone you meet. Most takedowns wins.'],
       cup: ['Cả nhóm chung một phe đấu lần lượt tám đội máy. Thắng trận này mới mở trận sau, thắng đậm được nhiều sao.', 'Everyone teams up against eight bot squads in turn. Win to unlock the next match, win big for more stars.'],
     },
     cup: { _: ['Mỗi đối thủ có sân, kiểu đánh và độ khó riêng, càng về sau càng gắt.', 'Each opponent has its own arena, rules and skill level, and they get tougher as you go.'] },
+    map: {
+      '0': ['Len qua sạp chợ hoặc lên sân thượng.', 'Slip between stalls or climb onto the terrace.'],
+      '1': ['Chui qua container hoặc băng cầu trên nóc.', 'Cut through the container or cross the rooftop bridge.'],
+      '2': ['Qua cầu ngói, lội kênh hoặc ngắm từ ban công.', 'Cross the tiled bridge, wade through the canal or aim from the balcony.'],
+      '3': ['Xuyên ngõ giữa hoặc vòng sau xưởng. Gác phơi nhìn xuống A, xe lam che lối tới B.', 'Cut through mid or flank behind the workshops. The drying loft overlooks A and a three-wheeler covers B.'],
+    },
     side: {
       mix: ['Người và máy được chia đều hai đội.', 'Players and bots are split evenly between the two teams.'],
       coop: ['Người thật cùng một đội, đấu với đội máy.', 'All real players on one team against a team of bots.'],
@@ -24,7 +31,11 @@ export default help({
   guide: [
     [['Cách thắng', 'How to win'],
       ['Bắn đối thủ cho hết máu để ghi điểm. Ở Giữ vòng chiếm thì phải đứng trong vòng.', 'Drain an opponent’s health to score. In Hold the zone you have to stand in the circle.'],
-      ['Dính sơn hết máu thì đợi vài giây rồi vào lại, lúc đó đổi súng được.', 'When you are taken out, wait a few seconds to respawn. You can change guns then.']],
+      ['Trừ Đặt bom, hết máu thì đợi vài giây rồi vào lại và có thể đổi súng.', 'Except in bomb mode, wait a few seconds to respawn. You can change guns then.']],
+    [['Luật đặt bom', 'Plant the bomb'],
+      ['Đi qua bom rơi để nhặt. Đứng yên ở A hoặc B, giữ Đặt 3 giây. Phe thủ đứng sát bom, giữ Gỡ 5 giây. Di chuyển, thả tay hoặc trúng đạn thì phải làm lại.', 'Walk over the dropped bomb to pick it up. Stand still at A or B and hold Plant for 3 seconds. Defenders hold Defuse beside it for 5 seconds. Moving, releasing or taking a hit resets progress.'],
+      ['Công thắng khi bom nổ hoặc hạ hết phe thủ. Thủ thắng khi gỡ bom hoặc khi chưa đặt mà hết giờ hay hết người phe công.', 'Attackers win by detonating the bomb or eliminating the defenders. Defenders win by defusing, or if time or attackers run out before planting.'],
+      ['Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2. Thắng 3 hiệp là thắng trận.', 'Watch a teammate until the next round when out. Switch sides after round 2. Win 3 rounds to take the match.']],
     [['Điều khiển', 'Controls'],
       ['Cần trái để chạy, vuốt nửa bên phải để nhìn.', 'Left stick to run, swipe the right half to look.'],
       ['Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn, Bom sơn.', 'Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload, Paint bomb.'],

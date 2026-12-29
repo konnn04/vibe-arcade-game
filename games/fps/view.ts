@@ -11,7 +11,7 @@ import { buildWorld, mapTex } from './scenery'
 import { eyeOf, type FpsGame, type Man } from './sim'
 import { MAPS, mapNo, walk, worldOf, type Body } from './world'
 
-const { sin, cos, max, min, abs, hypot, PI, exp } = Math, NORM = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], ZF = new THREE.Vector3(0, 0, 1)
+const { sin, cos, max, min, abs, hypot, PI, exp } = Math, ZF = new THREE.Vector3(0, 0, 1)
 /** Tay trái đỡ ở đâu trên từng khẩu. */
 const HOLD = [0.24, 0.36, 0.36, 0.36, 0.3, 0.03, 0.18, 0.36, 0.2, 0.31, 0.03], TIP = [0.42, 0.72, 0.65, 1, 0.76, 0.24, 0.42, 0.79, 0.45, 0.53, 0.36]
 const ICON = ['M2 8h16v3h-5l-1 5H9l-1-4H2zM10 3h4v5h-4z', 'M0 8h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 8h24v3H12l-3 2-6 3H0z', 'M0 9h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 5h8v2H8z', 'M0 8h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 7h14v4h-8l-1 6H6z', 'M1 7h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z', 'M0 9h24v2H14l-1 5h-3l-1-4H6v1H1zM9 6h7v2H9z', 'M1 7h18v2h5v2h-5l-2 2h-4l-1 4H9l-1-4H5v4H2z', 'M0 8h24v3H14a4 4 0 1 1-7 1L3 14H0z', 'M2 7h22v3H11l-1 2H7l-2 5H1l2-7z']
@@ -24,11 +24,33 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   // Vệt sơn, tia sơn, bom sơn: mỗi loại một lần vẽ
   const CAP = phone ? 150 : 260, splT = canvasTex(128, 128, (g) => { g.fillStyle = '#fff'; const b = (x: number, y: number, r: number) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }; b(64, 64, 26); for (let i = 0; i < 15; i++) { const a = i * 0.419 + Math.random() * 0.3, r = 27 + Math.random() * 28; b(64 + cos(a) * r * 0.62, 64 + sin(a) * r * 0.62, 6 + Math.random() * 7); b(64 + cos(a) * r, 64 + sin(a) * r, 2 + Math.random() * 4) } })
   const spl = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: splT, transparent: true, depthWrite: false, roughness: 0.25, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, alphaTest: 0.02 }), CAP); spl.count = 0; spl.frustumCulled = false; spl.renderOrder = 2; let sn = 0; sc.add(spl, fx.points)
-  const O = new THREE.Object3D(), C = new THREE.Color(), splat = (x: number, y: number, z: number, n: number, col: string, s: number) => { const N = NORM[n]; if (!N) return; O.position.set(x + N[0] * 0.012, y + N[1] * 0.012, z + N[2] * 0.012); O.quaternion.setFromUnitVectors(ZF, new THREE.Vector3(...(N as [number, number, number]))); O.rotateZ(Math.random() * 6.28); O.scale.set(s, s * (0.8 + Math.random() * 0.4), 1); O.updateMatrix(); spl.setMatrixAt(sn, O.matrix); spl.setColorAt(sn, C.set(col)); sn = (sn + 1) % CAP; spl.count = max(spl.count, sn || CAP); spl.instanceMatrix.needsUpdate = true; if (spl.instanceColor) spl.instanceColor.needsUpdate = true }
+  const O = new THREE.Object3D(), C = new THREE.Color(), splat = (x: number, y: number, z: number, normal: number[], col: string, s: number) => { const N = new THREE.Vector3(...normal).normalize(); O.position.set(x, y, z).addScaledVector(N, 0.02); O.quaternion.setFromUnitVectors(ZF, N); O.rotateZ(Math.random() * 6.28); O.scale.set(s, s * (0.8 + Math.random() * 0.4), 1); O.updateMatrix(); spl.setMatrixAt(sn, O.matrix); spl.setColorAt(sn, C.set(col)); sn = (sn + 1) % CAP; spl.count = max(spl.count, sn || CAP); spl.instanceMatrix.needsUpdate = true; if (spl.instanceColor) spl.instanceColor.needsUpdate = true }
   const TR = 40, tra = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.035, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), TR), shots: { a: THREE.Vector3; d: THREE.Vector3; l: number; t: number; c: string }[] = []; tra.frustumCulled = false; sc.add(tra); for (let i = 0; i < TR; i++) tra.setColorAt(i, C.set('#fff'))
   const vest = (c: string) => new Builder().cyl(0.225, 0.262, 0.3, c, [0, 0.17, 0], [0, 0, 0], 18).box(0.1, 0.05, 0.03, '#fff4dc', [0, 0.23, 0.235]).box(0.24, 0.24, 0.1, '#3b3a49', [0, 0.18, -0.26]).cyl(0.05, 0.05, 0.25, c, [0, 0.19, -0.33], [0, 0, 0], 12).build(), vestM = paint({ roughness: 0.6 })
   const nade = Array.from({ length: 8 }, () => { const m = mesh(parts.nade, paint(), !phone); m.visible = false; sc.add(m); return m }), itemM: THREE.Object3D[] = [], gunGeo = new Map<string, THREE.BufferGeometry>(), gunOf = (w: number, c: string) => { const k = w + c; let g = gunGeo.get(k); if (!g) gunGeo.set(k, (g = tint(parts[GUNS[w].geo], c))); return g }, gunM = paint({ roughness: 0.42, metalness: 0.12 })
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.5, 40, 1, true), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, map: canvasTex(4, 64, (g) => { const r = g.createLinearGradient(0, 0, 0, 64); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, '#fff'); g.fillStyle = r; g.fillRect(0, 0, 4, 64) }) })); ring.visible = false; ring.renderOrder = 3; sc.add(ring)
+  const siteRings: (typeof ring)[] = []
+  let canister: THREE.Mesh | undefined, watching = -1, beepIn = 0, plantNotice = 0
+  function buildSites() {
+    for (const [i, p] of W.map.sites.entries()) {
+      const color = i ? '#6effdf' : '#ffcf42'
+      const zone = ring.clone(); zone.material = ring.material.clone(); zone.material.color.set(color)
+      zone.position.set(p.x, p.y + 0.74, p.z); zone.scale.set(p.r, 1, p.r)
+      const disk = new THREE.Mesh(new THREE.RingGeometry(p.r - 0.13, p.r, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color }))
+      disk.position.set(p.x, p.y + 0.025, p.z)
+      const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, g => {
+        g.fillStyle = '#281f38'; g.strokeStyle = color; g.lineWidth = 8
+        g.beginPath(); g.arc(64, 64, 56, 0, 2 * PI); g.fill(); g.stroke()
+        g.font = '900 82px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText('AB'[i], 64, 93)
+      }), sizeAttenuation: false, depthWrite: false }))
+      sign.position.set(p.x, p.y + 2.65, p.z); sign.scale.setScalar(phone ? 0.084 : 0.072)
+      sc.add(zone, disk, sign); siteRings.push(zone)
+    }
+    const model = new Builder().cyl(0.28, 0.28, 0.45, '#ffca32', [0, 0.25, 0])
+      .cyl(0.31, 0.31, 0.07, '#312842', [0, 0.48, 0]).cyl(0.29, 0.29, 0.06, '#312842', [0, 0.05, 0])
+      .ball(0.13, '#ff472e', [0, 0.52, 0]).build()
+    canister = mesh(model, paint(), false); sc.add(canister)
+  }
   // ---- Súng trước mặt trên điện thoại, vẽ lượt hai để không đâm vào tường
   const vs = new THREE.Scene(), vc = new THREE.PerspectiveCamera(48, 1, 0.02, 6), cam = new THREE.PerspectiveCamera(60, 1, 0.06, 1200); let vm: THREE.Group | null = null, vw = -1, raise = 1, kick = 0, bob = 0, ads = 0, swX = 0, swY = 0, relA = 0
   if (phone) { vs.add(new THREE.HemisphereLight('#dfe8ff', '#8a7060', 1.5)); const d = new THREE.DirectionalLight('#fff0d8', 2.3); d.position.set(-1, 2, 1.5); vs.add(d) }
@@ -50,7 +72,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
     const h = mesh(b.build(), paint({ roughness: 0.85 }), false); h.userData.own = true; vm.add(h); vm.rotation.order = 'YXZ'; vs.add(vm) }
   // ---- Bảng hiện
   const hud = st.hud; hud.classList.add('f-hud', phone ? 'pad' : 'tv'); const E = <T extends HTMLElement = HTMLElement>(q: string) => hud.querySelector(q) as T
-  hud.innerHTML = `<div class="f-hurt"></div><div class="f-goo"></div><div class="f-scope"></div><div class="f-cross"><i></i><i></i><i></i><i></i><u></u></div><div class="f-x"></div><div class="f-arrow"></div><div class="f-who"></div><div class="f-top"><div class="f-a"><small></small><b></b></div><div class="f-mid"><b></b><small></small></div><div class="f-b"><b></b><small></small></div></div><canvas class="f-map"></canvas><div class="f-feed"></div><div class="f-hp"><b></b><i><u></u></i></div><div class="f-mark"><b></b><small></small></div><div class="f-big"></div><div class="f-toast"></div><div class="f-side l"></div><div class="f-side r"></div><div class="f-focus"></div><div class="f-board"></div>`
+  hud.innerHTML = `<div class="f-hurt"></div><div class="f-goo"></div><div class="f-scope"></div><div class="f-cross"><i></i><i></i><i></i><i></i><u></u></div><div class="f-x"></div><div class="f-arrow"></div><div class="f-who"></div><div class="f-top"><div class="f-a"><small></small><b></b></div><div class="f-mid"><b></b><small></small></div><div class="f-b"><b></b><small></small></div></div><canvas class="f-map"></canvas><div class="f-bomb"></div><div class="f-feed"></div><div class="f-hp"><b></b><i><u></u></i></div><div class="f-mark"><b></b><small></small></div><div class="f-big"></div><div class="f-toast"></div><div class="f-side l"></div><div class="f-side r"></div><div class="f-focus"></div><div class="f-board"></div>`
   const mc = E<HTMLCanvasElement>('.f-map'), mg = mc.getContext('2d')!, eCross = E('.f-cross'), eX = E('.f-x'), eHurt = E('.f-hurt'), eGoo = E('.f-goo'), eScope = E('.f-scope'), eArrow = E('.f-arrow'), eWho = E('.f-who'), eFeed = E('.f-feed'), eBig = E('.f-big'), eToast = E('.f-toast'), eMark = E('.f-mark'), eFocus = E('.f-focus'), eBoard = E('.f-board'), eHp = E('.f-hp')
   hud.style.setProperty('--sp', `url(${(splT.image as HTMLCanvasElement).toDataURL()})`); const last = new Map<Element, string>(), set = (e: Element, h: string) => { if (last.get(e) !== h) { last.set(e, h); e.innerHTML = h } }, esc = (t: string) => t.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)
   const feed: { h: string; t: number }[] = []; let bigT = 0, toastT = 0, hurt = 0, xT = 0, xK = false, arrow = 0, arrowT = 0, from = -1, me: Man | undefined, S: FpsGame, time = 0, sid = -1, bodyY = 0, cdLocal = 0, bn = 0, hot = 0, killer = -1, deadT = 0, beat = 0, wasPhase = '', music = '', stepT = 0
@@ -63,15 +85,22 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   const mine = () => { if (!me) return; const g = GUNS[me.w]; pad.n++; kick = min(1.6, kick + (g.kick > 0.03 ? 1.3 : 0.55)); hot = min(0.06, hot + g.grow); const k = g.kick * (ads > 0.5 ? 0.8 : 1); pad.pitch = clamp(pad.pitch + k, -1.4, 1.4); pad.yaw = wrapAngle(pad.yaw + (Math.random() - 0.5) * k * 0.8); sfx(g.snd, 0.85) }
   function onEvent(e: GameEvent) {
     dir?.event(e, S); const m = S.m[e.a ?? -1], isMe = (i?: number) => !!me && i === me.i
+    if (e.k === 'plant') { beepIn = 0; plantNotice = time + 2.5 }
+    if (e.k === 'drop' && (!me || me.t === S.bomb?.attack)) toast(tr('Bom rơi'))
+    if (e.k === 'carry' && isMe(e.a)) toast(tr('Đã nhặt bom'))
+    if (e.k === 'defuse' || e.k === 'detonate' || e.k === 'timeout') {
+      toast(tr(e.k === 'defuse' ? 'Đã gỡ bom!' : e.k === 'detonate' ? 'Bom sơn đã nổ!' : 'Hết giờ đặt bom'), 2.5)
+      if (e.k === 'defuse') sfx('ok', 0.85)
+    }
     if (e.k === 'shot') { const q = S.m[e.x!]; if (!q) return; const o = men[q.i], own = isMe(q.i), w = e.a as number, b = e.b as number[]; if (o) { o.kick = 1; o.tm = time } const p = own ? tip({ ...me!, x: body.x, y: bodyY, z: body.z, yaw: pad.yaw, pitch: pad.pitch }, true) : tip(q, false); flash(p, q.col, w); if (!own) { sfx(GUNS[w].snd, near(q.x, q.y, q.z) * 1.1) } else if (w === TOAD) mine()
-      for (let i = 0; i + 3 < b.length; i += 4) { const E2 = new THREE.Vector3(b[i], b[i + 1], b[i + 2]), d = E2.clone().sub(p), l = d.length(); if (l > 0.5) { shots.push({ a: p, d: d.normalize(), l, t: 0, c: q.col }); if (shots.length > TR) shots.shift() } if (b[i + 3] < 6 && b[i + 3] >= 0) { splat(b[i], b[i + 1], b[i + 2], b[i + 3], q.col, w === 3 ? 0.6 : 0.24 + Math.random() * 0.16); fx.emit({ x: b[i], y: b[i + 1], z: b[i + 2], n: 3, spread: 2, vy: 1, color: q.col, size: 0.1, life: 0.35, gravity: 9 }) } else if (b[i + 3] === 9) fx.emit({ x: b[i], y: b[i + 1], z: b[i + 2], n: 7, spread: 2.6, vy: 1.2, color: q.col, size: 0.15, life: 0.45, gravity: 9 }) } }
+      for (let i = 0; i + 6 < b.length; i += 7) { const E2 = new THREE.Vector3(b[i], b[i + 1], b[i + 2]), d = E2.clone().sub(p), l = d.length(); if (l > 0.5) { shots.push({ a: p, d: d.normalize(), l, t: 0, c: q.col }); if (shots.length > TR) shots.shift() } if (b[i + 3] < 6 && b[i + 3] >= 0) { splat(b[i], b[i + 1], b[i + 2], b.slice(i + 4, i + 7), q.col, w === 3 ? 0.6 : 0.24 + Math.random() * 0.16); fx.emit({ x: b[i], y: b[i + 1], z: b[i + 2], n: 3, spread: 2, vy: 1, color: q.col, size: 0.1, life: 0.35, gravity: 9 }) } else if (b[i + 3] === 9) fx.emit({ x: b[i], y: b[i + 1], z: b[i + 2], n: 7, spread: 2.6, vy: 1.2, color: q.col, size: 0.15, life: 0.45, gravity: 9 }) } }
     if (e.k === 'hit') { const o = men[e.y!]; if (o) o.seen = time; if (isMe(e.x) && e.y !== e.x) { xT = 0.22; xK = false; sfx('splat', 0.5); if (e.b) sfx('tick', 0.8); const q = S.m[e.y!]; if (q) pop(q, String(e.a), !!e.b) } if (isMe(e.y)) { hurt = min(1, hurt + 0.25 + e.a / 90); from = e.x!; arrowT = 1.6; const c = colOf(e.x!); eGoo.innerHTML += `<i style="left:${8 + Math.random() * 84}%;top:${8 + Math.random() * 78}%;--s:${(5 + Math.random() * 5 + e.a / 8).toFixed(1)}em;--c:${c};--r:${Math.random() * 360 | 0}deg"></i>`; while (eGoo.children.length > 9) eGoo.firstElementChild!.remove(); sfx('splat', 0.9); sfx('hurt', 0.45) } }
-    if (e.k === 'kill') { const o = men[e.y!], v = S.m[e.y!]; if (o && v) { fx.emit({ x: v.x, y: v.y + 1, z: v.z, n: 26, spread: 4.5, vy: 2.5, color: colOf(e.x!), size: 0.26, life: 0.8, gravity: 11 }); o.dead = 0.001; o.pop = false; for (let i = 0; i < 3; i++) splat(v.x + Math.random() * 1.6 - 0.8, max(-1.4, W.floor(v.x, v.y + 0.2, v.z)), v.z + Math.random() * 1.6 - 0.8, 2, colOf(e.x!), 0.8 + Math.random() * 0.8) } feed.push({ h: `${e.x === e.y ? '' : nameOf(e.x!)}${gunIco(e.a)}${e.b ? '<em>◎</em>' : ''}${nameOf(e.y!)}`, t: 5 }); if (feed.length > (phone ? 3 : 5)) feed.shift(); if (isMe(e.x) && e.x !== e.y) { xT = 0.4; xK = true; toast(tr(e.b ? 'Trúng đầu! Hạ {0}' : 'Hạ {0}', S.m[e.y!].name)); sfx('ok', 0.9) } if (isMe(e.y)) { killer = e.x!; deadT = 0; eGoo.innerHTML = ''; sfx('down', 0.7) } if (!phone) sfx('splat', near(v?.x ?? 0, v?.y ?? 0, v?.z ?? 0)) }
+    if (e.k === 'kill') { const o = men[e.y!], v = S.m[e.y!]; if (o && v) { fx.emit({ x: v.x, y: v.y + 1, z: v.z, n: 26, spread: 4.5, vy: 2.5, color: colOf(e.x!), size: 0.26, life: 0.8, gravity: 11 }); o.dead = 0.001; o.pop = false; for (let i = 0; i < 3; i++) splat(v.x + Math.random() * 1.6 - 0.8, max(-1.4, W.floor(v.x, v.y + 0.2, v.z)), v.z + Math.random() * 1.6 - 0.8, [0, 1, 0], colOf(e.x!), 0.8 + Math.random() * 0.8) } feed.push({ h: `${e.x === e.y ? '' : nameOf(e.x!)}${gunIco(e.a)}${e.b ? '<em>◎</em>' : ''}${nameOf(e.y!)}`, t: 5 }); if (feed.length > (phone ? 3 : 5)) feed.shift(); if (isMe(e.x) && e.x !== e.y) { xT = 0.4; xK = true; toast(tr(e.b ? 'Trúng đầu! Hạ {0}' : 'Hạ {0}', S.m[e.y!].name)); sfx('ok', 0.9) } if (isMe(e.y)) { killer = e.x!; deadT = 0; eGoo.innerHTML = ''; sfx('down', 0.7) } if (!phone) sfx('splat', near(v?.x ?? 0, v?.y ?? 0, v?.z ?? 0)) }
     if (e.k === 'multi' && m && (!phone || isMe(e.a))) { const t = ['', '', 'Hạ đôi!', 'Hạ ba!', 'Hạ bốn!'][e.b] ?? 'Không ai cản nổi!'; phone ? big(tr(t), 1.4) : toast(`${nameOf(e.a)} ${tr(t)}`, 2.4); sfx('win', 0.35) }
-    if (e.k === 'boom') { const c = colOf(e.a), v = near(e.x!, e.y!, e.z!); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 34, spread: 9, vy: 3, color: c, size: 0.42, life: 0.7, gravity: 12, drag: 1.5 }); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 4, spread: 3, vy: 2, color: '#ffe0a0', size: 0.6, grow: 1, life: 0.22, drag: 3 }); const f = W.floor(e.x!, e.y! + 0.3, e.z!); splat(e.x!, f, e.z!, 2, c, 4.4); for (let i = 0; i < 8; i++) { const a = i * 0.785, h = W.ray(e.x!, e.y! + 0.3, e.z!, sin(a), 0.1, cos(a), e.b); if (h.n >= 0 && h.n !== 2) splat(e.x! + sin(a) * h.t, e.y! + 0.3 + h.t * 0.1, e.z! + cos(a) * h.t, h.n, c, 1.4) } sfx('boom', min(1, v * 1.8)); sfx('splat', v); if (phone) kick += v * 1.5 }
+    if (e.k === 'boom') { const c = colOf(e.a), v = near(e.x!, e.y!, e.z!); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 34, spread: 9, vy: 3, color: c, size: 0.42, life: 0.7, gravity: 12, drag: 1.5 }); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 4, spread: 3, vy: 2, color: '#ffe0a0', size: 0.6, grow: 1, life: 0.22, drag: 3 }); const f = W.floor(e.x!, e.y! + 0.3, e.z!); splat(e.x!, f, e.z!, [0, 1, 0], c, 4.4); for (let i = 0; i < 8; i++) { const a = i * 0.785, h = W.ray(e.x!, e.y! + 0.3, e.z!, sin(a), 0.1, cos(a), e.b); if (h.n >= 0 && h.n !== 2) splat(e.x! + sin(a) * h.t, e.y! + 0.3 + h.t * 0.1, e.z! + cos(a) * h.t, [h.nx, h.ny, h.nz], c, 1.4) } sfx('boom', min(1, v * 1.8)); sfx('splat', v); if (phone) kick += v * 1.5 }
     if (e.k === 'jump' && m) sfx('jump', near(m.x, m.y, m.z) * 0.5); if (e.k === 'land' && m) sfx('land', near(m.x, m.y, m.z) * 0.6); if (e.k === 'bounce') sfx('metal', near(e.x!, e.y!, e.z!) * 0.4); if (e.k === 'load' && m) sfx(e.b === 2 ? 'insert' : 'mag', isMe(e.a) ? 0.8 : near(m.x, m.y, m.z) * 0.4); if (e.k === 'swap' && isMe(e.a)) sfx('lock', 0.6); if (e.k === 'toss' && m) sfx('launch', near(m.x, m.y, m.z) * 0.4)
     if (e.k === 'pick' && m) { if (isMe(e.a)) { toast(tr({ med: 'Hồi máu', nade: 'Thêm bom sơn', coc: 'Nhặt được Cóc Tía!' }[e.b as 'med'] ?? '')); sfx(e.b === 'med' ? 'heal' : 'pickup', 0.8) } else if (!phone) sfx('item', near(m.x, m.y, m.z) * 0.5) }
-    if (e.k === 'toad') { toast(tr('Cóc Tía đã có ở giữa sân')); sfx('bell', 0.4) } if (e.k === 'go') { big(tr('Bắn!'), 1.1); sfx('go', 0.8) } if (e.k === 'move') { toast(tr('Vòng chiếm đã đổi chỗ!'), 2.6); sfx('wave', 0.4) } if (e.k === 'zone' && e.a < 2) sfx('beep', 0.4)
+    if (e.k === 'toad') { toast(tr('Cóc Tía đã có ở giữa sân')); sfx('bell', 0.4) } if (e.k === 'go') { big(tr(me && S.bomb?.carrier === me.i ? 'Bạn giữ bom' : 'Bắn!'), 1.1); sfx('go', 0.8) } if (e.k === 'move') { toast(tr('Vòng chiếm đã đổi chỗ!'), 2.6); sfx('wave', 0.4) } if (e.k === 'zone' && e.a < 2) sfx('beep', 0.4)
     if (e.k === 'spawn' && m) { const o = men[m.i]; if (o) { o.dead = 0 } fx.emit({ x: m.x, y: m.y + 0.8, z: m.z, n: 10, spread: 2, color: m.col, size: 0.25, life: 0.5, glow: 0.4 }) }
     if (e.k === 'over') { sfx(me ? ((S.mode === 'ffa' ? e.a === me.i : e.a === me.t) ? 'win' : 'lose') : 'win', 0.9); sfx('clap', 0.6) }
   }
@@ -80,13 +109,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   const project = (p: THREE.Vector3, c: THREE.Camera) => { V.copy(p).project(c); return V.z < 1 }
   function build(s: FpsGame) {
     map = mapNo(s.map); W = worldOf(map); scene = buildWorld(st, MAPS[map], phone); mini = mapTex(MAPS[map], 8); mc.width = mini.width; mc.height = mini.height; if (!phone) dir = new Director(W)
+    if (s.bomb) buildSites()
     for (const it of MAPS[map].item) { const g = new THREE.Group(), o = it.k === 'coc' ? mesh(gunOf(TOAD, '#ffb61e'), gunM, false) : mesh(it.k === 'med' ? parts.med : tint(parts.nade, '#ffb61e'), paint(), false); o.scale.setScalar(it.k === 'coc' ? 1.5 : it.k === 'nade' ? 2.2 : 1.15); g.add(o); const r = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.52, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: it.k === 'med' ? '#5dffa0' : '#ffd23f', transparent: true, opacity: 0.7, depthWrite: false })); r.position.y = -0.52; g.add(r); g.position.set(it.x, it.y + 0.55, it.z); sc.add(g); itemM.push(g) }
     for (const m of s.m) { const h = new Hero(m.slot, m.col, { shadow: !phone }), gun = new THREE.Group(), g = mesh(gunOf(m.w, m.col), gunM, !phone), tag = label(m.name, m.col, 0.52), sh = blobShadow(0.55), root = new THREE.Group(); gun.position.set(-0.15, 0.97, 0.3); g.scale.setScalar(1.05); gun.add(g); root.add(h.root, gun, tag); h.body.add(mesh(vest(m.col), vestM, !phone)); tag.position.y = 2.2; h.root.rotation.order = 'YXZ'; sc.add(root, sh); men.push({ h, root, gun, g, w: m.w, tag, run: 0, dead: m.st ? 9 : 0, y: m.y, kick: 0, seen: -9, pop: !!m.st, sh, tm: -9, ok: false }) }
     if (phone) for (const id of [ctx.focus]) sid = s.m.findIndex((m) => m.id === id)
   }
   function drawMen(s: FpsGame, dt: number) {
     for (const m of s.m) {
-      const o = men[m.i]; if (!o) continue; const own = phone && m.i === sid && !m.st; o.kick = max(0, o.kick - dt * 7); o.root.position.set(m.x, m.y, m.z)
+      const o = men[m.i]; if (!o) continue; const own = phone && (m.i === sid || m.i === watching) && !m.st; o.kick = max(0, o.kick - dt * 7); o.root.position.set(m.x, m.y, m.z)
       if (o.w !== m.w) { o.w = m.w; o.g.geometry = gunOf(m.w, m.col) }
       if (m.st) { o.dead += dt; const k = min(1, o.dead / 0.35), g = max(0, (o.dead - 1.1) / 0.35); o.gun.visible = false; o.tag.visible = false; o.sh.visible = false; o.h.root.visible = o.root.visible = g < 1; o.h.root.rotation.set(-1.45 * k * k, m.yaw, 0); o.h.root.position.y = 0.18 * k + sin(k * PI) * 0.35; o.h.root.scale.setScalar(max(0.01, 1 - g)); o.h.pose(k < 1 ? 'flail' : 'limp', time, dt); o.h.flash(colOf(killer >= 0 && m.i === sid ? killer : m.i), 0); if (g >= 1 && !o.pop) { o.pop = true; fx.emit({ x: m.x, y: m.y + 0.4, z: m.z, n: 14, spread: 3, vy: 2, color: m.col, size: 0.3, life: 0.5, gravity: 3 }) } continue }
       o.dead = 0; o.pop = false; o.root.visible = !own; o.sh.visible = !own; if (own) continue; o.gun.visible = o.h.root.visible = true
@@ -102,8 +132,20 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   function play(s: FpsGame, dt: number) {
     const m = s.m[sid]; me = m; if (!m) { cam.position.set(18, 14, 18); cam.lookAt(0, 0, 0); return } const g = GUNS[m.w]
     if (m.st) {
+      if (s.bomb) {
+        const mate = s.m.find(q => !q.st && q.t === m.t)
+        watching = mate?.i ?? -1
+        if (mate) {
+          cam.position.set(mate.x, mate.y + eyeOf(mate), mate.z)
+          cam.rotation.order = 'YXZ'; cam.rotation.set(mate.pitch, mate.yaw + PI, 0); cam.fov = mate.ads ? 47 : 61
+        }
+        if (vm) vm.visible = false
+        pad.hot = false; ads = 0; eCross.style.opacity = eScope.style.opacity = '0'; set(eWho, '')
+        return
+      }
       deadT += dt; const K = s.m[killer] && killer !== sid ? s.m[killer] : null, a = K ? Math.atan2(K.x - m.x, K.z - m.z) : m.yaw, r = min(3.6, W.ray(m.x, m.y + 1.2, m.z, -sin(a), 0.45, -cos(a), 4.2).t * 0.85); V.set(m.x - sin(a) * r, m.y + 1.2 + r * 0.45, m.z - cos(a) * r); deadT < 0.05 ? cam.position.copy(V) : cam.position.lerp(V, 1 - exp(-6 * dt)); K ? cam.lookAt(K.x, K.y + 1, K.z) : cam.lookAt(m.x, m.y + 0.5, m.z); cam.fov = damp(cam.fov, K ? 46 : 60, 4, dt); if (vm) vm.visible = false; pad.hot = false; ads = 0; return
     }
+    watching = -1
     if (pad.sp !== m.sp) { pad.sp = m.sp; pad.yaw = m.yaw; pad.pitch = 0; Object.assign(body, { x: m.x, y: m.y, z: m.z, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7 }); bodyY = m.y; trail.length = 0; killer = -1; hot = 0; kick = 0; eGoo.innerHTML = '' }
     const on = s.phase === 'play' && pad.on, spd = 5.5 * g.walk * (pad.c ? 0.48 : pad.a && m.rl <= 0 ? 0.62 : 1) * (pad.f && !pad.c ? 0.9 : 1)
     if (on) { for (let r = dt; r > 1e-4; r -= 1 / 60) { const h = min(r, 1 / 60); lj -= h; if (pad.j) { pad.j = 0; lj = 0.14 } const J = lj > 0 && body.gr; if (J) lj = 0; walk(W, body, pad.mx, pad.my, pad.yaw, spd, J, pad.c, h) }
@@ -125,18 +167,44 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   }
   let mapT = 0, eyeH = 1.42, py = 0, pp = 0
   function hudDraw(s: FpsGame, dt: number, c: THREE.PerspectiveCamera) {
-    const u = phone ? st.H / 27 : min(st.H / 38, st.W / 66); hud.style.fontSize = u.toFixed(2) + 'px'; const ffa = s.mode === 'ffa', rank = [...s.m].sort((a, b) => b.k - a.k || a.d - b.d), T = E('.f-top'), mmss = `${Math.floor(max(0, s.left) / 60)}:${String(Math.floor(max(0, s.left) % 60)).padStart(2, '0')}`
-    const A = T.children[0] as HTMLElement, M = T.children[1], B = T.children[2] as HTMLElement; if (ffa) { const f = rank[0], q = me && me !== f ? me : rank[1]; A.style.setProperty('--c', f.col); B.style.setProperty('--c', q.col); set(A, `<small>${esc(f.name)}</small><b>${f.k}</b>`); set(B, `<b>${q.k}</b><small>${esc(q.name)}</small>`) } else { A.style.setProperty('--c', s.col[0]); B.style.setProperty('--c', s.col[1]); set(A, `<small>${tr(s.name[0])}</small><b>${Math.floor(s.score[0])}</b>`); set(B, `<b>${Math.floor(s.score[1])}</b><small>${tr(s.name[1])}</small>`) } set(M, `<b class="${s.left < 20 ? 'low' : ''}">${mmss}</b><small>${tr('tới {0}', s.goal)}</small>`)
+    const u = phone ? st.H / 27 : min(st.H / 38, st.W / 66); hud.style.fontSize = u.toFixed(2) + 'px'; const ffa = s.mode === 'ffa', rank = [...s.m].sort((a, b) => b.k - a.k || a.d - b.d), T = E('.f-top'), seconds = Math.ceil(max(0, s.left)), mmss = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    const A = T.children[0] as HTMLElement, M = T.children[1], B = T.children[2] as HTMLElement; if (ffa) { const f = rank[0], q = me && me !== f ? me : rank[1]; A.style.setProperty('--c', f.col); B.style.setProperty('--c', q.col); set(A, `<small>${esc(f.name)}</small><b>${f.k}</b>`); set(B, `<b>${q.k}</b><small>${esc(q.name)}</small>`) } else { A.style.setProperty('--c', s.col[0]); B.style.setProperty('--c', s.col[1]); set(A, `<small>${tr(s.name[0])}</small><b>${Math.floor(s.score[0])}</b>`); set(B, `<b>${Math.floor(s.score[1])}</b><small>${tr(s.name[1])}</small>`) } if (!s.bomb) set(M, `<b class="${s.left < 20 ? 'low' : ''}">${mmss}</b><small>${tr('tới {0}', s.goal)}</small>`)
+    const bomb = s.bomb
+    if (bomb) {
+      const attack = !me || me.t === bomb.attack, active = bomb.site >= 0
+      const info = active ? tr(time < plantNotice ? 'Đã đặt bom tại {0}' : 'Bom tại {0}', 'AB'[bomb.site]) : me?.i === bomb.carrier ? tr('Bạn giữ bom') :
+        attack && bomb.carrier < 0 ? tr('Bom rơi') : me ? tr(attack ? 'Phe công' : 'Phe thủ') : tr(s.name[bomb.attack]) + ' · ' + tr('Phe công')
+      set(M, `<b class="${s.left < 10 ? 'low' : ''}">${mmss}</b><small>${tr('Hiệp {0}', bomb.round)} · ${tr('tới {0}', s.goal)}</small>`)
+      const progress = !phone && bomb.actor >= 0 ? ` · ${tr(active ? 'Đang gỡ' : 'Đang đặt')} ${Math.floor(bomb.progress * 100)}%` : ''
+      set(E('.f-bomb'), s.phase === 'play' ? info + progress : '')
+    }
     const mp = MAPS[map], K = 8, px = (x: number) => (x + mp.W) * K, pz = (z: number) => (z + mp.H) * K; if ((mapT -= dt) <= 0) { mapT = phone ? 0.06 : 0.03; mg.clearRect(0, 0, mc.width, mc.height); mg.drawImage(mini, 0, 0); if (s.zone) { const z = mp.zone[s.zone.k]; mg.fillStyle = (s.zone.own === 0 || s.zone.own === 1 ? s.col[s.zone.own] : '#fff4dc') + '77'; mg.strokeStyle = '#fff'; mg.lineWidth = 3; mg.beginPath(); mg.arc(px(z.x), pz(z.z), z.r * K, 0, 7); mg.fill(); mg.stroke() } s.it.forEach((v, i) => { if (!v) return; const it = mp.item[i]; mg.fillStyle = it.k === 'med' ? '#5dffa0' : it.k === 'coc' ? '#ffd23f' : '#c0b8d8'; mg.fillRect(px(it.x) - 5, pz(it.z) - 5, 10, 10) })
-    for (const m of s.m) { if (m.st) continue; const mine = m.i === sid, vis = !phone || mine || (!ffa && me && m.t === me.t) || time - men[m.i].tm < 1; if (!vis) continue; const yaw = mine ? pad.yaw : m.yaw, x = px(mine ? body.x : m.x), y = pz(mine ? body.z : m.z), r = mine || m.i === dir?.a ? 13 : 10; mg.save(); mg.translate(x, y); mg.rotate(-yaw); mg.fillStyle = mine ? '#ffffff' : m.col; mg.strokeStyle = '#1b1530'; mg.lineWidth = 3; mg.beginPath(); mg.moveTo(0, r * 1.5); mg.lineTo(r, -r * 0.7); mg.lineTo(-r, -r * 0.7); mg.closePath(); mg.fill(); mg.stroke(); mg.restore() } }
+    if (bomb) {
+      mg.save(); mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.font = '900 30px sans-serif'
+      mp.sites.forEach((p, i) => {
+        const x = px(p.x), y = pz(p.z)
+        mg.strokeStyle = i ? '#6effdf' : '#ffcf42'; mg.fillStyle = bomb.site === i ? '#c33227' : '#281f38'
+        mg.lineWidth = 4; mg.beginPath(); mg.arc(x, y, p.r * K, 0, PI * 2); mg.fill(); mg.stroke()
+        mg.fillStyle = mg.strokeStyle; mg.fillText('AB'[i], x, y + 1)
+      })
+      if (bomb.site >= 0 || !phone || me?.t === bomb.attack) {
+        const p = s.m[bomb.carrier] ?? bomb
+        mg.lineWidth = 5; mg.strokeStyle = '#ffdf43'
+        mg.beginPath(); mg.arc(px(p.x), pz(p.z), 17, 0, 2 * PI); mg.stroke()
+        if (bomb.carrier < 0) { mg.fillStyle = '#ffdf43'; mg.fillRect(px(p.x) - 6, pz(p.z) - 6, 12, 12) }
+      }
+      mg.restore()
+    }
+    for (const m of s.m) { if (m.st) continue; const mine = m.i === sid, vis = !phone || mine || (!ffa && me && m.t === me.t) || time - men[m.i].tm < 1; if (!vis) continue; const yaw = mine ? pad.yaw : m.yaw, x = px(mine ? body.x : m.x), y = pz(mine ? body.z : m.z), r = mine || m.i === watching || m.i === dir?.a ? 13 : 10; mg.save(); mg.translate(x, y); mg.rotate(-yaw); mg.fillStyle = mine || m.i === watching ? '#ffffff' : m.col; mg.strokeStyle = '#1b1530'; mg.lineWidth = 3; mg.beginPath(); mg.moveTo(0, r * 1.5); mg.lineTo(r, -r * 0.7); mg.lineTo(-r, -r * 0.7); mg.closePath(); mg.fill(); mg.stroke(); mg.restore() } }
     for (const f of feed) f.t -= dt; while (feed.length && feed[0].t <= 0) feed.shift(); set(eFeed, feed.map((f) => `<p>${f.h}</p>`).join('')); bigT -= dt; toastT -= dt; if (bigT <= 0 && eBig.innerHTML) eBig.innerHTML = ''; if (toastT <= 0 && eToast.innerHTML) eToast.innerHTML = ''
     // Dấu chỉ vòng chiếm
     if (s.zone && s.phase === 'play') { const z = mp.zone[s.zone.k], p = new THREE.Vector3(z.x, z.y + 2.6, z.z), front = project(p, c); let x = (V.x * 0.5 + 0.5) * st.W, y = (-V.y * 0.5 + 0.5) * st.H; if (!front) { x = st.W - x; y = st.H * 0.75 } x = clamp(x, st.W * 0.08, st.W * 0.92); y = clamp(y, st.H * 0.2, st.H * 0.72); eMark.style.transform = `translate(${x}px,${y}px)`; eMark.style.display = ''; eMark.style.setProperty('--c', s.zone.own === 2 ? '#ffd23f' : s.zone.own >= 0 ? s.col[s.zone.own] : '#fff4dc'); set(eMark.children[1], phone && me && !me.st ? `${Math.round(hypot(z.x - body.x, z.z - body.z))} m` : `${Math.ceil(s.zone.left)}`) } else eMark.style.display = 'none'
-    if (s.phase === 'ready') { const n = Math.ceil(5 - s.t); set(eBoard, `<small>${tr(s.mode === 'zone' ? 'Giữ vòng chiếm' : ffa ? 'Mạnh ai nấy bắn' : 'Đấu đội')}</small><b>${tr(MAPS[map].name)}</b><p>${tr(s.mode === 'zone' ? 'Đứng một mình trong vòng để ghi điểm. Tới {0} điểm là thắng.' : 'Hạ đủ {0} lần trước là thắng.', s.goal)}</p>${s.note !== MAPS[map].name && s.note ? `<p class="tip">${tr(s.note)}</p>` : ''}<em>${n}</em>`); if (n !== +wasPhase && n > 0) { wasPhase = String(n); sfx('beep', 0.5) } } else if (s.phase === 'over') set(eBoard, `<b class="win">${tr(s.note)}</b>`); else { set(eBoard, ''); wasPhase = '' } eBoard.classList.toggle('on', s.phase !== 'play')
+    if (s.phase === 'ready') { const n = Math.ceil(5 - s.t); set(eBoard, `<small>${tr(bomb ? 'Đặt bom' : s.mode === 'zone' ? 'Giữ vòng chiếm' : ffa ? 'Mạnh ai nấy bắn' : 'Đấu đội')}</small><b>${bomb && bomb.round === s.goal ? tr('Đổi phe') : tr(MAPS[map].name)}</b><p>${bomb ? tr('{0} tấn công · Thắng {1} hiệp để thắng trận', s.name[bomb.attack], s.goal) : tr(s.mode === 'zone' ? 'Đứng một mình trong vòng để ghi điểm. Tới {0} điểm là thắng.' : 'Hạ đủ {0} lần trước là thắng.', s.goal)}</p>${s.note !== MAPS[map].name && s.note ? `<p class="tip">${tr(s.note)}</p>` : ''}<em>${n}</em>`); if (n !== +wasPhase && n > 0) { wasPhase = String(n); sfx('beep', 0.5) } } else if (s.phase === 'round' || s.phase === 'over') set(eBoard, `<b class="win">${tr(s.note)}</b>`); else { set(eBoard, ''); wasPhase = '' } eBoard.classList.toggle('on', s.phase !== 'play')
     if (phone) {
       if (me) { eHp.style.display = me.st ? 'none' : ''; set(eHp.children[0], String(Math.ceil(me.hp))); (eHp.querySelector('u') as HTMLElement).style.width = me.hp + '%'; eHp.classList.toggle('low', me.hp < 35) } hurt = max(0, hurt - dt * 0.9); eHurt.style.opacity = String(max(hurt * 0.8, me && !me.st && me.hp < 35 ? 0.35 + sin(time * 7) * 0.12 : 0)); xT -= dt; eX.style.opacity = xT > 0 ? '1' : '0'; eX.classList.toggle('kill', xK); arrowT -= dt
       if (arrowT > 0 && s.m[from] && me) { arrow = Math.atan2(s.m[from].x - body.x, s.m[from].z - body.z) - pad.yaw; eArrow.style.opacity = String(min(1, arrowT)); eArrow.style.rotate = `${-arrow}rad` } else eArrow.style.opacity = '0'
-      if (me?.st) set(eFocus, killer >= 0 && killer !== sid ? `<small>${tr('Bị hạ bởi')}</small><b style="color:${colOf(killer)}">${esc(s.m[killer].name)}</b><small>${tr(GUNS[s.m[killer].w].name)}</small>` : killer === sid ? `<b>${tr('Tự dính sơn!')}</b>` : ''); else set(eFocus, '')
+      if (me?.st && s.bomb) set(eFocus, watching >= 0 ? `<small>${tr('Đang xem')}</small>${nameOf(watching)}` : tr('Chờ hiệp sau'))
+      else if (me?.st) set(eFocus, killer >= 0 && killer !== sid ? `<small>${tr('Bị hạ bởi')}</small><b style="color:${colOf(killer)}">${esc(s.m[killer].name)}</b><small>${tr(GUNS[s.m[killer].w].name)}</small>` : killer === sid ? `<b>${tr('Tự dính sơn!')}</b>` : ''); else set(eFocus, '')
     } else {
       const row = (m: Man) => `<p class="${m.st ? 'out' : ''} ${m.i === dir?.a ? 'on' : ''}" style="--c:${m.col}"><b>${esc(m.name)}</b>${gunIco(m.w)}<span>${m.k}<small>/${m.d}</small></span><i><u style="width:${Math.ceil(m.hp / 4) * 4}%"></u></i></p>`; set(E('.f-side.l'), (ffa ? s.m.filter((_, i) => i % 2 === 0) : s.m.filter((m) => m.t === 0)).map(row).join('')); set(E('.f-side.r'), (ffa ? s.m.filter((_, i) => i % 2) : s.m.filter((m) => m.t === 1)).map(row).join('')); const f = s.m[dir!.a]; set(eFocus, f && s.phase === 'play' ? `<b style="--c:${f.col}">${esc(f.name)}</b><span>${gunIco(f.w)} ${tr(GUNS[f.w].name)}</span><i><u style="width:${f.hp}%"></u></i>` : '')
     }
@@ -148,6 +216,15 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
       if (phone) play(s, dt); read.read(s.ev, onEvent); if (!phone) dir!.update(s, dt); drawMen(s, dt); scene.update(time)
       s.it.forEach((v, i) => { const g = itemM[i]; if (!g) return; g.visible = !!v; g.children[0].rotation.y = time * 1.6 + i; g.children[0].position.y = sin(time * 2.4 + i) * 0.07 })
       nade.forEach((n, i) => { const q = s.sh[i]; n.visible = !!q; if (q) { n.position.set(q.x, q.y + 0.06, q.z); n.scale.setScalar(q.k === 'coc' ? 1.9 : 1.35); n.rotation.set(time * 9 + i, time * 6, 0); fx.emit({ x: q.x, y: q.y, z: q.z, n: 1, spread: 0.3, color: colOf(q.o), size: 0.16, life: 0.35 }) } })
+      if (s.bomb && canister) {
+        const b = s.bomb
+        canister.visible = b.carrier < 0 && s.phase === 'play'
+        canister.position.set(b.x, b.y, b.z)
+        siteRings.forEach((ring, i) => { ring.visible = b.site < 0 || b.site === i })
+        if (s.phase === 'play' && b.site >= 0 && (beepIn -= dt) <= 0) {
+          sfx('beep', phone ? 0.38 : 0.7); beepIn = 0.14 + 0.86 * s.left / 35
+        }
+      }
       if (s.zone) { const z = MAPS[map].zone[s.zone.k]; ring.visible = s.phase !== 'over'; ring.scale.set(z.r, 1, z.r); ring.position.set(z.x, z.y + 0.72, z.z); (ring.material as THREE.MeshBasicMaterial).color.set(s.zone.own === 2 ? '#ffd23f' : s.zone.own >= 0 ? s.col[s.zone.own] : '#fff4dc') }
       for (let i = shots.length; i--; ) { shots[i].t += dt; if (shots[i].t * 150 > shots[i].l + 3) shots.splice(i, 1) } for (let i = 0; i < TR; i++) { const q = shots[i]; if (q) { const a = min(q.l, q.t * 150), b = min(q.l, max(0, a - 3)), l = max(0.01, a - b); O.position.copy(q.a).addScaledVector(q.d, (a + b) / 2); O.quaternion.setFromUnitVectors(ZF, q.d); O.scale.set(1, 1, l); tra.setColorAt(i, C.set(q.c)) } else O.scale.setScalar(0); O.updateMatrix(); tra.setMatrixAt(i, O.matrix) } tra.instanceMatrix.needsUpdate = true; tra.instanceColor!.needsUpdate = true
       fx.update(dt); const c = phone ? cam : dir!.cam; hudDraw(s, dt, c); st.render([c], [{ x: 0, y: 0, w: st.W, h: st.H }], dt)

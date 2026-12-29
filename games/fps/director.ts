@@ -11,6 +11,8 @@ export class Director {
   constructor(private W: World) {}
   event(e: GameEvent, s: FpsGame) {
     const up = (i: number, v: number, o: number) => { if (!s.m[i]) return; this.heat[i] = min(14, (this.heat[i] ?? 0) + v); if (o >= 0 && o !== i) this.vs[i] = { i: o, t: s.t } }
+    if (e.k === 'go') { this.vs = []; this.heat = [] }
+    if (e.k === 'plant' || e.k === 'carry') up(e.a, 8, -1)
     if (e.k === 'shot') up(e.x!, 0.22, -1); if (e.k === 'hit') { up(e.x!, 1.3, e.y!); up(e.y!, 0.9, e.x!); if (e.x === this.a || e.y === this.a) this.punch = 1 } if (e.k === 'kill') { up(e.x!, 2.4, e.y!) } if (e.k === 'multi') up(e.a, 3.5, -1); if (e.k === 'boom' && e.a !== undefined) up(e.a, 0.8, -1)
   }
   private near(s: FpsGame, m: Man) { let o = -1, bd = 1e9; for (const q of s.m) { if (q === m || q.st || (s.mode !== 'ffa' && q.t === m.t)) continue; const l = hypot(q.x - m.x, q.z - m.z) + (this.W.sees(m.x, m.y + 1.4, m.z, q.x, q.y + 1.2, q.z) ? 0 : 14); if (l < bd) { bd = l; o = q.i } } return { o, bd } }
@@ -37,7 +39,11 @@ export class Director {
       if (w) { this.a = w.i; const a = w.yaw + sin(this.spin * 6) * 0.5, r = 4.2, h = this.W.ray(w.x, w.y + 1.5, w.z, sin(a), 0.18, cos(a), r).t - 0.3; c.position.set(w.x + sin(a) * h, w.y + 1.5 + h * 0.18, w.z + cos(a) * h); c.lookAt(w.x, w.y + 1, w.z); this.fov = 46 } else { this.a = -1; const a = this.spin * 1.6; c.position.set(sin(a) * 27, 17, cos(a) * 23); c.lookAt(0, 0, 0); this.fov = 50 }
       this.kind = 'wide'; this.snap = true; c.fov = this.fov; return
     }
-    const val = (m: Man) => (m.st ? -1 : (this.heat[m.i] ?? 0) + max(0, 5 - this.near(s, m).bd * 0.28) + (s.zone && hypot(m.x - this.W.map.zone[s.zone.k].x, m.z - this.W.map.zone[s.zone.k].z) < 4 ? 1.2 : 0)), A = s.m[this.a]
+    const bomb = s.bomb
+    if (bomb && bomb.actor >= 0 && bomb.actor !== this.a) this.cut(s, bomb.actor)
+    const interest = (m: Man) => !bomb ? 0 : m.i === bomb.actor ? 24 : m.i === bomb.carrier ? 3 :
+      bomb.site >= 0 ? max(0, 6 - hypot(m.x - bomb.x, m.z - bomb.z)) : 0
+    const val = (m: Man) => (m.st ? -1 : interest(m) + (this.heat[m.i] ?? 0) + max(0, 5 - this.near(s, m).bd * 0.28) + (s.zone && hypot(m.x - this.W.map.zone[s.zone.k].x, m.z - this.W.map.zone[s.zone.k].z) < 4 ? 1.2 : 0)), A = s.m[this.a]
     if (!A || this.kind === 'wide') { const o = [...s.m].sort((x, y) => val(y) - val(x))[0]; if (o) this.cut(s, o.i) }
     else {
       if (A.st) this.dead += dt; const cur = val(A)
