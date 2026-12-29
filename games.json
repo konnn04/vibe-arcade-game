@@ -1,5 +1,5 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -1634,6 +1634,8 @@
           {
             "title": "How to win",
             "lines": [
+              "Everyone has 3 to 5 hearts, shown on the heart monitor in front of them. Each hit costs one.",
+              "The more hits land, the hotter it gets: extra bullets, stronger chili and fewer hearts on the wheel.",
               "In most games, be the last one standing.",
               "In The Big Wheel, have the most points after ten rounds."
             ]
@@ -1696,6 +1698,8 @@
           {
             "title": "Cách thắng",
             "lines": [
+              "Ai cũng có 3 tới 5 trái tim, hiện trên máy đo nhịp tim trước mặt. Mỗi lần trúng mất một tim.",
+              "Càng nhiều người trúng thì bàn càng nóng: ổ đạn thêm viên, ly ớt cay hơn, nón bớt ô tim.",
               "Đa số trò: là người cuối cùng còn sống.",
               "Vòng Quay Lớn: hết mười vòng ai nhiều điểm nhất."
             ]
@@ -2048,12 +2052,29 @@
           "Pick your jump, steer with the stick and alternate between freefall and gliding. Land on a roof for high ground.",
           "Move with the left stick. Drag on the right to look around or drag Fire to aim while shooting.",
           "The island brings together Hanoi, Saigon, Hoi An, Sa Pa, Ha Long and the Mekong. Enter any house to loot it.",
-          "Carry two guns and tap the gun slot to swap. Supply crates that parachute in hold rare gear.",
+          "Carry two guns and tap the gun slot to swap. Each gun takes one ammo type; walk over ammo to pick it up.",
+          "Loot the box an eliminated rival leaves behind. Medkits heal at once; energy drinks heal over time and make you faster.",
+          "Push the stick fully forward to sprint. Crouch while sprinting to slide.",
           "Climb ladders to rooftops or drive ahead of the gas. Vehicles can cross bridges.",
           "Avoid red zones and reach the white circle before the gas arrives. Last team standing wins.",
           "Hold to revive a downed teammate or bring them back at a station marked with a cross."
         ],
         "guide": [
+          {
+            "title": "Watching on TV",
+            "lines": [
+              "Auto picks the action, Follow sticks with one contestant, and Free lets you fly with W A S D, mouse look and Shift for speed. Press M for the map and scroll to zoom.",
+              "Click a name in the list to watch that player. Survivors come first, then the most eliminations."
+            ]
+          },
+          {
+            "title": "Gear",
+            "lines": [
+              "You start with a pistol and a little ammo. Ammo boxes are colour coded: yellow for SMGs and pistols, green for rifles, red for shotguns, blue for snipers.",
+              "Ammo, medkits and drinks are picked up as you walk past. Press the button for other guns and loot boxes.",
+              "A medkit takes almost 4 seconds and heals 65. An energy drink takes over 2 seconds, then heals slowly for 45 seconds and speeds you up. Firing, jumping or getting hit cancels it."
+            ]
+          },
           {
             "title": "Drop in",
             "lines": [
@@ -2092,12 +2113,29 @@
           "Chọn lúc nhảy, kéo cần để lượn. Bung và cắt dù nhiều lần, đáp xuống mái nhà để lấy lợi thế.",
           "Cần trái di chuyển, kéo bên phải để nhìn. Giữ Bắn và kéo để ngắm.",
           "Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.",
-          "Mang được hai súng, chạm ô súng để đổi. Thùng tiếp tế thả dù có đồ hiếm.",
+          "Mang được hai súng, chạm ô súng để đổi. Mỗi súng ăn một cỡ đạn, đi ngang hộp đạn là tự nhặt.",
+          "Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.",
+          "Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.",
           "Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.",
           "Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.",
           "Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng."
         ],
         "guide": [
+          {
+            "title": "Xem trên TV",
+            "lines": [
+              "Tự động chọn cảnh hay, Bám người theo một đấu thủ, Tự do bay bằng W A S D, chuột xoay, Shift bay nhanh. Bấm M mở bản đồ, lăn chuột để phóng.",
+              "Bấm tên trong danh sách để xem người đó. Ai còn sống xếp trên, rồi tới số lần hạ."
+            ]
+          },
+          {
+            "title": "Đồ đạc",
+            "lines": [
+              "Vào trận chỉ có súng lục và vài băng đạn. Hộp đạn có màu theo cỡ: vàng cho tiểu liên và súng lục, xanh lá cho súng trường, đỏ cho hoa cải, xanh dương cho súng ngắm.",
+              "Đạn, thuốc và nước tự vào túi khi đi ngang. Súng khác loại và hòm đồ thì bấm nút.",
+              "Hộp cứu thương mất gần 4 giây, hồi 65 máu. Nước tăng lực mất hơn 2 giây, hồi dần trong 45 giây và chạy nhanh hơn. Bắn, nhảy hoặc trúng đạn thì hỏng."
+            ]
+          },
           {
             "title": "Đổ bộ",
             "lines": [
