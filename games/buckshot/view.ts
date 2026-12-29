@@ -4,8 +4,8 @@ import { Bandages, Builder, canvasTex, Hero, mesh, paint, Particles, POSES, Stag
 import * as THREE from 'three'
 import './hud.css'
 import { onLadder, placeOf, tableNo } from '@arcade/sdk'
-import { TABLES } from './sim'
-import { ACTS, BLUE, Cuffs, face, type Frame, Gun, HIT, itemMesh, RED, shell, Tools, TOP, v3 } from './acts'
+import { TABLES, delivery } from './sim'
+import { ease, ACTS, BLUE, Cuffs, face, type Frame, Gun, HIT, itemMesh, RED, shell, Tools, TOP, v3 } from './acts'
 import { ITEMS, type BuckGame, type Item } from './sim'
 
 const TABLE = 2.15, SEAT = 2.86
@@ -65,6 +65,20 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
   fm.position.y = TOP - 0.015
   fm.receiveShadow = true
   scene.add(fm)
+  // Máy chia đồ dưới mặt bàn. Vành đồng đứng yên, đầu phát nâng lên rồi thu về.
+  const baseRing = mesh(new Builder().cyl(0.42, 0.42, 0.022, '#b57c3b', [0, TOP - 0.015, 0], undefined, 32)
+    .cyl(0.39, 0.39, 0.023, '#30282c', [0, TOP - 0.012, 0], undefined, 32).build(), paint())
+  const drum = new Builder().cyl(0.34, 0.34, 0.36, '#204648', [0, 0.18, 0], undefined, 32)
+    .cyl(0.35, 0.35, 0.05, '#d9a457', [0, 0.36, 0], undefined, 32)
+    .cyl(0.28, 0.28, 0.04, '#68483c', [0, 0.4, 0], undefined, 32)
+  for (let i = 0; i < n; i++) {
+    const a = i * 2 * Math.PI / n
+    const pos = (r: number, y: number): [number, number, number] => [Math.sin(a) * r, y, Math.cos(a) * r]
+    drum.box(0.22, 0.18, 0.035, '#140f19', pos(0.34, 0.18), [0, a, 0])
+      .box(0.2, 0.025, 0.08, '#fbb449', pos(0.36, 0.08), [0, a, 0])
+  }
+  const feeder = mesh(drum.build(), paint())
+  scene.add(baseRing, feeder)
   const shade = new THREE.Group()
   shade.add(mesh(new Builder().cone(0.75, 0.5, '#2f6b52', [0, 0.1, 0], undefined, 28).cyl(0.02, 0.02, 3, '#1b1530', [0, 1.8, 0], undefined, 6).build(), paint({ side: THREE.DoubleSide }), false), new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), new THREE.MeshBasicMaterial({ color: '#fff0c8', toneMapped: false })))
   shade.position.y = 4.35
@@ -170,19 +184,28 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       if (s.phase === 'load' && loadKey !== s.round) {
         loadKey = s.round
         clearShells()
-        s.show.forEach((l, i) => { const m = shell(l); m.scale.setScalar(2.4); m.position.set((i - (s.show.length - 1) / 2) * 0.24, TOP + 2, 0.42); m.visible = false; scene.add(m); shells.push({ m, i, t: -0.5 - i * 0.18 }) })
+        s.show.forEach((l, i) => { const m = shell(l); m.scale.setScalar(2.4); m.position.set(0, TOP + 0.08, 0.28); m.visible = false; scene.add(m); shells.push({ m, i, t: -0.5 - i * 0.18 }) })
         feed = -1
       }
+      const dealing = s.phase === 'deal' && s.seats.some(q => q.dealt > 0)
       const G = 2.5 + s.show.length * 0.18, meW = (p: THREE.Vector3) => me.root.localToWorld(p)
       me.root.updateWorldMatrix(true, false)
       // Người tới lượt gom đạn, nhét từng viên vào súng
       const slot = 0.26, F = G + 0.65, now = s.phase === 'load' ? s.t : 99, fi = Math.floor((now - F) / slot), n0 = s.show.length
+      const lift = s.phase === 'load' ? ease(0, 0.42, now) * (1 - ease(G - 0.6, G, now)) :
+        dealing ? ease(0, 0.3, s.t) * (1 - ease(1.91, 2.4, s.t)) : 0
+      feeder.position.y = TOP - 0.43 * (1 - lift)
+      feeder.visible = lift > 0
       for (let i = shells.length - 1; i >= 0; i--) {
         const h = shells[i]
-        h.t += dt
+        h.t = now - 0.5 - h.i * 0.18
         if (h.t <= 0) continue
         if (!h.m.visible) { h.m.visible = true; sfx('shell') }
-        if (now < G) h.m.position.y = damp(h.m.position.y, TOP, 12, dt)
+        if (now < G) {
+          const u = ease(0, 0.5, h.t)
+          h.m.position.set((h.i - (n0 - 1) / 2) * 0.24 * u, TOP + (1 - u) * (0.1 + 0.54 * u), 0.3 + 0.42 * u)
+          h.m.scale.setScalar(1 + 1.4 * u)
+        }
         else if (fi < h.i) { const p = meW(v3(-0.42 + (h.i % 4) * 0.085, TOP, 0.92 + Math.floor(h.i / 4) * 0.1)), k = 1 - Math.exp(-9 * dt); h.m.position.lerp(p, k); h.m.scale.setScalar(damp(h.m.scale.x, 1.35, 9, dt)) }
         else {
           const k = clamp((now - F - h.i * slot) / (slot * 0.85), 0, 1), port = arms.localToWorld(v3(0, 0.0, 0.17 + 0.05 * k)); h.m.position.lerp(port, k * k); h.m.quaternion.slerp(arms.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), Math.PI / 2)), k)
@@ -225,7 +248,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       } else if (s.phase === 'load' && now > G + 0.1 && now < F + n0 * slot + 0.75) { wp.copy(meW(v3(0.02, 1.24, 0.62))); face(gunLook, v3(1, 0.42, 0.12), v3(-0.35, 0.85, 0.3)); gunLook.quaternion.premultiply(me.root.quaternion); snap = 7 }
       else {
         const idle = s.phase === 'turn' || s.phase === 'use'
-        wp.copy(idle ? meW(v3(0.05, TOP + 0.05, 1.25)) : v3(0, TOP + 0.05, -0.2)); face(gunLook, v3(1, 0, 0.1), v3(0, 0.25, 1)); if (idle) gunLook.quaternion.premultiply(me.root.quaternion); snap = 6
+        wp.copy(idle ? meW(v3(0.05, TOP + 0.05, 1.25)) : v3(0, TOP + 0.05, -0.66)); face(gunLook, v3(1, 0, 0.1), v3(0, 0.25, 1)); if (idle) gunLook.quaternion.premultiply(me.root.quaternion); snap = 6
       }
       arms.position.lerp(wp, 1 - Math.exp(-snap * dt)); arms.quaternion.slerp(gunLook.quaternion, 1 - Math.exp(-snap * dt)); hold = damp(hold, 0, 14, dt)
       gun.update(dt, Math.max(frame?.pump ?? 0, hold)); arms.updateWorldMatrix(true, true)
@@ -260,7 +283,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
         if (frame?.pose && i === s.turn && alive) o.hero.set({ ...T, ...frame.pose }, dt, 13)
         else if (!alive) o.hero.set(o.dead < 0.95 ? POSES.flail(o.dead * 1.6) : { ...POSES.limp(), rl: [-0.1 - Math.max(0, 1.7 - o.dead) * 0.9, 0.3, 0.15] }, dt, o.dead < 0.95 ? 22 : 7)
         else if (o.jolt > 0.12) o.hero.set({ ...T, b: [-0.3 * o.jolt, 0.3 * o.jolt, 0, -0.34], h: [0.35, Math.sin(time * 16) * 0.3 * o.jolt, 0], l: [-1.7, -0.1, -1.6], r: [-0.4, 1.2 * o.jolt, -0.6] }, dt, 20)
-        else o.hero.set(won ? { ...T, ...{ l: POSES.cheer(time).l, r: POSES.cheer(time).r }, h: [-0.1, 0, 0] } : hold ? { ...T, b: [0.1 - (s.phase === 'shot' && s.result === 'live' ? Math.exp(-s.t * 6) * 0.35 : 0), clamp(ly, -1.1, 1.1) * 0.75 - 0.42, 0, -0.34], h: [0.1, clamp(ly, -1.1, 1.1) * 0.25 + 0.42, 0.13] } : self ? { ...T, b: [0.12, 0, Math.sin(time * 27) * 0.008, -0.34], h: [-0.2 + Math.sin(time * 22) * 0.025, 0, 0] } : feeding ? { ...T, b: [0.14, 0, 0, -0.34], h: [0.35, -0.1, 0] } : caught ? { ...T, b: [-0.05 + (useT > 1.5 ? Math.sin(time * 24) * 0.05 * Math.max(0, 3 - useT) : 0), 0, 0, -0.34], h: [0.25, 0, 0] } : o.flinch > 0.1 ? { ...T, b: [0.35 * o.flinch, o.look * 0.2, 0, -0.34 - 0.05 * o.flinch], h: [0.4 * o.flinch, -o.look * 0.6, 0.2 * o.flinch], l: [-1.7, 0.5, -1.7], r: [-1.7, 0.5, -1.7] } : aimed ? { ...T, b: [-0.16, 0, Math.sin(time * 26) * 0.012, -0.34], h: [0.05, o.look, 0], l: [-1.5, 0.75, -1.5], r: [-1.5, 0.75, -1.5] } : { ...T, h: [s.phase === 'load' ? 0.3 : 0.08, o.look, 0] }, dt, 9)
+        else o.hero.set(won ? { ...T, ...{ l: POSES.cheer(time).l, r: POSES.cheer(time).r }, h: [-0.1, 0, 0] } : hold ? { ...T, b: [0.1 - (s.phase === 'shot' && s.result === 'live' ? Math.exp(-s.t * 6) * 0.35 : 0), o.look * 0.68 - 0.13, 0, -0.34], h: [0.1, o.look * 0.32 + 0.13, 0.06] } : self ? { ...T, b: [0.12, 0, Math.sin(time * 27) * 0.008, -0.34], h: [-0.2 + Math.sin(time * 22) * 0.025, 0, 0] } : feeding ? { ...T, b: [0.14, 0, 0, -0.34], h: [0.35, -0.1, 0] } : caught ? { ...T, b: [-0.05 + (useT > 1.5 ? Math.sin(time * 24) * 0.05 * Math.max(0, 3 - useT) : 0), 0, 0, -0.34], h: [0.25, 0, 0] } : o.flinch > 0.1 ? { ...T, b: [0.35 * o.flinch, o.look * 0.2, 0, -0.34 - 0.05 * o.flinch], h: [0.4 * o.flinch, -o.look * 0.6, 0.2 * o.flinch], l: [-1.7, 0.5, -1.7], r: [-1.7, 0.5, -1.7] } : aimed ? { ...T, b: [-0.16, 0, Math.sin(time * 26) * 0.012, -0.34], h: [0.05, o.look, 0], l: [-1.5, 0.75, -1.5], r: [-1.5, 0.75, -1.5] } : { ...T, h: [s.phase === 'load' ? 0.3 : 0.08, o.look, 0] }, dt, 9)
         // Tay bám vào đồ: gần thì nắm chặt, xa thì thả ra
         const bound = st.cuffed && alive && !(caught && useT < 1.48)
         o.root.updateWorldMatrix(true, false)
@@ -284,7 +307,17 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
           o.ikey = ik
           o.items.forEach((m) => scene.remove(m))
           const inward = n > 5 ? 1.62 : 1.66, wide = n > 5 ? 0.21 : 0.28
-          o.items = st.items.map((it, k) => { const m = itemMesh(it); m.scale.setScalar(n > 5 ? 1.1 : 1.35); const off = ((k % 3) - 1) * wide, r = inward + (k < 3 ? 0.13 : -0.16); m.position.set(Math.sin(o.a) * r + Math.cos(o.a) * off, TOP - 0.01, Math.cos(o.a) * r - Math.sin(o.a) * off); m.rotation.y = o.a + Math.sin(k * 2.7 + i) * 0.45; scene.add(m); return m })
+          o.items = st.items.map((it, k) => { const m = itemMesh(it); m.scale.setScalar(n > 5 ? 1.1 : 1.35); const off = ((k % 3) - 1) * wide, r = inward + (k < 3 ? 0.13 : -0.16); m.position.set(Math.sin(o.a) * r + Math.cos(o.a) * off, TOP - 0.01, Math.cos(o.a) * r - Math.sin(o.a) * off); m.userData.target = m.position.clone(); m.rotation.y = o.a + Math.sin(k * 2.7 + i) * 0.45; scene.add(m); return m })
+        }
+        // Chỉ phát những món mới. Dùng đồng hồ hiệp để các màn hình cùng nhịp.
+        for (let k = 0; k < o.items.length; k++) {
+          const order = k - (o.items.length - st.dealt)
+          const u = dealing && order >= 0 ? ease(0, 0.68, s.t - delivery(order, i)) : 1
+          const m = o.items[k], end = m.userData.target as THREE.Vector3
+          m.visible = u > 0
+          m.position.copy(end).multiplyScalar(0.17 + u * 0.83)
+          m.position.y = end.y + (1 - u) * (0.12 + 0.64 * u)
+          m.scale.setScalar((n > 5 ? 1.1 : 1.35) * (0.52 + 0.48 * u))
         }
       })
       // Máy quay
@@ -292,6 +325,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BuckGame> {
       const slow = Math.sin(sway * 0.13)
       let k = 2.2
       if (frame?.eye) { k = 3.4; wp.copy(meW(frame.eye.clone())); wp.x += slow * 0.08; wl.copy(meW(frame.look!.clone())) }
+      else if (dealing) { k = 6; wp.set(0.35, 5.5, 3.65); wl.set(0, TOP, 0) }
       else if (s.phase === 'load' && now > G + 0.15) { k = 3; wp.copy(meW(v3(-0.95 + slow * 0.1, 2.15, 2.6))); wl.copy(meW(v3(0.02, 1.32, 0.5))) }
       else if (s.phase === 'load' && s.t > 0.4) { wp.set(slow * 0.5, 2.75, 3.4); wl.set(0, TOP + 0.1, 0.1) }
       else if (aiming && s.target >= 0) {

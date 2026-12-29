@@ -9,6 +9,7 @@ import { Hole } from './geo'
 import { DECOS, itemOf, unlocked, type Slot } from './items'
 import { marks, near } from './labels'
 import { aimAt, drawMap, paintHole, type MapView } from './map'
+import { padLook } from './look'
 import { FX, type Mode } from './sim'
 
 interface Hud {
@@ -24,7 +25,7 @@ const keep = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.str
 
 export default function GolfPad({ send, hud: h, me, players, options, caps }: ControllerProps<Hud>) {
   const inp = useInput<In>({ a: 0, p: 0, n: 0, sp: 0, u: 0, cam: 0, deco: null }, send)
-  const glass = options.view === 'phone'
+  const glass = options.view !== 'tv'
   const [pow, setPow] = useState(0)
   const [over, setOver] = useState(false)
   const [sens, setSens] = useState<number>(() => load('golf-sens', 1))
@@ -33,13 +34,18 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
   const [wardrobe, setWardrobe] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const st = useRef({ a: 0, p: 0, n: -1, u: 0, over: false, zoom: 1, got: 0, can: false, key: '' })
+  useEffect(() => {
+    if (!glass) return
+    padLook.set(me.id, st.current)
+    return () => { padLook.delete(me.id) }
+  }, [glass, me.id])
   const hud = useRef<Hud | null>(h); hud.current = h
   if (h) st.current.got = st.current.got || performance.now()
 
   const key = h ? holeKey(h.ref) : ''
   const hole = useMemo(() => (h ? new Hole(defOf(h.ref)) : null), [key])
   const holeRef = useRef(hole); holeRef.current = hole
-  const image = useMemo(() => (hole ? paintHole(hole) : null), [hole])
+  const image = useMemo(() => (hole && !glass ? paintHole(hole) : null), [hole, glass])
   const imageRef = useRef(image); imageRef.current = image
   // Đồng hồ vật cản chạy tiếp giữa hai lần nhận tin
   const clock = useRef({ t: 0, at: 0 })
@@ -77,6 +83,7 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
   }, [h?.can, h?.s, key])
 
   useEffect(() => {
+    if (glass) return
     let raf = 0
     const frame = () => {
       raf = requestAnimationFrame(frame)
@@ -85,7 +92,7 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
       const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * dpr), hh = Math.round(r.height * dpr)
       if (!w || !hh) return
       if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh }
-      const v: MapView = { a: st.current.a, p: st.current.p, over: st.current.over || glass, zoom: st.current.zoom, t: now(), aid: options.aid ?? 'long', colors: players.map((p) => p.color), me: q.i, can: q.can, balls: q.balls, box: q.box, lan: q.lan, fx: q.fx }
+      const v: MapView = { a: st.current.a, p: st.current.p, over: st.current.over, zoom: st.current.zoom, t: now(), aid: options.aid ?? 'long', colors: players.map((p) => p.color), me: q.i, can: q.can, balls: q.balls, box: q.box, lan: q.lan, fx: q.fx }
       drawMap(c.getContext('2d')!, o, img, v)
     }
     raf = requestAnimationFrame(frame)
@@ -121,10 +128,10 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
   const pull = useRef<{ id: number; x: number; y: number; lx: number; h: number } | null>(null)
   const pullProps = {
     onPointerDown: (e: PE) => {
-      if (pull.current) return
+      if (pull.current || !hud.current?.can) return
       try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* ngón đã nhấc */ }
       const r = e.currentTarget.getBoundingClientRect()
-      pull.current = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, h: Math.max(90, Math.min(220, innerHeight * 0.3, r.bottom - e.clientY + 60)) }
+      pull.current = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, h: Math.max(42, Math.min(190, innerHeight * 0.24, r.bottom - e.clientY - 8)) }
       if (swing) startSwing()
     },
     onPointerMove: (e: PE) => {
@@ -169,7 +176,7 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
 
   if (!h || !hole) return <div className="pad gp"><h2>{tr('Đang vào sân…')}</h2></div>
   const item = itemOf(h.it)
-  const status = h.phase === 'intro' ? tr('Lỗ {0}: chuẩn bị', h.no) : h.phase !== 'play' ? tr(h.phase === 'replay' ? 'Xem chiếu lại trên TV' : 'Xem bảng điểm trên TV') : h.done ? (h.in ? tr('Vào lỗ sau {0} gậy!', h.s) : tr('Hết gậy ở lỗ này')) : h.fx & FX.frozen ? tr('Đang bị đóng băng!') : h.can ? tr(h.mode === 'stars' ? 'Lấy đèn lồng rồi vào lỗ!' : 'Đánh bóng vào lỗ!') : h.turn && h.turn !== me.name ? tr('Lượt của {0}', h.turn) : h.mode === 'team' && h.st === 0 ? tr('Chờ cả đội đánh xong') : tr('Bóng đang lăn')
+  const status = h.phase === 'intro' ? tr('Lỗ {0}: chuẩn bị', h.no) : h.phase !== 'play' ? tr(h.phase === 'replay' ? 'Xem chiếu lại trên TV' : 'Xem bảng điểm trên TV') : h.done ? (h.in ? tr('Vào lỗ sau {0} gậy!', h.s) : tr('Hết gậy ở lỗ này')) : h.fx & FX.frozen ? tr('Đang bị đóng băng!') : h.can ? tr(h.mode === 'stars' ? 'Lấy đèn lồng rồi vào lỗ!' : glass ? 'Vuốt ngang để ngắm' : 'Đánh bóng vào lỗ!') : h.turn && h.turn !== me.name ? tr('Lượt của {0}', h.turn) : h.mode === 'team' && h.st === 0 ? tr('Chờ cả đội đánh xong') : tr('Bóng đang lăn')
   // Còn bao xa và cạnh mình có gì
   const [bx, by] = h.balls[h.i], far = Math.round(hole.way(bx, by))
   const by_ = h.phase === 'play' && !h.done ? near(marks(hole, h.t), [[bx, by]], 3.5)[0] : undefined
@@ -182,14 +189,14 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
       <div className="gp-news" ref={box} />
       <header><b>{me.name}{h.mode === 'team' ? ` · ${tr('Đội {0}', h.team + 1)}` : ''}</b><span>{tr('Lỗ {0}/{1}', h.no, h.n)} · {tr('Chuẩn {0}', h.par)} · {h.left}s</span></header>
       <div className="gp-stat"><h2>{status}</h2><p><small>{tr('Gậy')} </small><b>{h.s}</b><small>{h.s > h.max ? '' : `/${h.max}`}</small></p></div>
-      <p className="gp-info">{h.done || far > 150 ? '' : tr('Còn {0} m tới lỗ', far)}{by_ && !glass ? ` · ${tr('Gần bạn: {0}, {1}', tr(by_.name), tr(by_.tip))}` : ''}</p>
+      <p className="gp-info">{h.done || far > 150 ? '' : tr('Còn {0} m tới lỗ', far)}{by_ ? ` · ${tr('Gần bạn: {0}, {1}', tr(by_.name), tr(by_.tip))}` : ''}</p>
       <div className="gp-map" {...lookProps}>
-        <canvas ref={canvas} />
+        {!glass && <canvas ref={canvas} />}
         {h.note !== '' && <em>{tr(h.note)}</em>}
       </div>
       <div className="gp-tools">
         <button aria-label={tr('Xoay trái một chút')} onClick={() => turn(-0.008 * SENS[sens].k)}>◀</button>
-        <button onClick={() => { st.current.over = !over; setOver(!over); inp.set({ cam: over ? 0 : 1 }, true) }} aria-pressed={over}>{tr('Toàn sân')}</button>
+        <button onClick={() => { st.current.over = !over; setOver(!over); inp.set({ cam: over ? 0 : 1 }, true) }} aria-pressed={over}>{tr(glass && over ? 'Sau bóng' : 'Toàn sân')}</button>
         <button onClick={() => { const v = (sens + 1) % 3; setSens(v); keep('golf-sens', v) }}><small>{tr('Độ nhạy')}</small>{tr(SENS[sens].name)}</button>
         {caps.gyro && <button onClick={toggleSwing} aria-pressed={swing}>{tr('Vung máy')}</button>}
         <button onClick={() => setWardrobe(true)}>{tr('Trang trí')}</button>
@@ -199,7 +206,7 @@ export default function GolfPad({ send, hud: h, me, players, options, caps }: Co
       <div className="gp-shot">
         <div className={`gp-pull${h.can ? '' : ' gp-off'}`} {...pullProps} role="slider" aria-label={tr('Lực đánh')} aria-valuenow={Math.round(pow * 100)} aria-valuemin={0} aria-valuemax={100}>
           <i style={{ width: `${pow * 100}%` }} />
-          <b>{pow > 0.03 ? Math.round(pow * 100) + '%' : h.can ? tr(swing ? 'Giữ ở đây rồi vung máy' : 'Chạm và kéo xuống, thả ra là đánh') : '…'}</b>
+          <b>{pow > 0.03 ? Math.round(pow * 100) + '%' : h.can ? tr(swing ? 'Giữ ở đây rồi vung máy' : glass ? 'Kéo xuống để đánh' : 'Chạm và kéo xuống, thả ra là đánh') : '…'}</b>
         </div>
         {(h.mode === 'party') && <button className="gp-item" disabled={!item || h.done || h.phase !== 'play'} style={item ? { background: item.color } : undefined} onClick={() => { buzz(30); st.current.u++; inp.set({ u: st.current.u }, true) }}>{item ? <><b>{tr(item.name)}</b><small>{tr(item.note)}</small></> : <small>{tr('Lăn qua hộp quà để nhặt đồ')}</small>}</button>}
       </div>

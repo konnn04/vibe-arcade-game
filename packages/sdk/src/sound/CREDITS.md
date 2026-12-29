@@ -115,3 +115,5 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 ## Nhạc nền
 
 Lấy từ [FreePD](https://freepd.com) (CC0), xem ngày 28/12/2026. Mỗi bài được cắt vòng lặp, trộn chéo chỗ nối và chỉnh âm lượng về cùng mức; bài nào vào tệp nào nằm ở `MUSIC` trong `tools/sound/spec.mjs`, dựng lại bằng `node tools/sound/music.mjs <thư mục mp3>`.
+
+Thêm 13 bản gốc CC0 1.0 từ [DURU-AI](https://github.com/uncle-sheepsky/duru-ai-cc0-bgm) ngày 29/12/2026. [Tệp nguồn MP3](https://github.com/uncle-sheepsky/duru-ai-cc0-bgm/tree/main/mp3) dùng nguyên tên trong bảng MUSIC. Các tên bắt đầu bằng duru- và hyak- thuộc bộ này. Đã cân âm lượng và cắt đoạn lặp như các bài còn lại.

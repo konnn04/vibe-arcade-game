@@ -27,8 +27,29 @@
 .wv-fly { position: absolute; inset: 0; overflow: hidden; z-index: 5; } .wv-vote { position: absolute; left: 0; top: 0; margin: -1.1em; padding: .15em; border-radius: 1.2em; background: #fff4dc; color: #1b1530; border: .14em solid var(--c); } .wv-vote > .ic { width: 1.9em; height: 1.9em; display: block; }
 .wv-boo { position: absolute; left: 0; color: #e8f4ff; animation: wv-boo 2.6s linear forwards; } .wv-boo .ic { width: 8em; height: 8em; fill: rgba(220,236,255,.4); } @keyframes wv-boo { 0% { transform: translate(-9em, 0) rotate(-8deg); } 50% { transform: translate(48vw, -3em) rotate(8deg); } 100% { transform: translate(104vw, 0) rotate(-8deg); } }
 
-.wv-claw { position: absolute; inset: 0; z-index: 6; opacity: 0; } .wv-claw svg { position: absolute; inset: 0; width: 100%; height: 100%; } .wv-claw path { fill: #fff; stroke: #7a1420; stroke-width: 5; } .wv-claw.go { animation: wv-claw 1s ease-out; } @keyframes wv-claw { 0% { opacity: 1; clip-path: inset(0 0 100% 0); background: rgba(90,6,18,.75); } 28% { opacity: 1; clip-path: inset(0); background: rgba(90,6,18,.45); } 100% { opacity: 0; clip-path: inset(0); } }
-.wv-flip { position: absolute; right: 7%; top: 61%; translate: 0 -50%; z-index: 7; opacity: 0; perspective: 60em; } .wv-flip.go { opacity: 1; animation: wv-in .35s ease-out; } .wv-flip-in { position: relative; width: 14em; height: 18.5em; margin: 0 auto; transform-style: preserve-3d; } .wv-flip.go .wv-flip-in { animation: wv-turn .7s 1s cubic-bezier(.3,1.3,.4,1) forwards; } @keyframes wv-turn { to { transform: rotateY(180deg); } }
+.wv-claw { position: absolute; inset: 0; z-index: 6; opacity: 0; color: #e4edff; background: radial-gradient(ellipse,transparent 18%,#11143391 76%); }
+.wv-claw.go { animation: wv-cause 3.3s both; }
+@keyframes wv-cause { 0%,100% { opacity: 0; } 14%,77% { opacity: 1; } }
+.wv-claw strong { position: absolute; left: 50%; bottom: 10%; translate: -50%; padding: .25em .9em; font-size: 1.55em; background: #17122ce0; border-bottom: 2px solid currentColor; white-space: nowrap; }
+.wv-claw div { position: absolute; top: 33%; left: 45%; width: 7em; height: 7em; filter: drop-shadow(0 .25em .42em #14122f); }
+.wv-claw div svg { width: 100%; height: 100%; }
+.wv-claw.wolf div { inset: 20% 35% 22% 32%; width: auto; height: auto; }
+.wv-claw.wolf path { fill: #fff5db; stroke: #253459; stroke-width: 4; animation: wv-cut 1.2s ease-in-out both; }
+.wv-claw.wolf path:nth-child(2) { animation-delay: .12s; }
+.wv-claw.wolf path:nth-child(3) { animation-delay: .24s; }
+@keyframes wv-cut { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.wv-claw.poison { color: #dec2ff; }
+.wv-claw.poison svg { animation: wv-pour 2.7s ease-in-out both; }
+@keyframes wv-pour { from { transform: translate(50%,-100%); } 44%,85%,to { transform: translate(55%,-25%) rotate(-125deg); } }
+.wv-claw.poison i { position: absolute; top: 50%; left: 22%; width: .65em; height: 1.15em; border-radius: 100% 0 100% 100%; background: #cb8aff; animation: wv-drip .62s 1.1s 3 both; }
+@keyframes wv-drip { from { transform: scale(0); } to { transform: translateY(6em) rotate(-38deg); opacity: .3; } }
+.wv-claw.ghost div { animation: wv-haunt 3.2s both; color: #aefaf8; }
+@keyframes wv-haunt { from { transform: translate(-60%,110%) scale(.4); } 55% { transform: translate(25%,-10%) rotate(15deg); } to { transform: translate(-20%,-150%); } }
+.wv-claw.knife div { animation: wv-strike 1.5s ease-in-out both; }
+@keyframes wv-strike { 0%,35% { transform: translate(80%,-70%) rotate(175deg); } to { transform: translate(-40%,60%) rotate(195deg); } }
+.wv-claw.heart div { color: #ff9fbb; animation: wv-beat .82s ease-in-out 3; }
+@keyframes wv-beat { 45% { transform: scale(1.35); } }
+.wv-flip { position: absolute; right: 7%; top: 61%; translate: 0 -50%; z-index: 7; opacity: 0; perspective: 60em; } .wv-flip.go { opacity: 1; animation: wv-in .65s .85s ease-out both; } .wv-flip-in { position: relative; width: 14em; height: 18.5em; margin: 0 auto; transform-style: preserve-3d; } .wv-flip.go .wv-flip-in { animation: wv-turn 1s 1.9s cubic-bezier(.3,1.3,.4,1) forwards; } @keyframes wv-turn { to { transform: rotateY(180deg); } }
 .wv-side { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; align-items: center; justify-items: center; text-align: center; border-radius: 1.2em; overflow: hidden; border: .25em solid #fff4dc; box-shadow: 0 .5em 0 #1b1530; backface-visibility: hidden; -webkit-backface-visibility: hidden; text-shadow: none; } .wv-side .art { width: 100%; } .wv-side.b { background: #1e2250; grid-template-rows: auto 1fr; } .wv-side.f { transform: rotateY(180deg); } .wv-side.hid { background: #414a78; } .wv-side b { font-size: 1.55em; line-height: 1; padding: 0 .2em; } .wv-side small { padding-bottom: .5em; font-size: 1.05em; }
 .wv-flip p { margin: .7em 0 0; display: flex; align-items: center; justify-content: center; gap: .4em; font-size: 1.6em; }
 @keyframes wv-in { from { transform: translateY(2em); opacity: 0; } }
@@ -46,3 +67,7 @@
 .wv-story > small { display: block; margin-top: .7em; font-weight: 600; opacity: .85; } .wv-card > small { font-weight: 600; opacity: .85; }
 @media (min-aspect-ratio: 14/10) { .crowd .wv-end { grid-template-columns: 1.6fr 1fr; } }
 @media (max-aspect-ratio: 14/10) { .wv-end { grid-template-columns: 1fr; gap: .5em; } .wv-card.full { justify-content: center; } .wv-end { flex: none; } .wv-track { top: 3.9em; } .wv-tip { top: 6em; left: 5%; right: 5%; } .wv-flip { right: 4%; } }
+
+/* Khi có tin, dùng chỗ của gợi ý dưới dải tiến trình. */
+.wv + .nt .nt-mid { top: 15%; }
+.wv:has(+ .nt .nt-big) .wv-tip { visibility: hidden; }

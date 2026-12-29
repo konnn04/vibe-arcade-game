@@ -1,6 +1,6 @@
 import type { GameManifest, OptionChoice, Save } from '@arcade/sdk'
 import './en'
-import { add, bind, boot } from './own'
+import { add, bind, boot, remove } from './own'
 import { LANES, MODS, SONGS, TOUR } from './songs'
 const free = (o: Record<string, string>) => o.mode !== 'tour', L: Record<string, number> = { easy: 0, mid: 1, hard: 2 }
 const best = (id: string) => (s: Save) => { const b = Math.max(0, ...Object.values(L).map((l) => s[`a_${id}_${l}`] ?? 0)); return b ? b + '%' : '' }
@@ -15,7 +15,7 @@ export default {
     { id: 'pad', label: 'Kiểu nút', scene: true, default: 'mat', choices: [{ value: 'mat', label: 'Thảm chín ô' }, { value: 'lane', label: 'Làn chạy' }] },
     { id: 'hold', label: 'Cầm máy', default: 'auto', when: (o) => o.pad === 'lane', choices: [{ value: 'auto', label: 'Tự chọn' }, { value: 'up', label: 'Dọc' }, { value: 'side', label: 'Ngang' }] },
     { id: 'night', label: 'Đêm diễn', scene: true, default: '1', when: (o) => !free(o), choices: TOUR.map((n, i) => ({ value: String(i + 1), label: n.name, locked: (s) => i > 0 && !s['n' + i], mark: (s) => '★'.repeat(s['n' + (i + 1)] ?? 0) })) },
-    { id: 'song', label: 'Bài nhạc', scene: true, default: 'still', when: free, choices: songs, add: { label: 'Thêm nhạc của bạn', accept: 'audio/*,.mp3,.m4a,.ogg,.wav', note: 'Chọn một tệp nhạc trong máy này, game tự tìm nhịp và dựng bản nhảy.', run: add } },
+    { id: 'song', label: 'Bài nhạc', scene: true, default: 'still', when: free, choices: songs, add: { label: 'Thêm nhạc của bạn', accept: 'audio/*,.mp3,.m4a,.ogg,.wav', note: 'Chọn một tệp nhạc trong máy này, game tự tìm nhịp và dựng bản nhảy.', run: add, remove } },
     { id: 'level', label: 'Độ khó', scene: true, default: 'easy', when: free, choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }] },
     { id: 'mod', label: 'Thử thách', scene: true, default: 'none', when: free, choices: [{ value: 'none', label: 'Không' }, ...Object.entries(MODS).map(([value, label]) => ({ value, label }))] },
     { id: 'bots', label: 'Máy nhảy', default: 'mid', choices: [{ value: 'easy', label: 'Vụng' }, { value: 'mid', label: 'Khá' }, { value: 'hard', label: 'Siêu' }] },

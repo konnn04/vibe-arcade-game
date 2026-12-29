@@ -3,7 +3,7 @@ import { clamp } from '@arcade/sdk'
 /** r tính bằng radian quanh tâm theo trục Y của three.js. m rỗng bọc quanh đồ trang trí. */
 export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; m: Mat; c: string; r?: number }
 export type Mat = '' | 'vua' | 'gach' | 'go' | 'ton' | 'be' | 'dat' | 'lat' | 'thung'
-export interface Prop { k: string; x: number; y: number; z: number; r: number; s: number; c?: string }
+export interface Prop { k: string; x: number; y: number; z: number; r: number; s: number; width?: number; c?: string }
 export interface Item { k: 'med' | 'nade' | 'coc'; x: number; y: number; z: number }
 export interface Zone { x: number; y: number; z: number; r: number }
 export interface GameMap { name: string; W: number; H: number; box: Box[]; prop: Prop[]; item: Item[]; zone: Zone[]; sites: [Zone, Zone]; spawn: [number, number][]; spawn1?: [number, number][]; look: 'cho' | 'cang' | 'pho' | 'gom'; water?: number }
@@ -149,10 +149,23 @@ function pottery(): GameMap {
   return { name: 'Xóm Lò Gốm', W, H, box: k.box, prop: k.prop, look: 'gom', sites,
     zone: [{ x: 0, z: 0, y: 0, r: 3 }, ...sites],
     item: [{ k: 'coc', x: 0, z: 0, y: 0 }, { k: 'med', x: -12, z: 5, y: 0 }, { k: 'med', x: 16, z: -6, y: 0 }, { k: 'nade', x: 10, z: -17, y: 2.7 }],
-    spawn: [[-25, -4], [-23, -4], [-25, -1], [-23, -1], [-25, 2], [-23, 2], [-25, 5], [-23, 5]],
+    spawn: [[-22, -5], [-19, -6], [-22, -2], [-23, 0], [-22, 2], [-22, 4], [-21, 5], [-18, 5]],
     spawn1: [[22, -3], [24, -3], [22, -1], [24, -1], [22, 1], [24, 1], [22, 3], [24, 3]] }
 }
-export const MAPS: GameMap[] = [market(), harbor(), town(), pottery()]
+// Nới cả hai trục ngang (diện tích ×3,24). Giữ chiều cao bậc, chỗ núp và tầm nhảy.
+const SCALE = 1.8
+export const RIVER_HALF = 3 * SCALE
+function expand(m: GameMap): GameMap {
+  const at = <T extends { x: number; z: number }>(p: T) => ({ ...p, x: p.x * SCALE, z: p.z * SCALE })
+  const spawn = ([x, z]: [number, number]): [number, number] => [x * SCALE, z * SCALE]
+  const zone = (p: Zone) => ({ ...at(p), r: p.r * 1.3 })
+  return { ...m, W: m.W * SCALE, H: m.H * SCALE,
+    box: m.box.map(b => ({ ...b, x0: b.x0 * SCALE, x1: b.x1 * SCALE, z0: b.z0 * SCALE, z1: b.z1 * SCALE })),
+    prop: m.prop.map(p => ({ ...at(p), width: p.k === 'den' ? p.s : p.s * SCALE })),
+    item: m.item.map(at), spawn: m.spawn.map(spawn), spawn1: m.spawn1?.map(spawn),
+    zone: m.zone.map(zone), sites: [zone(m.sites[0]), zone(m.sites[1])] }
+}
+export const MAPS: GameMap[] = [market(), harbor(), town(), pottery()].map(expand)
 
 const CELL = 4
 interface Rotation { x: number; z: number; c: number; s: number }
@@ -255,7 +268,7 @@ export function walk(w: World, b: Body, mx: number, my: number, yaw: number, spd
 
 /** Lưới đi lại nhiều tầng tự dựng từ các hộp. */
 export class Nav {
-  static S = 0.8
+  static S = 1.12
   x: number[] = []; y: number[] = []; z: number[] = []; to: number[][] = []; cost: number[][] = []; jump: Set<number> = new Set(); private at = new Map<number, number[]>(); private nx: number; main: number[] = []
   constructor(public w: World) {
     const S = Nav.S, m = w.map, nx = (this.nx = Math.ceil((m.W * 2) / S)), nz = Math.ceil((m.H * 2) / S)

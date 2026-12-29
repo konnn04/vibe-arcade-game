@@ -1,6 +1,9 @@
 import { help } from '@arcade/sdk'
 export default help({
   opts: {
+    health: { _: ['Tăng máu gốc của mỗi võ sĩ và trùm theo phần trăm.', 'Scale the base health of each fighter and boss.'] },
+    layers: { _: ['Mỗi vạch là một lớp máu. Sát thương dư trừ vào lớp kế tiếp. Nhiều lớp sẽ tăng thời gian hiệp.', 'Each segment is a health layer. Excess damage carries over. More layers give a longer round.'] },
+    regen: { _: ['Sau 4 giây không trúng đòn, hồi dần tới hết lớp hiện tại. Ngồi ngoài khi đấu đội vẫn hồi phần máu đỏ.', 'After 4 seconds without taking a hit, regenerate up to the current layer. Benched teammates can still recover red health.'] },
     mode: {
       versus: ['Đấu một chọi một, ai thắng ở lại, người kế vào thách đấu. Đủ số trận thắng là vô địch.', 'One on one, the winner stays and the next challenger steps in. Reach the win target.'],
       tower: ['Lần lượt đánh máy qua mười tầng, có trùm. Hợp chơi một mình hoặc chuyền máy.', 'Fight bots up ten floors with bosses. Good solo or taking turns.'],

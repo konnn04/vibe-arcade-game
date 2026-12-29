@@ -18,6 +18,8 @@ import (
 const maxMessage = 1 << 20
 
 type Server struct {
+	feedback  FeedbackConfig
+	branding  Branding
 	update    atomic.Pointer[Update] // bản mới hơn, nil khi chưa thấy
 	hub       *Hub
 	static    fs.FS
@@ -40,9 +42,11 @@ func (sv *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{
 			"version": version, "ips": lanIPs(sv.ip), "httpPort": sv.httpPort, "httpsPort": sv.httpsPort,
-			"update": sv.update.Load(),
+			"feedback": sv.feedback.Webhook != "", "donate": sv.feedback.Donate,
+			"update": sv.update.Load(), "branding": sv.branding,
 		})
 	})
+	mux.HandleFunc("POST /api/feedback", sv.submitFeedback)
 	mux.HandleFunc("GET /api/rooms", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, sv.hub.list()) })
 	mux.HandleFunc("GET /ws", sv.ws)
 	mux.HandleFunc("POST /api/sse/open", sv.sseOpen)
@@ -90,6 +94,9 @@ func (sv *Server) ws(w http.ResponseWriter, r *http.Request) {
 	c.SetReadLimit(maxMessage)
 	s := newSession()
 	s.ip = sv.peerIP(r)
+	if localDisplay(r) {
+		s.wakeDisplay = wakeDisplay
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	defer sv.hub.drop(s)
@@ -156,6 +163,9 @@ func (sv *Server) sseOpen(w http.ResponseWriter, r *http.Request) {
 	sv.sseMu.Lock()
 	s := newSession()
 	s.ip = sv.peerIP(r)
+	if localDisplay(r) {
+		s.wakeDisplay = wakeDisplay
+	}
 	sv.sse[id] = &sseSession{Session: s, seen: time.Now()}
 	sv.sseMu.Unlock()
 	writeJSON(w, map[string]string{"sid": id})
@@ -228,4 +238,14 @@ func (sv *Server) janitor() {
 		}
 		sv.sseMu.Unlock()
 	}
+}
+
+var wakeDisplay func()
+
+// Chỉ trình duyệt mở ngay trên máy chủ mới được giữ sáng máy này.
+func localDisplay(r *http.Request) bool {
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	ip := net.ParseIP(host)
+	addr, _ := r.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr)
+	return ip != nil && (ip.IsLoopback() || (addr != nil && ip.Equal(addr.IP)))
 }

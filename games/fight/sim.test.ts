@@ -127,3 +127,19 @@ test('thành thạo cộng dồn theo bản lưu cũ', () => {
   expect(() => make(2, 0, { sv: '{bad' })).not.toThrow()
 })
 test('một người, không thêm máy vẫn có đối thủ', () => { const g = make(1, 0); g.s.input('p0', { c: 2, ok: true }); go(g.s, 4); expect(g.s.state.phase).toBe('fight'); expect(g.s.state.f.length).toBe(2) })
+
+test('máu nhiều lớp, hồi trong lớp còn lại và không tự hồi sinh', () => {
+  const { s } = make(2, 0, { health: '150', layers: '3', regen: '5' })
+  for (const id of ['p0', 'p1']) s.input(id, { c: 0, ok: true })
+  go(s, 3.4)
+  const f = s.state.f[0], layer = Math.round(FIGHTERS[0].hp * 1.5)
+  expect(f.max).toBe(layer * 3)
+  f.hp = layer - 3
+  go(s, 2)
+  expect(f.hp).toBe(layer - 3)
+  go(s, 4)
+  expect(f.hp).toBe(layer)
+  f.hp = 0
+  go(s, 0.1)
+  expect(f.hp).toBe(0)
+})

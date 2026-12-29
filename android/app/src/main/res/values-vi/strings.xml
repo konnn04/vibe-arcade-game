@@ -2,7 +2,7 @@
 <resources>
     <string name="lang_button">English</string>
     <string name="channel">Máy chủ game</string>
-    <string name="running">Arcade LAN đang chạy</string>
+    <string name="running">%1$s đang chạy</string>
     <string name="tap">Chạm để xem địa chỉ</string>
     <string name="use_screen">Dùng máy này làm màn hình</string>
     <string name="open_browser">Mở bằng trình duyệt</string>
@@ -13,7 +13,7 @@
     <string name="start">Bật máy chủ</string>
     <string name="fgs_use">Máy chủ game trong mạng nội bộ, chạy khi người dùng bật</string>
     <string name="share">Chia sẻ link</string>
-    <string name="share_text">Vào chơi Arcade LAN cùng mình: %1$s\nNhớ nối cùng Wi-Fi nhé!</string>
+    <string name="share_text">Vào chơi %2$s cùng mình: %1$s\nNhớ nối cùng Wi-Fi nhé!</string>
     <string name="copy">Chép</string>
     <string name="copied">Đã chép link</string>
     <string name="on">Máy chủ đang chạy</string>

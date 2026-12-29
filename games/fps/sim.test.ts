@@ -1,6 +1,6 @@
 import type { HostCtx, Options } from '@arcade/sdk'
 import { expect, test } from 'vitest'
-import { CUP, GUNS, TOAD } from './kit'
+import { CUP, GUNS, PISTOL, PRICE, TOAD } from './kit'
 import { FpsSim } from './sim'
 import { MAPS, navOf, starts, walk, World, worldOf } from './world'
 
@@ -177,4 +177,42 @@ test('lựu đạn nảy lệch theo pháp tuyến mặt chéo', () => {
   const grenade = { id: 1, o: 0, k: 'nade' as const, x: 2, y: 1, z: 2.7, vx: 0, vy: 0.25, vz: 10, t: 0 }
   s['fly'].push(grenade); s['shells'](1 / 60)
   expect(grenade.vx).toBeCloseTo(-5.22); expect(grenade.vz).toBeCloseTo(1.98)
+})
+
+test('BO5 tính tiền kiểm tra giá, đổi súng, hết giờ mua và không nhận lại gói hiệp cũ', () => {
+  const { s, run } = make({ rules: 'buy', mode: 'cup', arms: 'boom' }, 2)
+  const q = s.me[0], buy = (m: number, buyRound = 1) => s.input('p0', { m, buyRound })
+  expect(s.state.mode).toBe('bomb')
+  expect(q.main).toBe(PISTOL)
+  expect(q.cash).toBe(1000)
+  for (const w of [-1, 3, TOAD, NaN, 1.1]) buy(w)
+  expect(q.cash).toBe(1000)
+  buy(0); buy(0)
+  expect(q.cash).toBe(1000 - PRICE[0])
+  buy(2)
+  expect(q.cash).toBe(0)
+  buy(PISTOL)
+  expect(q.cash).toBe(1000)
+  buy(0)
+  run(10.1)
+  buy(PISTOL)
+  expect(q.main).toBe(0)
+  s.state.left = 0
+  run(3.2)
+  expect(s.state.bomb?.round).toBe(2)
+  expect(s.me[1].cash).toBe(2500)
+  expect(q.cash).toBe(1900)
+  buy(1)
+  expect(q.main).toBe(PISTOL)
+  buy(1, 2)
+  expect(q.cash).toBe(1900 - PRICE[1])
+})
+
+test('máy mua đúng ngân sách và chơi hết BO5', () => {
+  const { s, run, out } = make({ rules: 'buy', map: '3' }, 0, 6)
+  for (const q of s.me) expect(q.cash + PRICE[q.main]).toBe(1000)
+  run(810)
+  expect(out.end).toBeTruthy()
+  expect(Math.max(...s.state.score)).toBe(3)
+  expect(s.state.bomb!.round).toBeLessThanOrEqual(5)
 })

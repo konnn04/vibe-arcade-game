@@ -1,4 +1,4 @@
-import { clamp, damp, EventReader, msg, tr, type GameEvent, type GameView, type ViewCtx } from '@arcade/sdk'
+import { clamp, damp, wrapAngle, EventReader, msg, tr, type GameEvent, type GameView, type ViewCtx } from '@arcade/sdk'
 import { Notice } from '@arcade/sdk/notice'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Builder, canvasTex, label, mesh, paint, Particles, Stage, type Rect } from '@arcade/kit3d'
@@ -12,6 +12,7 @@ import { BOX, LANTERN, marks, near } from './labels'
 import { forget } from './models'
 import { makeBall, shoot, simulate } from './physics'
 import { buildScene, THEMES, v3, type Built } from './scene'
+import { padLook } from './look'
 import { FX, type GBall, type GolfState } from './sim'
 
 const { sin, cos, min, max, hypot, PI, floor, abs, sqrt } = Math
@@ -47,7 +48,7 @@ function hatGeo(hat: string, color: string) {
   else return null
   return b.build()
 }
-interface Actor { g: THREE.Group; ball: THREE.Mesh; hat: THREE.Object3D | null; ring: THREE.Mesh; name: THREE.Sprite; shadow: THREE.Mesh; dots: THREE.InstancedMesh; arrow: THREE.Mesh; deco: string; last: THREE.Vector3; speed: number; aim: string; trail: number; iced: THREE.Mesh; bubble: THREE.Mesh }
+interface Actor { g: THREE.Group; ball: THREE.Mesh; hat: THREE.Object3D | null; ring: THREE.Mesh; name: THREE.Sprite; shadow: THREE.Mesh; dots: THREE.InstancedMesh; arrow: THREE.Mesh; deco: string; last: THREE.Vector3; speed: number; travel?: number; aim: string; trail: number; iced: THREE.Mesh; bubble: THREE.Mesh }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
   const stage = new Stage(el, { maxDpr: ctx.mode === 'phone' ? 1.25 : 1.6 }), scene = stage.scene
@@ -76,7 +77,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
   const memo = new Map<HTMLElement, string>()
   const html = (e: HTMLElement, v: string) => { if (memo.get(e) !== v) { memo.set(e, v); e.innerHTML = v } }
 
-  const dotGeo = new THREE.SphereGeometry(0.05, 8, 6), ringGeo = new THREE.RingGeometry(BR * 1.25, BR * 1.7, 24).rotateX(-PI / 2), ballGeo = new THREE.SphereGeometry(BR, 24, 18)
+  const dotGeo = new THREE.SphereGeometry(phone ? 0.034 : 0.05, 8, 6), ringGeo = new THREE.RingGeometry(BR * 1.25, BR * 1.7, 24).rotateX(-PI / 2), ballGeo = new THREE.SphereGeometry(BR, 24, 18)
   const arrowGeo = (() => { const s = new THREE.Shape(); s.moveTo(-0.07, 0); s.lineTo(-0.07, 0.7); s.lineTo(-0.2, 0.7); s.lineTo(0, 1); s.lineTo(0.2, 0.7); s.lineTo(0.07, 0.7); s.lineTo(0.07, 0); return new THREE.ShapeGeometry(s).rotateX(-PI / 2) })()
 
   function actor(i: number): Actor {
@@ -90,7 +91,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(BR * 0.9, 14).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.3, depthWrite: false }))
     const dots = new THREE.InstancedMesh(dotGeo, new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.95, depthTest: false, toneMapped: false }), DOTS)
     dots.frustumCulled = false; dots.renderOrder = 7; dots.count = 0
-    const arrow = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide, toneMapped: false }))
+    const arrow = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: phone ? '#fffcef' : p.color, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide, toneMapped: false }))
     arrow.renderOrder = 7
     const iced = new THREE.Mesh(new THREE.BoxGeometry(BR * 2.6, BR * 2.6, BR * 2.6), new THREE.MeshStandardMaterial({ color: '#bfeaff', transparent: true, opacity: 0.6, roughness: 0.1 }))
     const bubble = new THREE.Mesh(new THREE.SphereGeometry(BR * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: '#8aff9a', transparent: true, opacity: 0.25, depthWrite: false }))
@@ -289,7 +290,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
       const d = (lo + hi) / 2
       place(d); test.position.copy(out); test.lookAt(at); test.updateMatrixWorld()
       // Chừa mép trên cho bảng lỗ, mép phải cho bảng điểm
-      const ok = points.every((p) => { tmp.copy(p).project(test); return abs(tmp.x) < 0.9 && tmp.y < 0.74 && tmp.y > -0.86 && tmp.z < 1 })
+      const ok = points.every((p) => { tmp.copy(p).project(test); return abs(tmp.x) < 0.9 && tmp.y < 0.74 && tmp.y > (phone ? -0.48 : -0.86) && tmp.z < 1 })
       if (ok) hi = d; else lo = d
     }
     place(hi)
@@ -300,24 +301,39 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
     const asp = stage.W / stage.H, tall = (h.y1 - h.y0) / (h.x1 - h.x0)
     return asp > 1.15 && tall > 1.25 ? -PI / 2 : asp > 1.15 && tall > 0.95 ? -PI / 4 : 0
   }
-  function camera(s: GolfState, dt: number) {
+  let heading = 0, zoom = 1, following = false
+  function camera(s: GolfState, dt: number, focus?: GBall) {
     const h = hole!, asp = stage.W / stage.H, d = h.def
     const want = new THREE.Vector3(), at = new THREE.Vector3()
+    if (focus) {
+      const pad = padLook.get(focus.id)
+      const actor = actors[s.balls.indexOf(focus)]
+      if (!following || focus.st === 0) heading = focus.a
+      else if (actor.speed > 0.6 && actor.travel !== undefined) {
+        heading += wrapAngle(actor.travel - heading) * (1 - Math.exp(-4 * dt))
+      }
+      following = true
+      zoom = damp(zoom, pad?.zoom ?? 1, 12, dt)
+      const dist = 1.65 / Math.sqrt(zoom), height = 1.09 / zoom
+      cam.fov = 56
+      // Giữ bóng trên dãy nút, kể cả lúc leo dốc hoặc đổi góc nhìn.
+      const pitch = Math.atan2(height, dist) - Math.atan(0.2 * Math.tan(cam.fov * PI / 360))
+      const p = actor.g.position
+      cam.position.set(p.x - sin(heading) * dist, p.y + height, p.z + cos(heading) * dist)
+      cam.lookAt(p.x, cam.position.y - dist * Math.tan(pitch), p.z)
+      // Cắt vật chắn giữa mắt và bóng khi lưng sát bờ sân.
+      cam.near = Math.max(0.1, dist * cos(pitch) + height * sin(pitch) - 0.88)
+      return
+    }
+    if (following) { camInit = false; following = false; cam.near = 0.2; cam.fov = 36 }
     if (s.phase === 'replay' && s.replay) {
       const p = s.replay.p, n = p.length / 3, i = clamp(floor(s.replay.at * 20), 0, n - 1)
       at.copy(v3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))
       const spinA = s.replay.at * 0.35 + 0.6
       want.set(at.x + sin(spinA) * 4.6, at.y + 3.1, at.z + cos(spinA) * 4.6)
     } else if (phone) {
-      const i = max(0, s.balls.findIndex((g) => g.id === ctx.focus)), g = s.balls[i]
-      if (g.cam === 1 || s.phase === 'intro' || s.phase === 'end' || s.phase === 'over') {
-        const long = h.y1 - h.y0, wide = h.x1 - h.x0
-        frame(corners(h), wide > long * 1.2 && asp < 1 ? PI / 2 : 0, 1.15, asp, want, at)
-      } else {
-        const a = g.a, dist = asp < 1 ? 5.2 : 4
-        at.copy(v3(g.x + sin(a) * 1.8, g.y + cos(a) * 1.8, g.z))
-        want.copy(v3(g.x - sin(a) * dist, g.y - cos(a) * dist, g.z + dist * 0.72))
-      }
+      const long = h.y1 - h.y0, wide = h.x1 - h.x0
+      frame(corners(h), wide > long * 1.2 && asp < 1 ? PI / 2 : 0, 1.15, asp, want, at)
     } else {
       // Toàn cảnh: lỗ chạy theo chiều dài màn hình
       const yaw = baseYaw(h)
@@ -369,6 +385,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
       while (actors.length < s.balls.length) actors.push(actor(actors.length))
       built!.update(s.t, dt)
       const d = h.def, rp = s.phase === 'replay' ? s.replay : null
+      const own = phone ? s.balls.find(g => g.id === ctx.focus) : undefined
+      const pad = own && padLook.get(own.id)
+      if (own && pad?.can && pad.key === key + ':' + own.s && own.st === 0) {
+        const local = { ...own, a: pad.a, p: pad.p }
+        s = { ...s, balls: s.balls.map(g => g === own ? local : g) }
+      }
+      const follow = own && s.phase === 'play' && !own.done && own.st < 3 && !(pad?.over ?? own.cam)
+        ? s.balls.find(g => g.id === own.id) : undefined
       let nearCup = false
       s.balls.forEach((g, i) => {
         const a = actors[i]
@@ -390,6 +414,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         const p = v3(x, y, z + (big - 1) * BR, a.g.position)
         // Lăn theo quãng đường đi được
         const mv = p.clone().sub(a.last), len = hypot(mv.x, mv.z)
+        if (follow && follow !== g && hypot(g.x - follow.x, g.y - follow.y) < BR * 1.7) show = false
+        if (len > 0.001 && len < 1.8) a.travel = Math.atan2(mv.x, -mv.z)
         a.speed = len < 1 ? a.speed * 0.8 + (len / max(dt, 1 / 120)) * 0.2 : 0
         if (len > 1e-4 && len < 1) a.ball.rotateOnWorldAxis(new THREE.Vector3(mv.z / len, 0, -mv.x / len), len / (BR * big))
         a.g.visible = a.name.visible = show
@@ -397,7 +423,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         const floorZ = h.sdf(x, y) < 0 ? h.height(x, y) : z - BR
         v3(x, y, floorZ + 0.012, a.shadow.position); a.shadow.visible = show && !g.in; a.shadow.scale.setScalar(big / (1 + max(0, z - floorZ - BR) * 0.6))
         const turn = s.turn === i, can = s.phase === 'play' && !g.done && (g.st === 0) && (s.turn < 0 || turn) && !(g.fx & FX.frozen)
-        a.ring.visible = show && !g.in
+        a.ring.visible = show && !g.in && follow !== g
         v3(x, y, max(floorZ, z - BR) + 0.02, a.ring.position)
         a.ring.scale.setScalar(big * (turn ? 1.5 + sin(time * 6) * 0.25 : can ? 1 + sin(time * 5 + i) * 0.09 : 0.85));
         (a.ring.material as THREE.MeshBasicMaterial).opacity = g.st === 0 ? 0.95 : 0.35
@@ -411,7 +437,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         a.iced.visible = !!(g.fx & FX.frozen); a.bubble.visible = !!(g.fx & (FX.shield | FX.ghost))
         ;(a.ball.material as THREE.MeshStandardMaterial).transparent = !!(g.fx & FX.ghost)
         ;(a.ball.material as THREE.MeshStandardMaterial).opacity = g.fx & FX.ghost ? 0.55 : 1
-        if (a.hat) a.hat.visible = !g.in
+        if (a.hat) a.hat.visible = !g.in && follow !== g
         // Vệt bay theo kiểu đã chọn
         const speed = len / max(dt, 1 / 120)
         if (show && speed > 2 && speed < 40 && !rp) trail(g.deco[1], p, i)
@@ -423,6 +449,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         if (can && mine) {
           const power = g.p > 0.03 ? g.p : 0.3
           v3(x, y, max(floorZ, z - BR) + 0.06, a.arrow.position); a.arrow.rotation.y = -g.a; a.arrow.scale.set(g.p > 0.03 ? 1 : 0.6, 1, 0.45 + power * 1.5)
+          if (follow === g) {
+            a.arrow.translateZ(-0.44 * big)
+            a.arrow.scale.x *= 0.72
+          }
           if (aid === 'off') a.dots.count = 0
           else aim(a, s, g, aid === 'short' ? 2 : g.p > 0.03 ? 2 + g.p * 6 : 3)
         }
@@ -437,9 +467,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         if (b) { c.visible = b.on; v3(b.x, b.y, h.height(b.x, b.y) + 0.38 + sin(time * 3 + i) * 0.07, c.position); c.rotation.set(0.5, time * 1.6 + i, 0.4) }
       })
       lans.forEach((c, i) => { const l = s.lan[i]; if (!l) return; const mine = phone ? s.balls.findIndex((g) => g.id === ctx.focus) : -1; c.visible = mine >= 0 ? !(l.got & (1 << mine)) : l.got !== (1 << s.balls.length) - 1; c.rotation.y = time + i })
-      camera(s, dt)
+      camera(s, dt, follow)
       fx.update(dt)
-      board(s); banners(s); labels(s)
+      if (!phone) { board(s); banners(s); labels(s) }
 
       const cams = [cam], rects: Rect[] = [{ x: 0, y: 0, w: stage.W, h: stage.H }]
       const who = drama(s, dt)

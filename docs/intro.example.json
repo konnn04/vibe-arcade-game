@@ -1,0 +1,10 @@
+{
+  "name": "Arcade LAN",
+  "mascot": "Mèo",
+  "introMs": 4000,
+  "introText": "",
+  "showAuthor": false,
+  "author": "konnn04",
+  "discordWebhookUrl": "",
+  "donateUrl": ""
+}

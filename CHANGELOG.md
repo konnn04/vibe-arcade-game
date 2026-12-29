@@ -1,5 +1,20 @@
 # Nhật ký thay đổi
 
+## 0.12.0
+
+- Đấu Trường Sơn Màu có thêm thể thức Tính tiền. Mỗi đội cần thắng 3 trong tối đa 5 hiệp Đặt bom. Bạn có 10 giây mua súng trước mỗi hiệp và được hoàn xu khi đổi súng trong thời gian mua.
+- Cả bốn sân sơn có diện tích gấp 3,24 lần. Thanh máu, đạn và thông tin súng gọn hơn.
+- Đánh gôn trên điện thoại có góc nhìn 3D sát phía sau bóng. Vuốt để ngắm, đổi góc nhìn hoặc xem toàn sân. TV vẫn có góc quay riêng.
+- Ma Sói dành thêm thời gian cho cảnh đếm phiếu, xử án và lật vai. Sói đi đêm có dáng đi mới. Mỗi người gặp nạn được công bố lần lượt với hiệu ứng riêng khi bật lật vai.
+- Phòng Quay Đạn sửa lỗi quay đầu khi ngắm. Máy giữa bàn lần lượt phát đạn và vật phẩm.
+- Hai Đứa thêm Đèo gió đổi chiều và Đường về qua sông băng, nâng tổng số lên 30 màn. Mỗi màn cũ có thêm hai thử thách.
+- Võ Đài Thú cho chỉnh máu mỗi lớp, số lớp máu và tốc độ hồi máu.
+- Vũ Hội Ngón Tay thu gọn thông báo chấm điểm, sửa nút chọn khi tên bài dài và cho xóa bài tự thêm. Bấm Chơi tiếp sau khi tạm dừng sẽ đếm 3–2–1.
+- Thêm màn giới thiệu, tùy chỉnh tên ứng dụng và hiện phiên bản khi chơi. Giữ màn hình sáng khi đang mở phòng trên thiết bị hỗ trợ. Có thể xuất tệp tiến độ và nhập lại trên máy khác.
+- Thông báo dùng chung chuyển sang dạng băng ngang. Bổ sung 13 bản nhạc nền CC0 và đổi thứ tự phát để ít lặp lại.
+- Điện thoại hiện lời mời góp ý sau 5 phút chơi hoặc bảng đánh giá 1–5 sao cuối ván. Chủ máy có thể bật nhận góp ý qua Discord và đặt đường dẫn ủng hộ theo [hướng dẫn cấu hình](https://github.com/konnn04/vibe-arcade-game/blob/v0.12.0/docs/RELEASE.md).
+- Giảm tình trạng tự tạm dừng do tay cầm báo mất kết nối khi trình duyệt bận dựng cảnh 3D.
+
 ## 0.11.0
 
 - Đấu Trường Sơn Màu: thêm kiểu Đặt bom trên cả bốn sân. Giữ 3 giây để đặt bom sơn ở A hoặc B, phe thủ có 35 giây để tới gỡ. Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2, đội thắng 3 hiệp trước thắng trận.

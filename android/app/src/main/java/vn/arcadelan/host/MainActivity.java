@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
         icon.setClipToOutline(true);
         r.addView(icon, new LinearLayout.LayoutParams(dp(60), dp(60)));
         LinearLayout names = column();
-        text(names, 28, CREAM, true).setText("Arcade LAN");
+        text(names, 28, CREAM, true).setText(R.string.app_name);
         text(names, 14, SOFT, false).setText(getString(R.string.version, BuildConfig.VERSION_NAME));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         lp.leftMargin = dp(14);
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
         }).start();
     }
     static Intent shareIntent(Context c, String url) {
-        return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Arcade LAN").putExtra(Intent.EXTRA_TEXT, c.getString(R.string.share_text, url));
+        return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, c.getString(R.string.app_name)).putExtra(Intent.EXTRA_TEXT, c.getString(R.string.share_text, url, c.getString(R.string.app_name)));
     }
     static String roomQuery(String json) {
         try {
@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
     private void copy() {
         String url = link();
         if (url.isEmpty()) return;
-        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Arcade LAN", url));
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), url));
         // Android 13 trở lên tự báo đã chép
         if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
     }

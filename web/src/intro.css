@@ -1,0 +1,44 @@
+.app-name { max-width: 100%; overflow-wrap: anywhere; }
+.intro {
+  min-height: 100%; isolation: isolate; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px 6vw max(76px, calc(60px + env(safe-area-inset-bottom)));
+  background: radial-gradient(ellipse at 50% 43%, #48307b, var(--grape) 70%);
+  font-size: clamp(17px, min(2.7vw, 3.2vh), 36px);
+}
+.intro-stage { position: relative; width: min(80vw, 45vh, 18em); aspect-ratio: 320 / 224; }
+.intro-stage .petpic { position: absolute; left: 50%; translate: -50%; height: 105%; bottom: 5%; transform-origin: 50% 80%; clip-path: inset(0 0 29%); }
+.intro-stage svg { position: absolute; inset: 0; width: 100%; }
+.intro-stick { transform-origin: 101px 164px; transform: rotate(-12deg); }
+.intro-sparks { transform-origin: center; }
+.intro-copy { max-width: min(100%, 38em); overflow-wrap: anywhere; }
+.intro h1 { font-size: min(4.4em, 14vw); letter-spacing: -.025em; line-height: 1.1; text-shadow: 0 .068em var(--ink), 0 .105em #a64456; }
+.intro strong { display: block; font-size: 1.28em; color: var(--gold); margin: .85em 0 .15em; }
+.intro p { text-wrap: balance; max-width: 28em; margin: auto; }
+.intro small { display: block; margin-top: .65em; color: #dacff8; }
+.intro-skip, .intro-skip:active {
+  position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; translate: -50%;
+  border: 0; background: none; box-shadow: none; color: var(--cream); font-size: max(15px, .75em);
+  padding: .65em; text-decoration: underline; text-underline-offset: .22em; white-space: nowrap;
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .intro { flex-direction: row; gap: 4vw; padding-inline: 4vw; padding-bottom: 56px; }
+  .intro-stage { width: 31vw; flex: none; }
+  .intro-copy { min-width: 0; max-width: 55vw; text-align: left; }
+  .intro h1 { font-size: min(7.8vw, 16vh); }
+  .intro strong { margin-top: .55em; }
+  .intro p { margin: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro .petpic { animation: intro-hop .65s ease-out both; }
+  .intro-stick { animation: intro-wiggle .85s .5s ease-in-out both; }
+  .intro-sparks { animation: intro-pop .48s .28s backwards; }
+  .intro-copy { animation: intro-pop .38s .12s backwards; }
+}
+@keyframes intro-hop {
+  0% { transform: translateY(40%) scale(.35); opacity: 0; }
+  56% { transform: translateY(-5%) rotate(6deg); opacity: 1; }
+  80% { transform: scale(1.06, .94); }
+}
+@keyframes intro-wiggle { 32% { transform: rotate(19deg); } 75% { transform: rotate(-21deg); } }
+@keyframes intro-pop { from { opacity: 0; transform: scale(.75); } 75% { transform: scale(1.04); } }

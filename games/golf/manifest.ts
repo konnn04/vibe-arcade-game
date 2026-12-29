@@ -16,8 +16,8 @@ export default {
   minPlayers: 1,
   maxPlayers: () => 8,
   maxSeats: () => 8,
-  phoneView: (o) => o.view === 'phone',
-  howto: ['Kéo ngón tay xuống để lấy lực, thả ra là đánh; kéo về chỗ cũ là huỷ', 'Vuốt ngang trên bản đồ để ngắm, vuốt chậm để chỉnh thật kỹ', 'Ít gậy nhất là thắng. Rơi nước mất thêm một gậy'],
+  phoneView: (o) => o.view !== 'tv',
+  howto: ['Kéo ngón tay xuống để lấy lực, thả ra là đánh; kéo về chỗ cũ là huỷ', 'Vuốt ngang để ngắm, vuốt dọc để đổi tầm nhìn', 'Ít gậy nhất là thắng. Rơi nước mất thêm một gậy'],
   // Số lỗ đã vào, số cú một gậy, số sao: để mở khoá bóng, vệt và nón
   resume: (s) => ({
     u: [s.holes ?? 0, s.aces ?? 0, s.stars ?? 0].join(','),
@@ -33,7 +33,7 @@ export default {
     { id: 'strokes', label: 'Tối đa mỗi lỗ', when: (o) => o.mode !== 'race', default: '8', choices: [{ value: '6', label: '6 gậy' }, { value: '8', label: '8 gậy' }, { value: '12', label: '12 gậy' }] },
     { id: 'time', label: 'Thời gian mỗi lỗ', default: '90', choices: [{ value: '60', label: '60 giây' }, { value: '90', label: '90 giây' }, { value: '150', label: '150 giây' }] },
     { id: 'aid', label: 'Đường ngắm', default: 'long', choices: [{ value: 'long', label: 'Dài' }, { value: 'short', label: 'Ngắn' }, { value: 'off', label: 'Tắt' }] },
-    { id: 'view', label: 'Hình hiện ở đâu', default: 'tv', choices: [{ value: 'tv', label: 'Chỉ trên TV' }, { value: 'phone', label: 'Cả trên điện thoại' }] },
+    { id: 'view', label: 'Hình hiện ở đâu', default: 'phone', choices: [{ value: 'tv', label: 'Chỉ trên TV' }, { value: 'phone', label: 'Cả trên điện thoại' }] },
     { id: 'level', label: 'Độ khó của máy', default: 'mid', choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }] },
   ],
 } satisfies GameManifest as GameManifest

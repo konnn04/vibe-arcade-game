@@ -1,3 +1,6 @@
+import { useScreenWakeLock } from './wakeLock'
+import { Version } from './Feedback'
+import { Progress } from './ProgressFiles'
 import QRCode from 'qrcode'
 import { FullButton, IconButton, LangButton, toggleFull } from '@arcade/sdk/controls'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -33,6 +36,7 @@ export function ScreenApp({ back }: { back(): void }) {
       <button className="back" onClick={back}>{tr('← Quay lại')}</button>
       <h1>{tr('Màn hình')}</h1>
       <button className="big" onClick={() => { unlockAudio(); setCode('') }}>{tr('Mở phòng mới')}</button>
+      <Progress />
       {rooms.length > 0 && <>
         <p className="lead">{tr('Hoặc làm màn hình thứ hai cho phòng đang mở')}</p>
         <div className="roomlist">
@@ -70,15 +74,12 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
     return () => { h.dispose(); setHost(null) }
   }, [isHost])
   useEffect(() => { if (host && box.current) box.current.replaceChildren(host.stage) }, [host])
+  useScreenWakeLock()
   useEffect(() => {
-    let lock: any
-    const get = () => { if (!document.hidden) (navigator as any).wakeLock?.request('screen').then((l: any) => { lock = l }).catch(() => {}) }
-    get()
-    document.addEventListener('visibilitychange', get)
     const un = () => { unlockAudio(); setTimeout(() => setSound(audioReady()), 100) }
     addEventListener('pointerdown', un)
     addEventListener('keydown', un)
-    return () => { lock?.release?.(); document.removeEventListener('visibilitychange', get); removeEventListener('pointerdown', un); removeEventListener('keydown', un) }
+    return () => { removeEventListener('pointerdown', un); removeEventListener('keydown', un) }
   }, [])
 
   const st = s.state
@@ -106,6 +107,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
 
   return (
     <div className="screen">
+      {inGame && <Version />}
       {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
       {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
       {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} />}
@@ -118,12 +120,13 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
           <LoadBar n={st.ready.length} of={st.players.filter((p) => !p.bot).length} />
         </div>
       )}
-      {phase === 'paused' && st && <Veil><Marquee><h1>{tr('Tạm dừng')}</h1></Marquee>{st.note && <p className="lead">{tr(st.note)}</p>}
+      {st?.countdown && <div className="resume-count" role="status">{st.countdown}</div>}
+      {phase === 'paused' && st && !st.countdown && <Veil><Marquee><h1>{tr('Tạm dừng')}</h1></Marquee>{st.note && <p className="lead">{tr(st.note)}</p>}
         {isHost && <PauseMenu nav={nav} id={g?.id} />}</Veil>}
       {phase === 'results' && st && <Veil><Confetti /><Marquee><h1>{st.result && tr(st.result.title)}</h1></Marquee><Podium st={st} />
         {isHost && <AfterMatch st={st} nav={nav} />}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
       {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
-      {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ Arcade LAN còn đang mở không.')}</p></Veil>}
+      {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ {0} còn đang mở không.', document.title)}</p></Veil>}
       <Wipe k={phase === 'paused' || (phase === 'results' && inGame) ? 'playing' : phase} />
       <div className="corner">
         <LangButton />

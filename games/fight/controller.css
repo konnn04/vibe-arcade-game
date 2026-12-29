@@ -18,3 +18,6 @@
 .fc-skin { display: flex; gap: 10px; flex: none; } .fc-skin button { width: clamp(22px, 8vh, 34px); height: clamp(22px, 8vh, 34px); min-height: 0; min-width: 0; padding: 0; border-radius: 50%; border: 3px solid var(--ink); box-shadow: none; font-size: 11px; font-weight: 800; } .fc-skin [aria-pressed=true] { outline: 3px solid var(--cream); }
 @media (max-height: 360px) { .fc-info .mv + .mv { display: none; } .fc-info dl { display: none; } }
 .fc-g { --btn: #9ad0ff; } .fc-g.low { --btn: #ff8a7a; } .fc-l { --btn: var(--cream); } .fc-h { --btn: #ff9a5a; } .fc-s { --btn: var(--gold); } .fc-t { --btn: #8af0a8; } .fc-t.cool { opacity: .55; } .fc-dn, .fc-up { --btn: #e8c8b8; }
+
+.fc-top .hp { position: relative; }
+.fc-top .hp::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: linear-gradient(90deg, #1b1530 2px, transparent 2px); background-size: inherit; }

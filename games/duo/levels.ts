@@ -53,7 +53,7 @@ export const CHAPTERS = [
   { name: 'Đầm nấm khổng lồ', a: 'Khổng lồ', b: 'Tí hon', ha: 'Giữ nút để thành khổng lồ: rất nặng, bế bạn tí hon lên, thả nút là ném đi', hb: 'Giữ nút để tí hon: chui lỗ chuột, đứng được trên lá, để người khổng lồ bế ném' },
   { name: 'Đỉnh núi tuyết', a: 'Đổi chỗ', b: 'Đắp băng', ha: 'Bấm nút: hai người đổi chỗ cho nhau, dù cách tường hay vực', hb: 'Bấm nút: đắp một khối băng trước mặt, trên vực thành bệ, trên đất thành bậc trèo' },
 ] as const
-const NAMES = ['Bước chân đầu tiên', 'Người nặng, người nhẹ', 'Đường hầm lửa', 'Chuyến xe kim loại', 'Cửa hai chiều', 'Đĩa quay', 'Cây cầu ánh sáng', 'Căn phòng nhiều mắt', 'Về tới mái nhà', 'Chiếc đồng hồ lười', 'Gió trên tháp cao', 'Mười hai giờ đêm', 'Hai bờ nóng lạnh', 'Lò than và đài sen', 'Dòng chảy đổi màu', 'Nồi hơi ngủ quên', 'Chuyến bè qua hồ nhựa', 'Bậc đá gọi hơi nước', 'Hành lang vòi phun', 'Trái tim ngôi đền', 'Hạt đậu và người khổng lồ', 'Chiếc lá mong manh', 'Ném thật xa', 'Vua ếch đầm lầy', 'Đổi chỗ trong tuyết', 'Thành băng', 'Bão tuyết đuổi sau', 'Người tuyết khổng lồ'] as const
+const NAMES = ['Bước chân đầu tiên', 'Người nặng, người nhẹ', 'Đường hầm lửa', 'Chuyến xe kim loại', 'Cửa hai chiều', 'Đĩa quay', 'Cây cầu ánh sáng', 'Căn phòng nhiều mắt', 'Về tới mái nhà', 'Chiếc đồng hồ lười', 'Gió trên tháp cao', 'Mười hai giờ đêm', 'Hai bờ nóng lạnh', 'Lò than và đài sen', 'Dòng chảy đổi màu', 'Nồi hơi ngủ quên', 'Chuyến bè qua hồ nhựa', 'Bậc đá gọi hơi nước', 'Hành lang vòi phun', 'Trái tim ngôi đền', 'Hạt đậu và người khổng lồ', 'Chiếc lá mong manh', 'Ném thật xa', 'Vua ếch đầm lầy', 'Đổi chỗ trong tuyết', 'Thành băng', 'Bão tuyết đuổi sau', 'Người tuyết khổng lồ', 'Đèo gió đổi chiều', 'Đường về qua sông băng'] as const
 export const LEVELS = NAMES.length
 /** Màn mở sẵn, chưa chơi màn trước cũng vào được: mở đầu chương Lửa và Nước. */
 export const FREE = 13
@@ -120,6 +120,24 @@ class Build {
     this.a({ go: [-3.6, z - 3.5] }, { hold: k, act: false }, { go: [-0.6, z - 5.3] }, { hold: 'at:' + g, act: false }, { go: [-0.6, z - 9] })
     this.b({ go: [3.6, z - 3.5] }, { hold: k, act: false }, { go: [0.6, z - 5.3] }, { hold: 'at:' + g, act: false }, { go: [0.6, z - 9] })
     this.z -= 10
+  }
+  /** Cùng mở cổng rồi đổi làn để giữ cặp nút thứ hai. */
+  doubleGate(side: number) {
+    this.tip('Hai cổng liên tiếp', 'Cùng giữ hai nút, qua cổng rồi đổi bên cho nhau.')
+    this.pad(21)
+    for (const sign of [side, -side]) {
+      const p = this.id('left'), q = this.id('right'), k = this.id('pair')
+      const z = this.z, x = 4.6 * sign
+      this.l.plates.push({ x, y: this.y, z: z - 4, need: 'any', who: 0, f: p, latch: false },
+        { x: -x, y: this.y, z: z - 4, need: 'any', who: 1, f: q, latch: false })
+      this.l.latches.push({ f: p + '&' + q, out: k, t: 0.5 })
+      const gate = this.door(z - 7.5, k)
+      for (const role of [0, 1] as const) {
+        const dir = (role ? -1 : 1) * sign
+        this.s(role, { go: [dir * 4.6, z - 4] }, { hold: k, act: false }, { go: [dir * 0.55, z - 6] }, { hold: 'at:' + gate, act: false }, { go: [dir * 0.55, z - 9.2] })
+      }
+      this.z -= 10.5
+    }
   }
   millBridge(len = 9) {
     const m = this.id('m'), k = this.id('k'), z = this.z
@@ -779,11 +797,22 @@ const MORE: ((b: Build) => void)[][] = [
   [(b) => b.swapGate(), (b) => b.iceGap(), (b) => b.ride(20), (b) => b.iceWall(), (b) => b.spinner(6, 1.6), (b) => b.swapGate(), (b) => b.hop(4, true), (b) => b.iceGap(8.4)],
   [(b) => b.iceWall(), (b) => b.chase(8), (b) => b.swapGate(), (b) => b.mini('stars'), (b) => b.iceGap(8.4), (b) => b.iceWall(), (b) => b.ride(22), (b) => b.spinner(7, 1.8), (b) => b.swapGate()],
   [(b) => b.iceGap(8.4), (b) => b.swapGate(), (b) => b.chase(9), (b) => b.iceWall(), (b) => b.ride(24), (b) => b.boss()],
+  [b => b.iceWall(), b => b.iceGap(), b => b.doubleGate(1), b => b.ride(22), b => b.spinner(5), b => b.swapGate(), b => b.mini('hill'), b => b.chase(8), b => b.iceWall(), b => b.iceGap(8.4), b => b.swapGate()],
+  [b => b.swapGate(), b => b.ride(24), b => b.iceWall(), b => b.spinner(7, 1.65), b => b.doubleGate(-1), b => b.iceGap(8.4), b => b.chase(9), b => b.mini('stars'), b => b.iceWall(), b => b.swapGate(), b => b.iceGap(), b => b.ride(26)],
 ]
 export function buildLevel(n: number): Level {
   const b = new Build(n)
   const flags = () => [...new Set([...b.l.plates, ...b.l.levers, ...b.l.mills, ...b.l.rides, ...b.l.chases].map((q) => q.f).concat(b.l.latches.map((q) => q.out)))]
-  for (const f of [...(PLAN[n - 1] ?? []), ...(MORE[n - 1] ?? [])]) { b.rest(6); const old = flags(); f(b); b.l.secs.push(flags().filter((q) => !old.includes(q))) }
+  // Giữ nguyên đoạn mở đầu và số màn trong bản lưu. Thêm hai thử thách trước hồi cuối.
+  const stages = [...(PLAN[n - 1] ?? []), ...(MORE[n - 1] ?? [])]
+  if (n <= 28) {
+    const extra: ((b: Build) => void)[] = [
+      b => b.millBridge(12), b => b.cartGap(14), b => b.glow(16), b => b.clockWalk(3),
+      b => b.vents(n % 2 ? 'FWF' : 'WFW', 2), b => b.leafBridge(11), b => b.iceGap(8.2),
+    ]
+    stages.splice(stages.length - 2, 0, b => b.doubleGate(n % 2 ? 1 : -1), extra[b.l.ch])
+  }
+  for (const f of stages) { b.rest(6); const old = flags(); f(b); b.l.secs.push(flags().filter((q) => !old.includes(q))) }
   const l = b.end()
   // Khối băng của người đắp: một khối dùng chung, dời chỗ mỗi lần đắp
   if (l.ch === 6) l.solids.push({ id: 'ice', k: 'ice', x: 0, y: -60, z: 0, w: 2.8, h: 0.5, d: 2.8 })

@@ -11,7 +11,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
-    <application android:label="Arcade LAN" android:icon="@drawable/icon" android:banner="@drawable/icon"
+    <application android:label="@string/app_name" android:icon="@drawable/icon" android:banner="@drawable/icon"
         android:theme="@style/App" android:usesCleartextTraffic="true" android:allowBackup="false" android:supportsRtl="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
             <intent-filter>

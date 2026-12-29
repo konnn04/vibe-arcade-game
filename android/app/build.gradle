@@ -3,7 +3,7 @@ plugins { id 'com.android.application' }
 def ver = (findProperty('appVersion') ?: file('../../VERSION').text.trim()) as String
 def nums = (ver =~ /^(\d+)\.(\d+)\.(\d+)/)[0]
 def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
-// Tác giả, mã nguồn, link ủng hộ: dùng chung file với server Go
+// Tên app, tác giả, mã nguồn, link ủng hộ: dùng chung file với server Go
 def about = new groovy.json.JsonSlurper().parse(file('../../host/about.json'), 'UTF-8')
 def store = System.getenv('ANDROID_KEYSTORE')
 
@@ -20,6 +20,7 @@ android {
     }
     buildFeatures { buildConfig true }
     defaultConfig {
+        resValue 'string', 'app_name', groovy.json.JsonOutput.toJson(about.name)
         for (k in ['author', 'source', 'donate']) buildConfigField 'String', k.toUpperCase(), groovy.json.JsonOutput.toJson(about[k] ?: '')
     }
     testOptions { unitTests {

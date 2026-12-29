@@ -25,13 +25,14 @@ const (
 
 // Session là một kết nối đang sống (WebSocket hoặc SSE).
 type Session struct {
-	out    chan []byte
-	vol    chan []byte // chỉ giữ gói hình mới nhất
-	ip     string
-	done   chan struct{}
-	once   sync.Once
-	member *Member
-	room   *Room
+	out         chan []byte
+	vol         chan []byte // chỉ giữ gói hình mới nhất
+	ip          string
+	wakeDisplay func()
+	done        chan struct{}
+	once        sync.Once
+	member      *Member
+	room        *Room
 }
 
 func newSession() *Session {
@@ -63,15 +64,17 @@ func (s *Session) push(b []byte, volatile bool) {
 
 // Member là một thành viên phòng; vẫn tồn tại khi rớt mạng để vào lại đúng chỗ.
 type Member struct {
-	ID       string
-	Token    string
-	Role     string
-	Slot     int
-	Name     string
-	Caps     json.RawMessage
-	sess     *Session
-	lastSeen time.Time
-	joined   time.Time
+	lastFeedback  time.Time
+	feedbackRound int
+	ID            string
+	Token         string
+	Role          string
+	Slot          int
+	Name          string
+	Caps          json.RawMessage
+	sess          *Session
+	lastSeen      time.Time
+	joined        time.Time
 }
 
 type Room struct {
@@ -91,18 +94,19 @@ type Hub struct {
 func newHub() *Hub { return &Hub{rooms: map[string]*Room{}, now: time.Now} }
 
 type inMsg struct {
-	T     string          `json:"t"`
-	Role  string          `json:"role"`
-	Room  string          `json:"room"`
-	Token string          `json:"token"`
-	Name  string          `json:"name"`
-	Caps  json.RawMessage `json:"caps"`
-	To    string          `json:"to"`
-	V     int             `json:"v"`
-	ID    string          `json:"id"`
-	TS    float64         `json:"ts"`
-	Wait  bool            `json:"wait"` // màn hình phụ: chờ màn hình chính mở lại phòng
-	D     json.RawMessage `json:"d"`
+	T       string          `json:"t"`
+	Role    string          `json:"role"`
+	Room    string          `json:"room"`
+	Token   string          `json:"token"`
+	Name    string          `json:"name"`
+	Caps    json.RawMessage `json:"caps"`
+	To      string          `json:"to"`
+	V       int             `json:"v"`
+	ID      string          `json:"id"`
+	Visible bool            `json:"visible"`
+	TS      float64         `json:"ts"`
+	Wait    bool            `json:"wait"` // màn hình phụ: chờ màn hình chính mở lại phòng
+	D       json.RawMessage `json:"d"`
 }
 
 type memberView struct {
@@ -179,6 +183,9 @@ func (h *Hub) handle(s *Session, raw []byte) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if m.T == "ping" {
+		if m.Visible && s.wakeDisplay != nil && s.member != nil && s.member.sess == s && s.member.Role == "screen" {
+			s.wakeDisplay()
+		}
 		s.push(mustJSON(map[string]any{"t": "pong", "ts": m.TS}), false)
 		return
 	}

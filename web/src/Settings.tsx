@@ -81,6 +81,17 @@ export function GuideButton({ id }: { id: string }) {
 export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   const g = gameById(st.game)!, h = helpOf(g.id), [open, setOpen] = useState(''), [, again] = useState(0), ok = known(g, st.options)
   useEffect(() => { if (!ok) void learn(g.id)?.then(() => again((n) => n + 1)) }, [ok, g.id, st.options])
+  const [removing, setRemoving] = useState(false)
+  useEffect(() => { if (st.catalog && g.boot) void learn(g.id)?.then(() => again(n => n + 1)) }, [st.catalog, g.id])
+  const remove = async (o: GameOption, id: string, title: string) => {
+    if (!nav || !o.add?.remove || removing || !confirm(tr('Xóa bài “{0}” khỏi máy chủ?', title))) return
+    setRemoving(true)
+    try {
+      await o.add.remove(id)
+      nav('refresh', o.id)
+    } catch { alert(tr('Không xóa được bài nhạc.')) }
+    finally { setRemoving(false) }
+  }
   const shown = g.options.filter((o) => !o.when || o.when(st.options)), main = mainOf(shown), rest = shown.filter((o) => o !== main)
   const about = (o: GameOption, v?: string) => { const t = v === undefined ? o.desc ?? h.opts[o.id]?._ : o.choices.find((c) => c.value === v)?.desc ?? h.opts[o.id]?.[v]; return t ? tr(t) : '' }
   const groups = [...new Set(rest.map((o) => o.group).filter(Boolean))] as string[], cast = g.cast?.(st.options)
@@ -88,7 +99,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   const tile = (o: GameOption) => {
     const c = now(st, o), pic = picOf(g.id, o.id, c.value)
     if (isSwitch(o)) return <button key={o.id} className="gs-tile gs-sw" disabled={!nav} aria-pressed={isOn(st, o)} title={about(o)} onClick={() => nav?.('option', flip(st, o))}><span>{tr(o.label)}</span><b>{tr(c.label)}</b><i /></button>
-    return <button key={o.id} className={pic ? 'gs-tile gs-pop gs-haspic' : 'gs-tile gs-pop'} disabled={!nav} aria-haspopup="dialog" onClick={() => setOpen(o.id)}>{pic && <img src={pic} alt="" />}<span>{tr(o.label)}</span><b>{tr(c.label)}</b>{nav && <Caret />}</button>
+    return <button key={o.id} className={o.add ? 'gs-tile gs-pop song' : pic ? 'gs-tile gs-pop gs-haspic' : 'gs-tile gs-pop'} disabled={!nav} aria-haspopup="dialog" onClick={() => setOpen(o.id)}>{pic && <img src={pic} alt="" />}<span>{tr(o.label)}</span><b>{tr(c.label)}</b>{nav && <Caret />}</button>
   }
   const seenGroup = new Set<string>()
   const chosen = shown.find((o) => o.id === open), group = open.startsWith('g:') ? rest.filter((o) => o.group === open.slice(2)) : []
@@ -115,13 +126,16 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
       </Sheet>}
       {chosen && <Sheet title={tr(chosen.label)} note={about(chosen)} close={() => setOpen('')}>
         {chosen.add && nav && <AddOwn add={chosen.add} done={(value) => { setOpen(''); nav('option', { id: chosen.id, value }) }} />}
-        <div className={chosen.choices.some((c) => picOf(g.id, chosen.id, c.value)) ? 'gs-picks pics' : chosen.choices.length > 6 && !chosen.choices.some((c) => about(chosen, c.value)) ? 'gs-picks gs-tight' : 'gs-picks'}>
+        <div className={chosen.add ? 'gs-picks songs' : chosen.choices.some((c) => picOf(g.id, chosen.id, c.value)) ? 'gs-picks pics' : chosen.choices.length > 6 && !chosen.choices.some((c) => about(chosen, c.value)) ? 'gs-picks gs-tight' : 'gs-picks'}>
           {chosen.choices.map((c, i) => {
             const off = c.locked?.(st.save), pic = picOf(g.id, chosen.id, c.value), mark = c.mark?.(st.save), num = String(i + 1)
-            return <button key={c.value} className="gs-pick" disabled={off} aria-pressed={st.options[chosen.id] === c.value} onClick={() => pick(chosen, c.value)}>
+            const button = <button key={c.value} className={chosen.add ? 'gs-pick song' : 'gs-pick'} disabled={off} aria-pressed={st.options[chosen.id] === c.value} onClick={() => pick(chosen, c.value)}>
               {pic && <img src={pic} alt="" loading="lazy" />}
               <b>{chosen.choices.length > 9 && c.label !== num && <u>{num}</u>}{tr(c.label)}</b>{off ? <small>{tr('Chưa mở')}</small> : mark && <small>{mark}</small>}{about(chosen, c.value) && <p>{about(chosen, c.value)}</p>}
             </button>
+            return nav && chosen.add?.remove && c.value.startsWith('u-') ? <div className="gs-own" key={c.value}>
+              {button}<button disabled={removing} className="gs-remove" onClick={() => void remove(chosen, c.value, c.label)}>{tr('Xóa bài')}</button>
+            </div> : button
           })}
         </div>
       </Sheet>}

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult, Options } from '@arcade/sdk'
 import { ALL, CUSTOM, deal, isWolf, ROLES } from './rules'
-import { WolfSim } from './sim'
+import { fallAt, WolfSim } from './sim'
 import { rng } from '@arcade/sdk'
 
 const mk = (humans: number, bots: number): GamePlayer[] => Array.from({ length: humans + bots }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= humans, online: true }))
@@ -97,7 +97,7 @@ test('lệnh người chơi: khai, đề cử, treo, Thợ Săn bắn, Lý Trư�
   for (const i of s.alive()) send(i, { a: 'skip' })
   until(s, () => s.state.phase === 'name'); for (const i of s.alive()) send(i, { a: 'vote', v: i === wolf ? -1 : wolf })
   until(s, () => s.state.phase === 'verdict'); for (const i of s.alive()) if (i !== wolf) send(i, { a: 'judge', v: 1 })
-  until(s, () => s.state.phase === 'sentence'); expect(s.state.tally[0]).toBeGreaterThan(3); until(s, () => s.state.phase === 'recap'); expect(s.state.win!.team).toBe('lang')
+  until(s, () => s.state.phase === 'sentence'); expect(s.state.dur).toBeGreaterThanOrEqual(12); expect(s.state.tally[0]).toBeGreaterThan(3); until(s, () => s.state.phase === 'recap'); expect(s.state.win!.team).toBe('lang')
   expect(s.state.recap!.length).toBeGreaterThan(2); until(s, () => !!out.r); expect(out.r!.next).toEqual({ leg: '1' })
   const b = make(8, 0, 9, { size: '8', series: '3' }, out.r!.carry); expect(b.s.state.match).toBe(2)
 })
@@ -112,8 +112,18 @@ test('đêm: chọn sai người thì bị bỏ, thiếu người thì chưa xon
   send(sk, { a: 'night', p: [prey], ok: true }); s.step(0.1); expect(s.state.ready).toBe(3); expect(s.state.total).toBe(8)
   until(s, () => s.state.phase === 'n2'); const news = (s.hud('p' + seer) as any).letters.at(-1); expect(news.big).toBe('LÀ SÓI!'); expect(news.who).toEqual([wolf])
   until(s, () => s.state.phase === 'dawn'); expect(s.state.fallen).toContain(prey)
+  expect(s.state.causes[s.state.fallen.indexOf(prey)]).toBe('knife')
+  expect(s.state.dur).toBeGreaterThanOrEqual(9)
   // Điện thoại không báo trước màn hình
   expect((s.hud('p' + prey) as any).alive).toBe(true); expect((s.hud('p' + prey) as any).death).toBeUndefined()
+  expect((s.hud('p' + prey) as any).line).toBe('')
+  for (const [k, id] of s.state.fallen.entries()) {
+    const at = fallAt(s.state.fallen.length, s.state.dur, k)
+    until(s, () => s.state.t >= at + 2)
+    expect((s.hud('p' + id) as any).alive).toBe(true)
+    until(s, () => s.state.t >= at + 3)
+    expect((s.hud('p' + id) as any).alive).toBe(false)
+  }
   until(s, () => s.state.phase === 'words'); expect((s.hud('p' + prey) as any).alive).toBe(false); expect((s.hud('p' + prey) as any).death.why).toBeTruthy()
 })
 

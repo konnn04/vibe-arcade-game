@@ -1,6 +1,7 @@
-import type { GameHost, GameManifest, GamePlayer, GameView, Options, Save, ScreenModule } from '@arcade/sdk'
+import type { GameHost, GameManifest, GamePlayer, GameView, Options, ScreenModule } from '@arcade/sdk'
 import { clamp, msg } from '@arcade/sdk'
 import { setSfx } from '@arcade/sdk/audio'
+import { readSave, writeSave } from './progress'
 import { assignLooks, changeLook } from './colors'
 import { COLORS, type Member, type Net, type RoomState } from './net'
 import { defaults, gameById, learn, loadScreen } from './registry'
@@ -10,7 +11,7 @@ const SNAP_MS = 33
 const LOAD_TIMEOUT = 12_000
 const BOT_NAMES = ['Tèo', 'Bông', 'Cà Pháo', 'Mít Ướt', 'Sấm Sét', 'Ốc Tiêu', 'Ba Khía', 'Lì Xì']
 
-const readSave = (id: string): Save => { try { return JSON.parse(localStorage.getItem('save-' + id) ?? '{}') } catch { return {} } }
+
 
 /** Điều khiển phòng và chạy luật chơi. Chỉ tồn tại trên màn hình chính. */
 export class HostSession {
@@ -23,6 +24,7 @@ export class HostSession {
   /** Khung hình gần nhất, và đồng hồ chạy thay khi máy vẽ không kịp. */
   private drawn = 0
   private pace = window.setInterval(() => { const now = performance.now(); if (now - this.drawn > 24) this.tick(now) }, 8)
+  private countdownEnd = 0
   private last = 0
   private acc = 0
   private lastSnap = 0
@@ -62,7 +64,11 @@ export class HostSession {
   private resize = () => this.view?.resize()
   private hidden = () => { if (document.hidden && this.st.phase === 'playing') this.patch({ phase: 'paused', note: msg('Màn hình đang bị ẩn') }) }
   private push() { this.net.pushState(this.st) }
-  private patch(p: Partial<RoomState>) { this.st = { ...this.st, ...p }; this.push() }
+  private patch(p: Partial<RoomState>) {
+    this.st = { ...this.st, ...p }
+    if (this.st.phase !== 'paused') this.st.countdown = undefined
+    this.push()
+  }
 
   humans(): Member[] { return this.net.snap.members.filter((m) => m.role === 'player' && m.online) }
 
@@ -110,6 +116,19 @@ export class HostSession {
     const g = gameById(s.game)
     if (a === 'peek' && s.phase === 'lobby') { if (gameById(v)) this.patch({ peek: v }) }
     else if (a === 'game' && s.phase === 'lobby') { const n = gameById(v); if (n) void this.open(n) }
+    else if (a === 'refresh' && s.phase === 'menu' && g?.boot) {
+      const option = g.options.find(o => o.id === v && o.add?.remove)
+      if (option) void learn(g.id)?.then(() => {
+        if (this.st.phase !== 'menu' || this.st.game !== g.id) return
+        const options = { ...this.st.options }
+        if (!option.choices.some(c => c.value === options[option.id])) {
+          options[option.id] = option.default
+          this.picked.set(g.id, options)
+          this.playDemo(350)
+        }
+        this.patch({ options, catalog: (this.st.catalog ?? 0) + 1 })
+      })
+    }
     else if (a === 'option' && s.phase === 'menu') {
       const o = g!.options.find((x) => x.id === v?.id)
       const c = o?.choices.find((x) => x.value === v.value)
@@ -130,7 +149,12 @@ export class HostSession {
     }
     else if (a === 'menu' && ['playing', 'paused', 'results'].includes(s.phase)) this.toMenu()
     else if (a === 'pause' && s.phase === 'playing') this.patch({ phase: 'paused', note: '' })
-    else if (a === 'resume' && s.phase === 'paused') { this.last = 0; this.patch({ phase: 'playing', note: '' }) }
+    else if (a === 'resume' && s.phase === 'paused' && !s.countdown) {
+      if (s.game === 'dance') {
+        this.countdownEnd = performance.now() + 3000
+        this.patch({ countdown: 3, note: '' })
+      } else { this.last = 0; this.patch({ phase: 'playing', note: '' }) }
+    }
     else if (a === 'restart' && s.phase === 'paused') void this.start()
     else if (a === 'lobby' && s.phase !== 'lobby') { this.teardown(); this.opening++; this.carry = ''; this.before = null; this.patch({ phase: 'lobby', game: null, result: null, players: [], note: '' }) }
   }
@@ -216,7 +240,7 @@ export class HostSession {
         players, options, carry: this.carry, seed: (Math.random() * 2 ** 31) | 0,
         vibrate: (id, p) => this.net.send(id, { k: 'fx', v: p }),
         sound: (id, s) => this.net.send(id, { k: 'fx', s }),
-        setSave: (k, v, best) => { const old = this.st.save[k]; if (old !== undefined && ((best === 'max' && old >= v) || (best === 'min' && old <= v))) return; const save = { ...this.st.save, [k]: v }; localStorage.setItem('save-' + this.st.game, JSON.stringify(save)); this.patch({ save }) },
+        setSave: (k, v, best) => { const old = this.st.save[k]; if (old !== undefined && ((best === 'max' && old >= v) || (best === 'min' && old <= v))) return; const save = { ...this.st.save, [k]: v }; writeSave(this.st.game!, save); this.patch({ save }) },
         end: (result) => { if (this.st.phase === 'playing') this.patch({ phase: 'results', result }) },
       })
       this.view = this.mod.createView(this.stage, { players, options, mode: phoneView ? 'spectate' : 'tv' })
@@ -247,6 +271,13 @@ export class HostSession {
   private tick(now: number) {
     const g = this.game
     if (!g) return
+    if (this.st.countdown) {
+      const left = Math.ceil((this.countdownEnd - now) / 1000)
+      if (document.hidden || !this.st.players.some(p => !p.bot && p.online)) this.patch({ countdown: undefined })
+      else if (left <= 0) { this.last = 0; this.patch({ phase: 'playing' }) }
+      else if (this.st.countdown !== left) this.patch({ countdown: left })
+      return
+    }
     const dt = this.last ? Math.min(Math.max(now - this.last, 0) / 1000, 0.1) : 0
     this.last = this.last ? Math.max(now, this.last) : now
     if (this.st.phase === 'playing' || this.demo) {

@@ -147,6 +147,7 @@ const files = import.meta.glob('./sound/m_*.mp3', { eager: true, query: '?url', 
 const mood = (name: string) => Object.keys(loops).filter((k) => k.replace(/\d+$/, '') === name)
 let song = ''
 const heard: Record<string, string> = {}
+const queues: Record<string, string[]> = {}
 let current = ''
 let playing: { s: AudioBufferSourceNode; g: GainNode } | null = null
 let low = false
@@ -177,8 +178,10 @@ async function startTrack() {
     s.connect(g).connect(master)
     s.start()
     playing = { s, g }
-    // Nghe đủ khoảng hai phút thì sang bài khác cùng không khí, chuyển đúng lúc hết vòng
-    if (pick.length > 1) { const lap = s.loopEnd - from, n = Math.max(1, Math.ceil((125 - from) / lap)); setTimeout(() => { if (playing?.s === s) swap(1.6) }, (from + n * lap - 0.8) * 1000) }
+    // Đổi bài ở cuối vòng đầu thay vì phát lặp một đoạn nhiều lần.
+    if (pick.length > 1) setTimeout(() => {
+      if (playing?.s === s) swap(1.4)
+    }, Math.max(1, s.loopEnd - 0.7) * 1000)
   } catch { /* mất mạng thì chơi không nhạc */ }
 }
 export function playMusic(name: string | null) {
@@ -188,8 +191,17 @@ export function playMusic(name: string | null) {
 }
 /** Chọn một bài khác bài vừa nghe trong cùng không khí. */
 function swap(fade: number) {
-  const pick = mood(current), other = pick.filter((k) => k !== heard[current])
-  song = (other.length ? other : pick)[Math.floor(Math.random() * (other.length || pick.length))] ?? ''
+  let queue = queues[current]
+  if (!queue?.length) {
+    queue = queues[current] = mood(current)
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[queue[i], queue[j]] = [queue[j], queue[i]]
+    }
+    const last = queue.length - 1
+    if (last > 0 && queue[last] === heard[current]) [queue[last], queue[0]] = [queue[0], queue[last]]
+  }
+  song = queue.pop() ?? ''
   heard[current] = song
   hush(fade)
   void startTrack()

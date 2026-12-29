@@ -1,0 +1,28 @@
+ARCADE LAN  ·  BẢN THỬ WINDOWS
+
+1. Giải nén, chạy try-update.exe trên máy tính và chọn Màn hình.
+2. Kết nối điện thoại vào cùng Wi-Fi rồi quét mã trên màn hình để vào phòng.
+3. Giữ cửa sổ máy chủ mở trong suốt buổi chơi. Để dừng, bấm Ctrl+C trong cửa sổ đó.
+
+TUỲ CHỈNH
+Sao chép intro.example.json thành config.local.json, sửa tên và lời giới thiệu, lưu UTF-8.
+introMs là thời lượng giới thiệu tính bằng mili giây, đặt 0 để bỏ qua.
+Mở PowerShell trong thư mục đã giải nén rồi chạy
+
+.\try-update.exe --config .\config.local.json
+
+ĐÁNH GIÁ VÀ ỦNG HỘ
+Đặt biến môi trường trên máy chủ rồi mở lại ứng dụng.
+DISCORD_WEBHOOK_URL nhận URL webhook đầy đủ do Discord cung cấp.
+DONATE_URL nhận liên kết HTTPS công khai để ủng hộ.
+Có thể dùng discordWebhookUrl và donateUrl trong tệp cấu hình riêng.
+Ứng dụng ưu tiên biến môi trường. Không chia sẻ tệp có webhook và không đưa vào Git.
+
+Điện thoại hiện nút góp ý sau 5 phút chơi hoặc mở bảng 1–5 sao khi hết ván.
+Nếu chưa đặt webhook, số sao chỉ lưu trên điện thoại.
+Máy chủ cần Internet khi người chơi chủ động gửi đánh giá lên Discord.
+Các trò chơi trong mạng LAN hoạt động ngoại tuyến.
+
+LƯU TIẾN ĐỘ
+Dùng chức năng xuất và nhập tiến độ trên màn hình chính để chuyển dữ liệu đã lưu sang trình duyệt khác.
+Tệp này chỉ chứa tiến độ mà các game có hỗ trợ lưu, không khôi phục ván đang diễn ra.

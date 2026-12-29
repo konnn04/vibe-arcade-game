@@ -6,7 +6,7 @@ import './controller.css'
 import { COMBOS, FIGHTERS, INPUT, SKINS, titleOf, type MoveId } from './moves'
 
 interface Hud {
-  phase: string; mode: string; c: number; ok: boolean; t: number; on: boolean; hp: number; en: number; gm: number; stun: boolean; wins: number; goal: number; wait: number; floor: number; out: boolean
+  phase: string; mode: string; c: number; ok: boolean; t: number; on: boolean; hp: number; layers: number; en: number; gm: number; stun: boolean; wins: number; goal: number; wait: number; floor: number; out: boolean
   sk: number; xp: number[]; picked: number; need: number; side: number; team: { c: number; hp: number; mine: boolean; on: boolean }[] | null; tag: number; as: number
   dummy: string; done: number[] | null; seq: MoveId[] | null; dmg: number; others: boolean
 }
@@ -67,7 +67,7 @@ export default function FightPad({ send, hud: h, me }: ControllerProps<Hud>) {
   const idle = h && !h.on && !benched
   return (
     <PadArea id="fight" slots={LAY} className="fc" style={{ ['--c' as any]: me.color }}>
-      <div className="fc-top"><span className="hp"><i style={{ width: `${h?.hp ?? 100}%` }} /></span><span className={`en ${full ? 'full' : ''}`}><i style={{ width: `${h?.en ?? 0}%` }} /></span><b>{h ? (h.mode === 'tower' ? tr('Tầng {0}', h.floor) : train ? tr('Luyện tập') : team ? tr('Đấu đội') : tr('Thắng {0}/{1}', h.wins, h.goal)) : ''}</b></div>
+      <div className="fc-top"><span className="hp" style={{ backgroundSize: 100 / (h?.layers ?? 1) + '% 100%' }}><i style={{ width: `${h?.hp ?? 100}%` }} /></span><span className={`en ${full ? 'full' : ''}`}><i style={{ width: `${h?.en ?? 0}%` }} /></span><b>{h ? (h.mode === 'tower' ? tr('Tầng {0}', h.floor) : train ? tr('Luyện tập') : team ? tr('Đấu đội') : tr('Thắng {0}/{1}', h.wins, h.goal)) : ''}</b></div>
       {h && <div className="fc-tools">
         <button onClick={() => { buzz(10); setSheet('moves') }}>{tr('Bảng chiêu')}</button>
         {train && h.on && <button onClick={() => { buzz(10); setSheet('train') }}>{tr('Hình nộm')}</button>}

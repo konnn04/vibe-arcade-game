@@ -46,7 +46,7 @@ public class HostService extends Service {
             b = new Notification.Builder(this, "host");
         } else b = new Notification.Builder(this);
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification n = b.setSmallIcon(android.R.drawable.stat_sys_upload_done).setContentTitle(t.getString(R.string.running)).setContentText(t.getString(R.string.tap)).setContentIntent(open).setOngoing(true).build();
+        Notification n = b.setSmallIcon(android.R.drawable.stat_sys_upload_done).setContentTitle(t.getString(R.string.running, t.getString(R.string.app_name))).setContentText(t.getString(R.string.tap)).setContentIntent(open).setOngoing(true).build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(1, n);
         if (process == null) launch();
         return START_STICKY;

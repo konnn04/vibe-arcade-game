@@ -14,7 +14,8 @@ export const ITEMS: Record<Item, { name: string; use: string }> = {
 }
 /** load: khoe đạn; deal: phát đồ; turn: chờ chọn; use: diễn đồ; aim: chĩa súng; shot: kết quả; over: hết ván. */
 export type Phase = 'load' | 'deal' | 'turn' | 'use' | 'aim' | 'shot' | 'over'
-export interface Seat { id: string; hp: number; items: Item[]; cuffed: boolean; alive: boolean; team: number }
+export const delivery = (order: number, seat: number) => 0.28 + order * 0.27 + seat * 0.035
+export interface Seat { dealt: number; id: string; hp: number; items: Item[]; cuffed: boolean; alive: boolean; team: number }
 export interface BuckGame {
   phase: Phase; t: number; turn: number; seats: Seat[]
   /** Chỉ có ở lúc nạp đạn. Thứ tự hiển thị đã xáo, không phải thứ tự trong nòng. */
@@ -76,7 +77,7 @@ export class BuckSim implements GameHost<BuckGame> {
     this.gift = this.leg >= 0 ? LEGS[this.leg].items : lad ? Number(o.gift) : ctx.options.items === 'off' ? 0 : 3
     this.limit = Number(ctx.options.time) || 30
     this.state = {
-      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp: lad && !isUs(ctx, i) ? Number(o.foe) : hp, items: [], cuffed: false, alive: true, team: lad ? Number(!isUs(ctx, i)) : this.team ? i % 2 : i })),
+      phase: 'load', t: 0, turn: Math.floor(this.r() * ctx.players.length), seats: ctx.players.map((p, i) => ({ id: p.id, hp: lad && !isUs(ctx, i) ? Number(o.foe) : hp, items: [], dealt: 0, cuffed: false, alive: true, team: lad ? Number(!isUs(ctx, i)) : this.team ? i % 2 : i })),
       show: [], live: 0, blank: 0, left: 0, target: -1, saw: false, result: null, item: null, luck: null, time: 0, round: 0, maxHp: lad ? Math.max(hp, Number(o.foe)) : hp, ev: this.ev.list,
     }
     for (const p of ctx.players) { this.m.set(p.id, { known: new Map(), note: '', think: 0, bot: p.bot, auto: false }); this.stats.set(p.id, { hit: 0, self: 0 }) }
@@ -104,7 +105,10 @@ export class BuckSim implements GameHost<BuckGame> {
     this.go('deal')
     if (!this.gift) return
     const n = s.round === 1 ? Math.min(2, this.gift) : this.gift
-    for (const q of s.seats) if (q.alive) for (let i = 0; i < n && q.items.length < MAX_ITEMS; i++) q.items.push(pick(this.r, ALL))
+    for (const q of s.seats) {
+      q.dealt = q.alive ? Math.min(n, MAX_ITEMS - q.items.length) : 0
+      for (let i = 0; i < q.dealt; i++) q.items.push(pick(this.r, ALL))
+    }
     this.ev.push('deal')
   }
   private beginTurn(i: number) {
@@ -240,7 +244,7 @@ export class BuckSim implements GameHost<BuckGame> {
     s.t += dt
     switch (s.phase) {
       case 'load': if (s.t > 4.3 + s.show.length * 0.44) this.deal(); break
-      case 'deal': if (s.t > (this.gift ? 1.8 : 0.4)) { s.show = []; const i = s.turn; s.seats[i].alive && !s.seats[i].cuffed ? this.beginTurn(i) : this.next(i) } break
+      case 'deal': if (s.t > (this.gift ? 2.45 : 0.4)) { s.show = []; const i = s.turn; s.seats[i].alive && !s.seats[i].cuffed ? this.beginTurn(i) : this.next(i) } break
       case 'turn': {
         const m = this.m.get(this.cur.id)!
         s.time = Math.max(0, s.time - dt)
@@ -304,7 +308,10 @@ export class BuckSim implements GameHost<BuckGame> {
     if (i < 0) return null
     const q = s.seats[i]
     return {
-      mine: s.phase === 'turn' && s.turn === i, phase: s.phase, turn: s.seats[s.turn].id, hp: q.hp, max: s.maxHp, items: q.items, alive: q.alive, cuffed: q.cuffed,
+      mine: s.phase === 'turn' && s.turn === i, phase: s.phase, turn: s.seats[s.turn].id, hp: q.hp, max: s.maxHp, items: s.phase === 'deal' ? q.items.filter((_, j) => {
+        const order = j - (q.items.length - q.dealt)
+        return order < 0 || s.t >= delivery(order, i) + 0.68
+      }) : q.items, alive: q.alive, cuffed: q.cuffed,
       note: this.m.get(id)!.note, live: s.phase === 'load' || s.phase === 'deal' ? s.live : null, blank: s.phase === 'load' || s.phase === 'deal' ? s.blank : null, left: s.left, saw: s.saw, time: Math.ceil(s.time),
       key: s.round * 1000 + this.pos, seats: s.seats.map((o) => ({ id: o.id, hp: o.hp, alive: o.alive, cuffed: o.cuffed, n: o.items.length, mate: this.team && o.id !== id && o.team === q.team })),
     }

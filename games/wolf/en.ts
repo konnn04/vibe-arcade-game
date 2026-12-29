@@ -1,5 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Sói tấn công': 'Wolf attack', 'Thuốc độc của Bà Lang': 'The Herbalist’s poison', 'Kẻ Sát Nhân ra tay': 'The Killer strikes',
+  'Bị hồn ma kéo theo': 'Taken by a ghost', 'Đau lòng vì mất người yêu': 'Lost to heartbreak',
   'Vai trong bộ bài': 'Roles in the deck',
   'Ma Sói': 'Werewolf Village', 'Đêm làng cổ, ai là sói đội lốt người': 'An old village at night: who is a wolf in disguise?',
   'Bộ vai': 'Role set', 'Cơ bản': 'Basic', 'Rối não': 'Brain teaser', 'Hỗn loạn': 'Chaos', 'Tự chọn vai': 'Custom', 'Số dân trong làng': 'Village size', 'Tự chia': 'Automatic', 'Số sói': 'Wolves', 'Thời gian bàn cãi': 'Discussion time', '1 phút': '1 minute', '1 phút rưỡi': '1.5 minutes', '2 phút rưỡi': '2.5 minutes', '4 phút': '4 minutes',

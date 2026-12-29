@@ -102,7 +102,11 @@ func (sv *Server) songDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := filepath.Join(sv.songs, strings.TrimSuffix(n, ".json"))
-	_ = os.Remove(p + ".json")
-	_ = os.Remove(p + ".snd")
+	for _, ext := range []string{".snd", ".json"} {
+		if err := os.Remove(p + ext); err != nil && !os.IsNotExist(err) {
+			http.Error(w, "delete", http.StatusInternalServerError)
+			return
+		}
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

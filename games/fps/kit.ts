@@ -13,6 +13,8 @@ export const GUNS: Gun[] = [
   { name: 'Bìm Bịp', note: 'Hoa cải liên thanh, giữ cò là quét', dmg: 6.5, head: 1.2, rate: 3.4, mag: 14, load: 3, spr: 0.085, ads: 0.066, grow: 0.004, kick: 0.026, far: 7, pel: 7, auto: true, zoom: 1.15, walk: 0.94, snd: 'shotgun', geo: 'drum' },
   { name: 'Diều Hâu', note: 'Ổ quay nòng to, nhẹ mà đau, bắn chậm', dmg: 58, head: 1.75, rate: 2, mag: 6, load: 1.9, spr: 0.026, ads: 0.005, grow: 0.014, kick: 0.04, far: 18, pel: 1, auto: false, zoom: 1.35, walk: 1.1, snd: 'sniper', geo: 'magnum' },
 ]
+// Theo thứ tự GUNS. Cóc Tía chỉ xuất hiện ở sân tự do.
+export const PRICE = [900, 1600, 1000, 2400, 2000, 0, 0, 1800, 1400, 1700, 700]
 export const MAIN = [0, 1, 8, 4, 10, 2, 9, 7, 3], PISTOL = 5, TOAD = 6, NADES = 2, MAXHP = 100
 export const TEAM = ['#ff4b3e', '#2f8cff']
 export interface Round { name: string; col: string; map: number; mode: 'tdm' | 'zone'; sk: number; arms: string; tip: string }

@@ -1,4 +1,9 @@
 {
+  "name": "Arcade LAN",
+  "introMs": 4000,
+  "introText": "",
+  "mascot": "Mèo",
+  "showAuthor": false,
   "author": "konnn04",
   "source": "https://github.com/konnn04/vibe-arcade-game",
   "donate": ""

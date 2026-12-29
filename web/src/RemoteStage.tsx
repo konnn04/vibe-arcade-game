@@ -6,7 +6,7 @@ import { Playout } from './playout'
 import { loadScreen } from './registry'
 
 /** Vẽ game từ ảnh chụp trạng thái: dùng cho màn hình phụ và hình trên điện thoại. */
-export function RemoteStage({ net, st, mode, focus, onReady }: { net: Net; st: RoomState; mode: 'tv' | 'phone' | 'spectate'; focus?: string; onReady?: () => void }) {
+export function RemoteStage({ net, st, mode, focus, onReady, onError }: { net: Net; st: RoomState; mode: 'tv' | 'phone' | 'spectate'; focus?: string; onReady?: () => void; onError?: () => void }) {
   const el = useRef<HTMLDivElement>(null)
   const phase = useRef(st.phase)
   phase.current = st.phase
@@ -39,7 +39,7 @@ export function RemoteStage({ net, st, mode, focus, onReady }: { net: Net; st: R
         v.render(p.a === p.b ? p.b.s : mod.interpolate(p.a.s, p.b.s, phase.current === 'playing' ? p.k : Math.min(p.k, 1)), phase.current === 'paused' ? 0 : dt)
       }
       raf = requestAnimationFrame(frame)
-    }).catch((e) => { console.error(e); setErr('Máy này không chạy được đồ hoạ 3D.'); onReady?.() })
+    }).catch((e) => { if (dead) return; if (onError) { onError(); onReady?.(); return }; console.error(e); setErr('Máy này không chạy được đồ hoạ 3D.'); onReady?.() })
     const rs = () => view?.resize()
     window.addEventListener('resize', rs)
     return () => { dead = true; unwatch(); cancelAnimationFrame(raf); window.removeEventListener('resize', rs); view?.dispose(); net.onMsg = prev; el.current?.replaceChildren() }

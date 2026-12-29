@@ -34,7 +34,7 @@ export interface GameOption {
   /** Nhiều mục cùng nhóm (như bật tắt từng vai) gom vào một ô, bấm mới mở ra. */
   group?: string
   /** Nút thêm lựa chọn của riêng mình, ví dụ nạp một bài nhạc. Trả về giá trị vừa thêm. */
-  add?: { label: string; accept: string; note: string; run(f: File, say: (t: Text) => void): Promise<string> }
+  add?: { label: string; accept: string; note: string; remove?(id: string): Promise<void>; run(f: File, say: (t: Text) => void): Promise<string> }
 }
 
 export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
@@ -118,6 +118,7 @@ export interface ScreenModule<S = any> {
 }
 
 export interface ControllerProps<H = any> {
+  paused?: boolean
   send(data: unknown): void
   hud: H | null
   me: GamePlayer

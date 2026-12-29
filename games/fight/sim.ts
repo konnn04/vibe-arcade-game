@@ -12,7 +12,7 @@ export interface Bolt { id: number; x: number; y: number; r: number; c: string; 
 export interface Member { id: string; c: number; hp: number; max: number; red: number; sn: number }
 export interface Helper { id: number; side: number; c: number; x: number; y: number; f: 1 | -1; k: number; sn: number }
 export interface FightGame {
-  mode: Mode; phase: 'pick' | 'intro' | 'fight' | 'ko' | 'over'; t: number; clock: number; arena: Arena; floor: number; floors: number
+  layers: number; regen: number; mode: Mode; phase: 'pick' | 'intro' | 'fight' | 'ko' | 'over'; t: number; clock: number; arena: Arena; floor: number; floors: number
   round: number; rounds: [number, number]; need: number; goal: number; f: F[]; bolts: Bolt[]; queue: string[]; wins: Record<string, number>; pick: Record<string, number>; ok: string[]; freeze: number; note: Text; foe: Text; ev: GameEvent[]
   /** Màu lông đã chọn và độ thành thạo từng con. */ skin: Record<string, number>; xp: number[]
   /** Đấu đội: danh sách hai bên, người đang đứng sàn, hồi chiêu đổi người và hỗ trợ. */ team: Member[][] | null; act: number[]; cd: number[]; as: number[]; help: Helper[]; picks: Record<string, number[]>; size: number
@@ -26,7 +26,7 @@ export interface X {
   vx: number; vy: number; stun: number; hits: number; hitT: number; buf: MoveId | ''; bufT: number; bufEx: boolean; chain: number; think: number; plan: In; juggle: number; taken: number; bot: boolean; lv: number; dmgUp: number
   /** Cửa sổ thoát vật, thời gian đã giữ Đỡ, khựng khi đỡ. */ tech: number; gdT: number; bs: number
   /** Gạt hai lần: hướng đang gạt, hướng và lúc gạt gần nhất. */ dir: number; tap: number; tapT: number; up: boolean; air: number
-  broke: boolean; armored: boolean; seq: MoveId[]; dmg: number; koT: number; dash: number
+  broke: boolean; armored: boolean; seq: MoveId[]; dmg: number; koT: number; safeTime: number; dash: number
   /** Mắt của máy. */ eye: string; eyeT: number; lag: number; noticed: boolean; route: number
 }
 interface BX { vx: number; vy: number; own: number; m: Move; life: number; age: number; arm: number; g: number }
@@ -50,11 +50,17 @@ export class FightSim implements GameHost<FightGame> {
     const queue = shuffle(this.r, P.map((p) => p.id))
     // Luyện tập thì người thật tập trước, máy đứng chờ
     if (mode === 'train') queue.sort((a, b) => Number(!!P.find((p) => p.id === a)?.bot) - Number(!!P.find((p) => p.id === b)?.bot))
-    const s: FightGame = this.state = { mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'team' ? (ctx.options.sets === '2' ? 2 : 1) : mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue, wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, PET.indexOf(p.slot % 8)])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list, skin: {}, xp: FIGHTERS.map((_, c) => this.val('x' + c)), team: null, act: [0, 0], cd: [0, 0], as: [0, 0], help: [], picks: {}, size: 1, dummy: DUMMIES.includes(ctx.options.dummy as Dummy) ? ctx.options.dummy as Dummy : 'stand', done: [], seq: [], dmg: 0, cine: -1, cineD: 1 }
+    const layers = mode === 'train' ? 1 : ctx.options.layers === '3' ? 3 : ctx.options.layers === '2' ? 2 : 1
+    const regen = mode === 'train' ? 0 : ctx.options.regen === '5' ? 5 : ctx.options.regen === '2' ? 2 : 0
+    const s: FightGame = this.state = { layers, regen, mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'team' ? (ctx.options.sets === '2' ? 2 : 1) : mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue, wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, PET.indexOf(p.slot % 8)])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list, skin: {}, xp: FIGHTERS.map((_, c) => this.val('x' + c)), team: null, act: [0, 0], cd: [0, 0], as: [0, 0], help: [], picks: {}, size: 1, dummy: DUMMIES.includes(ctx.options.dummy as Dummy) ? ctx.options.dummy as Dummy : 'stand', done: [], seq: [], dmg: 0, cine: -1, cineD: 1 }
     for (const p of P) if (p.bot) s.pick[p.id] = Math.floor(this.r() * 8)
     if (mode === 'team') this.makeTeams()
     // Không có người thật (cảnh nền menu) thì vào đánh luôn
     if (P.every((p) => p.bot)) s.t = 99
+  }
+  private maxHp(c: number, factor = 1) {
+    const scale = this.state.mode === 'train' ? 1 : ({ '125': 1.25, '150': 1.5, '200': 2 }[this.ctx.options.health] ?? 1)
+    return Math.round(FIGHTERS[c].hp * factor * scale) * this.state.layers
   }
   private val(k: string) { return Math.max(this.saved[k] ?? 0, MEMO[k] ?? 0) }
   private keep(k: string, v: number) { MEMO[k] = v; this.ctx.setSave(k, v, 'max') }
@@ -85,8 +91,8 @@ export class FightSim implements GameHost<FightGame> {
   private owned(id: string) { return this.state.team?.flat().filter((m) => m.id === id).length ?? 1 }
 
   private fighter(id: string, i: number, c: number, lv: number, hpk = 1, big = 1): F {
-    const F = FIGHTERS[c], max = Math.round(F.hp * hpk)
-    this.xs[i] = { vx: 0, vy: 0, stun: 0, hits: 0, hitT: 0, buf: '', bufT: 0, bufEx: false, chain: 0, think: 0.3, plan: blank(), juggle: 0, taken: 0, bot: this.isBot(id), lv, dmgUp: id[0] === '#' && this.state.mode === 'tower' ? 0.72 + lv * 0.4 : 1, tech: 0, gdT: 0, bs: 0, dir: 0, tap: 0, tapT: 9, up: false, air: 0, broke: false, armored: false, seq: [], dmg: 0, koT: 0, dash: 0, eye: '', eyeT: 0, lag: 0.3, noticed: false, route: 0 }
+    const max = this.maxHp(c, hpk)
+    this.xs[i] = { vx: 0, vy: 0, stun: 0, hits: 0, hitT: 0, buf: '', bufT: 0, bufEx: false, chain: 0, think: 0.3, plan: blank(), juggle: 0, taken: 0, bot: this.isBot(id), lv, dmgUp: id[0] === '#' && this.state.mode === 'tower' ? 0.72 + lv * 0.4 : 1, tech: 0, gdT: 0, bs: 0, dir: 0, tap: 0, tapT: 9, up: false, air: 0, broke: false, armored: false, seq: [], dmg: 0, koT: 0, safeTime: 0, dash: 0, eye: '', eyeT: 0, lag: 0.3, noticed: false, route: 0 }
     return { id, c, x: i ? 3 : -3, y: 0, f: i ? -1 : 1, hp: max, max, en: 25, st: 'free', mv: '', k: 0, wk: 0, gd: false, cr: false, dz: 0, co: 0, big, gm: 100, red: max, sk: 0, ch: 0, ex: false, sn: this.state.skin[id + ':' + c] ?? 0 }
   }
   /** Vào hiệp mới. keep: giữ máu của người đang đứng. */
@@ -97,7 +103,7 @@ export class FightSim implements GameHost<FightGame> {
     if (s.mode === 'tower') { const [c, lv, hp, big] = TOWER[s.floor - 1]; s.arena = this.arenaOf(s.floor); s.f = [this.fighter(q[0], 0, s.pick[q[0]], 0.7), this.fighter('#' + s.floor, 1, c, clamp(lv * 0.75 + this.skill * 0.35, 0, 1), hp * (1 + (this.ctx.players.length - 1) * 0.16), big)]; if (kept && keep === 1) s.f[1].hp = s.f[1].red = kept.hp; if (kept && keep === 0) s.f[0].hp = Math.min(s.f[0].max, kept.hp + Math.round(s.f[0].max * 0.4)); s.foe = FIGHTERS[c].name; s.note = msg(s.floor % 5 ? 'Tầng {0}' : 'Tầng {0}: Trùm', s.floor) }
     else if (s.mode === 'team') {
       const used: Record<string, number> = {}
-      for (const m of s.team!.flat()) { const k = used[m.id] ?? 0; used[m.id] = k + 1; m.c = s.picks[m.id]?.[k] ?? s.pick[m.id]; m.max = m.hp = m.red = FIGHTERS[m.c].hp; m.sn = s.skin[m.id + ':' + m.c] ?? 0 }
+      for (const m of s.team!.flat()) { const k = used[m.id] ?? 0; used[m.id] = k + 1; m.c = s.picks[m.id]?.[k] ?? s.pick[m.id]; m.max = m.hp = m.red = this.maxHp(m.c); m.sn = s.skin[m.id + ':' + m.c] ?? 0 }
       s.act = [0, 0]; s.cd = [0, 0]; s.as = [3, 3]; s.arena = this.arenaOf(s.rounds[0] + s.rounds[1])
       s.f = [0, 1].map((i) => this.fighter(s.team![i][0].id, i, s.team![i][0].c, this.skill))
       s.note = s.need > 1 ? msg('Hiệp {0}', s.rounds[0] + s.rounds[1] + 1) : msg('Đấu đội {0} chọi {0}', s.size)
@@ -111,7 +117,7 @@ export class FightSim implements GameHost<FightGame> {
       if (q.length < 2) { s.pick['#cpu'] ??= Math.floor(this.r() * 8); s.wins['#cpu'] ??= 0; q.push('#cpu') }
       s.f = [q[0], q[1]].map((id, i) => this.fighter(id, i, s.pick[id], this.skill)); s.note = s.need > 1 ? msg('Hiệp {0}', s.rounds[0] + s.rounds[1] + 1) : msg('{0} đấu {1}', this.label(0), this.label(1))
     }
-    s.bolts = []; s.help = []; this.bx.clear(); s.phase = 'intro'; s.t = 0; s.clock = s.mode === 'team' ? 120 : s.mode === 'train' ? 99 : 60; s.freeze = 0; s.cine = -1; if (s.round < 2) this.supN = []; this.slow = 0; this.ev.push('bell')
+    s.bolts = []; s.help = []; this.bx.clear(); s.phase = 'intro'; s.t = 0; s.clock = s.mode === 'train' ? 99 : (s.team ? 120 : 60) * (1 + (s.layers - 1) * 0.5); s.freeze = 0; s.cine = -1; if (s.round < 2) this.supN = []; this.slow = 0; this.ev.push('bell')
   }
   private label(i: number): Text { const f = this.state.f[i]; return this.name(f.id) || msg(FIGHTERS[f.c].name) }
 
@@ -154,7 +160,7 @@ export class FightSim implements GameHost<FightGame> {
     const c = f?.c ?? mine?.[b]?.c ?? s.pick[id]
     return {
       phase: s.phase, mode: s.mode, c: s.phase === 'pick' ? s.pick[id] : c, ok: s.ok.includes(id), t: s.phase === 'pick' ? Math.max(0, Math.ceil(30 - s.t)) : 0, on: i >= 0,
-      hp: f ? Math.ceil((f.hp / f.max) * 100) : 0, en: f ? Math.floor(f.en / 5) * 5 : s.f[side] ? Math.floor(s.f[side].en / 5) * 5 : 0, gm: f ? Math.ceil(f.gm / 10) * 10 : 100, stun: f?.st === 'stun',
+      layers: s.layers, hp: f ? Math.ceil((f.hp / f.max) * 100) : 0, en: f ? Math.floor(f.en / 5) * 5 : s.f[side] ? Math.floor(s.f[side].en / 5) * 5 : 0, gm: f ? Math.ceil(f.gm / 10) * 10 : 100, stun: f?.st === 'stun',
       wins: s.wins[id] ?? 0, goal: s.goal, wait: Math.max(0, s.queue.indexOf(id) - (s.mode === 'tower' || s.mode === 'train' ? 0 : 1)), floor: s.floor, out: s.mode === 'tower' && !s.queue.includes(id),
       sk: s.skin[id + ':' + s.pick[id]] ?? 0, xp: s.xp,
       picked: n, need: s.team ? this.owned(id) : 1, side,
@@ -246,7 +252,7 @@ export class FightSim implements GameHost<FightGame> {
     const s = this.state
     for (const i of [0, 1]) {
       s.cd[i] = Math.max(0, s.cd[i] - dt); s.as[i] = Math.max(0, s.as[i] - dt)
-      for (const [k, m] of s.team![i].entries()) if (k !== s.act[i] && m.hp > 0 && m.hp < m.red) m.hp = Math.min(m.red, m.hp + 2.5 * dt)
+      for (const [k, m] of s.team![i].entries()) if (k !== s.act[i] && m.hp > 0 && m.hp < m.red) m.hp = Math.min(m.red, m.hp + (2.5 + s.regen) * dt)
       const f = s.f[i], m = s.team![i][s.act[i]]
       m.hp = f.hp; m.red = f.hp > 0 ? Math.max(f.hp, f.red) : 0
       // Người vừa gục: nằm một nhịp rồi đồng đội nhảy vào
@@ -460,6 +466,14 @@ export class FightSim implements GameHost<FightGame> {
     const s = this.state, f = s.f[i], x = this.xs[i], m = f.mv ? moveOf(f.c, f.mv) : null
     if (f.dz > 0) f.dz = Math.max(0, f.dz - dt)
     x.bs = Math.max(0, x.bs - dt)
+    if (s.regen && s.phase === 'fight' && f.hp > 0) {
+      if (f.sk > 0 || f.st === 'stun' || f.st === 'down') x.safeTime = 0
+      else if ((x.safeTime += dt) >= 4 && f.hp < f.max) {
+        const layer = f.max / s.layers
+        f.hp = Math.min(Math.ceil(f.hp / layer) * layer, f.hp + s.regen * dt)
+        f.red = Math.max(f.red, f.hp)
+      }
+    }
     if (!f.gd && f.st !== 'stun' && f.gm < 100) f.gm = Math.min(100, f.gm + 14 * dt)
     if (f.sk > 0 && s.phase === 'fight') { f.sk = Math.max(0, f.sk - dt); f.hp = Math.max(Math.min(f.hp, 1), f.hp - 2 * dt) }
     if (f.st === 'move' && m) {
@@ -559,6 +573,7 @@ export class FightSim implements GameHost<FightGame> {
     const block = f.gd && f.st === 'free' && facing && m.lv !== 'grab' && !(m.lv === 'low' && !f.cr) && !(m.lv === 'high' && f.cr)
     if (block) {
       const just = x.gdT < 0.13
+      if (m.cost) x.safeTime = 0
       f.hp = Math.max(Math.min(f.hp, 1), f.hp - m.dmg * (m.cost ? 0.16 : 0))
       f.en = Math.min(100, f.en + (just ? 10 : 4)); x.vx = dir * m.push * (just ? 0.35 : 0.7); ax.vx -= shot ? 0 : dir * 2.5
       x.bs = just ? 0 : 0.14
@@ -583,6 +598,7 @@ export class FightSim implements GameHost<FightGame> {
     // Chuỗi càng dài đòn càng nhẹ và choáng càng ngắn, để không ai bị đánh tới chết một lượt
     const scale = Math.max(m.cost === 100 ? 0.55 : 0.3, 1 - x.taken * 0.1) * (counter ? 1.2 : 1) * FIGHTERS[a.c].pow * ax.dmgUp * (armor ? 0.6 : 1)
     const real = Math.max(1, m.dmg * scale)
+    x.safeTime = 0
     const hp0 = f.hp
     f.hp = Math.max(0, f.hp - real); x.taken++; f.co++
     // Đấu đội: một phần máu mất còn hồi lại được khi ngồi ngoài

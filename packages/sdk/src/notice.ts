@@ -8,7 +8,7 @@ const pic = (d: string) => { const s = document.createElementNS('http://www.w3.o
 
 /**
  * Thông báo dùng chung cho mọi game, trên TV lẫn điện thoại:
- * goal() là thanh mục tiêu luôn hiện, big() là băng lớn giữa màn (xếp hàng), toast() là dòng tin nhỏ.
+ * goal() là thanh mục tiêu luôn hiện, big() là băng ngang phía trên (xếp hàng), toast() là dòng tin nhỏ.
  * pad = true khi đặt trong tay cầm, để chừa nút tạm dừng ở giữa mép trên.
  */
 export class Notice {
@@ -18,6 +18,8 @@ export class Notice {
   private wait: [Text, Text | undefined, NoticeOpt][] = []; private timers = new Set<ReturnType<typeof setTimeout>>(); private busy = false; private key = ''
   constructor(box: HTMLElement, pad = false) {
     if (pad) this.root.classList.add('pad-nt')
+    this.mid.setAttribute('role', 'status')
+    this.list.setAttribute('role', 'log')
     this.bar.append(this.fill, this.barText, this.barRight); this.bar.hidden = true
     this.root.append(this.bar, this.list, this.mid); box.append(this.root)
   }
@@ -35,10 +37,12 @@ export class Notice {
     if (!w) { this.busy = false; return }
     this.busy = true
     const [title, sub, o] = w, b = el('nt-big ' + (o.tone ?? 'info')), t = el('nt-big-in')
-    if (o.icon) b.append(pic(o.icon))
+    const tone = o.tone ?? 'info'
+    b.append(pic(o.icon ?? { info: 'M12 11v6M12 7v.1M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0', good: 'M4 12l5 5L20 6', bad: 'M12 8v5M12 17v.1M12 3 2 21h20Z', gold: 'M12 2l3 7 7 .6-5.3 5 1.5 7.4-6.2-4-6.2 4 1.5-7.4-5.3-5L9 9Z' }[tone]))
     t.append(el('nt-big-t', tr(title))); if (sub) t.append(el('nt-big-s', tr(sub)))
     b.append(t); this.mid.replaceChildren(b)
     const ms = o.ms ?? 2200
+    b.style.setProperty('--duration', ms + 'ms')
     this.later(() => b.classList.add('out'), ms)
     this.later(() => { b.remove(); this.next() }, ms + 260)
   }
@@ -46,10 +50,10 @@ export class Notice {
     const b = el('nt-toast ' + (o.tone ?? 'info'))
     if (o.icon) b.append(pic(o.icon))
     b.append(el('', tr(text))); this.list.append(b)
-    while (this.list.children.length > 4) this.list.firstChild!.remove()
+    while (this.list.children.length > 2) this.list.firstChild!.remove()
     this.later(() => b.classList.add('out'), o.ms ?? 3200)
     this.later(() => b.remove(), (o.ms ?? 3200) + 260)
   }
-  clear() { this.wait = []; this.mid.replaceChildren(); this.list.replaceChildren(); this.goal(null) }
+  clear() { this.timers.forEach(clearTimeout); this.timers.clear(); this.busy = false; this.wait = []; this.mid.replaceChildren(); this.list.replaceChildren(); this.goal(null) }
   dispose() { this.timers.forEach(clearTimeout); this.timers.clear(); this.wait = []; this.root.remove() }
 }

@@ -162,3 +162,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .ld-row { display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); gap: 2em; align-items: center; } .ph .gs-clip { max-width: min(100%, 24em, 62vh); }
 @media (max-width: 560px) { .gs-intro { grid-template-columns: 1fr; } .ph .gs-intro .gs-clip, .ph .gs-guide .gs-clip { max-width: none; } }
 .gs-add { display: flex; align-items: center; gap: .8em; margin-bottom: .7em; padding: .6em .8em; border: 3px dashed var(--gold); border-radius: 12px; } .gs-add button { flex: none; background: var(--gold); } .gs-add button b { font-size: 1.2em; } .gs-add p { font-size: .92em; font-weight: 600; }
+
+.progress-files { text-align: center; max-width: 90%; }
+.progress-files summary { cursor: pointer; padding: .5em; }
+.progress-files button { margin: .25em; }
+.resume-count { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; background: #110c289c; color: #ffd362; font-weight: 700; font-size: 22vmin; text-shadow: 0 .04em .1em #1b1530; touch-action: none; }
+.gs-tile.song { grid-column: 1 / -1; }
+.gs-tile.song b, .gs-pick.song b { font-size: .97em; line-height: 1.18; overflow-wrap: anywhere; }
+.gs-picks.songs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+.gs-pick.song { width: 100%; align-content: center; }
+.gs-own { display: flex; gap: 4px; min-width: 0; }
+.gs-own .gs-pick { flex: 1; }
+.gs-own .gs-remove { min-width: 48px; padding: .45em; background: #682339; color: white; font-size: .9em; box-shadow: none; }

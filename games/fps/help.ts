@@ -1,6 +1,10 @@
 import { help } from '@arcade/sdk'
 export default help({
   opts: {
+    rules: {
+      free: ['Tự chọn kiểu chơi và bộ súng, không mất xu.', 'Choose the mode and weapons, no coins needed.'],
+      buy: ['Đặt bom, thắng 3 hiệp trước là thắng trận. Mỗi người có 1.000 xu đầu trận, 10 giây mua súng mỗi hiệp. Súng lục miễn phí. Thắng nhận 1.500 xu, thua nhận 1.800 xu. Chỉ xu dư được giữ sang hiệp sau, tối đa 4.000.', 'Plant the bomb, first to 3 rounds wins. Start with 1,000 coins and buy for 10 seconds each round. Pistols are free. Earn 1,500 for a win or 1,800 for a loss. Only unspent coins carry over, up to 4,000.'],
+    },
     mode: {
       tdm: ['Hai đội bắn nhau, hạ một đối thủ được một điểm. Đội tới mốc điểm trước hoặc hơn khi hết giờ thì thắng.', 'Two teams, one point per takedown. First to the target score, or ahead when time runs out, wins.'],
       bomb: ['Công đặt bom sơn ở A hoặc B trong 100 giây. Thủ có 35 giây để gỡ. Đổi phe sau hiệp 2, đội thắng 3 hiệp trước thắng trận.', 'Plant at A or B within 100 seconds. Defenders have 35 seconds to defuse. Switch sides after round 2. First to 3 wins.'],

@@ -3,6 +3,7 @@ import { judge, nominate, prey, speak, suspicion, type Ballot, type Claim, type 
 import type { Ic } from './icons'
 import { ACH, CHATS, deal, EVENTS, hasPower, isWolf, NPC, NPC_COLORS, ROLES, SAYS, type AchId, type Camp, type Happen, type Role, type Say } from './rules'
 
+export type Cause = 'wolf' | 'poison' | 'knife' | 'ghost' | 'heart'
 /** guide: hướng dẫn lần đầu; intro: xem bài; dusk: chạng vạng; n1, n2: hai lượt đêm; dawn: trời sáng; words: trăn trối; talk: bàn cãi; name: đề cử; defend: biện hộ; verdict: treo hay tha; sentence: công bố; recap: kể lại; over: xong. */
 export type Phase = 'guide' | 'intro' | 'dusk' | 'n1' | 'n2' | 'dawn' | 'words' | 'talk' | 'name' | 'defend' | 'verdict' | 'sentence' | 'recap' | 'over'
 export interface Seat { name: string; npc: boolean; bot: boolean; color: string; slot: number; alive: boolean; /** Chỉ có khi đã lật. */ role: Role | null; mayor: boolean; /** Vai lúc chia, chỉ lộ khi hết ván và đã đổi phe. */ was?: Role }
@@ -14,6 +15,7 @@ export interface WolfState {
   /** Đề cử hoặc phiếu treo: -1 chưa/bỏ qua. Bỏ phiếu kín thì để trống. */ picks: number[]
   accused: number; tally: [number, number]; spared: boolean
   /** Người vừa chết, đang trăn trối. */ fallen: number[]
+  /** Hiệu ứng buổi sáng, cùng thứ tự với fallen. */ causes: Cause[]
   line: Text; sub: Text; event: Happen | null; open: boolean
   /** Đã đủ người xin thêm hoặc bỏ qua chưa. */ skip: number; more: number; need: number; watchers: number
   win: { team: Camp | 'yeu' | 'hoa'; who: number[] } | null
@@ -33,7 +35,10 @@ export interface Pick { p: number[]; m: number; ok: boolean }
 
 const GUIDE = 27, WORDS = 9, DUSK = 4.5, INTRO = 30, CAP = 18
 /** Lúc người thứ k ngã xuống trong pha trời sáng. TV và luật dùng chung để điện thoại không báo trước màn hình. */
-export const fallAt = (n: number, dur: number, k: number) => 1.6 + (Math.max(1, dur - 2) / Math.max(1, n)) * k
+export const fallAt = (n: number, dur: number, k: number) => {
+  const start = Math.min(2.8, dur * 0.35)
+  return start + (dur - start) * k / Math.max(1, n)
+}
 const uniq = <T>(a: T[]) => [...new Set(a)]
 
 export class WolfSim implements GameHost<WolfState> {
@@ -67,7 +72,7 @@ export class WolfSim implements GameHost<WolfState> {
     this.pts = seats.map(() => 0); this.feats = seats.map(() => new Set()); this.good = seats.map(() => 0); this.bonus = seats.map(() => 0); this.bets = seats.map(() => -2); this.hits = seats.map(() => 0); this.won = seats.map(() => null); this.fate = seats.map(() => null)
     this.state = {
       phase: 'intro', seq: 1, t: 0, time: INTRO, dur: INTRO, day: 0, seats, deck: [...this.roles].sort(), claims: [], done: seats.map(() => false), picks: seats.map(() => -1),
-      accused: -1, tally: [0, 0], spared: false, fallen: [], line: '', sub: '', event: null, open: this.opt.open,
+      accused: -1, tally: [0, 0], spared: false, fallen: [], causes: [], line: '', sub: '', event: null, open: this.opt.open,
       skip: 0, more: 0, need: 0, watchers: 0, win: null, recap: null, titles: [], scores: null, match: (this.carried.get('M') ?? 0) + 1, matches: this.opt.matches, ready: 0, total: 0, ev: this.ev.list,
     }
     if (guide) this.begin('guide', GUIDE, 'Xem hướng dẫn nhanh.'); else this.toIntro()
@@ -100,6 +105,9 @@ export class WolfSim implements GameHost<WolfState> {
   /** Không còn người thật sống thì làng chạy nhanh cho đỡ chờ. */
   private dur(sec: number, quick: number) { return this.people().length ? sec : quick }
 
+  // Người đã bị loại vẫn xem cảnh công bố và dùng lượt trăn trối.
+  private sceneTime(sec: number, quick: number) { return this.state.watchers ? sec : quick }
+
   /* ---------- Nhịp ---------- */
   step(dt: number) {
     const s = this.state; if (s.phase === 'over' || !(dt > 0)) return
@@ -119,7 +127,7 @@ export class WolfSim implements GameHost<WolfState> {
     else if (p === 'words') {
       for (const i of this.queue) if (this.bot(i)) this.botWords(i)
       const h = this.queue.filter((i) => !this.bot(i))
-      if (up || (s.t > 3 && h.length && h.every((i) => s.done[i])) || (!h.length && s.t > this.dur(5, 3.5))) this.endWords()
+      if (up || (s.t > this.sceneTime(6, 3) && h.length && h.every((i) => s.done[i])) || (!h.length && s.t > this.sceneTime(6.5, 3.5))) this.endWords()
     } else if (p === 'talk') {
       this.chatter()
       const h = this.people()
@@ -261,7 +269,7 @@ export class WolfSim implements GameHost<WolfState> {
     this.toStep(2)
   }
   private endNight() {
-    const s = this.state, live = this.alive(), die = new Map<number, Text>(), fate = new Map<number, Text>(), shield = (i: number) => this.guard === i
+    const s = this.state, live = this.alive(), die = new Map<number, Text>(), fate = new Map<number, Text>(), causes = new Map<number, Cause>(), shield = (i: number) => this.guard === i
     for (const i of live) if (!this.picks[i].ok && !this.picks[i].p.length && this.bot(i)) this.botNight(i, 2)
     const witch = live.find((i) => this.power(i) === 'phuthuy'), alpha = live.find((i) => this.roles[i] === 'soichua'), sk = live.find((i) => this.roles[i] === 'satnhan')
     let cured = false, poison = -1, infect = false
@@ -281,15 +289,15 @@ export class WolfSim implements GameHost<WolfState> {
       else if (main && infect) { this.used.infect = true; this.turnWolf(v); this.rec(true, msg('Sói Đầu Đàn lây nhiễm {0}', this.name(v)), [v]) }
       else if (this.roles[v] === 'gialang' && !this.used.elder) { this.used.elder = true; this.tell(v, 'SUÝT CHẾT!', 'Sói cắn bạn nhưng bạn qua khỏi. Lần sau thì không.', { k: 'fang', tone: 'bad', morn: true }); this.rec(true, msg('Già Làng {0} gắng gượng qua khỏi', this.name(v)), [v]) }
       else if (this.roles[v] === 'nguyen') { this.turnWolf(v); this.rec(true, msg('Lời nguyền ứng: {0} hoá sói', this.name(v)), [v]) }
-      else { die.set(v, msg('{0} bị sói cắn', this.name(v))); fate.set(v, 'Bạn bị sói cắn trong đêm.') }
+      else { die.set(v, msg('{0} bị sói cắn', this.name(v))); causes.set(v, 'wolf'); fate.set(v, 'Bạn bị sói cắn trong đêm.') }
     }
     bite(this.victim, true); bite(second, false)
-    if (poison >= 0) { die.set(poison, msg('{0} chết vì thuốc độc', this.name(poison))); fate.set(poison, 'Bà Lang đã đầu độc bạn trong đêm.') }
-    if (sk !== undefined && (this.state.day % 2 === 1)) { const t = this.strike; if (t >= 0 && t !== sk && s.seats[t].alive) { if (shield(t)) this.rec(true, msg('Kẻ Sát Nhân mò tới nhà {0} nhưng có người gác', this.name(t)), [t]); else { die.set(t, msg('{0} bị Kẻ Sát Nhân ra tay', this.name(t))); fate.set(t, 'Kẻ Sát Nhân đã giết bạn trong đêm.') } } }
+    if (poison >= 0) { die.set(poison, msg('{0} chết vì thuốc độc', this.name(poison))); causes.set(poison, 'poison'); fate.set(poison, 'Bà Lang đã đầu độc bạn trong đêm.') }
+    if (sk !== undefined && (this.state.day % 2 === 1)) { const t = this.strike; if (t >= 0 && t !== sk && s.seats[t].alive) { if (shield(t)) this.rec(true, msg('Kẻ Sát Nhân mò tới nhà {0} nhưng có người gác', this.name(t)), [t]); else { die.set(t, msg('{0} bị Kẻ Sát Nhân ra tay', this.name(t))); causes.set(t, 'knife'); fate.set(t, 'Kẻ Sát Nhân đã giết bạn trong đêm.') } } }
     if (this.haunt) {
       const k = this.picks[this.haunt.by], list = this.haunt.list.filter((i) => s.seats[i].alive)
       const t = list.includes(k.p[0]) ? k.p[0] : list.includes(this.haunt.t) ? this.haunt.t : list.length ? pick(this.r, list) : -1
-      if (t >= 0) { die.set(t, msg('{0} bị hồn Thằng Khùng kéo theo', this.name(t))); fate.set(t, 'Bạn đã bỏ phiếu treo Thằng Khùng, nên hồn hắn kéo bạn theo.') }
+      if (t >= 0) { die.set(t, msg('{0} bị hồn Thằng Khùng kéo theo', this.name(t))); causes.set(t, 'ghost'); fate.set(t, 'Bạn đã bỏ phiếu treo Thằng Khùng, nên hồn hắn kéo bạn theo.') }
       this.haunt = null
     }
     // Đoán trúng người gặp nạn được thêm điểm
@@ -300,11 +308,12 @@ export class WolfSim implements GameHost<WolfState> {
     for (const i of this.alive()) if (!this.letters[i].some((l) => l.d === s.day && l.morn)) this.tell(i, 'BÌNH AN', msg('Bạn vẫn sống sau đêm {0}.', s.day), { k: 'sun', tone: 'good', morn: true })
     this.settle(gone)
     this.queue = gone; this.after = 'day'; s.fallen = gone
+    s.causes = this.opt.reveal ? gone.map((i) => causes.get(i) ?? 'heart') : []
     if (s.event && EVENTS[s.event].night) s.event = null
     if (this.opt.events && this.r() < 0.35) s.event = pick(this.r, (Object.keys(EVENTS) as Happen[]).filter((k) => !EVENTS[k].night))
     const ev = s.event, note = ev ? msg('{0}: {1}', msg(EVENTS[ev].name), msg(EVENTS[ev].desc, this.wolvesAlive().length)) : ''
     this.ev.push(gone.length ? 'death' : 'calm'); this.buzzAll([80, 60, 80])
-    this.begin('dawn', this.dur(gone.length ? 2 + 4.2 * Math.min(3, gone.length) : 5.5, 4), gone.length === 0 ? 'Trời sáng. Đêm qua không ai mất.' : gone.length === 1 ? msg('Trời sáng. Đêm qua {0} đã mất.', this.name(gone[0])) : msg('Trời sáng. Đêm qua mất {0} người.', gone.length), note)
+    this.begin('dawn', this.sceneTime(gone.length ? 2.8 + 6.4 * gone.length : 6.5, 4 + gone.length * 2), gone.length === 0 ? 'Trời sáng. Đêm qua không ai mất.' : gone.length === 1 ? msg('Trời sáng. Đêm qua {0} đã mất.', this.name(gone[0])) : msg('Trời sáng. Đêm qua mất {0} người.', gone.length), note)
   }
   private turnWolf(i: number) {
     this.roles[i] = 'soi'
@@ -331,7 +340,8 @@ export class WolfSim implements GameHost<WolfState> {
   private betting(): 'night' | 'day' | null { const p = this.state.phase; return p === 'n1' ? 'night' : p === 'talk' || p === 'name' ? 'day' : null }
   private toWords() {
     if (!this.queue.length) return this.resume()
-    this.begin('words', this.dur(this.queue.some((i) => !this.bot(i)) ? WORDS + 8 : WORDS, 5), this.queue.length === 1 ? msg('{0} trăn trối.', this.name(this.queue[0])) : 'Những người vừa mất trăn trối.')
+    this.state.causes = []
+    this.begin('words', this.sceneTime(this.queue.some((i) => !this.bot(i)) ? WORDS + 8 : WORDS, 5), this.queue.length === 1 ? msg('{0} trăn trối.', this.name(this.queue[0])) : 'Những người vừa mất trăn trối.')
     this.shooter.clear()
     for (const i of this.queue) if (!this.bot(i)) this.ctx.vibrate(this.ctx.players[i].id, 200)
   }
@@ -460,7 +470,7 @@ export class WolfSim implements GameHost<WolfState> {
     if (hang) for (const i of this.alive()) if (this.yes[i] && i !== a && isWolf(this.roles[a])) { this.good[i]++; if (this.good[i] >= 3) this.feats[i].add('mat') }
     if (!hang) this.feats[a].add('cai')
     this.ev.push(hang ? 'hang' : 'spare', { a })
-    this.begin('sentence', this.dur(9, 6), msg(hang ? '{0} bị treo với {1} phiếu treo, {2} phiếu tha.' : '{0} được tha: {1} phiếu treo, {2} phiếu tha.', this.name(a), up, down))
+    this.begin('sentence', this.sceneTime(hang ? 13 : 10, 7), msg(hang ? '{0} bị treo với {1} phiếu treo, {2} phiếu tha.' : '{0} được tha: {1} phiếu treo, {2} phiếu tha.', this.name(a), up, down))
   }
   private endSentence() {
     const s = this.state, a = s.accused
@@ -499,7 +509,7 @@ export class WolfSim implements GameHost<WolfState> {
     this.ev.push('win', { a: team })
     this.title = title
     // Kể chừng một giây mỗi việc, người thật bấm thì bỏ qua được
-    this.begin('recap', Math.min(50, 7 + s.recap.length * 1.3), title, team === 'hoa' && this.alive().length ? 'Kéo dài quá lâu, đôi bên đành giảng hoà.' : '')
+    this.begin('recap', Math.min(75, 9 + s.recap.length * 1.75), title, team === 'hoa' && this.alive().length ? 'Kéo dài quá lâu, đôi bên đành giảng hoà.' : '')
     this.buzzAll([100, 80, 200])
   }
   private title: Text = ''
@@ -582,13 +592,19 @@ export class WolfSim implements GameHost<WolfState> {
     const q = s.seats[i], role = this.roles[i], night = s.phase === 'n1' || s.phase === 'n2', wolfish = isWolf(role), jest = !q.alive && this.haunt?.by === i
     const step = s.phase === 'n2' ? 2 : 1, pk = this.picks[i]
     // Đang diễn cảnh trên TV thì điện thoại chưa báo ai chết
-    const hush = s.phase === 'dawn' && s.time > 2.6, up = (j: number) => s.seats[j].alive || (hush && s.fallen.includes(j)), live = up(i), ghost = !live && !jest && !(s.phase === 'words' && this.queue.includes(i))
+    const hidden = (j: number) => {
+      if (s.phase !== 'dawn') return false
+      const k = s.fallen.indexOf(j)
+      return k >= 0 && s.t < fallAt(s.fallen.length, s.dur, k) + 3
+    }
+    const hush = s.phase === 'dawn' && s.fallen.some(hidden)
+    const up = (j: number) => s.seats[j].alive || hidden(j), live = up(i), ghost = !live && !jest && !(s.phase === 'words' && this.queue.includes(i))
     const mates = wolfish || role === 'caotinh' ? s.seats.flatMap((_, j) => (j !== i && isWolf(this.roles[j]) ? [j] : [])) : []
     return {
       ph: s.phase, k: s.seq, time: Math.ceil(s.time), dur: s.dur, day: s.day, me: i, alive: live, role, first: this.first[i] !== role ? this.first[i] : undefined,
       seats: s.seats.map((p, j) => ({ n: p.name, npc: p.npc, c: p.color, p: p.slot, a: up(j), r: up(j) && !p.alive ? null : p.role, mayor: p.mayor })),
       deck: s.deck, mates, lover: this.lovers.includes(i) ? this.lovers.find((j) => j !== i) : -1,
-      letters: this.letters[i].filter((l) => !(hush && l.morn && l.d === s.day)).slice(-8), notes: this.notes[i], line: s.line, sub: s.sub,
+      letters: this.letters[i].filter((l) => !(hush && l.morn && l.d === s.day)).slice(-8), notes: this.notes[i], line: hush ? '' : s.line, sub: s.sub,
       charmed: role === 'thoisao' ? [...this.charmed] : [],
       seen: [...this.seen[i]],
       // Đêm: ai còn sống cũng có cùng một kiểu bảng chọn
@@ -598,7 +614,7 @@ export class WolfSim implements GameHost<WolfState> {
         pals: wolfish ? mates.filter((w) => s.seats[w].alive).map((w) => ({ by: w, t: this.picks[w].p[0] ?? -1, ok: this.picks[w].ok })) : undefined,
       } : undefined,
       chat: night && q.alive && wolfish ? this.chats.filter((c) => c.d === s.day && isWolf(this.roles[c.by])).slice(-4).map((c) => ({ by: c.by, k: c.k, t: c.t })) : undefined,
-      done: s.done[i], ready: s.ready, total: s.total, tally: s.tally, spared: s.spared, asked: this.wantSkip.has(i), fallen: hush ? [] : s.fallen, accused: s.accused,
+      done: s.done[i], ready: s.ready, total: s.total, tally: s.tally, spared: s.spared, asked: this.wantSkip.has(i), fallen: hush ? s.fallen.filter((j) => !hidden(j)) : s.fallen, accused: s.accused,
       picks: s.open && s.phase === 'name' ? s.picks : undefined, said: s.seats.map((_, j) => s.claims.filter((c) => c.by === j && c.k === 'role').at(-1)?.r ?? null),
       death: live ? undefined : this.fate[i], bet: ghost ? { t: this.bets[i], on: this.betting(), won: this.won[i], hits: this.hits[i] } : undefined, win: s.win ?? undefined, open: s.open, picked: s.phase === 'name' ? (this.nom[i] ?? -1) : s.phase === 'verdict' ? (this.yes[i] === undefined || this.yes[i] === null ? -1 : Number(this.yes[i])) : -1,
       canMayor: q.alive && !q.mayor && this.power(i) === 'lytruong',

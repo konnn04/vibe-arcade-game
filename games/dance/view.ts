@@ -67,7 +67,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DanceGame> {
   }
   return {
     render(s, dt) {
-      time += dt; const t = s.t; still = t === lastT ? still + dt : 0; music(t, still < 0.12 && s.phase === 'play'); lastT = t; const b = t / beat, bp = b - floor(b), pulse = t > -beat * 4 ? (1 - bp) ** 2 : 0, bar = floor(b / 4), sec = S.form[clamp(floor(b / 16), 0, S.form.length - 1)], hot = sec === 'B' ? 1 : sec === 'c' ? 0.3 : 0.6; kick = damp(kick, 0, 8, dt)
+      time += dt; const t = s.t; still = t === lastT ? still + dt : 0; music(t, dt > 0 && still < 0.12 && s.phase === 'play'); lastT = t; const b = t / beat, bp = b - floor(b), pulse = t > -beat * 4 ? (1 - bp) ** 2 : 0, bar = floor(b / 4), sec = S.form[clamp(floor(b / 16), 0, S.form.length - 1)], hot = sec === 'B' ? 1 : sec === 'c' ? 0.3 : 0.6; kick = damp(kick, 0, 8, dt)
       const feverN = s.pl.filter((p) => p.fever > 0).length
       for (let i = 0; i < GX * GZ; i++) { const x = i % GX, z = floor(i / GX), w = hot === 1 ? sin(Math.hypot(x - GX / 2, z - 8) * 0.9 - b * PI) : ((x + z + floor(b)) % 2 ? 1 : -0.4) * (hot === 0.3 ? 0.4 : 1); col.copy(dark).lerp((x + z + bar) % 2 ? ca : cb, max(0, w) * (0.25 + pulse * 0.55) * hot); floorM.setColorAt(i, col) } floorM.instanceColor!.needsUpdate = true
       spk.forEach((m, i) => { const k = 1 + pulse * 0.05 * (i % 2 ? -0.6 : 1); m.scale.setScalar((i % 2 ? 0.95 : 1.25) * k) }); disco.rotation.y = time * 0.7; beams.forEach((q, i) => { q.g.rotation.z = sin(b * PI * 0.25 + i * 1.3) * 0.5; q.g.rotation.x = 0.35 + cos(b * PI * 0.125 + i) * 0.2; (q.c.material as THREE.MeshBasicMaterial).opacity = (0.06 + pulse * 0.12) * (hot + feverN * 0.15) }); pt.forEach((l, i) => (l.intensity = 30 + pulse * 70 * hot * ((bar + i) % 2 ? 1 : 0.5)))

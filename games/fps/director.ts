@@ -36,7 +36,7 @@ export class Director {
     const c = this.cam, T = new THREE.Vector3()
     if (s.phase !== 'play') {
       const w = s.phase === 'over' && s.win >= 0 ? s.m.filter((m) => !m.st && (s.mode === 'ffa' ? m.i === s.win : m.t === s.win))[0] : null
-      if (w) { this.a = w.i; const a = w.yaw + sin(this.spin * 6) * 0.5, r = 4.2, h = this.W.ray(w.x, w.y + 1.5, w.z, sin(a), 0.18, cos(a), r).t - 0.3; c.position.set(w.x + sin(a) * h, w.y + 1.5 + h * 0.18, w.z + cos(a) * h); c.lookAt(w.x, w.y + 1, w.z); this.fov = 46 } else { this.a = -1; const a = this.spin * 1.6; c.position.set(sin(a) * 27, 17, cos(a) * 23); c.lookAt(0, 0, 0); this.fov = 50 }
+      if (w) { this.a = w.i; const a = w.yaw + sin(this.spin * 6) * 0.5, r = 4.2, h = this.W.ray(w.x, w.y + 1.5, w.z, sin(a), 0.18, cos(a), r).t - 0.3; c.position.set(w.x + sin(a) * h, w.y + 1.5 + h * 0.18, w.z + cos(a) * h); c.lookAt(w.x, w.y + 1, w.z); this.fov = 46 } else { this.a = -1; const a = this.spin * 1.6; c.position.set(sin(a) * 46, 31, cos(a) * 41); c.lookAt(0, 0, 0); this.fov = 50 }
       this.kind = 'wide'; this.snap = true; c.fov = this.fov; return
     }
     const bomb = s.bomb

@@ -2,7 +2,7 @@
 <resources>
     <string name="lang_button">Tiếng Việt</string>
     <string name="channel">Game host</string>
-    <string name="running">Arcade LAN is running</string>
+    <string name="running">%1$s is running</string>
     <string name="tap">Tap to see the address</string>
     <string name="use_screen">Use this device as the screen</string>
     <string name="open_browser">Open in browser</string>
@@ -13,7 +13,7 @@
     <string name="start">Turn host on</string>
     <string name="fgs_use">Local network game host, started by the user</string>
     <string name="share">Share link</string>
-    <string name="share_text">Come play Arcade LAN with me: %1$s\nJoin the same Wi-Fi first!</string>
+    <string name="share_text">Come play %2$s with me: %1$s\nJoin the same Wi-Fi first!</string>
     <string name="copy">Copy</string>
     <string name="copied">Link copied</string>
     <string name="on">The host is running</string>

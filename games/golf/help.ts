@@ -23,7 +23,7 @@ export default help({
     strokes: { _: ['Đánh hết số gậy mà chưa vào thì dừng ở lỗ đó, tính thêm 1 gậy.', 'Use them all without sinking and you stop on that hole, scored one extra.'] },
     time: { _: ['Hết giờ thì ai chưa vào lỗ bị tính tối đa.', 'When time runs out, anyone who has not sunk gets the maximum.'] },
     aid: { _: ['Đường chấm cho biết bóng sẽ đi đâu. Tắt đi thì khó hơn hẳn.', 'The dotted line shows where the ball will go. Turning it off is much harder.'] },
-    view: { _: ['Cả trên điện thoại: mỗi máy thấy hình 3D theo sau bóng của mình.', 'Also on phones: each phone shows a 3D view following your own ball.'] },
+    view: { _: ['Điện thoại nhìn 3D từ sau bóng, TV nhìn toàn cảnh. Chọn Chỉ trên TV để dùng bản đồ 2D trên máy yếu.', 'Phones follow the ball in 3D while the TV shows the course. Choose TV only for a 2D map on slower phones.'] },
     level: { _: ['Máy giỏi tới đâu. Máy Dễ hay đánh lệch tay.', 'How good the bots are. Easy bots often miss their line.'] },
   },
   guide: [
@@ -35,7 +35,7 @@ export default help({
       ['Mọi người đánh cùng lúc, bóng dừng là đánh tiếp được ngay.', 'Everyone plays at once, and you can shoot again as soon as your ball stops.'],
       ['Lại gần vật cản thì tên và cách nó hoạt động hiện lên.', 'Get near an obstacle and its name and behaviour appear.']],
     [['Điều khiển', 'Controls'],
-      ['Vuốt ngang trên bản đồ để ngắm, hai nút mũi tên để chỉnh thật ít.', 'Swipe sideways on the map to aim, the two arrow buttons nudge it.'],
+      ['Vuốt ngang để ngắm, vuốt dọc để đổi tầm nhìn. Dùng hai mũi tên để chỉnh nhẹ.', 'Swipe sideways to aim, up or down to change the view. Use the arrows for fine adjustments.'],
       ['Kéo xuống ở ô lớn để lấy lực, thả ra là đánh. Kéo về chỗ cũ là huỷ.', 'Drag down on the big pad for power and release to shoot. Drag back to cancel.'],
       ['Toàn sân để xem cả lỗ, Trang trí để đổi bóng, vệt bay và nón.', 'Overview shows the whole hole, Style changes your ball, trail and hat.']],
     [['Mẹo', 'Tips'],

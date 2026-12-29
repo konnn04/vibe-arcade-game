@@ -1,7 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
   'Mini Golf Miền Tây': 'Delta Mini Golf', 'Kéo, thả, lăn qua cầu khỉ, xuồng ghe và hội chợ Tết': 'Pull, release, roll over monkey bridges, sampans and the Tet fair',
-  'Kéo ngón tay xuống để lấy lực, thả ra là đánh; kéo về chỗ cũ là huỷ': 'Drag down for power and let go to shoot; drag back to the start to cancel', 'Vuốt ngang trên bản đồ để ngắm, vuốt chậm để chỉnh thật kỹ': 'Swipe sideways on the map to aim, swipe slowly for fine control', 'Ít gậy nhất là thắng. Rơi nước mất thêm một gậy': 'Fewest strokes wins. Water or out of bounds costs one extra',
+  'Kéo ngón tay xuống để lấy lực, thả ra là đánh; kéo về chỗ cũ là huỷ': 'Drag down for power and let go to shoot; drag back to the start to cancel', 'Vuốt ngang để ngắm, vuốt dọc để đổi tầm nhìn': 'Swipe sideways to aim, up or down to change the view', 'Sau bóng': 'Follow', 'Kéo xuống để đánh': 'Pull down to shoot', 'Vuốt ngang để ngắm': 'Swipe sideways to aim', 'Ít gậy nhất là thắng. Rơi nước mất thêm một gậy': 'Fewest strokes wins. Water or out of bounds costs one extra',
   'Đồng': 'Bronze', 'Bạc': 'Silver', 'Vàng': 'Gold',
   'Thể loại': 'Game type', 'Đấu gậy': 'Stroke play', 'Ăn xu từng lỗ': 'Skins', 'Đua tới lỗ': 'Race to the hole', 'Tiệc phá nhau': 'Party brawl', 'Đồng đội': 'Team scramble', 'Thử thách sao': 'Star challenge', 'Hành trình': 'Campaign',
   'Sân': 'Course', 'Sân hôm nay': "Today's course", 'Sân ngẫu nhiên': 'Random course', 'Số lỗ': 'Holes', '3 lỗ': '3 holes', '6 lỗ': '6 holes', '9 lỗ': '9 holes', '18 lỗ': '18 holes', 'Từ lỗ': 'Starting hole',

@@ -1,6 +1,6 @@
 // Cắt vòng lặp và nén nhạc nền CC0: node tools/sound/music.mjs <thư mục mp3>   (nguồn: packages/sdk/src/sound/CREDITS.md)
 import { execFile } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MUSIC } from './spec.mjs'
 const src = process.argv[2], out = join(import.meta.dirname, '../../packages/sdk/src/sound'), SR = 44100

@@ -7,6 +7,8 @@ export interface Member { id: string; role: 'screen' | 'player'; slot: number; n
 export type Phase = 'lobby' | 'opening' | 'menu' | 'loading' | 'playing' | 'paused' | 'results'
 export interface RoomState {
   phase: Phase
+  countdown?: number
+  catalog?: number
   game: string | null
   options: Options
   save: Save
@@ -94,10 +96,17 @@ export class Net {
   constructor(public hello: Hello, token = '') {
     this.token = token
     this.snap.room = hello.room
+    let checked = performance.now(), probing = false
     this.pinger = window.setInterval(() => {
+      const now = performance.now(), stalled = now - checked > 4000
+      checked = now
       if (this.snap.status !== 'online') return
-      if (performance.now() - this.lastRx > 9000 && !document.hidden) return this.lost()
-      this.raw({ t: 'ping', ts: performance.now() })
+      // Sau khi dựng cảnh nặng, trình duyệt có thể còn tin chưa xử lý.
+      // Gửi thêm một ping trước khi kết luận mất kết nối.
+      const stale = now - this.lastRx > 9000 && !document.hidden
+      if (stale && (!stalled || probing)) { probing = false; return this.lost() }
+      probing = stale
+      this.raw({ t: 'ping', ts: now, visible: this.hello.role === 'screen' && !document.hidden })
     }, 2000)
     window.addEventListener('online', this.kick)
     document.addEventListener('visibilitychange', this.kick)
@@ -191,6 +200,7 @@ export class Net {
   }
 }
 
-export interface Info { version: string; ips: string[]; httpPort: number; httpsPort: number; update?: { version: string; url: string } | null }
-export const getInfo = (): Promise<Info> => fetch('/api/info').then((r) => r.json())
+export interface Branding { name: string; mascot: string; introText: string; introMs: number; showAuthor: boolean; author: string }
+export interface Info { feedback?: boolean; donate?: string; branding?: Branding; version: string; ips: string[]; httpPort: number; httpsPort: number; update?: { version: string; url: string } | null }
+export const getInfo = (signal?: AbortSignal): Promise<Info> => fetch('/api/info', { signal }).then((r) => r.json())
 export const getRooms = (): Promise<{ code: string; players: number; screens: number }[]> => fetch('/api/rooms').then((r) => r.json())

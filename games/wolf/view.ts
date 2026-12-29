@@ -53,7 +53,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
   const [shade, seatsEl, track, tip, deckEl, logEl, nightEl, tally, flip, claw, guide, card, flyEl] = ['shade', 'seats', 'track', 'tip', 'deck', 'log', 'night', 'tally', 'flip', 'claw', 'guide', 'card', 'fly'].map(q)
   const nt = new Notice(stage.hud)
   const layout = () => hud.style.setProperty('--u', String(clamp(min(stage.W / 66, stage.H / 37), 9, 34))); layout()
-  claw.innerHTML = '<svg viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M110 -10C96 90 70 190 20 300l18 6C96 196 124 96 128-6z"/><path d="M220 -10C204 96 176 200 120 306l22 4C204 204 236 100 242-6z"/><path d="M332 -10C316 90 290 190 236 300l20 6C314 196 346 96 352-6z"/></svg>'
+  const scratch = '<svg viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M110 -10C96 90 70 190 20 300l18 6C96 196 124 96 128-6z"/><path d="M220 -10C204 96 176 200 120 306l22 4C204 204 236 100 242-6z"/><path d="M332 -10C316 90 290 190 236 300l20 6C314 196 346 96 352-6z"/></svg>'
   track.innerHTML = TRACK.map(([k, t]) => `<span>${iconSvg(k)}<b>${esc(tr(t))}</b></span>`).join(`<i>›</i>`)
 
   let land: ReturnType<typeof village> | null = null, people: Person[] = [], R = 3, time = 0, song = '', lastSay = 0, step = -1, seq = -1, booted = false
@@ -108,25 +108,36 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
 
   /** Người thứ i ngã xuống: vệt móng, đèn tắt, rồi lật vai. */
   const fall = (s: WolfState, i: number, hung: boolean) => {
-    const o = people[i], p = s.seats[i], v = o.home; o.dead = 0; o.hung = hung; focus = i; focusT = 3.6; flipT = 3.6
-    if (!hung && s.phase === 'dawn') { claw.classList.remove('go'); void claw.offsetWidth; claw.classList.add('go'); sfx('roar', 0.7); sfx('slash', 1.1) }
+    const o = people[i], p = s.seats[i], v = o.home; o.dead = 0; o.hung = hung; focus = i; focusT = flipT = 5.7
+    const cause = s.phase === 'dawn' ? s.causes[s.fallen.indexOf(i)] : undefined
+    if (cause) {
+      const label = { wolf: 'Sói tấn công', poison: 'Thuốc độc của Bà Lang', knife: 'Kẻ Sát Nhân ra tay', ghost: 'Bị hồn ma kéo theo', heart: 'Đau lòng vì mất người yêu' }[cause]
+      const flask = '<svg viewBox="0 0 60 64"><path fill="#d8d3ff" stroke="#543589" stroke-width="3" d="M20 4h20v6h-4v12a20 20 0 1 1-12 0V10h-4Z"/><path fill="#8639c5" d="M14 39q8-5 16 0t16 0a16 16 0 1 1-32 0"/><circle cx="24" cy="34" r="4" fill="white"/></svg><i></i>'
+      claw.className = 'wv-claw'
+      claw.innerHTML = `<div>${cause === 'wolf' ? scratch : cause === 'poison' ? flask : iconSvg(cause)}</div><strong>${esc(tr(label))}</strong>`
+      void claw.offsetWidth
+      claw.classList.add('go', cause)
+      if (cause === 'wolf') sfx('roar', 0.7)
+      sfx(cause === 'wolf' || cause === 'knife' ? 'slash' : 'dark', 0.9)
+      if (cause === 'poison' || cause === 'ghost') fx.emit({ x: v.x, y: 0.7, z: v.z, n: 40, spread: 0.85, vy: 1, color: cause === 'poison' ? '#b64df6' : '#88fffc', size: 0.28, grow: 0.4, life: 2.4, drag: 1.3 })
+    }
     sfx('groan', 0.8); sfx('drop', 1)
     fx.emit({ x: v.x, y: 0.5, z: v.z, n: 26, spread: 1.6, vy: 1.2, color: '#cbb890', size: 0.3, grow: 0.5, life: 1.1, drag: 2 })
     for (let k = 0; k < 10; k++) fx.emit({ x: v.x + 0.4, y: 0.9, z: v.z, vy: 0.6, spread: 0.3, color: '#8a8a94', size: 0.16, grow: 0.3, life: 1.5 })
     const r = p.role
     flip.innerHTML = `<div class="wv-flip-in"><div class="wv-side b">${backArt()}<b>${esc(tr('Vai là gì?'))}</b></div><div class="wv-side f ${r ? ROLES[r].camp : 'hid'}">${r ? roleArt(r) : graveArt()}<b>${esc(r ? tr(ROLES[r].name) : tr('Vai được giấu'))}</b><small>${esc(r ? tr({ lang: 'Phe dân làng', soi: 'Phe sói', rieng: 'Đánh một mình' }[ROLES[r].camp]) : tr('Làng chọn không lật vai'))}</small></div></div><p>${petHtml(p.slot, p.color)}<span>${esc(tr('{0} ĐÃ CHẾT', nameOf(p)))}</span></p>`
     flip.className = 'wv-flip'; void flip.offsetWidth; flip.className = 'wv-flip go'
-    setTimeout(() => { if (flipT > 0) { sfx('card', 1.2); if (r) sfx(ROLES[r].camp === 'soi' ? 'clap' : 'ooh', 0.6) } }, 1100)
+    setTimeout(() => { if (flipT > 0) { sfx('card', 1.2); if (r) sfx(ROLES[r].camp === 'soi' ? 'clap' : 'ooh', 0.6) } }, 2100)
   }
   const enter = (s: WolfState) => {
-    const p = s.phase, big = (t: Text, sub: Text, icon: Ic, tone: 'info' | 'good' | 'bad' | 'gold' = 'info', ms = 2200) => nt.big(t, sub, { icon: ICONS[icon], tone, ms }), acc = s.seats[s.accused]
+    const p = s.phase, big = (t: Text, sub: Text, icon: Ic, tone: 'info' | 'good' | 'bad' | 'gold' = 'info', ms = 3600) => nt.big(t, sub, { icon: ICONS[icon], tone, ms }), acc = s.seats[s.accused]
     done = new Set(); counts = [0, 0]; queue = []; ready = 0; tick = 0; nt.clear(); for (const o of people) o.talk = 0
     if (p === 'dusk') { sfx('bell'); big(msg('ĐÊM {0} BUÔNG XUỐNG', s.day), s.sub || 'Cả làng nhắm mắt. Cầm điện thoại lên và che lại.', 'moon', 'info', 3300) }
     else if (p === 'n2') { sfx('bell', 0.6); big('TIN TRONG ĐÊM', 'Ai cũng vừa nhận một lá tin. Che máy rồi lật xem.', 'eye') }
-    else if (p === 'dawn') { if (s.fallen.length) big('TRỜI SÁNG', 'Đêm qua có chuyện chẳng lành...', 'sun', 'gold', 900); else { sfx('ok'); big('ĐÊM BÌNH YÊN', 'Trời sáng, không ai chết cả.', 'sun', 'good', 2800) } }
+    else if (p === 'dawn') { if (s.fallen.length) big('TRỜI SÁNG', 'Đêm qua có chuyện chẳng lành...', 'sun', 'gold', 2600); else { sfx('ok'); big('ĐÊM BÌNH YÊN', 'Trời sáng, không ai chết cả.', 'sun', 'good', 4200) } }
     else if (p === 'talk') { sfx('go', 0.7); big('BÀN CÃI', 'Ai là sói? Nói ra đi!', 'talk', 'gold'); if (s.event) big(EVENTS[s.event].name, s.sub, 'star', 'info', 2800) }
     else if (p === 'name') { sfx('bell', 0.8); big('ĐỀ CỬ', 'Chọn người đưa ra xử trên điện thoại.', 'point', 'gold') }
-    else if (p === 'defend' && acc) { sfx('gasp'); big(msg('{0} BỊ ĐƯA RA XỬ', nameOf(acc)), 'Có gì để nói không?', 'gavel', 'bad', 2600) }
+    else if (p === 'defend' && acc) { sfx('gasp'); big(msg('{0} BỊ ĐƯA RA XỬ', nameOf(acc)), 'Có gì để nói không?', 'gavel', 'bad', 3800) }
     else if (p === 'verdict' && acc) { sfx('bell', 0.8); big(msg('TREO HAY THA {0}?', nameOf(acc)), 'Bỏ phiếu trên điện thoại ngay!', 'scale', 'bad') }
     else if (p === 'sentence') {
       if (s.accused < 0) { sfx('ok'); big('KHÔNG AI BỊ XỬ', s.line, 'heart', 'good', 2600) }
@@ -149,7 +160,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
       events.read(s.ev, (e) => {
         const who = (i: number) => nameOf(s.seats[i])
         if (e.k === 'say') sfx('pickup', 0.6)
-        else if (e.k === 'shot') { shotLate = 1.1; sfx('cock'); setTimeout(() => sfx('bow', 1.2), 700); nt.big(msg('{0} LÀ THỢ SĂN!', who(e.a)), msg('Trước khi chết, bắn theo {0}.', who(e.b)), { icon: ICONS.bow, tone: 'gold', ms: 2000 }); const a = tagAt(e.a); setTimeout(() => { if (people[e.b]) fly(a, people[e.b].tag, iconSvg('bow'), '#ffb61e') }, 650) }
+        else if (e.k === 'shot') { shotLate = 1.1; sfx('cock'); setTimeout(() => sfx('bow', 1.2), 700); nt.big(msg('{0} LÀ THỢ SĂN!', who(e.a)), msg('Trước khi chết, bắn theo {0}.', who(e.b)), { icon: ICONS.bow, tone: 'gold', ms: 3300 }); const a = tagAt(e.a); setTimeout(() => { if (people[e.b]) fly(a, people[e.b].tag, iconSvg('bow'), '#ffb61e') }, 650) }
         else if (e.k === 'mayor') { sfx('bell'); nt.big(msg('{0} LÀ LÝ TRƯỞNG', who(e.a)), 'Từ giờ phiếu của người này tính hai.', { icon: ICONS.seal, tone: 'gold', ms: 2600 }) }
         else if (e.k === 'fool') { sfx('boing'); nt.big(msg('{0} LÀ THẰNG KHÙNG!', who(e.a)), 'Được treo là thắng. Đêm nay hồn hắn kéo theo một người.', { icon: ICONS.ghost, tone: 'gold', ms: 3600 }) }
         else if (e.k === 'elder') { sfx('thunder'); nt.big('LÀNG ĐÃ TREO GIÀ LÀNG!', 'Từ nay dân làng mất hết phép.', { icon: ICONS.skull, tone: 'bad', ms: 3600 }) }
@@ -179,7 +190,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
       const k = 1 - Math.exp(-2.4 * dt)
       camT.set(sin(time * 0.11) * (night ? 0.9 : 0.35), (night ? 4.6 : 5.6) + R * 0.5, 6.4 + R * 1.65); lookT.set(0, 0.95, -0.55)
       if (focus >= 0 && focusT > 0.3 && people[focus]) { const h = people[focus].home; at.set(h.x, 0.8, h.z); camT.lerp(at, 0.42); lookT.lerp(at, 0.8) }
-      else if (trial || (p === 'sentence' && s.accused >= 0)) { at.set(0, 1.3, R * 0.42); camT.lerp(at, 0.22); lookT.lerp(at, 0.35) }
+      else if (trial || (p === 'sentence' && s.accused >= 0)) { const close = p === 'sentence' && !s.spared && s.t >= s.dur * 0.52
+        at.set(0, close ? 1.55 : 1.3, R * 0.42); camT.lerp(at, close ? 0.48 : 0.22); lookT.lerp(at, close ? 0.96 : 0.35) }
       cam.position.lerp(camT, booted && time > 0.2 ? k : 1); look.lerp(lookT, time > 0.2 ? k : 1)
       cam.lookAt(look); cam.updateMatrixWorld()
 
@@ -193,14 +205,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
       /* ----- Phiếu ----- */
       if (p === 'name' && s.open) s.picks.forEach((t, i) => { if (t >= 0 && picks[i] !== t && people[t]) { fly(tagAt(i), people[t].tag, petHtml(s.seats[i].slot, s.seats[i].color), s.seats[i].color); sfx('card', 0.8) } })
       picks = [...s.picks]
-      const lift = p === 'sentence' && s.accused >= 0 && !s.spared ? max(0, s.t - s.dur * 0.62) : 0
+      const lift = p === 'sentence' && s.accused >= 0 && !s.spared ? max(0, s.t - s.dur * 0.60) : 0
       if (p === 'sentence' && s.accused >= 0) {
         const T = s.dur * 0.5, gap = min(0.5, (T - 1.2) / max(1, queue.length))
         queue.forEach((v, j) => { if (s.t > 0.5 + j * gap) once('v' + j, () => {
           const to = tally.querySelector<HTMLElement>(v.v ? '.up' : '.down'); if (to) fly(v.i >= 0 ? tagAt(v.i) : { x: stage.W / 2, y: stage.H * 0.75 }, to, v.i >= 0 ? petHtml(s.seats[v.i].slot, s.seats[v.i].color) : iconSvg('scale'), v.i >= 0 ? s.seats[v.i].color : '#fff')
           sfx('chips', 0.8); counts[v.v ? 0 : 1] += v.w
         }) })
-        if (s.t > T) once('stamp', () => { counts = [...s.tally]; const a = nameOf(s.seats[s.accused]); if (s.spared) { sfx('clap'); sfx('heal', 0.8) } else { sfx('ooh'); sfx('thunder', 0.6) } nt.big(msg(s.spared ? '{0} ĐƯỢC THA' : '{0} BỊ TREO', a), msg('{0} phiếu treo, {1} phiếu tha', s.tally[0], s.tally[1]), { icon: ICONS[s.spared ? 'heart' : 'rope'], tone: s.spared ? 'good' : 'bad', ms: s.spared ? 2600 : 1300 }) })
+        if (s.t > T) once('stamp', () => { counts = [...s.tally]; const a = nameOf(s.seats[s.accused]); if (s.spared) { sfx('clap'); sfx('heal', 0.8) } else { sfx('ooh'); sfx('thunder', 0.6) } nt.big(msg(s.spared ? '{0} ĐƯỢC THA' : '{0} BỊ TREO', a), msg('{0} phiếu treo, {1} phiếu tha', s.tally[0], s.tally[1]), { icon: ICONS[s.spared ? 'heart' : 'rope'], tone: s.spared ? 'good' : 'bad', ms: s.spared ? 3900 : 2800 }) })
         if (lift > 0) once('lift', () => sfx('reel', 1))
       }
       set(tally, p === 'sentence' && s.accused >= 0 ? `<div class="up"><b>${counts[0]}</b>${esc(tr('Treo'))}</div><div class="down"><b>${counts[1]}</b>${esc(tr('Tha'))}</div>` : '')
@@ -217,7 +229,12 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
         const goal = accused && alive ? at.set(0, 0, R * 0.42) : o.home
         if (o.hung && o.dead >= 0) o.root.position.copy(o.home); else o.root.position.lerp(goal, 1 - Math.exp(-5 * dt))
         o.root.rotation.y = accused && alive ? 0 : Math.atan2(-o.home.x, -o.home.z)
-        o.rope.visible = accused && alive && lift > 0; const h = up > 0 ? min(6, up * up * 1.3) : 0; o.rope.position.y = h + max(0, 3 - up * 10)
+        // Dây hạ dần, căng rồi nhấc nhân vật lên và đung đưa nhẹ.
+        const pull = clamp((up - 1.25) / 1.65, 0, 1), h = 0.94 * pull * pull * (3 - 2 * pull)
+        const sway = 0.13 * sin((up - 1.25) * 2.7) * pull
+        o.rope.visible = up > 0
+        o.rope.position.set(sway, h + 3.5 * (1 - clamp(up / 1.25, 0, 1)) ** 2, 0)
+        o.hero.root.rotation.z = -sway * 0.42
         o.stool.visible = !accused && !(o.dead > 1.3)
         o.post.visible = !(accused && alive && lift > 0); o.lit.visible = alive && !(accused && p === 'sentence' && lift > 0)
         const rise = clamp((o.dead - 1.5) * 2.5, 0, 1); o.grave.visible = rise > 0; o.grave.position.y = (rise - 1) * 0.9
@@ -227,14 +244,14 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
         // Đêm: ai cũng cúi đầu nhắm mắt như nhau
         else if (night) { const base = POSES.sit(t); o.hero.set({ ...base, h: [0.55 + sin(t * 0.9) * 0.03, 0, 0], b: [0.18, 0, 0, -0.34] }, dt, 6) }
         else if (s.win?.who.includes(i)) o.hero.pose('cheer', t, dt)
-        else if (up > 0) o.hero.pose('hang', t, dt)
+        else if (up > 1.25) o.hero.pose('hang', t, dt)
         else if (accused && p === 'sentence' && s.spared && s.t > s.dur * 0.5) o.hero.pose('cheer', t, dt)
         else if (accused) o.hero.pose(o.talk > 0 ? 'idle' : 'sad', t, dt)
         else if (o.talk > 3) o.hero.set({ ...POSES.sit(t), r: [-2.1 - sin(t * 9) * 0.3, 0.3, -0.5] }, dt)
         else o.hero.pose('sit', t, dt)
         // Ngã ngửa, bụi tan rồi bia mọc lên
-        const lie = alive ? 0 : min(1, o.dead * 2.2)
-        o.hero.root.rotation.x = -1.45 * lie; o.hero.root.position.set(0, alive ? (accused ? h : 0.3) : 0.3 - lie * 0.1, lie * 0.5)
+        const lie = alive ? 0 : clamp((o.dead - 0.35) / 0.95, 0, 1)
+        o.hero.root.rotation.x = -1.45 * lie; o.hero.root.position.set(sway, alive ? (accused ? h : 0.3) : 0.3 - lie * 0.1, lie * 0.5)
         o.hat.visible = x.mayor
 
         const dots = votes[i].slice(-6).map((v) => petHtml(s.seats[v].slot, s.seats[v].color)).join(''), sum = votes[i].reduce((a, v) => a + (s.seats[v].mayor ? 2 : 1), 0)
@@ -282,7 +299,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
         const team = s.win.team, title = `<h2 class="${team}">${esc(tr(s.line))}</h2>`
         if (splash) body = `<div class="wv-win">${teamArt(team)}${title}<p>${esc(tr(s.sub || { lang: 'Con sói cuối cùng đã bị lôi ra ánh sáng.', soi: 'Sói đã đông bằng người. Làng thất thủ.', rieng: 'Cả làng lẫn sói đều bị qua mặt.', yeu: 'Tình yêu thắng tất cả.', hoa: 'Không phe nào thắng.' }[team]))}</p></div>`
         else {
-          const shown = p === 'over' ? s.recap!.length : max(0, floor((s.t - 4.8) / 1.05) + 1), rows = stage.W / stage.H < 1.4 ? 7 : 9, list = s.recap!.slice(0, shown).slice(-rows)
+          const shown = p === 'over' ? s.recap!.length : max(0, floor((s.t - 4.8) / Math.min(1.65, (s.dur - 7) / max(1, s.recap!.length))) + 1), rows = stage.W / stage.H < 1.4 ? 7 : 9, list = s.recap!.slice(0, shown).slice(-rows)
           const who = (i: number) => { const x = s.seats[i]; return `<span class="${s.win!.who.includes(i) ? 'win' : ''}">${petHtml(x.slot, x.color)}<b>${esc(nameOf(x))}</b><small class="${ROLES[x.role!].camp}">${x.was ? esc(tr(ROLES[x.was].name)) + ' → ' : ''}${esc(tr(ROLES[x.role!].name))}</small></span>` }
           const ids = s.seats.map((_, i) => i), W = ids.filter((i) => s.win!.who.includes(i)), L = ids.filter((i) => !s.win!.who.includes(i))
           body = `${title}<div class="wv-end"><div class="wv-cols">${W.length ? `<h3>${iconSvg('star')}${esc(tr('Thắng'))}</h3><div class="wv-who">${W.map(who).join('')}</div>` : ''}<h3>${esc(tr('Thua'))}</h3><div class="wv-who">${L.map(who).join('')}</div>`

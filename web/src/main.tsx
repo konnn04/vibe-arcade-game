@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { tr } from '@arcade/sdk'
 import { LangButton, useLang } from '@arcade/sdk/controls'
 import { createRoot } from 'react-dom/client'
@@ -11,25 +11,49 @@ import './arcade.css'
 import './en'
 import { isPhone, PlayerApp } from './PlayerApp'
 import { ScreenApp } from './ScreenApp'
+import { Intro } from './Intro'
+import { HostInfo } from './Feedback'
+import { getInfo, type Info, type Branding } from './net'
+import defaults from '../../host/about.json'
 import { UpdateNote } from './UpdateNote'
 
 type Role = 'screen' | 'player' | null
 const q = new URLSearchParams(location.search)
+document.title = defaults.name
 
 function App() {
   useLang() // đổi ngôn ngữ thì vẽ lại cả cây
   // Quét QR có sẵn mã phòng thì vào thẳng tay cầm.
   const [role, setRole] = useState<Role>(q.has('room') || q.has('pad') ? 'player' : (sessionStorage.getItem('role') as Role))
+  const [intro, setIntro] = useState(!role)
+  const [info, setInfo] = useState<Info | null>(null)
+  const [brand, setBrand] = useState<Branding | null>(null)
+  useEffect(() => {
+    const request = new AbortController()
+    // Mạng chậm vẫn vào được app. Để yêu cầu chạy tiếp cho phiên bản và cấu hình góp ý.
+    const timeout = setTimeout(() => setBrand(defaults), 1200)
+    getInfo(request.signal).then(info => { setInfo(info); return info.branding ?? defaults }, () => defaults).then(b => {
+      if (request.signal.aborted) return
+      clearTimeout(timeout)
+      document.title = b.name
+      setBrand(b)
+    })
+    return () => { clearTimeout(timeout); request.abort() }
+  }, [])
   const go = (r: Role) => {
     if (r) sessionStorage.setItem('role', r); else { sessionStorage.removeItem('role'); history.replaceState(null, '', location.pathname) }
     setRole(r)
   }
-  if (role === 'screen') return <ScreenApp back={() => go(null)} />
-  if (role === 'player') return <PlayerApp back={() => go(null)} />
+  if (role) return <HostInfo.Provider value={info}>
+    {role === 'screen' ? <ScreenApp back={() => go(null)} /> : <PlayerApp back={() => go(null)} />}
+  </HostInfo.Provider>
+  // Không đợi intro khi quét mã, mở thẳng tay cầm hoặc nối lại phòng cũ.
+  if (!brand) return null
+  if (intro && brand.introMs > 0) return <Intro brand={brand} done={() => setIntro(false)} />
   const phone = isPhone()
   return (
     <main className="landing">
-      <h1>Arcade LAN</h1>
+      <h1 className="app-name">{brand.name}</h1>
       <p className="lead">{tr('Thiết bị này là gì?')}</p>
       <div className={`roles ${phone ? 'phone-first' : ''}`}>
         <button className="role role-screen" onClick={() => go('screen')}>

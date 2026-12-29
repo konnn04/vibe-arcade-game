@@ -163,3 +163,18 @@ func TestSecondScreenWaitsForMainAfterRestart(t *testing.T) {
 		t.Fatal("màn hình chính phải giữ quyền")
 	}
 }
+
+func TestWakeDisplay(t *testing.T) {
+	h := newHub()
+	screen, room := join(h, "screen", "", "")
+	player, _ := join(h, "player", room["room"].(string), "")
+	n := 0
+	screen.wakeDisplay = func() { n++ }
+	player.wakeDisplay = screen.wakeDisplay
+	screen.send(`{"t":"ping","visible":true}`)
+	screen.send(`{"t":"ping","visible":false}`)
+	player.send(`{"t":"ping","visible":true}`)
+	if n != 1 {
+		t.Fatalf("got %d display pulses", n)
+	}
+}

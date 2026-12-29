@@ -69,6 +69,7 @@ public class MainActivityTest {
         RuntimeEnvironment.setQualifiers("vi");
         List<TextView> l = open();
         assertTrue(has(l, "Phiên bản " + BuildConfig.VERSION_NAME));
+        assertTrue(has(l, RuntimeEnvironment.getApplication().getString(R.string.app_name)));
         assertTrue(has(l, BuildConfig.AUTHOR));
         assertEquals(!BuildConfig.DONATE.isEmpty(), has(l, "Ủng hộ tác giả"));
     }
@@ -92,6 +93,9 @@ public class MainActivityTest {
     @Test public void shareTextHasLink() {
         RuntimeEnvironment.setQualifiers("vi");
         Intent i = MainActivity.shareIntent(RuntimeEnvironment.getApplication(), "http://192.168.1.5:8080/?room=ABCD");
+        String name = RuntimeEnvironment.getApplication().getString(R.string.app_name);
+        assertEquals(name, i.getStringExtra(Intent.EXTRA_SUBJECT));
+        assertTrue(i.getStringExtra(Intent.EXTRA_TEXT).contains(name));
         assertEquals(Intent.ACTION_SEND, i.getAction());
         assertEquals("text/plain", i.getType());
         assertTrue(i.getStringExtra(Intent.EXTRA_TEXT).contains("http://192.168.1.5:8080/?room=ABCD\n"));

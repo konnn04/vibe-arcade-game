@@ -1,5 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Thể thức': 'Format', 'Bắn tự do': 'Free play', 'Tính tiền · Đặt bom BO5': 'Buy guns · Bomb BO5',
+  'Mua súng': 'Buy weapons', 'Miễn phí': 'Free', 'Còn {0} xu': '{0} coins left', 'Đổi súng được hoàn xu': 'Swap for a full refund',
   'Đặt bom': 'Bomb', 'Xóm Lò Gốm': 'Pottery Quarter',
   'Đặt bom ở A hoặc B, giữ 3 giây để đặt, 5 giây để gỡ': 'Hold for 3 seconds to plant at A or B, 5 to defuse',
   'Giữ để đặt {0}': 'Hold to plant {0}', 'Giữ để gỡ {0}': 'Hold to defuse {0}',

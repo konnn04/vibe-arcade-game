@@ -112,10 +112,10 @@ export const SFX = {
 export const ENGINE = 'eng/loop_3_0'
 /** Tiếng cần dày và gắt: ép nhẹ phần đỉnh cho loa điện thoại vẫn nghe rõ lực. */
 export const DRIVE = new Set(['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'boom', 'cannon'])
-/** Nhạc nền, lấy từ kho FreePD (CC0): mỗi không khí có một vài bài, lúc chơi chọn ngẫu nhiên. */
+/** Nhạc nền, từ FreePD và DURU-AI (CC0): mỗi không khí có một vài bài, lúc chơi chọn ngẫu nhiên. */
 export const MUSIC = {
-  lobby: ['Funshine', 'City Sunshine', 'Sunny Rasta'], race: ['Driving Concern', 'Take the Ride', 'Funky Energy Loop'], action: ['Action Strike', 'Spec Ops', 'Uberpunch', 'Drop Point'], battle: ['Video Game Blockbuster', 'Battle Ready', 'Beginning of Conflict', 'The Vikings'],
-  siege: ['Behind Enemy Lines', 'Black Knight'], funk: ['Funkeriffic', 'Be Jammin'], lounge: ['Martini Sunset', 'Flutey Jazz'], garden: ['Happy Whistling Ukulele', 'Dancing at the Inn', 'Inventing Flight'], happy: ['Advertime', 'Going Bananas', 'Cumbish'],
-  works: ['Rush', 'Travelers Notebook'], night: ['Magic in the Garden', 'Aquatic City Vanished'], horror: ['Dawn of the Apocalypse', 'Creepy Hallow', 'Horror Suspense', 'The Land of the Dead'], tense: ['Guerilla Tactics', 'Night Attack'], boss: ['Epic Boss Battle', 'Hit n Smash', 'Epic Blockbuster 2', 'Behind the Sword'],
-  court: ['Coy Koi', 'Ancient Rite'], arcade: ['Fireworks', 'Bit Bit Loop', 'Shenzhen Nightlife'], saloon: ['Patron Saint of Heists', 'Satin Danger', 'Land of Pirates'],
+  lobby: ['Funshine', 'City Sunshine', 'Sunny Rasta', 'duru-rondo'], race: ['Driving Concern', 'Take the Ride', 'Funky Energy Loop', 'duru-rhythm-fever'], action: ['Action Strike', 'Spec Ops', 'Uberpunch', 'Drop Point', 'hyak-ep7-danmaku'], battle: ['Video Game Blockbuster', 'Battle Ready', 'Beginning of Conflict', 'The Vikings', 'hyak-ep6-galaxy'],
+  siege: ['Behind Enemy Lines', 'Black Knight'], funk: ['Funkeriffic', 'Be Jammin', 'hyak-ep1-rhythm'], lounge: ['Martini Sunset', 'Flutey Jazz', 'duru-reacts'], garden: ['Happy Whistling Ukulele', 'Dancing at the Inn', 'Inventing Flight', 'duru-zoneout-02-nosebubble-polka'], happy: ['Advertime', 'Going Bananas', 'Cumbish', 'hyak-ep3-suika'],
+  works: ['Rush', 'Travelers Notebook', 'hyak-ep5-2048'], night: ['Magic in the Garden', 'Aquatic City Vanished', 'duru-winter-arcade'], horror: ['Dawn of the Apocalypse', 'Creepy Hallow', 'Horror Suspense', 'The Land of the Dead'], tense: ['Guerilla Tactics', 'Night Attack', 'hyak-ep4-blackhole'], boss: ['Epic Boss Battle', 'Hit n Smash', 'Epic Blockbuster 2', 'Behind the Sword', 'duru-denparcade'],
+  court: ['Coy Koi', 'Ancient Rite'], arcade: ['Fireworks', 'Bit Bit Loop', 'Shenzhen Nightlife', 'duru-arcade-vibe'], saloon: ['Patron Saint of Heists', 'Satin Danger', 'Land of Pirates'],
 }

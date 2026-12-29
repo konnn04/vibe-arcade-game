@@ -1,7 +1,7 @@
 import { canvasTex, merge, mesh, sky, tint, type Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { parts } from './models'
-import type { Box, GameMap, Mat, Prop } from './world'
+import { RIVER_HALF, type Box, type GameMap, type Mat, type Prop } from './world'
 
 const LOOK = {
   gom: { sky: ['#339cc9', '#a9e0ee', '#fff2c5'], sun: '#ffdfb6', sunK: 3, amb: '#d2edff', low: '#c08a6c', ambK: 1.35, fog: '#f5e0bf', at: [-14, 22, 18], env: 0.32 },
@@ -60,12 +60,12 @@ function rim(m: GameMap): { box: Box[]; prop: Prop[] } {
       // u: dọc theo tường, d: nhô ra khỏi tường
       const put = (u0: number, u1: number, y0: number, y1: number, d0: number, d1: number, k: Mat, col: string) => side === 0 ? b(u0, u1, y0, y1, -H - d0, -H + d1, k, col) : side === 1 ? b(u0, u1, y0, y1, H - d1, H + d0, k, col) : side === 2 ? b(-W - d0, -W + d1, y0, y1, u0, u1, k, col) : b(W - d1, W + d0, y0, y1, u0, u1, k, col)
       if (m.look === 'cang') { for (let k = 0; k < 2 + ((i * 5 + side) % 7 < 3 ? 1 : 0); k++) { const cc = C[(i * 5 + k * 3 + side) % 6]; put(a + 0.06, e - 0.06, k * 2.6 + 0.04, k * 2.6 + 2.56, 2.4, 0.05, 'ton', cc); for (const y of [k * 2.6 + 0.04, k * 2.6 + 2.44]) put(a + 0.04, e - 0.04, y, y + 0.13, 2.4, 0.08, 'ton', cc); for (const u of [a + 0.04, e - 0.18]) put(u, u + 0.14, k * 2.6 + 0.04, k * 2.6 + 2.57, 2.4, 0.09, 'ton', cc) } continue }
-      const h = 5.1 + ((i * i + 3 * i + side * 3) % 7) * 0.39 + (m.look === 'pho' ? 0.9 : 0), g = (a + e) / 2; put(a + 0.02, e - 0.02, m.water !== undefined && side < 2 && Math.abs(g) < 3 ? -2 : 0, h, 3, 0.04, 'vua', c); put(a, e, h, h + 0.22, 3.2, 0.28, 'go', '#8a4a34'); put(a + 0.02, e - 0.02, 2.75, 2.92, 0, 0.13, 'vua', '#fff4dc')
+      const h = 5.1 + ((i * i + 3 * i + side * 3) % 7) * 0.39 + (m.look === 'pho' ? 0.9 : 0), g = (a + e) / 2; put(a + 0.02, e - 0.02, m.water !== undefined && side < 2 && Math.abs(g) < RIVER_HALF ? -2 : 0, h, 3, 0.04, 'vua', c); put(a, e, h, h + 0.22, 3.2, 0.28, 'go', '#8a4a34'); put(a + 0.02, e - 0.02, 2.75, 2.92, 0, 0.13, 'vua', '#fff4dc')
       if ((n + side) % 3 !== 0) {
         const roof = n % 2 ? '#a94a32' : '#824638'
         for (let j = 0; j < 5; j++) put(a + j * 0.09, e - j * 0.09, h + 0.22 + j * 0.19, h + 0.41 + j * 0.19, 3.2 - j * 0.34, 0.38 - j * 0.34, 'go', roof)
       } else put(a + 0.45, e - 0.6, h + 0.22, h + 0.91, 2.6, -0.4, 'vua', c)
-      if (m.water !== undefined && side < 2 && Math.abs(g) < 4) continue
+      if (m.water !== undefined && side < 2 && Math.abs(g) < RIVER_HALF + 1) continue
       if (i % 2) { put(g - 0.75, g + 0.75, 0, 2.25, 0, 0.09, 'go', q); put(g - 0.9, g + 0.9, 2.25, 2.42, 0, 0.14, 'go', '#5a3424'); put(g - 0.02, g + 0.02, 0, 2.2, 0, 0.11, 'go', '#2a1a14') } else for (const u of [g - 0.95, g + 0.25]) { put(u, u + 0.7, 0.95, 2.15, 0, 0.09, 'go', q); put(u - 0.08, u + 0.78, 0.85, 0.95, 0, 0.16, 'vua', '#fff4dc') }
       for (const u of [g - 1.05, g + 0.3]) { put(u, u + 0.75, 3.4, 4.6, 0, 0.09, 'go', q); put(u - 0.08, u + 0.83, 3.28, 3.4, 0, 0.18, 'vua', '#fff4dc') }
       if (m.look === 'pho' && i % 3 === 0) prop.push({ k: 'den', x: side < 2 ? g : side === 2 ? -W + 0.45 : W - 0.45, z: side < 2 ? (side ? H - 0.45 : -H + 0.45) : g, y: 2.35, r: 0, s: 0.9, c: i % 2 ? '#ffb61e' : '#ff5a3a' })
@@ -78,7 +78,7 @@ function rim(m: GameMap): { box: Box[]; prop: Prop[] } {
       const x = p.x + u * co + v * si, z = p.z - u * si + v * co
       box.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0, y1, c: col, m: mat, r: p.r })
     }
-    const w = p.s * 4.15, d = p.s * 3.3
+    const w = (p.width ?? p.s) * 4.15, d = (p.width ?? p.s) * 3.3
     detail(0, 0, w * 2 + 0.2, d * 2 + 0.2, p.y - 0.25, p.y, trim)
     detail(0, 0, w * 2 + 0.08, d * 2 + 0.08, 0, 0.46, '#99573f', 'gach')
     if (p.y > 5) {
@@ -101,25 +101,25 @@ function rim(m: GameMap): { box: Box[]; prop: Prop[] } {
   return { box, prop }
 }
 export function buildWorld(stage: Stage, m: GameMap, phone: boolean) {
-  const L = LOOK[m.look], sc = stage.scene, R = rim(m); sc.add(sky(L.sky[0], L.sky[1], L.sky[2], m.look === 'pho')); stage.ambient(L.sky[0], L.sky[1], L.sky[2], L.low, L.env); sc.fog = new THREE.Fog(L.fog, 34, 130); sc.add(new THREE.HemisphereLight(L.amb, L.low, L.ambK))
-  const sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(L.at[0], L.at[1], L.at[2]).multiplyScalar(1.5); sun.castShadow = true; const s = sun.shadow; s.mapSize.set(2048, 2048); Object.assign(s.camera, { left: -30, right: 30, top: 26, bottom: -26, near: 5, far: 95 }); s.bias = -0.0006; s.normalBias = 0.04; sc.add(sun)
+  const L = LOOK[m.look], sc = stage.scene, R = rim(m); sc.add(sky(L.sky[0], L.sky[1], L.sky[2], m.look === 'pho')); stage.ambient(L.sky[0], L.sky[1], L.sky[2], L.low, L.env); sc.fog = new THREE.Fog(L.fog, 49, 160); sc.add(new THREE.HemisphereLight(L.amb, L.low, L.ambK))
+  const sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(L.at[0], L.at[1], L.at[2]).multiplyScalar(2.6); sun.castShadow = true; const s = sun.shadow; s.mapSize.set(2048, 2048); Object.assign(s.camera, { left: -59, right: 59, top: 52, bottom: -52, near: 1, far: 175 }); s.bias = -0.0006; s.normalBias = 0.04; sc.add(sun)
   // Sân đứng yên nên trên điện thoại chỉ đổ bóng một lần
   if (phone) { stage.renderer.shadowMap.autoUpdate = false; stage.renderer.shadowMap.needsUpdate = true }
   const by = new Map<Mat, Box[]>(); for (const b of [...m.box, ...R.box]) if (b.m) { const l = by.get(b.m); l ? l.push(b) : by.set(b.m, [b]) }
   for (const [k, l] of by) { if (!k) continue; const [t, draw] = TEX[k], tex = canvasTex(256, 256, draw, true); sc.add(mesh(boxes(l, t), new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: k === 'ton' ? 0.55 : 0.88, metalness: k === 'ton' ? 0.15 : 0 }))) }
   // Đồ bày gộp theo từng ô sân để phần ngoài khung hình khỏi vẽ
   const cell = new Map<string, THREE.BufferGeometry[]>(), glow: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0)
-  for (const p of [...m.prop, ...R.prop]) { const src = parts[p.k]; if (!src) { console.error('no model ' + p.k); continue } const g = tint(src, p.c ?? (p.k === 'mai' ? '#b8503a' : '#ffffff')).applyMatrix4(M.compose(new THREE.Vector3(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.r), new THREE.Vector3(p.s, p.s, p.s))); if (p.k === 'den') { glow.push(g); continue } const c = `${Math.floor((p.x + 60) / 20)}_${Math.floor((p.z + 60) / 15)}`, l = cell.get(c); l ? l.push(g) : cell.set(c, [g]) }
+  for (const p of [...m.prop, ...R.prop]) { const src = parts[p.k]; if (!src) { console.error('no model ' + p.k); continue } const g = tint(src, p.c ?? (p.k === 'mai' ? '#b8503a' : '#ffffff')).applyMatrix4(M.compose(new THREE.Vector3(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.r), new THREE.Vector3(p.width ?? p.s, p.s, p.width ?? p.s))); if (p.k === 'den') { glow.push(g); continue } const c = `${Math.floor((p.x + 60) / 20)}_${Math.floor((p.z + 60) / 15)}`, l = cell.get(c); l ? l.push(g) : cell.set(c, [g]) }
   const pm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }); for (const l of cell.values()) sc.add(mesh(merge(l), pm))
   if (glow.length) { const g = merge(glow); sc.add(mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, color: m.look === 'pho' ? new THREE.Color(1.9, 1.5, 1.2) : '#ffffff' }), false)) }
   // Vũng sáng dưới đèn lồng: rẻ hơn hẳn đèn thật
   if (m.look === 'pho') { const t = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, 'rgba(255,170,80,.62)'); r.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64) }), l = [...m.prop, ...R.prop].filter((p) => p.k === 'den' && p.y < 4), im = new THREE.InstancedMesh(new THREE.PlaneGeometry(6.5, 6.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), l.length); l.forEach((p, i) => im.setMatrixAt(i, M.makeTranslation(p.x, 0.03, p.z))); im.renderOrder = 1; im.computeBoundingSphere(); sc.add(im) }
   let wt: THREE.Texture | null = null
-  if (m.water !== undefined) { wt = canvasTex(256, 256, (g) => { g.fillStyle = '#2c5a78'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 70; i++) { g.strokeStyle = i % 3 ? 'rgba(150,200,230,.35)' : 'rgba(255,190,110,.5)'; g.lineWidth = 2; const x = Math.random() * 256, y = Math.random() * 256, w = 14 + Math.random() * 30; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y + 5, x + w, y); g.stroke() } }, true); wt.repeat.set(2, 9); const w = new THREE.Mesh(new THREE.PlaneGeometry(6, m.H * 2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: wt, transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.2 })); w.position.y = m.water; sc.add(w) }
+  if (m.water !== undefined) { wt = canvasTex(256, 256, (g) => { g.fillStyle = '#2c5a78'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 70; i++) { g.strokeStyle = i % 3 ? 'rgba(150,200,230,.35)' : 'rgba(255,190,110,.5)'; g.lineWidth = 2; const x = Math.random() * 256, y = Math.random() * 256, w = 14 + Math.random() * 30; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y + 5, x + w, y); g.stroke() } }, true); wt.repeat.set(2, 9); const w = new THREE.Mesh(new THREE.PlaneGeometry(RIVER_HALF * 2, m.H * 2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: wt, transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.2 })); w.position.y = m.water; sc.add(w) }
   return { update(t: number) { if (wt) wt.offset.set(Math.sin(t * 0.2) * 0.04, t * 0.025) } }
 }
 /** Bản đồ nhỏ vẽ sẵn, sau đó chỉ chấm người lên trên. */
-export function mapTex(m: GameMap, k: number) { const c = document.createElement('canvas'); c.width = m.W * 2 * k; c.height = m.H * 2 * k; const g = c.getContext('2d')!; g.fillStyle = 'rgba(38,32,58,.86)'; g.fillRect(0, 0, c.width, c.height); if (m.water !== undefined) { g.fillStyle = '#2f6a90'; g.fillRect((m.W - 3) * k, 0, 6 * k, c.height) } for (const b of [...m.box].sort((a, e) => a.y1 - e.y1)) { if (b.y1 < 0.7 || b.x1 <= -m.W || b.x0 >= m.W || b.z1 <= -m.H || b.z0 >= m.H) continue; const v = Math.min(1, b.y1 / 5); g.fillStyle = `rgb(${110 + v * 90},${100 + v * 86},${128 + v * 76})`; g.save()
+export function mapTex(m: GameMap, k: number) { const c = document.createElement('canvas'); c.width = m.W * 2 * k; c.height = m.H * 2 * k; const g = c.getContext('2d')!; g.fillStyle = 'rgba(38,32,58,.86)'; g.fillRect(0, 0, c.width, c.height); if (m.water !== undefined) { g.fillStyle = '#2f6a90'; g.fillRect((m.W - RIVER_HALF) * k, 0, RIVER_HALF * 2 * k, c.height) } for (const b of [...m.box].sort((a, e) => a.y1 - e.y1)) { if (b.y1 < 0.7 || b.x1 <= -m.W || b.x0 >= m.W || b.z1 <= -m.H || b.z0 >= m.H) continue; const v = Math.min(1, b.y1 / 5); g.fillStyle = `rgb(${110 + v * 90},${100 + v * 86},${128 + v * 76})`; g.save()
     g.translate(((b.x0 + b.x1) / 2 + m.W) * k, ((b.z0 + b.z1) / 2 + m.H) * k)
     g.rotate(-(b.r ?? 0))
     const w = (b.x1 - b.x0) * k, d = (b.z1 - b.z0) * k

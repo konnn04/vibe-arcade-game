@@ -1,0 +1,18 @@
+.build-version { position: absolute; right: max(5px, env(safe-area-inset-right)); bottom: max(2px, env(safe-area-inset-bottom)); z-index: 15; font-size: clamp(10px, 1.3vmin, 15px); line-height: 1.2; color: #fffd; text-shadow: 0 1px 3px #111; pointer-events: none; }
+.rate-invite { position: absolute; z-index: 16; right: 8px; top: max(48px, env(safe-area-inset-top)); padding: 3px 8px; min-height: 31px; font-size: 13px; background: #211737cf; color: var(--gold); box-shadow: none; }
+.rate-wrap { position: absolute; inset: 0; z-index: 105; display: grid; place-items: center; padding: 8px; background: #120c20a1; }
+.rate-card { background: #271b40; color: var(--cream); width: min(100%, 370px); padding: 8px 16px 14px; border-radius: 15px; border-top: 4px solid var(--gold); max-height: 100%; overflow: auto; font-size: 16px; line-height: 1.22; }
+.rate-card, .rate-card * { touch-action: pan-y; }
+.rate-card header, .rate-card footer, .rate-stars, .rate-type { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.rate-card header { font-size: 21px; }
+.rate-card button { font-size: 15px; box-shadow: none; min-height: 40px; padding: 2px 12px; }
+.rate-card header button, .rate-stars button { background: transparent; border: 0; color: white; font-size: 26px; }
+.rate-stars { justify-content: center; margin: 3px 0 9px; }
+.rate-stars button { padding: 0; width: 16%; font-size: 36px; color: #9485ab; }
+.rate-stars button.lit, .rate-card a { color: #ffcc51; }
+.rate-card small { display: block; color: #e3dcea; text-align: center; }
+.rate-type button { flex: 1; background: #493966; color: white; }
+.rate-type button[aria-pressed=true], .rate-card footer button { background: var(--gold); color: var(--ink); }
+.rate-card textarea { width: 100%; margin-top: 6px; font: inherit; padding: 6px; border-radius: 6px; resize: none; user-select: text; }
+.rate-card footer { margin-top: 10px; }
+.rate-card footer button { margin-left: auto; }

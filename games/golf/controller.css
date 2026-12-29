@@ -1,6 +1,7 @@
 .gp { display: flex; flex-direction: column; gap: 7px; background: #0f5a44; color: var(--cream); padding: 8px 10px 10px; }
 .gp.gp-mine { background: #16815c; }
-.gp header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; padding-right: 58px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.gp header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; padding-right: 110px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.gp header span { flex: none; font-size: clamp(11px, 3.5vw, 14px); }
 .gp header b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
 .gp-stat { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .gp-stat h2 { font-size: 21px; line-height: 1.15; font-weight: 700; margin: 0; } .gp-stat p { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; } .gp-stat p b { font-size: 26px; font-weight: 700; }
 .gp-map { flex: 1; min-height: 90px; position: relative; border-radius: 18px; border: 3px solid var(--ink); background: #2a6a8a; overflow: hidden; touch-action: none; }
@@ -20,10 +21,18 @@
 .gp-ward { position: absolute; inset: 0; z-index: 6; overflow: auto; background: #0f5a44; padding: 14px 12px 20px; touch-action: pan-y; } .gp-ward * { touch-action: pan-y; }
 .gp-ward h2, .gp-ward h3, .gp-ward p { margin: 4px 0; } .gp-ward section div { display: flex; flex-wrap: wrap; gap: 6px; }
 .gp-ward button { min-height: 44px; padding: 4px 10px; border-radius: 12px; font-size: 14px; display: grid; place-content: center; } .gp-ward button small { font-size: 10px; } .gp-ward button:disabled { opacity: .45; } .gp-ward .gp-ok { width: 100%; margin-top: 14px; min-height: 54px; }
-/* Hình 3D nằm sau: để trong suốt, bản đồ thu vào góc */
-.gp.gp-glass, .gp.gp-glass.gp-mine { background: transparent; } .gp.gp-glass header, .gp.gp-glass .gp-stat { background: rgba(20,24,44,.7); border-radius: 12px; padding-left: 8px; }
-.gp.gp-glass .gp-map { background: transparent; border: 0; } .gp.gp-glass .gp-map canvas { inset: auto; right: 0; top: 4px; bottom: auto; width: 30%; height: 46%; background: rgba(20,24,44,.55); border-radius: 12px; }
-.gp.gp-glass .gp-map em { right: 40%; } .gp.gp-glass .gp-shot { height: 17%; } .gp.gp-glass .gp-pull { background: rgba(255,244,220,.88); }
+/* Chừa khoảng giữa cho đường ngắm và bóng. */
+.gp.gp-glass, .gp.gp-glass.gp-mine { background: linear-gradient(#071928d9, #07192800 24%, transparent 70%, #071928ad); }
+.gp.gp-glass .gp-map { background: transparent; border: 0; }
+.gp-glass header, .gp-glass .gp-stat { text-shadow: 0 1px 4px #071928; }
+.gp-glass .gp-stat h2 { font-size: 17px; }
+.gp-glass .gp-tools button { background: #112433e8; color: white; border: 1px solid #ffffff5c; box-shadow: none; }
+.gp-glass .gp-tools [aria-pressed=true] { background: var(--gold); color: var(--ink); }
+.gp-glass .gp-shot { height: 16%; min-height: 82px; max-height: 150px; }
+.gp-glass .gp-pull { border: 2px solid #f7f2de9c; background: #0b2233c9; color: white; display: flex; justify-content: center; align-items: flex-start; padding-top: 12px; }
+.gp-glass .gp-pull::after { content: ''; position: absolute; bottom: 26%; width: 15px; height: 15px; border: solid var(--gold); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.gp-glass .gp-pull b { text-shadow: 0 1px 4px #071928, 0 0 8px #071928; font-size: 17px; }
+.gp-glass .gp-pull i { opacity: .76; }
 /* Điện thoại thấp hoặc đang nằm ngang */
 @media (max-height: 520px) { .gp { gap: 4px; padding: 5px 7px; } .gp header { min-height: 28px; font-size: 12px; } .gp-stat h2 { font-size: 16px; } .gp-stat p b { font-size: 18px; } .gp-tools button { min-height: 36px; font-size: 12px; } .gp-shot { min-height: 70px; } .gp-pull b { font-size: 14px; } }
 @media (orientation: landscape) { .gp { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr auto; } .gp header, .gp-stat, .gp-info, .gp-tools, .gp-shot { grid-column: 2; } .gp-map { grid-column: 1; grid-row: 1 / -1; } .gp-shot { grid-row: 4; height: auto; flex-direction: column; min-height: 0; } .gp-item { width: auto; min-height: 56px; } .gp-pull { min-height: 60px; } .gp-tools { grid-row: 5; } .gp-warn { display: none; } }

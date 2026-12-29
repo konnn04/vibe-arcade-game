@@ -48,6 +48,7 @@ func main() {
 	if err != nil {
 		cfg = "."
 	}
+	config := flag.String("config", "", "tệp JSON tùy chỉnh giao diện và góp ý / branding and feedback JSON file")
 	port := flag.Int("port", 8080, "cổng HTTP / HTTP port")
 	sport := flag.Int("https-port", 8443, "cổng HTTPS, cần cho cảm biến nghiêng / HTTPS port, needed for tilt")
 	data := flag.String("data", filepath.Join(cfg, "arcade-lan"), "thư mục lưu chứng chỉ / certificate folder")
@@ -61,8 +62,18 @@ func main() {
 		return
 	}
 
+	app, err := loadAbout(*config)
+	if err != nil {
+		log.Fatalf("Không đọc được cấu hình / Invalid config %q: %v", *config, err)
+	}
+
 	static, _ := fs.Sub(webdist, "webdist")
-	sv := &Server{hub: newHub(), static: static, ip: *ip, songs: filepath.Join(*data, "songs"), sse: map[string]*sseSession{}}
+	feedback, err := feedbackConfig(*config)
+	if err != nil {
+		log.Fatal(err)
+	}
+	app.Donate = feedback.Donate
+	sv := &Server{feedback: feedback, branding: app.Branding, hub: newHub(), static: static, ip: *ip, songs: filepath.Join(*data, "songs"), sse: map[string]*sseSession{}}
 	l, hp, err := listen(*port)
 	if err != nil {
 		log.Fatalf("Không mở được cổng / Cannot open port %d: %v", *port, err)
@@ -81,7 +92,7 @@ func main() {
 	}
 	go sv.janitor()
 
-	banner(os.Stdout, version, about(), hp, lanIPs(*ip))
+	banner(os.Stdout, version, app, hp, lanIPs(*ip))
 	if !*noUpdate && semver.MatchString(version) {
 		src := about().Source
 		go watchUpdates(os.Stdout, version, releaseAPI(src), src, &sv.update)

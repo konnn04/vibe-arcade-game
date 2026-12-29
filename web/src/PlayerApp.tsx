@@ -7,6 +7,8 @@ import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
 import { LookPicker, PetPic } from './Look'
 import { Ico } from './Ico'
 import { gameById, known, learn, loadPad, loadScreen } from './registry'
+import { Feedback, Version } from './Feedback'
+import { useScreenWakeLock } from './wakeLock'
 import { RemoteStage } from './RemoteStage'
 import { Clip, GuideButton, OptionRows } from './Settings'
 import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
@@ -89,7 +91,6 @@ function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Ca
     // Xin quyền cảm biến trước: iOS đòi phải nằm ngay trong cú chạm.
     const gyro = await askGyro()
     if (!q.has('dev')) await document.documentElement.requestFullscreen?.().catch(() => {})
-    ;(navigator as any).wakeLock?.request('screen').catch(() => {})
     const caps = { touch, gyro, vibrate: vib, audio: true }
     go(new Net({ role: 'player', room, name: nm, caps }, load('token-' + room)), caps)
   }
@@ -118,6 +119,7 @@ function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Ca
 }
 
 function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): void }) {
+  useScreenWakeLock()
   const s = useSyncExternalStore(net.subscribe, net.get)
   const st = s.state
   const [hud, setHud] = useState<any>(null)
@@ -171,10 +173,13 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   return (
     <div className="padroot" style={{ ['--me' as any]: color }}>
       {body}
+      {active && <Version />}
+      {st && meIn && (active || st.phase === 'results') && <Feedback key={st.round} net={net} st={st} />}
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
       {active && st!.phase === 'playing' && <PadFull />}
       {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
-      {active && st!.phase === 'paused' && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
+      {active && st?.countdown && <div className="resume-count" role="status">{st.countdown}</div>}
+      {active && st!.phase === 'paused' && !st!.countdown && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
         {leader ? <PauseMenu nav={nav} id={g?.id} /> : <><p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>{g && <GuideButton id={g.id} />}</>}{g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>}</div></div>}
       {look && !active && st && s.me && mine && <LookPicker looks={st.looks} id={s.me.id} members={s.members} pick={(v) => { buzz(10); wished.current = true; wear(v) }} done={() => { save('look', JSON.stringify(mine)); setLook(false) }} />}
       {edit && g && s.me && <EditPad id={g.id} st={st!} caps={caps} me={meIn ?? { id: s.me.id, slot: s.me.slot, name: '', color, bot: false, online: true }} done={() => setEdit(false)} />}
@@ -204,7 +209,8 @@ function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: 
   const g = gameById(st.game)!
   const [C, setC] = useState<ComponentType<ControllerProps> | null>(null)
   const [err, setErr] = useState(false)
-  const phoneView = g.phoneView(st.options)
+  const [fallback, setFallback] = useState(false)
+  const phoneView = !fallback && g.phoneView(st.options)
   const [viewOk, setViewOk] = useState(!phoneView)
   const status = useSyncExternalStore(net.subscribe, net.get).status
   const way = g.way?.(st.options) ?? g.orientation, wrongWay = useWrongWay(way)
@@ -221,8 +227,8 @@ function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: 
   const send = useRef((d: unknown) => net.send('host', { k: 'in', d }, false)).current
   return (
     <div className={`controller ${phoneView ? 'pad-glass' : ''}`}>
-      {phoneView && <RemoteStage net={net} st={st} mode="phone" focus={me.id} onReady={() => setViewOk(true)} />}
-      {C && (ok || seen > 0) && <C send={send} hud={hud} me={me} players={st.players} options={st.options} caps={caps} />}
+      {phoneView && <RemoteStage net={net} st={st} mode="phone" focus={me.id} onError={g.id === 'golf' ? () => setFallback(true) : undefined} onReady={() => setViewOk(true)} />}
+      {C && (ok || seen > 0) && <C send={send} paused={st.phase === 'paused'} hud={hud} me={me} players={st.players} options={fallback ? { ...st.options, view: 'tv' } : st.options} caps={caps} />}
       {(st.phase === 'loading' || !C) && <div className="veil solid" style={{ background: g.accent }}><div className="veil-in"><h1>{tr(g.title)}</h1>{err ? <><p className="lead">{tr('Tải tay cầm thất bại.')}</p><button className="big" onClick={() => location.reload()}>{tr('Tải lại')}</button></> : <><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul><p className="lead">{tr(C && viewOk ? 'Đang chờ người khác…' : 'Đang tải tay cầm…')}</p></>}</div></div>}
       {wrongWay && <div className="veil solid"><div className="veil-in"><div className={`turn ${way}`} /><h1>{tr(way === 'landscape' ? 'Xoay ngang điện thoại' : 'Dựng dọc điện thoại')}</h1></div></div>}
     </div>

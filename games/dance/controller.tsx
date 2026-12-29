@@ -9,15 +9,17 @@ export interface Hud { t: number; i: number; n: number; sc: number; combo: numbe
 const LANE = ['#ff4fa0', '#ffc12e', '#3fc8ff', '#7be05a']
 /** Hai ngón tay là hai chân. Chạm để dậm, giữ để đứng, miết sang làn bên để lướt. Nốt cũng chạy ngay trên điện thoại. */
 export default function DancePad(p: ControllerProps<Hud>) { return setup(p.options).pad === 'mat' ? <MatPad {...p} /> : <LanePad {...p} /> }
-function LanePad({ send, hud: h, me, options }: ControllerProps<Hud>) {
+function LanePad({ send, hud: h, me, options, paused }: ControllerProps<Hud>) {
   const inp = useInput({ c: [0, 0, 0, 0], m: 0 }, send), cv = useRef<HTMLCanvasElement>(null), cfg = useMemo(() => setup(options), [options]), N = LANES[cfg.lvl], notes = useMemo(() => chart(cfg.song, cfg.lvl, cfg.mode === 'crew' ? h?.n ?? 1 : 0), [cfg, h?.n]), tap = useRef(new Map<number, { x: number; y: number; l: number }>()), sync = useRef({ off: NaN, at: 0 }), cur = useRef(h); cur.current = h; const flash = useRef<{ j: number; t: number }>({ j: -1, t: 0 }), old = useRef<number[]>([]), geo = useRef({ far: 1, Y: 0, H: 1, W: 1 })
+  const frozen = useRef(paused)
+  frozen.current = paused
   if (h && h.h.join() !== old.current.join()) { const j = h.h.findIndex((v, i) => v > (old.current[i] ?? 0)); if (j >= 0 && old.current.length) flash.current = { j, t: performance.now() }; old.current = h.h }
   useEffect(() => { if (!h) return; const now = performance.now() / 1000, o = h.t - now, s = sync.current; if (Number.isNaN(s.off) || Math.abs(o - s.off) > 0.4 || o > s.off) s.off = o; else s.off += (o - s.off) * 0.06; s.at = now }, [h?.t])
   const put = () => { let m = 0; tap.current.forEach((q) => (m |= 1 << q.l)); inp.set({ c: [...inp.cur.c], m }, true) }, lane = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(), q = geo.current, y = Math.max(q.Y, Math.min(q.H, e.clientY - r.top)), s = q.far + (1 - q.far) * y / q.H; return Math.max(0, Math.min(N - 1, Math.floor((((e.clientX - r.left - q.W / 2) / s + q.W / 2) / q.W) * N))) }, step = (l: number) => { inp.cur.c = inp.cur.c.map((v, i) => (i === l ? v + 1 : v)); buzz(12) }
   useEffect(() => {
     const c = cv.current!; let id = 0, last = 0
     const draw = () => {
-      id = requestAnimationFrame(draw); const g = c.getContext('2d')!, W = c.clientWidth, H = c.clientHeight, D = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * D) || c.height !== Math.round(H * D)) { c.width = Math.round(W * D); c.height = Math.round(H * D) } g.setTransform(D, 0, 0, D, 0, 0); const now = performance.now() / 1000, h = cur.current, live = h?.phase === 'play' && now - sync.current.at < 1.2; if (live) last = now + sync.current.off
+      id = requestAnimationFrame(draw); const g = c.getContext('2d')!, W = c.clientWidth, H = c.clientHeight, D = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * D) || c.height !== Math.round(H * D)) { c.width = Math.round(W * D); c.height = Math.round(H * D) } g.setTransform(D, 0, 0, D, 0, 0); const now = performance.now() / 1000, h = cur.current, live = !frozen.current && h?.phase === 'play' && now - sync.current.at < 1.2; if (live) last = now + sync.current.off; else if (frozen.current && h) last = h.t
       // Đường chạy phối cảnh: xa thì hẹp, gần thì rộng. s là độ to tại một độ cao, ở đáy màn là 1. Nằm ngang nghiêng nhiều hơn để thấy nốt lao tới.
       const t = last, flat = W > H, far = flat ? 0.24 : 0.5, Y = H * (flat ? 0.76 : 0.8), hy = (Y / H) * (1 - far) + far, ahead = [1.9, 1.5, 1.15][cfg.lvl] / (cfg.mod === 'fast' ? 1.4 : 1), kd = (1 / far - 1 / hy) / ahead; geo.current = { far, Y, H, W }
       const at = (dt: number) => 1 / Math.max(1 / 1.15, 1 / hy + dt * kd), yOf = (s: number) => ((s - far) / (1 - far)) * H, w = W / N, X = (l: number, s: number) => W / 2 + (l * w - W / 2) * s
@@ -41,7 +43,7 @@ function LanePad({ send, hud: h, me, options }: ControllerProps<Hud>) {
           if (n.s >= 0) arrow(g, x, y, z, LANE[n.l], n.l > n.s ? 1 : -1); else { g.save(); g.translate(x, y); g.scale(1, flat ? 0.72 : 0.88); shoe(g, 0, 0, z, LANE[n.l]); g.restore() }
         } g.globalAlpha = 1 }
       const f = [...tap.current.values()].sort((a, b) => a.x - b.x); f.forEach((q, i) => shoe(g, q.x, q.y - 34, Math.min(w * 0.36, 60), me.color, f.length > 1 ? (i ? 0.16 : -0.16) : 0))
-      const j = flash.current, q = (performance.now() - j.t) / 600; if (j.j >= 0 && q < 1) { g.globalAlpha = 1 - q; g.font = `800 ${Math.round(Math.min(H * 0.13, W * 0.13))}px 'Baloo 2', sans-serif`; g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = '#1b1230'; g.fillStyle = ['#ffe27a', '#8be86a', '#8ad0ff', '#ff8a7a'][j.j]; const s = tr(['Tuyệt!', 'Giỏi', 'Được', 'Hụt'][j.j]); g.strokeText(s, W / 2, H * 0.42 - q * 20); g.fillText(s, W / 2, H * 0.42 - q * 20); g.globalAlpha = 1 }
+      const j = flash.current, q = (performance.now() - j.t) / 600; if (j.j >= 0 && q < 1) { g.globalAlpha = 1 - q; g.font = `800 ${Math.round(Math.max(17, Math.min(H * 0.061, W * 0.054)))}px 'Baloo 2', sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1b1230'; g.fillStyle = ['#ffe27a', '#8be86a', '#8ad0ff', '#ff8a7a'][j.j]; const s = tr(['Tuyệt!', 'Giỏi', 'Được', 'Hụt'][j.j]); g.strokeText(s, W * 0.12, H * 0.26 - q * 6); g.fillText(s, W * 0.12, H * 0.26 - q * 6); g.globalAlpha = 1 }
     }
     draw(); return () => cancelAnimationFrame(id)
   }, [N, notes, cfg, me.color])
