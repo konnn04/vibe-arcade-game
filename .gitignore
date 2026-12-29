@@ -20,3 +20,4 @@ config.local.json
 .taste-skill/
 _site/
 _site.tmp-*/
+.vitest/
