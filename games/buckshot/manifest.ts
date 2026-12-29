@@ -4,6 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'buckshot',
   title: 'Vòng Quay Đạn',
   tagline: 'Một khẩu súng săn, đạn thật lẫn đạn giả',

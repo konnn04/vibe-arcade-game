@@ -151,7 +151,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PoolGame> {
   const rm = mesh(room.build(), paint({ roughness: 0.75, envMapIntensity: 0.5 })); rm.castShadow = false
   scene.add(rm)
   const neon = (t: string, c: string, w: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTex(1024, 256, (g) => { g.font = "800 150px 'Baloo 2', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = c; g.shadowBlur = 44; g.strokeStyle = c; g.lineWidth = 9; g.strokeText(t, 512, 134); g.strokeText(t, 512, 134); g.shadowBlur = 0; g.strokeStyle = '#fff6ee'; g.lineWidth = 3; g.strokeText(t, 512, 134) }) })); return m }
-  const n1 = neon('ARCADE LAN', '#ff4b7a', 20); n1.position.set(0, FY + 16, -Z0 + 0.6)
+  const n1 = neon('RIIKON ARCADE GAMES', '#ff4b7a', 20); n1.position.set(0, FY + 16, -Z0 + 0.6)
   const n2 = neon(quiz ? 'TRICK SHOT' : carom ? 'CAROM' : ctx.options.mode === '9' ? '9 BALL' : '8 BALL', '#3fd8ff', 16); n2.position.set(X0 - 0.6, FY + 16, 0); n2.rotation.y = -Math.PI / 2
   scene.add(n1, n2)
   for (const [x, z, c] of [[0, -26, '#ff4b7a'], [33, 0, '#3fd8ff'], [-31, 0, '#ffb060'], [0, 26, '#ffb060']] as const) { const p = new THREE.PointLight(c, 420, 46, 1.6); p.position.set(x, FY + 14, z); scene.add(p) }

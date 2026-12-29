@@ -40,6 +40,8 @@ export interface GameOption {
 export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
 /** Phần nhẹ, luôn được nạp để vẽ sảnh. Không import three hay code game ở đây. */
 export interface GameManifest {
+  /** GitHub usernames, or ai:<name> for an AI assistant. */
+  contributors: string[]
   id: string
   title: string
   tagline: string

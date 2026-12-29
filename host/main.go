@@ -1,4 +1,4 @@
-// Arcade LAN: một file chạy duy nhất, biến máy này thành "đầu máy game" cho mạng nội bộ.
+// Riikon Arcade Games: một file chạy duy nhất, biến máy này thành "đầu máy game" cho mạng nội bộ.
 package main
 
 import (

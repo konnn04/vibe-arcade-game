@@ -1,8 +1,10 @@
-# Nhạc của Vũ Hội Ngón Tay
+# Fingertip Ball music
 
-Các bài thu sẵn đều ghi giấy phép **CC0 1.0** ở trang nguồn, xem ngày 29/12/2026. CC0 không bắt ghi tên, ở đây vẫn ghi để cảm ơn. Mỗi bài được cắt đúng đầu ô nhịp, chỉnh âm lượng và nén lại bằng `node tools/sound/rhythm.mts <thư mục mp3>`; danh sách ở `tools/sound/rhythm-list.mts`.
+[Tiếng Việt](CREDITS.vi.md)
 
-| Bài | Tác giả | Trang nguồn |
+The source pages listed these recordings as **CC0 1.0** on 29 December 2026. Credit is voluntary. We trimmed each track to the first beat, normalized the volume and compressed it using `node tools/sound/rhythm.mts <mp3-directory>`. See `tools/sound/rhythm-list.mts`.
+
+| Track | Artist | Source |
 |---|---|---|
 | Still | sdacfn | https://opengameart.org/content/still |
 | Liquid Flame | Of Far Different Nature | https://opengameart.org/content/liquid-flame |
@@ -20,8 +22,8 @@ Các bài thu sẵn đều ghi giấy phép **CC0 1.0** ở trang nguồn, xem n
 | Fever Stadium | MintoDog | https://opengameart.org/content/fever-stadium |
 | Joyfully | MintoDog | https://opengameart.org/content/joyfully |
 | Super Santa Claus | MintoDog | https://opengameart.org/content/super-santa-claus |
-| Bow For Me | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 và https://opengameart.org/content/free-rhythm-game-music-pack-2 |
-| The Lab | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 và https://opengameart.org/content/free-rhythm-game-music-pack-2 |
-| Flying Temple | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 và https://opengameart.org/content/free-rhythm-game-music-pack-2 |
-| Glory Days | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 và https://opengameart.org/content/free-rhythm-game-music-pack-2 |
-| Lost Utopia | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 và https://opengameart.org/content/free-rhythm-game-music-pack-2 |
+| Bow For Me | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 and https://opengameart.org/content/free-rhythm-game-music-pack-2 |
+| The Lab | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 and https://opengameart.org/content/free-rhythm-game-music-pack-2 |
+| Flying Temple | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 and https://opengameart.org/content/free-rhythm-game-music-pack-2 |
+| Glory Days | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 and https://opengameart.org/content/free-rhythm-game-music-pack-2 |
+| Lost Utopia | tricksntraps | https://opengameart.org/content/free-rhythm-game-music-pack-1 and https://opengameart.org/content/free-rhythm-game-music-pack-2 |

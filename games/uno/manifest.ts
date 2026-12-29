@@ -4,6 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'uno', title: 'Lá Cuối', tagline: 'Cùng màu hoặc cùng số, nhớ hô khi còn một lá', accent: '#2b3f78', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài uno", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 4 : 8), maxSeats: () => 8, phoneView: () => false,

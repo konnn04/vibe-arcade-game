@@ -4,6 +4,7 @@ import { TABLES } from './rules'
 
 const duel = (o: Options) => !onLadder(o) && o.mode !== 'quiz', N = 40, cast = ladderCast(TABLES)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'tuong', title: 'Cờ Tướng Sân Đình', tagline: 'Cờ tướng, cờ úp và bốn mươi thế cờ', accent: '#8a2f22', orientation: 'portrait', usesTilt: false, kind: 'board', tags: "co tuong cờ tướng cờ úp cờ thế xiangqi chess", minPlayers: 2, maxPlayers: () => 8, maxSeats: (o) => (duel(o) ? 8 : 9), phoneView: () => false,
   cast: (o) => (o.mode === 'quiz' ? ['Ông Đồ'] : cast(o)), resume: (s): Options => ({ ...ladderResume(s), quiz: String(Math.min(N, (s.q ?? 0) + 1)) }),
   howto: ['Ăn hết đường của Tướng bên kia là thắng', 'Chạm quân rồi chạm ô sáng để đi', 'Đông người thì chia hai phe, mỗi người đi một nước', 'Cờ úp: quân nằm sấp đi theo chỗ đang đứng, đi rồi mới lật', 'Cờ thế: chiếu liên tục tới khi chiếu hết', 'Chiếu dai một thế ba lần là thua'],

@@ -122,7 +122,7 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
   const ban = canvasTex(1024, 160, (g) => {
     for (let i = 0; i < 32; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? '#1b1530' : '#fff4dc'; g.fillRect(i * 32, j * 32, 32, 32) }
     g.fillStyle = '#ffb61e'; g.fillRect(180, 14, 664, 132)
-    g.fillStyle = '#1b1530'; g.font = "800 104px 'Baloo 2', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ARCADE LAN', 512, 88)
+    g.fillStyle = '#1b1530'; g.font = "800 104px 'Baloo 2', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RIIKON ARCADE GAMES', 512, 88, 950)
   })
   const bm = new THREE.MeshStandardMaterial({ map: ban, emissive: '#ffffff', emissiveMap: ban, emissiveIntensity: th.night ? 0.7 : 0.15 })
   const face = new THREE.Mesh(new THREE.PlaneGeometry(T.half * 2 + 4.6, 2.7), bm)

@@ -43,6 +43,7 @@ export function IntroSheet({ id, players, close, play }: { id: string; players: 
     <Sheet title={tr(g.title)} note={tr(g.tagline)} close={close}>
       <div className="gs-intro" style={{ ['--accent' as any]: g.accent }}>
         <Clip id={id} />
+        <p>{tr('Người đóng góp')} · {g.contributors.map(c => c.startsWith('ai:') ? '✦ ' + c.slice(3) + ' (AI)' : '@' + c).join(' · ')}</p>
         <ul className="howto">{g.howto.slice(0, 5).map((x) => <li key={x}>{tr(x)}</li>)}</ul>
         <div className="row"><button className="big" disabled={!play} onClick={play}><Ico n="start" />{tr('Chơi game này')}</button><GuideButton id={id} /><small>{tr('Tối đa {0} người', players)}</small></div>
       </div>

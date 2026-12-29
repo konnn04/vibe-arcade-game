@@ -4,6 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'poker', title: 'Poker', tagline: "Texas Hold'em chip ảo: đọc bài, canh pot, dám tất tay", accent: '#1f6a4c', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài xì tố texas holdem omaha poker tố", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 6 : 8), maxSeats: () => 8, phoneView: () => false,

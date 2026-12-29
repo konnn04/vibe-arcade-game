@@ -17,3 +17,6 @@ artifacts/tmp/
 config.local.json
 .env
 .env.local
+.taste-skill/
+_site/
+_site.tmp-*/

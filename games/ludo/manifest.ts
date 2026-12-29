@@ -1,6 +1,7 @@
 import type { GameManifest } from '@arcade/sdk'
 import './en'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'ludo', title: 'Cờ Cá Ngựa', tagline: 'Đá nhau về chuồng, bàn nở tới tám cánh', accent: '#8a4a2c', orientation: 'portrait', usesTilt: false, kind: 'board', tags: "cờ cá ngựa", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Đổ được 1 hoặc 6 thì đưa ngựa ra quân', 'Đổ được 6 thì đi thêm lượt, ba lần 6 liền thì mất lượt', 'Dừng đúng ô có ngựa địch thì đá nó về sân', 'Luật dân gian: không được nhảy qua đầu ngựa khác', 'Đi hết vòng thì lên chuồng, ai về đủ ngựa trước là thắng', 'Dừng ở ô sao để nhặt thẻ phép'],
   options: [

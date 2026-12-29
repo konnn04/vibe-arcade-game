@@ -4,6 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'tienlen', title: 'Tiến Lên', tagline: 'Miền Nam hoặc miền Bắc: chặt heo, cóng, tới trắng', accent: '#1f6a4c', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 3 : 4), maxSeats: () => 4, phoneView: () => false,

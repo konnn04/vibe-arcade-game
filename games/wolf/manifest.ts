@@ -7,6 +7,7 @@ const own = (o: Options) => o.set === 'tuy', yn = [{ value: '0', label: 'Không'
 const picks: GameOption[] = CUSTOM.map((r) => ({ id: 'r_' + r, label: ROLES[r].name, desc: ROLES[r].desc, group: 'Vai trong bộ bài', when: own, default: r === 'tientri' || r === 'baove' || r === 'phuthuy' ? '1' : '0', choices: yn }))
 
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'wolf',
   title: 'Ma Sói',
   tagline: 'Đêm làng cổ, ai là sói đội lốt người',

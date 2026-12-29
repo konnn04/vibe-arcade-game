@@ -1,43 +1,50 @@
-# Phát hành
+# Releases and host settings
 
-Nhánh `dev` để làm việc, `main` để phát hành.
+[Tiếng Việt](RELEASE.vi.md) · [Website deployment](SITE.md)
 
-1. Trên `dev`: sửa `VERSION` và thêm mục mới ở đầu `CHANGELOG.md`.
-2. Gộp `dev` vào `main`. CI chạy test, đóng gói và tạo Release `v<VERSION>` kèm file Windows, Linux, Android.
+## Publish an app release
 
-Đẩy lên `main` mà không đổi `VERSION` thì ra bản phụ `v<VERSION>-build.<số>`. Đẩy lên `dev` chỉ chạy kiểm tra, không đóng gói; cần file thử thì vào Actions → build → Run workflow, chọn nhánh `dev`, rồi lấy ở mục Artifacts.
+1. Work on `dev`. Update `VERSION`, put English notes at the top of `CHANGELOG.md` and update `CHANGELOG.vi.md`.
+2. Push to `dev`. Wait for the app and website checks to pass.
+3. Push that same commit to `main`. GitHub Actions runs the checks again, packages Windows, Linux and Android, and creates the release with checksums. The website publishes in a separate workflow.
 
-## Tên ứng dụng và intro
+The release tag is `v<VERSION>`. If it already exists, the workflow creates a prerelease with a `-build.<run number>` suffix. For a test package, run **build** manually on `dev` and download its artifacts.
 
-Sửa `host/about.json` để đặt mặc định khi dựng bản mới. Trường `name` dùng cho web, cửa sổ máy chủ và tên ứng dụng Android. Để đổi tên trên web và cửa sổ máy chủ sau khi dựng, sao chép [tệp mẫu](intro.example.json) thành `config.json`, lưu dưới dạng UTF-8 rồi mở máy chủ với tùy chọn `--config config.json`. Trên Windows có thể chạy từ thư mục chứa hai tệp.
+## App name and intro
+
+The web app, host console and Android app use the defaults in `host/about.json`. To override the web and console settings after a build, copy [intro.example.json](intro.example.json) to `config.local.json`, save as UTF-8 and restart the host. In PowerShell, substitute the downloaded filename in this command.
 
 ```powershell
-.\arcade-lan.exe --config .\config.json
+.\arcade-lan.exe --config .\config.local.json
 ```
 
-Thay `arcade-lan.exe` bằng tên tệp vừa tải. Khởi động lại máy chủ sau khi sửa cấu hình. Chỉ cần khai báo các giá trị muốn thay đổi.
+Only include the fields you want to override. Display settings are public to browsers on the network.
 
-- `name` là tên hiển thị trên tab, intro và trang chọn thiết bị.
-- `introMs` là thời gian intro tính bằng mili giây, mặc định 4000. Đặt 0 để tắt. Quét mã phòng, vào thẳng tay cầm hoặc mở lại vai trò đã chọn sẽ bỏ qua intro.
-- `mascot` nhận một trong các tên Mèo, Gấu trúc, Cáo, Thỏ, Cún, Trâu, Voi, Cọp. Mặc định dùng Mèo.
-- `introText` thay câu hướng dẫn bằng lời giới thiệu riêng, hiển thị nguyên văn ở mọi ngôn ngữ. Để trống để dùng hướng dẫn tiếng Việt hoặc tiếng Anh theo thiết bị.
-- Bật `showAuthor` để hiện tên `author` trên intro. Các giá trị hiển thị được gửi tới trình duyệt trong mạng LAN.
+| Field | Effect |
+|---|---|
+| `name` | Browser tab, intro and device selection |
+| `introMs` | Intro duration in milliseconds, default 4000. Use 0 to skip it. QR links, direct controller links and returning devices bypass the intro. |
+| `mascot` | One of Mèo, Gấu trúc, Cáo, Thỏ, Cún, Trâu, Voi or Cọp. Defaults to Mèo. |
+| `introText` | Custom text shown verbatim in both languages. Leave empty for localized instructions. |
+| `showAuthor` | Show the name in `author` during the intro. |
 
-## Đánh giá và ủng hộ
+## Ratings and donations
 
-Máy chủ đọc hai biến môi trường khi khởi động. Biến môi trường được ưu tiên hơn tệp `--config`. Giá trị rỗng sẽ tắt tính năng tương ứng.
+The host reads environment variables at startup. An environment value overrides the private JSON setting. An empty value disables that feature.
 
-- `DISCORD_WEBHOOK_URL` hoặc `discordWebhookUrl` trong JSON nhận URL webhook HTTPS đầy đủ từ Discord. Chỉ đặt trên máy chủ, không đưa vào bản dựng, kho mã hay tệp chia sẻ.
-- `DONATE_URL` hoặc `donateUrl` trong JSON nhận liên kết HTTPS công khai. Mặc định lấy từ `donate` trong `host/about.json` nếu chưa đặt.
+| Environment | Private JSON | Purpose |
+|---|---|---|
+| `DISCORD_WEBHOOK_URL` | `discordWebhookUrl` | Full HTTPS Discord webhook URL. Keep it on the host. Never put it in source control, the static site or a shared config. |
+| `DONATE_URL` | `donateUrl` | Public HTTPS donation URL. The default comes from `donate` in `host/about.json`. The public site uses this committed default. |
 
-Sau 5 phút chơi, điện thoại hiện nút góp ý. Cuối ván, nếu chưa góp ý hoặc bỏ qua, bảng đánh giá 1–5 sao tự mở. Khi chưa cấu hình Discord, số sao gần nhất của từng game chỉ lưu trên trình duyệt đó. Nếu đã cấu hình, máy chủ gửi số sao, loại góp ý, nội dung, mã game và phiên bản khi người chơi bấm gửi. Cần Internet để gửi hoặc mở liên kết ủng hộ. Chơi trong LAN vẫn hoạt động ngoại tuyến.
+A feedback button appears after five minutes of play. At the end of the match the phone opens the 1–5 star form unless the player already responded or dismissed it. Without a webhook, only the latest rating for each game is stored in that browser. When a player chooses to submit to Discord, the host sends the rating, category, comment, game ID and version. Feedback submission and donation links need internet. Gameplay works offline.
 
-## Khoá ký APK
+## Android signing
 
-Không có khoá thì CI ký bằng khoá debug mới mỗi lần, và muốn cập nhật phải gỡ bản cũ. Tạo khoá một lần:
+Without a signing key, CI uses a new debug key each time. Users may need to uninstall before updating. Create a persistent key once.
 
-```
+```sh
 keytool -genkeypair -keystore arcade.jks -alias arcade -keyalg RSA -keysize 3072 -validity 10000
 ```
 
-Rồi thêm vào Settings → Secrets → Actions: `ANDROID_KEYSTORE_BASE64` (nội dung file ở dạng base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Giữ file `.jks` ở nơi an toàn, đừng commit.
+In Settings → Secrets → Actions, set `ANDROID_KEYSTORE_BASE64` to the base64-encoded keystore and configure `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Keep the keystore and passwords outside the repository.

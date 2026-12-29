@@ -4,6 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'xidach', title: 'Xì Dách', tagline: 'Gần 21 nhất thì ăn, mỗi người làm cái một lần', accent: '#7a2436', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài blackjack", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 3 : 8), maxSeats: () => 8, phoneView: () => false,

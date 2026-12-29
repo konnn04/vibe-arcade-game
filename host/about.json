@@ -1,10 +1,10 @@
 {
-  "name": "Arcade LAN",
+  "name": "Riikon Arcade Games",
   "introMs": 4000,
   "introText": "",
   "mascot": "Mèo",
   "showAuthor": false,
   "author": "konnn04",
   "source": "https://github.com/konnn04/vibe-arcade-game",
-  "donate": ""
+  "donate": "https://ko-fi.com/konnn04"
 }

@@ -1,6 +1,7 @@
 import type { GameManifest } from '@arcade/sdk'
 import './en'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'brawl', title: 'Loạn Đả Mây', tagline: 'Nhặt đồ rơi từ trời, đánh văng nhau khỏi đảo', accent: '#2f6a8a', orientation: 'landscape', usesTilt: false, kind: 'action', tags: "đánh nhau trên không", pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Ván ngắn, ai còn trụ cuối cùng là thắng', 'Bấm nút đánh là tự nhắm người gần nhất, giữ rồi kéo để tự ngắm', 'Nhảy hai lần, bám tường rồi nhảy, lướt để né và cứu mình', 'Nhặt thùng thả dù để lấy vũ khí, hết đạn thì ném luôn', 'Đánh trúng đạn đang bay tới là bật ngược lại', 'Càng ít máu càng văng xa'],
   options: [

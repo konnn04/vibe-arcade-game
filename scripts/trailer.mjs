@@ -1,7 +1,7 @@
 // Quay cảnh chơi thật rồi dựng docs/media/gioi-thieu.mp4 và ảnh động cho README.
 //   node scripts/build.mjs lab && node scripts/trailer.mjs [quay|dung] [game,game]
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { run, sleep } from './lab.mjs'
 
@@ -40,10 +40,10 @@ if (what !== 'quay') {
   await run({ phones: 0, port: 18712, wide: [W, H] }, async (l) => {
     const p = l.tv, card = async (name, html) => { await p.evaluate((h) => { let e = document.getElementById('tr'); if (!e) { e = document.createElement('div'); e.id = 'tr'; document.body.replaceChildren(e); document.documentElement.style.background = document.body.style.background = 'transparent' } e.style.cssText = "position:fixed;inset:0;font-family:'Baloo 2';color:#fff6e0"; e.innerHTML = h }, html); await sleep(120); await p.screenshot({ path: join(work, name), omitBackground: true }) }
     for (const c of CLIPS) await card(`${c.id}.png`, `<div style="position:absolute;left:34px;bottom:${c.y ?? 34}px;background:#1b1530e8;border-left:9px solid #ffb21a;border-radius:14px;padding:9px 24px 7px 20px;line-height:1.12"><b style="font-size:38px;display:block">${c.t}</b><span style="font-size:21px;opacity:.86">${c.d}</span></div>${c.phone ? `<div style="position:absolute;right:26px;bottom:26px;width:${c.phone === 'P' ? 196 : 400}px;height:${c.phone === 'P' ? 330 : 185}px;border:9px solid #14101f;border-radius:26px;box-shadow:0 10px 34px #0009"></div>` : ''}`)
-    const N = readFileSync(join(root, 'README.md'), 'utf8').split('\n').filter((x) => /^\| (?!Game|-)/.test(x)).length
+    const N = readdirSync(join(root, 'games')).filter(id => existsSync(join(root, 'games', id, 'manifest.ts'))).length
     const bg = 'position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 38%,#4a2f86,#1b1530 70%)'
-    await card('mo.png', `<div style="${bg}"><b style="font-size:128px;line-height:1">Arcade LAN</b><span style="font-size:42px;color:#ffc94d">TV là màn hình, điện thoại là tay cầm</span></div>`)
-    await card('ket.png', `<div style="${bg}"><b style="font-size:88px;line-height:1.1">${N} game, 1 đến 8 người</b><span style="font-size:36px;color:#ffc94d">Chung Wi-Fi là chơi, không cần internet</span><span style="font-size:28px;opacity:.8;margin-top:22px">Windows, Linux, Android</span></div>`)
+    await card('mo.png', `<div style="${bg}"><b style="font-size:98px;line-height:1">Riikon Arcade Games</b><span style="font-size:42px;color:#ffc94d">One shared screen. Your phones are the controllers.</span></div>`)
+    await card('ket.png', `<div style="${bg}"><b style="font-size:88px;line-height:1.1">${N} games for 1–8 players</b><span style="font-size:36px;color:#ffc94d">One Wi-Fi network. No internet required.</span><span style="font-size:28px;opacity:.8;margin-top:22px">Windows, Linux, Android</span></div>`)
   })
   const clips = CLIPS.filter((c) => existsSync(join(work, `${c.id}.mp4`))), parts = [{ id: 'mo', s: 1.9 }, ...clips, { id: 'ket', s: 2.5 }], X = 0.25, inp = [], f = []
   let k = 0; const len = (c) => c.s + X

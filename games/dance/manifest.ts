@@ -7,6 +7,7 @@ const best = (id: string) => (s: Save) => { const b = Math.max(0, ...Object.valu
 const songs: OptionChoice[] = SONGS.map((q) => ({ value: q.id, label: q.name, mark: best(q.id) }))
 bind(songs)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'dance', title: 'Vũ Hội Ngón Tay', tagline: 'Hai ngón tay là hai chân, nhảy đúng nhịp', accent: '#7a2a78', orientation: 'landscape', way: (o) => (o.pad !== 'lane' ? 'portrait' : o.hold === 'up' ? 'portrait' : o.hold === 'side' ? 'landscape' : LANES[free(o) ? L[o.level] ?? 0 : TOUR[Number(o.night ?? 1) - 1]?.lvl ?? 0] > 3 ? 'portrait' : 'landscape'), usesTilt: false, kind: 'party', tags: "nhạc nhảy rhythm ngón tay", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false, boot,
   howto: ['Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân', 'Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó', 'Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai', 'Kiểu Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang, giày tới vòng tròn thì dậm', 'Dải dài thì giữ, dải uốn có mũi tên thì giữ rồi miết sang làn bên', 'Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi', 'Tivi trễ tiếng cũng không sao, game tự bù theo nhịp của bạn'],
   resume: (s) => ({ night: String(Math.min(TOUR.length, TOUR.findIndex((_, i) => !s['n' + (i + 1)]) + 1 || TOUR.length)) }),

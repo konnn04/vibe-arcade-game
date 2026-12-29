@@ -128,5 +128,6 @@ jobs:
           STABLE: ${{ needs.package.outputs.stable }}
         run: |
           awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
+          printf '\n[Tiếng Việt](https://github.com/%s/blob/v%s/CHANGELOG.vi.md)\n' "$GITHUB_REPOSITORY" "$V" >> notes.md
           if [ "$STABLE" = true ]; then flag=--latest; else flag=--prerelease; fi
-          gh release create "v$V" release/* --target "$GITHUB_SHA" --title "Arcade LAN $V" --notes-file notes.md $flag
+          gh release create "v$V" release/* --target "$GITHUB_SHA" --title "Riikon Arcade Games $V" --notes-file notes.md $flag

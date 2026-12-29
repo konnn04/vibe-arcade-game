@@ -9,6 +9,7 @@ const total = (s: Save, p: string) => STAGES.reduce((a, _, i) => a + (s[p + (i +
 const MAPS = [3, 7, 10, 16, 19]
 
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'tower',
   title: 'Thủ Thành Làng Gióng',
   tagline: 'Cùng dựng tháp, cầm quân giữ làng trước giặc Hắc Phong',

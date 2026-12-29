@@ -2,6 +2,7 @@ import type { GameManifest } from '@arcade/sdk'
 import './en'
 import { REGIONS, STAGES } from './data'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'fish', title: 'Mùa Nước Nổi', tagline: 'Bắn cá miền Tây, đầy khoang thì thắng', accent: '#1f8f86', orientation: 'landscape', usesTilt: false, kind: 'action', tags: "ban ca săn cá lưới xuồng sông nước miền tây chợ nổi", pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Giữ nút Bắn rồi kéo để xoay nòng, chấm sáng chỉ hướng đạn', 'Lưới nhỏ đỡ hao đạn, lưới to dành cho cá lớn; bắt được cá thì đạn hồi thêm', 'Xiên xuyên qua cả hàng cá, Mồi gọi cá lại một chỗ, Sấm đầy thì đánh chín con', 'Ốc nổ, trê điện, rùa ngủ gật và chép vàng đều có phép riêng khi bắt được', 'Trùm nháy đỏ là sắp húc xuồng: cùng bắn dồn để chặn', 'Đi chặng: gom điểm, bắt đúng loài, giữ bè cá, hạ trùm qua bốn vùng sông nước'],
   resume: (s): Record<string, string> => (s.f ? { stage: String(Math.min(STAGES.length, s.f + 1)) } : {}),

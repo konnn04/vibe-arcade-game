@@ -1,33 +1,34 @@
-# Nguồn âm thanh
+# Sound credits
 
-Mọi tiếng động và nhạc nền trong thư mục này là bản thu có sẵn, giấy phép **CC0 1.0** (phạm vi công cộng) theo trang nguồn, xem ngày 27/12/2026. CC0 không bắt ghi tên, chúng tôi vẫn ghi để cảm ơn.
-Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục nguồn>`; tệp nào vào tên nào nằm ở `tools/sound/spec.mjs`.
+[Tiếng Việt](CREDITS.vi.md)
 
-## Tiếng động
+Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the artists voluntarily. Rebuild with `SKILL_SFX=<sfx-directory> node tools/sound/build.mjs <source-directory>`. File mappings are in `tools/sound/spec.mjs`.
 
-| Bộ | Tác giả | Trang |
+## Sound effects
+
+| Set | Creator | Source |
 |---|---|---|
 | 100 CC0 SFX, 100 CC0 SFX #2 | rubberduck | [1](https://opengameart.org/content/100-cc0-sfx), [2](https://opengameart.org/content/100-cc0-sfx-2) |
-| 100 CC0 metal and wood SFX | rubberduck | [trang](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) |
-| 75 CC0 breaking / falling / hit SFX | rubberduck | [trang](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) |
-| 25 CC0 bang / firework SFX | rubberduck | [trang](https://opengameart.org/content/25-cc0-bang-firework-sfx) |
+| 100 CC0 metal and wood SFX | rubberduck | [source](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) |
+| 75 CC0 breaking / falling / hit SFX | rubberduck | [source](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) |
+| 25 CC0 bang / firework SFX | rubberduck | [source](https://opengameart.org/content/25-cc0-bang-firework-sfx) |
 | 80 CC0 RPG SFX, 80 CC0 creature SFX | rubberduck | [1](https://opengameart.org/content/80-cc0-rpg-sfx), [2](https://opengameart.org/content/80-cc0-creature-sfx) |
-| 40 CC0 water / splash / slime SFX | rubberduck | [trang](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) |
-| 50 CC0 Sci-Fi SFX | rubberduck | [trang](https://opengameart.org/content/50-cc0-sci-fi-sfx) |
-| Gunshot sounds (cz, mosin, sks, shotty) | Tabasco | [trang](https://opengameart.org/content/gunshot-sounds) |
-| Gun reload sounds | SpringySpringo | [trang](https://opengameart.org/content/gun-reload-sounds) |
-| Heartbeat sounds | bart | [trang](https://opengameart.org/content/heartbeat-sounds) |
-| Zombies sound pack | artisticdude | [trang](https://opengameart.org/content/zombies-sound-pack) |
-| Racing car engine sound loops | domasx2 | [trang](https://opengameart.org/content/racing-car-engine-sound-loops) |
+| 40 CC0 water / splash / slime SFX | rubberduck | [source](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) |
+| 50 CC0 Sci-Fi SFX | rubberduck | [source](https://opengameart.org/content/50-cc0-sci-fi-sfx) |
+| Gunshot sounds (cz, mosin, sks, shotty) | Tabasco | [source](https://opengameart.org/content/gunshot-sounds) |
+| Gun reload sounds | SpringySpringo | [source](https://opengameart.org/content/gun-reload-sounds) |
+| Heartbeat sounds | bart | [source](https://opengameart.org/content/heartbeat-sounds) |
+| Zombies sound pack | artisticdude | [source](https://opengameart.org/content/zombies-sound-pack) |
+| Racing car engine sound loops | domasx2 | [source](https://opengameart.org/content/racing-car-engine-sound-loops) |
 | Casino, 50 RPG, 63 digital, 85 music jingles, Interface, Impact, Sci-fi | Kenney | [casino](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips), [rpg](https://opengameart.org/content/50-rpg-sound-effects), [digital](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), [jingles](https://opengameart.org/content/85-short-music-jingles), [kenney.nl](https://kenney.nl/assets/category:Audio) |
-| Applause in a large hall, Crowd shouting ambience, Well Done, OoOoO | xem trang từng tiếng | [1](https://opengameart.org/content/applause-in-a-large-hall-or-church), [2](https://opengameart.org/content/crowd-shoutingspeaking-ambience), [3](https://opengameart.org/content/well-done), [4](https://opengameart.org/content/oooooooooooooo) |
-| Freesound 127197, 830856, 393811, 786514, 258269, 447910 | xem trang từng tiếng | [freesound.org](https://freesound.org) |
+| Applause in a large hall, Crowd shouting ambience, Well Done, OoOoO | see individual sources | [1](https://opengameart.org/content/applause-in-a-large-hall-or-church), [2](https://opengameart.org/content/crowd-shoutingspeaking-ambience), [3](https://opengameart.org/content/well-done), [4](https://opengameart.org/content/oooooooooooooo) |
+| Freesound 127197, 830856, 393811, 786514, 258269, 447910 | see individual sources | [freesound.org](https://freesound.org) |
 
-| Phép lửa, băng, đất, bóng tối, hồi máu, dịch chuyển, kiếm, đại bác, nổ lớn, lên đạn | xem trang từng tệp, tìm theo tên gốc trong `tools/sound/spec.mjs` | [opengameart.org](https://opengameart.org) |
+| Fire, ice, earth, shadow, healing, teleport, sword, cannon, explosion, reload | look up the source filenames in `tools/sound/spec.mjs` | [opengameart.org](https://opengameart.org) |
 
-## Tiếng thu từ Freesound (CC0)
+## Freesound recordings (CC0)
 
-| Mã | Tên | Người thu |
+| ID | Title | Recordist |
 |---|---|---|
 | [85568](https://freesound.org/s/85568/) | DRAGON_ROAR.wav | JoelAudio |
 | [108793](https://freesound.org/s/108793/) | shell load.ogg | CeebFrack |
@@ -112,8 +113,8 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 | [865984](https://freesound.org/s/865984/) | ak74m_fire | db465 |
 | [880760](https://freesound.org/s/880760/) | Ice Spell Freeze | Qvantor |
 
-## Nhạc nền
+## Background music
 
-Lấy từ [FreePD](https://freepd.com) (CC0), xem ngày 28/12/2026. Mỗi bài được cắt vòng lặp, trộn chéo chỗ nối và chỉnh âm lượng về cùng mức; bài nào vào tệp nào nằm ở `MUSIC` trong `tools/sound/spec.mjs`, dựng lại bằng `node tools/sound/music.mjs <thư mục mp3>`.
+[FreePD](https://freepd.com) recordings are CC0, checked on 28 December 2026. We cut and crossfaded loops and normalized their levels. See `MUSIC` in `tools/sound/spec.mjs` and run `node tools/sound/music.mjs <mp3-directory>`.
 
-Thêm 13 bản gốc CC0 1.0 từ [DURU-AI](https://github.com/uncle-sheepsky/duru-ai-cc0-bgm) ngày 29/12/2026. [Tệp nguồn MP3](https://github.com/uncle-sheepsky/duru-ai-cc0-bgm/tree/main/mp3) dùng nguyên tên trong bảng MUSIC. Các tên bắt đầu bằng duru- và hyak- thuộc bộ này. Đã cân âm lượng và cắt đoạn lặp như các bài còn lại.
+Thirteen original CC0 1.0 tracks from [DURU-AI](https://github.com/uncle-sheepsky/duru-ai-cc0-bgm) were added on 29 December 2026. The [source MP3s](https://github.com/uncle-sheepsky/duru-ai-cc0-bgm/tree/main/mp3) keep the original duru- and hyak- filenames in the mapping. They use the same preparation process.

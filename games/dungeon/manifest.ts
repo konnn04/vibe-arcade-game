@@ -1,6 +1,7 @@
 import type { GameManifest } from '@arcade/sdk'
 import './en'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'dungeon', title: 'Hầm Ngục Thú Bông', tagline: 'Cả nhóm xuống hầm bắn quái, nhặt vũ khí lạ, hạ trùm', accent: '#7a4ad0', orientation: 'landscape', usesTilt: false, pad: true, kind: 'action', tags: "hầm ngục dungeon bắn súng roguelike shooter boss trùm thú bông co-op", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8,
   phoneView: (o) => o.cam === 'phone',
   howto: ['Đẩy cần để chạy. Giữ Bắn là tự ngắm con gần nhất, kéo nút để tự chọn hướng', 'Vào phòng thì cửa sập, dọn sạch quái mới mở. Rương ai cũng có phần', 'Giáp tự hồi khi không trúng đòn, máu thì không. Né đạn, đừng đỡ', 'Vũ khí cận chiến chém bay được đạn của quái', 'Đồng đội gục thì tới đứng cạnh để cứu', 'Qua mỗi tầng chọn một lá bùa. Gộp hai vũ khí ở lò rèn để ra món mạnh hơn'],

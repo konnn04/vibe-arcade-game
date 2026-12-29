@@ -1,199 +1,165 @@
-# Nhật ký thay đổi
+# Release history
+
+[Tiếng Việt](CHANGELOG.vi.md)
+
+## 0.12.1
+
+- The app is now **Riikon Arcade Games**. The host, Android app, intro, in-game signs and trailer use the new name. The default support link goes to [Konnn04 on Ko-fi](https://ko-fi.com/konnn04).
+- Explore the [game library](https://konnn04.is-a.dev/vibe-arcade-game/) in English or Vietnamese. Search 40 games, filter by group size, watch clips and share individual game pages with preview images.
+- The website and the in-game guide now credit contributors for each game. Documentation opens in English with Vietnamese versions linked alongside.
 
 ## 0.12.0
 
-- Đấu Trường Sơn Màu có thêm thể thức Tính tiền. Mỗi đội cần thắng 3 trong tối đa 5 hiệp Đặt bom. Bạn có 10 giây mua súng trước mỗi hiệp và được hoàn xu khi đổi súng trong thời gian mua.
-- Cả bốn sân sơn có diện tích gấp 3,24 lần. Thanh máu, đạn và thông tin súng gọn hơn.
-- Đánh gôn trên điện thoại có góc nhìn 3D sát phía sau bóng. Vuốt để ngắm, đổi góc nhìn hoặc xem toàn sân. TV vẫn có góc quay riêng.
-- Ma Sói dành thêm thời gian cho cảnh đếm phiếu, xử án và lật vai. Sói đi đêm có dáng đi mới. Mỗi người gặp nạn được công bố lần lượt với hiệu ứng riêng khi bật lật vai.
-- Phòng Quay Đạn sửa lỗi quay đầu khi ngắm. Máy giữa bàn lần lượt phát đạn và vật phẩm.
-- Hai Đứa thêm Đèo gió đổi chiều và Đường về qua sông băng, nâng tổng số lên 30 màn. Mỗi màn cũ có thêm hai thử thách.
-- Võ Đài Thú cho chỉnh máu mỗi lớp, số lớp máu và tốc độ hồi máu.
-- Vũ Hội Ngón Tay thu gọn thông báo chấm điểm, sửa nút chọn khi tên bài dài và cho xóa bài tự thêm. Bấm Chơi tiếp sau khi tạm dừng sẽ đếm 3–2–1.
-- Thêm màn giới thiệu, tùy chỉnh tên ứng dụng và hiện phiên bản khi chơi. Giữ màn hình sáng khi đang mở phòng trên thiết bị hỗ trợ. Có thể xuất tệp tiến độ và nhập lại trên máy khác.
-- Thông báo dùng chung chuyển sang dạng băng ngang. Bổ sung 13 bản nhạc nền CC0 và đổi thứ tự phát để ít lặp lại.
-- Điện thoại hiện lời mời góp ý sau 5 phút chơi hoặc bảng đánh giá 1–5 sao cuối ván. Chủ máy có thể bật nhận góp ý qua Discord và đặt đường dẫn ủng hộ theo [hướng dẫn cấu hình](https://github.com/konnn04/vibe-arcade-game/blob/v0.12.0/docs/RELEASE.md).
-- Giảm tình trạng tự tạm dừng do tay cầm báo mất kết nối khi trình duyệt bận dựng cảnh 3D.
+- Paint Arena adds a best-of-five economy mode. Teams have ten seconds to buy weapons before each round. Switching guns during that window refunds the old weapon.
+- The four arenas now have 3.24 times the floor area. Health, ammo and weapon displays take up less space.
+- Delta Mini Golf has a 3D view just behind the ball on phones. Swipe to aim, change the angle or see the whole course. The TV keeps its own camera.
+- Werewolf Village slows down vote counts, sentences and role reveals. The night wolf has a new walk. Morning reveals play one at a time with different effects when role reveals are enabled.
+- Shell Roulette fixes the aiming head turn and animates the dispenser handing out shells and items.
+- Two of Us adds two snow stages for a total of 30. Each earlier stage gains two challenges.
+- Beast Ring adds health per bar, number of bars and regeneration settings.
+- Fingertip Ball has smaller timing messages, a song picker that handles long titles, custom song deletion and a three-second countdown on resume.
+- Configure the intro and app name, see the version during play, keep supported screens awake and transfer saved progress between browsers.
+- Shared notifications use horizontal banners. Thirteen more CC0 tracks and shuffled playlists reduce repetition.
+- Rate a game after five minutes or at the end. Hosts can enable [Discord feedback and donations](docs/RELEASE.md).
+- A slow 3D scene load is less likely to trigger an unnecessary disconnect and pause.
 
 ## 0.11.0
 
-- Đấu Trường Sơn Màu: thêm kiểu Đặt bom trên cả bốn sân. Giữ 3 giây để đặt bom sơn ở A hoặc B, phe thủ có 35 giây để tới gỡ. Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2, đội thắng 3 hiệp trước thắng trận.
-- Đấu Trường Sơn Màu: thêm sân Xóm Lò Gốm với ngõ giữa, đường vòng sau xưởng và gác phơi nhìn xuống A. Máy biết nhặt bom, đặt, canh và quay về gỡ.
-- Đấu Trường Sơn Màu: Chợ Làng, Bến Container và Phố Đèn Lồng có thêm góc vát, bậc cao thấp, sạp, xe và thùng kê xiên. Đi sát tường chéo thì trượt dọc tường, lựu đạn nảy và vết sơn bám đúng mặt.
+- Paint Arena adds paint bombs on all four maps. Hold for three seconds at A or B to plant. Defenders have 35 seconds to respond. Eliminated players spectate teammates. Sides switch after round two and three wins take the match.
+- The new pottery village features a central alley, a workshop flank and a balcony above A. Bots recover, plant, guard and defuse bombs.
+- The first three maps gain angled walls, stepped paths, stalls, vehicles and rotated crates. Movement slides along walls, grenades bounce and paint splashes align with surfaces.
 
 ## 0.10.2
 
-- Hội Làng Trăm Trò: đi tới rương cúp là dừng lại, kể cả khi chưa đủ xu; mở hoặc bỏ qua xong thì đi nốt số bước xúc xắc còn dư. Pháo Thăng Thiên bay tới rương thì tắt ngay, sau đó vẫn được đổ xúc xắc.
+- Festival of a Hundred Games stops at the trophy chest even when a player cannot afford it. Players finish their moves after opening or skipping it. Rocket travel stops at the chest and still allows a roll.
 
 ## 0.10.1
 
-- Vũ Hội Ngón Tay: kiểu Làn chạy bốn làn cầm dọc điện thoại; đường chạy vẽ phối cảnh, trên hẹp dưới rộng, cầm ngang thì nghiêng nhiều hơn. Thêm mục Cầm máy để tự chọn dọc hay ngang.
-- Vũ Hội Ngón Tay: bộ phân tích nhạc đo thêm độ ngân của từng nốt, nên bài có sẵn lẫn nhạc bạn tự thêm đều có dải giữ dài và bước vuốt, cả ở kiểu Thảm chín ô.
-- Vũ Hội Ngón Tay: điệu xoay quay cả người theo bước chân, không còn vặn thân; tạm dừng thì nhạc nhỏ dần, chơi tiếp thì to dần, hết giật.
-- Bấm nút trên điện thoại đã có tiếng.
+- Fingertip Ball supports portrait four-lane play, perspective lanes and orientation settings.
+- Beat analysis now generates holds and swipes from built-in and custom tracks, including the nine-panel mat.
+- Spins animate the full body. Music fades on pause and resumes in sync.
+- Phone buttons have sound effects.
 
 ## 0.10.0
 
-- Hội Làng Trăm Trò: hội choảng đi chậm lại. Nhân vật đi bộ từng ô, mỗi lượt có màn giới thiệu, giẫm ô nào thì hiện bảng giải thích chuyện vừa xảy ra, tai hoạ và quái có đủ thời gian để xem. Thêm mục Nhịp chơi: Thong thả, Vừa, Nhanh.
-- Hội Làng Trăm Trò: hướng dẫn năm trang ngay đầu ván, cả nhà bấm Hiểu rồi thì vào chơi luôn.
-- Hội Làng Trăm Trò: xúc xắc 3D lăn trên đầu nhân vật rồi dừng đúng số.
-- Hội Làng Trăm Trò: dựng lại Núi Rồng Phun Lửa thành bốn bậc như khán đài nên không ô nào bị khuất; các bàn khác dời cây cối khỏi tầm nhìn, ô ở khúc cua không còn chồng lên nhau.
-- Hội Làng Trăm Trò: tay cầm mới có nút xúc xắc lớn, túi đồ thành danh sách kèm công dụng, luôn thấy máu, xu, cúp và đường tới rương; lúc chờ biết ai đang chơi và khi nào tới mình.
-- Vũ Hội Ngón Tay: bỏ tám bài do máy soạn, thay bằng chín bài điện tử thu sẵn: house, electro, synthwave, dubstep, techno, melodic EDM.
+- Festival board turns slow down and explain each tile, hazard and action. Choose a pace, skip the five-page introduction by consensus and see a 3D die land on the rolled value.
+- Redesigned the volcano board and moved scenery out of sight lines. The controller now lists items and their effects, health, coins, trophies, the chest route and turn order.
+- Nine recorded electronic tracks replace the eight generated dance tracks.
 
 ## 0.9.2
 
-- Sửa phòng chờ không cuộn được khi dùng điện thoại làm màn hình: danh sách game, mã phòng và ghế người chơi đều hiện đủ, cả khi cầm ngang lẫn cầm dọc.
-- Màn chọn kiểu chơi trên màn hình thấp rộng hơn, mã phòng không còn đè lên hướng dẫn.
-- App Android: màn hình chiếu không còn dải trống phía trên.
+- Fixed scrolling in phone-hosted lobbies in both orientations, room code overlap on short screens and unused space above the Android display.
 
 ## 0.9.1
 
-- Đấu Trường Sơn Màu thêm bốn khẩu: Cò Trắng bắn tỉa từng phát, Chích Chòe mỗi lần bóp ra ba viên, Bìm Bịp hoa cải liên thanh, Diều Hâu ổ quay nòng to.
-- Đấu Trường Sơn Màu: giữ nút Bắn để mở ngắm, thả ra thì bắn; chạm nhanh vẫn bắn ngay. Mặc định cho súng có ống ngắm, chọn mọi súng hoặc tắt trong nút bánh răng.
+- Paint Arena adds four weapons, including a sniper rifle, burst rifle, automatic shotgun and revolver. Hold to aim and release to fire, or tap for an immediate shot. Adjust the behaviour by weapon in settings.
 
 ## 0.9.0
 
-- Game mới Trùm Bắn Vịt: điện thoại là súng, chĩa lên TV mà bắn. 12 màn đi săn với ba trùm, đấu điểm, hai đội; ba khẩu súng, thùng quà, đêm soi đèn pin. Máy không có cảm biến thì vuốt để ngắm.
-- Vũ Hội Ngón Tay có kiểu nút Thảm chín ô, cầm dọc máy chơi bằng hai ngón cái.
-- Vũ Hội Ngón Tay thêm 12 bài thu sẵn (CC0). Bấm Thêm nhạc của bạn để nạp bài riêng, game tự tìm nhịp và dựng bản nhảy.
-- Màn hình TV làm lại như máy thùng: bảng đèn, màn chờ tự chơi, bục nhận giải, chuyển cảnh.
-- Các nút trên điện thoại có biểu tượng động.
-- Võ Đài: chiêu nộ của cả tám nhân vật có cảnh quay riêng.
+- Duck Boss turns a phone into a light gun. Point at the TV or swipe to play 12 stages with three bosses, team and score modes, three guns, supply crates and flashlight hunts.
+- Fingertip Ball adds a portrait nine-panel mat, 12 CC0 songs and automatic charts for imported music.
+- The TV adds an arcade marquee, attract mode, podium and transitions. Phone buttons have animated icons.
+- All eight fighters get individual special-move camera shots.
 
 ## 0.8.0
 
-- Hội Làng Trăm Trò làm lại phần bàn hội thành Hội choảng: năm bàn 3D nhiều tầng, đi từng người, có máu và 16 món đồ nghề để đấm, bắn, cho nổ, tráo chỗ, gọi ma. Mang xu tới rương vàng đổi cúp, chiếm đất trống thu xu, đấu tay đôi, đoán trúng hay trượt khi người khác ra đòn. Mỗi bàn có tai hoạ riêng: trâu lồng, nước dâng, rồng phun lửa, Ông Kẹ, thiên thạch.
-- Hội Làng có thêm 8 trò hành động: Đèn Kéo Quân, Chày Quay, Sàn Sập, Bay Qua Hang Dơi, Đạn Phấn, Dưa Nổ, Cầu Đá Bí Mật, Dốc Dưa Lăn.
-- Bấm vào game nào thì hiện bảng giới thiệu có clip chơi thật rồi mới vào.
-- Thêm 24 bài nhạc nền, mỗi không khí có từ hai tới bốn bài và tự đổi bài khi nghe lâu. Tạm dừng thì nhạc nhỏ lại chứ không mất.
-- Đấu Trường Sơn Màu: tâm ngắm nhỏ gọn, chọn được kiểu, cỡ và màu.
-- Nút ngôn ngữ, âm thanh, toàn màn hình thành biểu tượng, rê chuột vào thì hiện chữ. Tay cầm có nút toàn màn hình.
-- Mục nào bấm ra bảng chọn đều có mũi tên.
+- Festival of a Hundred Games adds five multi-level boards with turn-based combat, 16 tools, trophy chests, territory, duels, predictions and board-specific disasters.
+- Eight more action challenges cover spinning clubs, collapsing floors, bat caves, chalk shots, exploding melons, hidden bridges and rolling hazards.
+- Real gameplay clips introduce each game. Another 24 tracks rotate by mood. Music ducks during pauses.
+- Paint Arena adds customizable crosshairs. Language, audio and fullscreen controls use icons with tooltips. The phone gains fullscreen and selectors have arrows.
 
 ## 0.7.6
 
-- Game mới Chuyển Nhà Cấp Tốc: cùng nhau khiêng, ném, kéo đồ ra xe cho kịp giờ. 24 màn qua 8 vùng, 56 món đồ có món phải hai người khiêng; thêm đấu hai đội, dọn vào nhà mới, nhà hôm nay, ca không nghỉ và 4 trò nhỏ.
+- Moving Day Madness adds cooperative and competitive furniture moves across 24 stages in eight regions, with 56 objects, an endless shift and four minigames.
 
 ## 0.7.5
 
-- Game mới Thủ Thành Làng Gióng: vừa điều khiển tướng vừa xây tháp giữ làng, 20 màn qua 5 vùng, 8 tướng, 12 tháp, 16 loại giặc, 10 chúa trùm; thêm Vô tận, Thử thách hôm nay và Đối đầu hai làng.
-- Ma Sói làm lại cho dễ hiểu: lật thẻ vai có hình và cách thắng, mỗi lúc điện thoại chỉ hỏi một việc và nói rõ để làm gì, chọn người bằng thẻ chân dung, nút ghi đúng tên người sắp chọn. TV có cảnh bị cắn, treo, lật vai, phiếu bay về từng người. 19 vai đều có tranh.
-- Ma Sói: sửa lỗi Kẻ Sát Nhân bỏ qua người chọn đầu tiên; thành tích chuyển vào Sổ.
-- Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
-- Ngỗng Thật Vịt Gian làm lại cho dễ hiểu: bản đồ nhỏ luôn hiện, vệt và mũi tên dẫn tới việc cần làm, cảnh bị hạ và báo xác hiện cùng lúc trên TV lẫn điện thoại, dùng tài riêng thấy rõ đang nhắm ai và tới đâu, họp bằng thẻ từng con. Hồn ma chỉ được nghịch sau khi làng biết có con gục, để khỏi lộ.
-- Chữ có hai dấu như ề, ế, ổ, ẩ được vẽ lại cho tách rõ ở mọi game; trước đây dấu huyền dính vào dấu mũ nên “Miền” nhìn thành “Miên”.
-- Bảng Cách chơi trên TV mở ra đúng chỗ.
+- Giong Village Defence adds 20 stages in five regions, eight heroes, 12 towers, 16 enemy types, ten bosses, endless play, daily challenges and village battles.
+- Werewolf Village adds illustrated role cards, clearer choices, animated votes and reveals, and a fix for the Killer ignoring the first target. Achievements move into the notebook.
+- Delta Mini Golf adds 36 holes, seven modes, 14 items and replays.
+- True Goose, Sly Duck adds a persistent map, task guidance, synchronized reports, clearer targeting and portrait meetings. Ghost actions wait for a public discovery.
+- Improved Vietnamese accents and corrected the TV guide position.
 
 ## 0.7.3
 
-- Menu trận gọn lại: thẻ chế độ có lời giải thích, mục nào nhiều lựa chọn thì mở bảng riêng, bản đồ có hình. Game nào cũng có nút Cách chơi, mở được cả lúc tạm dừng.
-- Đấu Trường Sơn Màu: súng không còn che màn khi ngắm, có chấm đỏ; bảng chọn súng có hình súng thật và chỉ số.
-- Đồ Vật Trốn Tìm: khoá chỗ rồi gạt cần là bay camera đi xem quanh; trúng đạn thì camera về ngay chỗ món đồ.
-- Hầm Ngục Thú Bông: vũ khí, bình thuốc, rương, tượng, lò rèn có nhãn tên và công dụng; mũi tên chỉ phòng kế và bạn đang gục; thanh tiến độ phòng, băng báo khi có người gục hoặc được cứu.
-- Trống Đồng Đại Chiến: lúc chọn tướng có tên, vai trò, và TV hiện ai đang chọn gì.
+- Game menus now explain modes, show map previews and offer help during play and pauses.
+- Paint Arena lowers weapons when aiming, adds a red dot and displays weapon pictures and stats.
+- Object Hideaway lets hidden props lock position and move the camera. Taking a hit returns the view to the prop.
+- Plushie Dungeon labels objects, costs and downed players and shows room progress. Bronze Drum Brawl displays hero names, roles and selections.
 
 ## 0.7.2
 
-- Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
+- Festival of a Hundred Games launches with three boards, 35 minigames, 34 quick games, tournaments and cooperative play.
 
 ## 0.7.1
 
-- Game mới Ngỗng Thật Vịt Gian: đi lại trên bản đồ, làm việc vặt, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc vặt, bốn chế độ.
-- Game mới Vẽ Bậy Đoán Bừa: 13 cách chơi vẽ và đoán, kho đề có sẵn hoặc tự thêm, TV chiếu lại từng nét, lưu tập tranh thành ảnh hoặc GIF.
-- Chữ đậm có dấu huyền, dấu hỏi trên ê, ô, â dễ đọc hơn ở mọi game.
-- Game mới Ma Sói: 19 vai, ba bộ vai hoặc tự chọn, máy biết khai, nói dối và bỏ phiếu; đêm ai cũng bấm như nhau nên không lộ vai.
-- Đồ Vật Trốn Tìm: cân lại hai phe theo số người và bản đồ. 5 người có hai thợ săn; thợ săn đi một mình được thêm giây mỗi lần bắt trúng; Trường làng huýt sáo dày hơn, Phố cổ và Nhà ba gian thưa hơn.
-- Hai Đứa: tường không còn che nút, đồ và người chơi (camera cao hơn, tường tự khoét, viền sáng). Bản đồ dài và rộng hơn, thêm hai chương Đầm nấm khổng lồ và Đỉnh núi tuyết (tổng 28 màn), mỗi chương có trùm, có đoạn rượt đuổi, trò đấu nhỏ và gợi ý khi kẹt lâu.
-- Vượt Ải Chợ Nổi: thêm 12 bài thi (tổng 26), có bài đấu đội; Đại hội vương miện nhiều vòng với hai bài chung kết, người bị loại vẫn ném bóng nước và đoán nhà vô địch; tủ đồ mở bằng xu và vương miện.
-- Võ Đài Thú: mỗi con thú có nét riêng và thêm chiêu Lùi + Chiêu; thế đỡ và vỡ thế, thoát vật, lướt, thoát đòn. Thêm chế độ đấu đội thay người, luyện tập với 32 thử thách, bảng chiêu trên điện thoại, màu lông mở theo độ thành thạo.
-- Hầm Ngục Thú Bông: nút ghép vũ khí ghi rõ giá và khoá lại khi thiếu xu.
+- True Goose, Sly Duck introduces three maps, 22 roles, 19 tasks and four modes.
+- Scribble Telephone adds 13 drawing and guessing modes, custom prompts, stroke replay and picture or GIF exports.
+- Improved readability of Vietnamese accents. Werewolf Village adds 19 roles, three presets, custom decks and bluffing bots. Night actions keep identities private.
+- Object Hideaway rebalances hunters, timers and whistles by map and player count.
+- Two of Us improves camera visibility, expands levels and adds two chapters for 28 stages, with bosses, chases, minigames and hints.
+- Floating Market Dash expands to 26 trials, team rounds and a crown show with two finals. Eliminated players can throw water balloons and predict winners. Coins and crowns unlock outfits.
+- Beast Ring adds fighter-specific moves, guard breaks, escapes, dashes, tag teams, 32 training challenges, phone move lists and mastery colours. Plushie Dungeon shows fusion prices and disables unaffordable choices.
 
 ## 0.7.0
 
-- Sáu game mới: Đồ Vật Trốn Tìm, Hầm Ngục Thú Bông, Sân Lưới (cầu lông, pickleball, bóng chuyền), Ban Nhạc Xóm, Quán Nói Xạo, Poker.
-- Chơi mượt hơn khi máy chủ là điện thoại: hình đi thẳng từ laptop tới điện thoại, bộ đệm tự co giãn theo Wi-Fi, tướng chạy ngay theo cần. Trong app Android có nút “Chơi bằng máy này”.
-- Thay toàn bộ nhạc nền và tiếng súng, chiêu, nổ bằng bản thu CC0; nhạc nối vòng liền mạch.
-- Vòng Quay Đạn: nạp đạn, uống thuốc, cưa nòng, còng tay, cầm súng có động tác thật; càng ít máu càng nhiều băng gạc.
-- Màn hình vuông hoặc hẹp không còn bị cắt hai bên. Menu dài luôn thấy nút Bắt đầu. Bảng kết quả bỏ số hạng khi cả nhóm cùng hạng.
+- Added Object Hideaway, Plushie Dungeon, Over the Net, Backyard Band, Tall Tale Diner and Poker.
+- Direct laptop-to-phone updates, adaptive buffering and immediate movement improve Android-hosted matches. The Android app can join a game on the host device.
+- CC0 recordings replace background music and combat sounds. Music loops seamlessly.
+- Shell Roulette animates loading and item use and offers more bandages at low health.
+- Fixed narrow displays, persistent start buttons and tied standings.
 
 ## 0.6.3
 
-- Phòng chờ trên TV hiện đủ tên mọi game, thấy hết danh sách không phải cuộn ở hầu hết cỡ màn hình; nút góc phải không còn che bộ lọc.
+- The TV lobby fits more titles and keeps filters clear of corner controls.
 
 ## 0.6.2
 
-- Nhắc khi có bản mới, lấy từ GitHub Releases: hiện ở cửa sổ lệnh, ở trang web mở trên máy chủ và trong app Android (có nút tải thẳng APK). Không có internet thì bỏ qua; tắt bằng `--no-update-check`.
+- The console, host browser and Android app check GitHub Releases for updates. Android offers a direct APK link. Offline play still works. Use `--no-update-check` to opt out.
 
 ## 0.6.1
 
-- App Android có giao diện mới, nút Chia sẻ gửi link qua mọi ứng dụng (đang có một phòng thì link vào thẳng phòng), nút Chép link, xếp hai cột khi máy nằm ngang hoặc trên TV.
-- App và cửa sổ lệnh trên máy tính hiện phiên bản, tác giả, mã nguồn, nguồn âm thanh và link ủng hộ nếu có.
-- App báo đúng địa chỉ khi cổng 8080 đang bận.
+- Android adds sharing, direct room links, copying, a two-column layout and correct addresses when port 8080 is busy.
+- The console and Android app show version, author, source, audio credits and an optional donation link.
 
 ## 0.6.0
 
-- Nút trên điện thoại xếp lại theo thế tay cầm máy chơi game và game bắn súng di động: nút đánh to dưới ngón cái phải, nút phụ xếp vòng quanh. Giữ nút đánh rồi kéo để ngắm.
-- Chỉnh nút: kéo đổi chỗ, đổi cỡ, độ rõ, đổi tay trái phải; mỗi máy nhớ riêng từng game.
-- Sảnh có tìm kiếm không cần dấu và lọc theo nhóm.
-- Game mới Người Que Ẩu Đả: 16 sàn, 8 vũ khí, khiên bật đạn, tháp 20 tầng.
-- Game mới Bom Nước Xóm Nhỏ: 8 sàn, bong bóng, 20 ải hợp sức với bốn trùm.
-- Tám nhân vật thú mới dựng trong Blender: mèo, gấu trúc, cáo, thỏ, cún, trâu, voi, cọp. Có lông, xương, tai đuôi đung đưa, chớp mắt. Mỗi người tự chọn con thú và màu trên điện thoại, không ai trùng ai; dùng trong mọi game.
-- Âm thanh đổi hết sang bản thu thật, giấy phép CC0: 160 bản thu cho 57 loại tiếng và 14 bài nhạc nền. Nguồn ghi ở `packages/sdk/src/sound/CREDITS.md`.
-- Vòng Quay Đạn: trúng phát cuối thì ngửa người, ghế đổ, nằm sàn; trúng mà còn sống thì chao ghế.
-- Game mới Cờ Tướng Sân Đình: cờ mở, cờ úp, thế cờ đố, leo bậc với máy, chơi theo đội.
-- Game mới Trống Đồng Đại Chiến: đấu tướng ngay trên điện thoại, 8 tướng, tới 4 đấu 4, máy chơi ba mức. TV là màn tường thuật tự tìm giao tranh.
-- Game mới Đấu Trường Sơn Màu: bắn súng sơn góc nhìn thứ nhất ngay trên điện thoại, 3 sân, 7 súng, bốn kiểu chơi. TV là khán đài, máy quay tự tìm chỗ đang đánh nhau.
-- Hai Đứa: chương mới Lửa và Nước, tám màn trong Đền Hai Dòng: hồ dung nham và hồ nước đổi dòng, ngọc theo màu, đẩy đá, bè, nồi hơi, vòi phun. Màn đầu chương mở sẵn.
-- Game mới Bóng Phủi Xóm Mình: đá banh mini vài phút một trận, bốn sân, Cúp Xóm tám đối thủ, luân lưu, sút lửa, chiếu lại bàn thắng.
-- Game mới Bếp Xóm Đỏ Lửa: nấu món Việt cùng nhau qua 20 màn, năm khu bếp, thi bếp hai đội, ca không nghỉ, phụ bếp máy biết chia việc.
-- Game mới Caro Sân Trường: đấu X và O theo phe, mỗi người một nét, caro chớp tám người cùng đánh, 30 thế đố, mười bậc máy.
-- Game mới Mùa Nước Nổi: bắn cá miền Tây, 14 loài cá tôm, bốn vùng sông nước, bốn trùm, 16 chặng.
-- Biệt Đội Phá Rào: leo tường, nút đá, cứu bạn thì đổi nhân vật, chế độ trúng là gục.
+- Phone controls gain thumb-friendly layouts, drag aiming, adjustable sizes, opacity, mirroring and per-game settings. The lobby supports category filters and accent-insensitive search.
+- Stickman Scrap adds 16 arenas, eight weapons, reflecting shields and a 20-floor tower. Splash Alley adds eight arenas, bubbles and 20 co-op stages with four bosses.
+- Eight animated Blender animals have unique colours, blinking eyes and moving ears and tails. Players choose on the phone.
+- Added 160 CC0 recordings for 57 effects and 14 music tracks. Shell Roulette adds animated chair reactions.
+- Village Xiangqi adds open and hidden pieces, puzzles, team play and a bot ladder. Bronze Drum Brawl supports eight heroes and up to four players per side. Paint Arena launches with three fields, seven guns and four modes. Both action games have TV spectator cameras.
+- Two of Us adds eight Fire and Water stages with changing pools, coloured gems, rocks, rafts, boilers and fountains.
+- Alley Football adds four pitches, a cup, shootouts, fire shots and replays. Alley Kitchen adds 20 stages, five kitchens, team contests, endless play and bot assistants.
+- Schoolyard Gomoku adds teams, custom marks, simultaneous play, 30 puzzles and ten bot ranks. Flood Season adds 14 species, four regions, four bosses and 16 stages.
+- Fence Breakers adds climbing, kicks, rescue swaps and one-hit eliminations.
 
 ## 0.5.0
 
-- Tám game mới: Biệt Đội Phá Rào, Võ Đài Thú, Loạn Đả Mây, Vượt Ải Chợ Nổi, Vườn Rắn Ham Ăn, Vũ Hội Ngón Tay, Cờ Cá Ngựa, Phố Chợ Phát Tài.
-- Nhân vật dựng lại bằng Blender, có khớp tay chân và nét mặt.
-- Giao diện điện thoại làm lại, không còn tràn trên máy nhỏ; có script đo tràn cho từng game (`scripts/overflow.mjs`).
-- Đua Kart: hành trình 18 chặng có sao, năm loại xe chọn trên điện thoại, bốn đường mới, lật gương, kỷ lục từng đường.
-- Bắn Tăng: hợp sức 24 ải trong bốn chương, tám nâng cấp, năm loại xe địch mới, hai trùm mới, hai bản đồ mới.
-- Đêm Zombie: chiến dịch có sao, sinh tồn vô tận với chín kỹ năng, đợt đặc biệt, kỷ lục từng bản đồ.
-- Hai Đứa: chương bốn Tháp đồng hồ trên mây, ba màn, khả năng ngưng giờ và lướt gió.
-- Bida 3D: 24 thế bi câu đố có sao, cả đội cùng giải.
-- Vòng Quay Đạn, Lá Cuối, Tiến Lên, Xì Dách: leo mười bàn với đối thủ có tên. Thêm luật miền Bắc, luật thêm cho Lá Cuối, lá mánh cho Xì Dách.
-- Bài Uno đổi tên thành Lá Cuối.
+- Added Fence Breakers, Beast Ring, Cloud Scuffle, Floating Market Dash, Hungry Snake Garden, Fingertip Ball, Horse Race Board and Market Street Fortune.
+- Rebuilt characters with Blender and improved small-screen controls. Added `scripts/overflow.mjs`.
+- Kart Race adds an 18-stage tour, five vehicles, four tracks, mirror mode and records. Tank Battle adds 24 co-op stages, eight upgrades, five enemy types, two bosses and two maps.
+- Zombie Night adds campaign stars, endless survival, nine skills, special waves and records. Two of Us adds a clock tower chapter, time stops and wind dashes. 3D Billiards adds 24 team puzzles.
+- Four card games gain ten-table ladders. Added Northern Tien Len, house rules and trick cards. The colour-matching game is now Last Card.
 
 ## 0.4.0
 
-- Ba game bài mới, bài úp chỉ hiện trên điện thoại của từng người:
-  - Bài Uno: 2 đến 8 người, chồng lá phạt, hô UNO và bắt người quên hô, một hoặc ba ván.
-  - Tiến Lên miền Nam: 2 đến 4 người, chặt heo, bốn đôi thông chặt ngoài lượt, cóng, thối, tới trắng, nút gợi ý, một hoặc năm ván.
-  - Xì Dách: 2 đến 8 người thay nhau làm cái, xét từng nhà, xì bàng, xì dách, ngũ linh. Chỉ chơi điểm.
-- Gói `packages/cards` để thêm game bài khác: bàn 3D, lá bài, tay bài trên điện thoại.
+- Three card games keep hands private on phones. Last Card supports two to eight players and stacked penalties. Southern Tien Len supports two to four players, special combinations and hints. Xi Dach rotates the dealer and awards points only.
+- Added shared 3D card tables, cards and phone hands in `packages/cards`.
 
 ## 0.3.0
 
-- Mẫu 3D dựng bằng Blender cho tám linh vật (dùng ở mọi game), xe kart, xe tăng, đồ nghề và cảnh vật của Đua Kart và Hai Đứa. Màu từng người chơi được tô lúc vào trận.
-- Bộ dựng mẫu chung ở `tools/blender`, chạy một lệnh là xuất lại toàn bộ.
+- Added Blender models for the eight mascots, karts, tanks, tools and scenery. Player colours apply at match start. Shared tools under `tools/blender` rebuild all models.
 
 ## 0.2.0
 
-- Sảnh chỉ chọn game; mỗi game có màn hình tải và menu riêng, phía sau là trận do máy chơi.
-- Đêm Zombie: chiến dịch 12 nhiệm vụ trên 6 bản đồ, có trùm, thời tiết và vũ khí mới. Chế độ sinh tồn vẫn còn.
-- Game mới Hai Đứa: phiêu lưu cho đúng hai người, 3 chương, 9 màn, mỗi chương một cặp khả năng.
-- Game mới Bida 3D: 8 bi, 9 bi, phăng, ba băng; có xoáy, máy biết đánh.
-- Game mới Bắn Tăng: 4 bản đồ, đấu tự do, chia đội, 12 màn cùng nhau.
-- Đua Kart: giải đấu 3 hoặc 5 chặng, thêm Đỉnh Tuyết và Lòng Núi Lửa, núp gió, xuất phát nhanh, 2 vật phẩm mới, thời gian vòng nhanh nhất.
-- Vòng Quay Đạn: chia hai đội, trận ba ván khó dần, 2 món đồ nghề mới.
-- Sửa: khi máy chủ khởi động lại, màn hình phụ không còn giành quyền của màn hình chính.
-- Bầu trời phản chiếu lên vật liệu trong Đua Kart, Hai Đứa và Vòng Quay Đạn.
+- The lobby opens individual game menus with bot demos. Zombie Night adds 12 missions across six maps, bosses, weather and weapons.
+- Two of Us launches with three chapters and nine stages. 3D Billiards includes four rule sets, spin and bots. Tank Battle includes four maps and 12 co-op stages.
+- Kart Race adds cups, two tracks, drafting, launch boosts, two items and lap times. Shell Roulette adds teams, escalating rounds and two tools.
+- Secondary screens no longer take over after a host restart. Three games add sky reflections.
 
 ## 0.1.0
 
-- Máy chủ một file cho Windows, Linux và Android; chơi hoàn toàn trong mạng LAN.
-- Phòng: 1 đến 2 màn hình, tối đa 8 điện thoại, vào bằng QR hoặc mã 4 chữ, tự nối lại đúng chỗ cũ.
-- Giao diện tiếng Việt và tiếng Anh, mỗi máy chọn riêng, mặc định theo ngôn ngữ của máy.
-- Đua Kart: 3 đường đua, 6 vật phẩm, lái bằng nút hoặc nghiêng máy, hình trên TV hoặc trên điện thoại.
-- Đêm Zombie: 2 bản đồ, 3 góc nhìn, 5 loại zombie, 4 loại súng, cứu đồng đội.
-- Vòng Quay Đạn: 2 đến 8 người, 7 món đồ nghề, thông tin riêng trên từng điện thoại.
+- First offline LAN host for Windows, Linux and Android. Rooms support two screens and up to eight phones with QR codes, four-letter codes and automatic reconnection.
+- English and Vietnamese interfaces follow each device’s language and can be switched independently.
+- Kart Race launches with three tracks, six items, tilt steering and shared or individual views. Zombie Night includes two maps, three views, five enemy types, four guns and revives. Shell Roulette supports two to eight players and seven items.

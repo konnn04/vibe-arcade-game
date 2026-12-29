@@ -1,0 +1,23 @@
+RIIKON ARCADE GAMES  ·  WINDOWS
+Tiếng Việt · HUONG-DAN.txt
+
+1. Download the Windows executable from https://github.com/konnn04/vibe-arcade-game/releases/latest
+2. Launch the executable and select Screen on your TV or laptop. Open a new room.
+3. Connect each phone to the same Wi-Fi network and scan the QR code.
+4. Keep the host window open while playing. Press Ctrl+C in that window to stop it.
+
+Optional settings
+Copy intro.example.json to config.local.json. Save the file as UTF-8.
+Change name or introText, or set introMs to 0 to skip the intro.
+In PowerShell, replace the example executable name with your file name.
+
+.\try-update.exe --config .\config.local.json
+
+Set DISCORD_WEBHOOK_URL and DONATE_URL on the host before starting it.
+These variables override discordWebhookUrl and donateUrl in the private configuration file.
+Never share a file that contains a webhook.
+
+After five minutes or at the end of a game, players can rate their experience.
+Without a webhook the phone stores only the rating. Sending a report to Discord requires internet.
+Use the progress menu on the main screen to transfer saved progress for supported games.
+It does not restore a running match.

@@ -6,6 +6,7 @@ const own = (o: Record<string, string>) => o.set === 'tu' && o.mode !== 'dem' &&
 /** Bộ vai tự chọn: mỗi vai một công tắc. */
 const picks: GameOption[] = ROLES.filter((r) => r.id !== 'ngong').map((r) => ({ id: 'r_' + r.id, label: r.name, desc: r.desc, group: 'Vai trong ván', default: ['thamtu', 'thaylang', 'vit'].includes(r.id) ? 'on' : 'off', when: own, choices: onoff }))
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'goose', title: 'Ngỗng Thật Vịt Gian', tagline: 'Làm việc làng, coi chừng vịt trà trộn, rồi họp mà cãi', accent: '#2f9ec4', orientation: 'landscape', usesTilt: true, pad: true, kind: 'party', tags: 'ngỗng vịt ma sói suy luận xã hội goose duck among us social deduction kẻ giả mạo chợ nổi phố cổ', minPlayers: FILL, maxPlayers: () => SEATS, maxSeats: () => SEATS, phoneView: () => true,
   howto: ['Đi theo vệt vàng dưới chân tới chỗ làm việc, bấm nút xanh để làm', 'Phe Ngỗng thắng khi thanh Việc làng đầy, hoặc khi đuổi sạch vịt gian', 'Vịt gian giả vờ làm việc, rình lúc vắng để hạ ngỗng cho tới khi đông bằng nhau', 'Thấy con gục thì bấm Báo. Cả làng về họp, cãi nhau rồi bỏ phiếu đuổi một con', 'Lúc làm việc thì giữ im lặng. Đừng ngó điện thoại người khác'],
   options: [

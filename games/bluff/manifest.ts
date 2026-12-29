@@ -4,6 +4,7 @@ import './en'
 
 const open = (o: Options) => !onLadder(o), slot = (o: Options) => o.mode === 'may' || o.mode === 'to' || o.mode === 'vong'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'bluff',
   title: 'Quán Nói Xạo',
   tagline: 'Mười trò nói dối ở quán ốc đêm',

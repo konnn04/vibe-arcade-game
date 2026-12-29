@@ -1,69 +1,58 @@
-# Thêm một game
+# Add a game
 
-Tạo `games/<id>/`. Không cần đăng ký ở đâu, web tự tìm thư mục.
+[Tiếng Việt](ADD_GAME.vi.md)
 
-| File | Việc |
+Create `games/<id>/`. The lobby and the [public catalogue](SITE.md) discover the folder automatically.
+
+| File | Purpose |
 |---|---|
-| `package.json` | Thư viện riêng của game. Game khác không bị tải kèm. |
-| `manifest.ts` | Tên, số người, tuỳ chọn, chiều cầm máy. Luôn được nạp, nên không import three ở đây. |
-| `en.ts` | Bản tiếng Anh, gọi `addEnglish({...})`. `manifest.ts` import file này. |
-| `help.ts` | Lời giải thích từng lựa chọn và phần Cách chơi, viết sẵn hai thứ tiếng. |
-| `cover.svg` | Ảnh bìa 320×200. |
-| `sim.ts` | Luật chơi, `implements GameHost`. Không đụng DOM hay three để test bằng Node. |
-| `view.ts` | Hình 3D, trả về `GameView`. |
-| `screen.ts` | Xuất `createHost`, `createView`, `interpolate`. |
-| `controller.tsx` | Tay cầm, export default một component React. |
-| `sim.test.ts` | Tối thiểu: toàn máy chơi hết một trận. |
+| `package.json` | Dependencies specific to this game |
+| `manifest.ts` | Name, contributors, player limits, options and phone orientation. Keep this lightweight and avoid importing three.js. |
+| `en.ts` | Register translations with `addEnglish({...})`. Import it from the manifest. |
+| `help.ts` | Bilingual option descriptions and instructions |
+| `cover.svg` | A 320 × 200 cover |
+| `sim.ts` | Implement `GameHost` without DOM or three.js dependencies so Node can test the rules. |
+| `view.ts` | Render the scene and return a `GameView`. |
+| `screen.ts` | Export `createHost`, `createView` and `interpolate`. |
+| `controller.tsx` | Default export of the React phone controller |
+| `sim.test.ts` | Include at least one match that bots play to completion. |
 
-Luồng dữ liệu: điện thoại gửi trạng thái nút → `sim.input()` trên màn hình chính → `sim.step()` 60 lần/giây → `view.render(state)`. Màn hình phụ và điện thoại xem hình nhận `sim.snapshot()` 30 lần/giây rồi nội suy.
+Set `contributors` to the GitHub usernames of the people who worked on the game. Use the `ai:` prefix for assistants. For example, `contributors: ['Konnn04', 'ai:Claude']`. Check the [UX guide](UX.md) for pictures, clips and control requirements.
 
-Ngôn ngữ: câu tiếng Việt chính là khoá.
+## Simulation and languages
 
-- Nơi hiển thị (`view.ts`, `controller.tsx`) gọi `tr('Đợt {0}', n)`.
-- `sim.ts` không gọi `tr`, vì mỗi máy có thể dùng ngôn ngữ khác. Trả `msg('{0} thắng!', tên)` để máy nhận tự dịch.
-- `pnpm test` báo ngay câu nào thiếu bản tiếng Anh.
+The main screen receives button state via `sim.input()`, calls `sim.step()` 60 times per second and draws with `view.render(state)`. Other screens and phones displaying the game interpolate snapshots received 30 times per second.
 
-Menu và tiến trình:
+Vietnamese strings are translation keys. Call `tr('Đợt {0}', n)` in the view or controller. The simulation returns `msg('{0} thắng!', name)` so each device can choose its own language. Run `pnpm test` to check English coverage.
 
-- Sảnh chỉ chọn game. Mọi tuỳ chọn hiện ở menu của game, phía sau là một trận do máy chơi, nên `sim` phải chạy được khi không có người.
-- `options[].when(o)`: ẩn mục không hợp. `scene: true`: đổi mục này thì dựng lại cảnh nền. `choices[].locked(save)`: khoá màn chưa mở.
-- `choices[].mark(save)`: chữ nhỏ cạnh lựa chọn, ví dụ số sao hay kỷ lục.
-- `cast(o)`: danh sách tên đối thủ cố định cho lựa chọn đó. Menu ẩn mục chọn số máy.
-- `ctx.setSave('m3', 1)` lưu tiến trình trên máy làm màn hình, thêm `'max'` hoặc `'min'` để chỉ giữ kỷ lục; `resume(save)` chọn sẵn màn kế tiếp.
-- `ctx.end({ ..., next: { mission: '4' } })` hiện nút chơi tiếp với lựa chọn đó.
-- Giải nhiều trận: thêm `carry` (chuỗi bất kỳ, thường là `packPoints(điểm)`), trận sau nhận lại ở `ctx.carry`. Về menu thì giải bị bỏ.
-- Leo mười bàn: khai báo bảng `LadderTable[]` rồi dùng `ladderOption`, `ladderCast`, `ladderEnd` của `@arcade/sdk`, xem `games/xidach`.
-- Chọn nâng cấp giữa màn: `hud` trả ba món mời kèm số lượt `seq`, điện thoại gửi lại `seq:món` để không bị chọn lặp, xem `games/tank` và `games/zombie/perks.ts`.
+- Send state and use an increasing counter for one-shot actions. See `use` in Kart Race.
+- Put events such as shots and explosions in `EventLog`.
+- Keep secrets out of `snapshot()`. Return them only through `hud(id)`.
+- On `setOnline(id, false)`, let a bot take over until the player returns.
 
-Trải nghiệm: đọc `docs/UX.md` trước khi làm tay cầm và HUD.
+## Menu and progress
 
-Nên nhớ:
+The lobby selects a game. Its options appear above a bot demo, so the simulation must work with no human players.
 
-- Gửi trạng thái, không gửi sự kiện. Nút bấm một lần thì dùng bộ đếm tăng dần (xem `use` trong kart).
-- Việc chỉ xảy ra một lần (nổ, bắn) đưa vào `EventLog`, để màn hình nào cũng thấy.
-- Thông tin bí mật chỉ trả qua `hud(id)`, đừng để trong `snapshot()`.
-- `setOnline(id, false)`: để máy chơi thay cho tới khi người đó quay lại.
+- Use `when(o)` for visibility and `scene: true` to rebuild the demo when an option changes. Use `locked(save)` to gate a choice and `mark(save)` to show stars or records.
+- Return fixed opponents from `cast(o)` to hide the bot count.
+- Call `ctx.setSave('m3', 1)` to save progress on the main screen. Add `'max'` or `'min'` for records. Select the next stage in `resume(save)`.
+- Pass `next: { mission: '4' }` to `ctx.end` for a continue button. Tournament games pass a string such as `packPoints(points)` through `carry` and read it from `ctx.carry` in the next match. Returning to the menu ends the series.
+- For ten-table ladders see `games/xidach` and the SDK helpers `LadderTable[]`, `ladderOption`, `ladderCast` and `ladderEnd`.
+- For upgrades during a match, send three choices with a sequence number. Reply with `seq:item` to prevent duplicate selections. See Tank Battle and `games/zombie/perks.ts`.
 
-Mẫu Blender: mỗi game có file dựng `assets/build.py` xuất ra `.glb`, dùng chung bộ công cụ `tools/blender/kit.py`. Màu và bóng khe nằm ở đỉnh nên không cần texture.
+## Models and cards
 
-- Xuất lại: `BLENDER=<đường dẫn blender> node tools/blender/build.mjs [cards pets kart tank duo zombie]` (không cần mở Blender). Game mới thì thêm một dòng vào `files` trong file đó.
-- Màu `"#rrggbb"` là cố định; `"@"`, `"@d"`, `"@l"` là màu người chơi, sẫm và nhạt.
-- Trong game: `const parts = await loadParts(url)` rồi `tint(parts.ten, mauNguoiChoi)`; `merge([...])` ghép nhiều phần thành một lần vẽ.
-- Vật lặp nhiều (cây, cỏ) nên dưới 1.500 tam giác.
+Use `assets/build.py` and `tools/blender/kit.py` to export GLB models with vertex colours and ambient occlusion. Register the model in `tools/blender/build.mjs` and run `BLENDER=/path/to/blender node tools/blender/build.mjs` with optional model names.
 
-Kiểm tra trước khi xong: `node scripts/overflow.mjs <id>` đo tràn trên tay cầm, `node scripts/e2e.mjs <kịch bản>` chơi bằng Chrome thật.
+Use `#rrggbb` for fixed colours and `@`, `@d`, `@l` for the player colour and its dark and light variants. Load with `await loadParts(url)`, colour with `tint(parts.name, colour)` and combine geometry with `merge([...])`. Aim for fewer than 1,500 triangles per repeated prop.
 
-Game bài: dùng `@arcade/cards`, xem `games/uno` làm mẫu.
+For card games, follow `games/uno`. `CardSim` processes commands once and substitutes bots. Keep hidden cards private. `CardTable` animates dealing and flips from per-frame positions. Use `fan(i, ...)` for hands and `from: i` for a card leaving a hand. The phone uses `Hand`, `CardFace` and `useCmd` from `@arcade/cards/hand`.
 
-- `CardSim`: khung lượt chơi, nhận mỗi lệnh đúng một lần, máy thay người vắng mặt. Bài úp để trong biến `private`, chỉ trả qua `hud(id)`.
-- `CardTable` (`@arcade/cards/table`): mỗi khung hình đưa danh sách lá đang nằm ở đâu, bàn tự lo chia, bay, lật. `fan(i, ...)` xoè bài trước ghế; `from: i` là lá rời tay ghế đó.
-- `Hand`, `CardFace`, `useCmd` (`@arcade/cards/hand`): tay bài trên điện thoại, dùng chung hàm vẽ với bàn 3D.
+## Movable controls
 
-## Nút dời được
+Wrap buttons in `<PadArea id="game-id" slots={LAY}>` from `@arcade/sdk/layout`, assign each a slot and set `pad: true` in the manifest. Each `Slot` has a side, horizontal distance from that side, vertical distance from the bottom and diameter. The last three values use percentages of controller height.
 
-Đặt nút trong `<PadArea id="ten-game" slots={LAY}>` (`@arcade/sdk/layout`) và cho mỗi nút một `slot`. Người chơi sẽ kéo đổi chỗ, đổi cỡ được. Nhớ ghi `pad: true` trong manifest để hiện nút **Chỉnh nút**.
+Start from `MOVE`, `GUN` or `FACE`. `AimButton` supports taps and drag aiming. `PadButton` accepts an icon. Set `kind` and `tags` for lobby filtering.
 
-- `Slot` là `{ side, x, y, s }`: tâm nút cách mép bên `x`, cách mép dưới `y`, đường kính `s`, tính bằng phần trăm chiều cao tay cầm.
-- Bố cục có sẵn: `MOVE` (cần gạt trái), `GUN` (nút bắn to, nút phụ vòng quanh), `FACE` (bốn nút hình thoi như tay cầm máy chơi game).
-- `AimButton`: bấm là đánh, giữ rồi kéo là ngắm. `PadButton` nhận thêm `icon`.
-- `kind` và `tags` trong manifest dùng cho lọc và tìm kiếm ở sảnh.
+Run `node scripts/overflow.mjs <id>` to check controller overflow and `node scripts/e2e.mjs <scenario>` to test with Chrome.

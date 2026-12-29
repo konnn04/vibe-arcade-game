@@ -6,6 +6,7 @@ const stars = (s: Save) => STAGES.reduce((n, _, i) => n + (s['m' + (i + 1)] ?? 0
 /** Màn đầu tiên chưa xong (hay đã bỏ qua thì coi như qua). */
 const nextStage = (s: Save) => { let i = 1; while (i < STAGES.length && s['m' + i] !== undefined) i++; return i }
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'movers', title: 'Chuyển Nhà Cấp Tốc', tagline: 'Cả nhóm khiêng tủ, lùa heo, chạy cho kịp chuyến xe', accent: '#e8a020', orientation: 'landscape', usesTilt: false, kind: 'team', tags: 'chuyển nhà khiêng đồ hợp tác vật lý moving out movers co-op physics sofa tủ lạnh xe tải dọn nhà', pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Lại gần món đồ rồi bấm Cầm. Đẩy cần về đâu thì kéo món đó về phía đó', 'Món nặng cần hai, ba người cầm ở các đầu và cùng kéo một hướng', 'Kẹt cửa thì xoay bằng cách kéo ngược nhau, hoặc bấm Lật để ngả hay dựng đứng món đồ', 'Giữ nút Ném rồi thả để quăng. Món nặng thì mọi người cùng thả một lúc', 'Đủ đồ rồi thì ra xe bấm Buộc dây, chằng ẩu là rớt dọc đường'],
   resume: (s): Record<string, string> => {

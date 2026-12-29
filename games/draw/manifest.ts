@@ -6,6 +6,7 @@ import { readWords } from './words'
 
 const g = (o: { mode?: string }) => MODES.find((m) => m.id === o.mode)?.group
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'draw',
   title: 'Vẽ Bậy Đoán Bừa',
   tagline: 'Viết, vẽ, chuyền tay, rồi cười bò khi mở sổ',

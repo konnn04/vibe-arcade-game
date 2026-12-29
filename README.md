@@ -1,98 +1,102 @@
-# Arcade LAN
+# Riikon Arcade Games
 
-[English](README.en.md)
+[Tiếng Việt](README.vi.md) · [Browse the games](https://konnn04.is-a.dev/vibe-arcade-game/) · [Download the latest release](https://github.com/konnn04/vibe-arcade-game/releases/latest)
 
-Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn hình, điện thoại là tay cầm. Không cần internet, không cần cài gì lên điện thoại.
+Use a TV or laptop as the shared screen and phones as controllers. Games run on your local network without internet or a controller app.
 
-[![Arcade LAN](docs/media/gioi-thieu.webp)](docs/media/gioi-thieu.mp4)
+[![Riikon Arcade Games](docs/media/gioi-thieu.webp)](docs/media/gioi-thieu.mp4)
 
-[Xem video 30 giây có nhạc](docs/media/gioi-thieu.mp4)
+[Watch the 30-second video with music](docs/media/gioi-thieu.mp4)
 
-## Chơi
+## Play
 
-1. Chạy file `arcade-lan` trên một máy (Windows, Linux hoặc Android). Windows hỏi tường lửa thì chọn **Cho phép** ở mạng riêng.
-2. Trên TV hoặc laptop, mở địa chỉ hiện trong cửa sổ, chọn **Màn hình**, rồi **Mở phòng mới**.
-3. Dùng điện thoại quét QR. Người vào đầu tiên là trưởng phòng, chọn game ngay trên điện thoại. Mỗi game có menu riêng để chỉnh trước khi chơi.
+1. Run `arcade-lan` on one device (Windows, Linux or Android). If the Windows firewall asks, choose **Allow** on private networks.
+2. On the TV or laptop, open the address shown in the window, choose **Screen**, then **Open a new room**.
+3. Scan the QR code with your phones. The first player in is the room leader and picks games on their phone. Each game has its own setup menu.
 
-Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
+Steering by tilting needs HTTPS, because browsers only expose motion sensors on secure connections. On the name page, open “I want to steer by tilting” and follow the steps. The browser shows a warning because your own host created the certificate.
 
-## 40 game đang có
+The interface supports English and Vietnamese. Each device follows its own language and has a switch button.
 
-| Game | Người | Hình hiện ở |
+## The 40 games
+
+| Game | Players | Picture on |
 |---|---|---|
-| Vẽ Bậy Đoán Bừa | 1 đến 8, vẽ trên điện thoại rồi chuyền tay nhau đoán: 13 cách chơi như chuyền tay, bịt mắt vẽ, phim hoạt hoạ, đoán nhanh, hoạ sĩ giả; lưu tập tranh thành ảnh hoặc GIF | TV chiếu lại từng nét, giấy vẽ trên điện thoại |
-| Ngỗng Thật Vịt Gian | 1 đến 8, máy vào cho đủ 6: làm việc vặt trên bản đồ, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc, bốn chế độ | góc nhìn riêng trên từng điện thoại, TV hiện tin chung và cuộc họp |
-| Hội Làng Trăm Trò | 1 đến 8: năm bàn hội 3D vừa đi vừa choảng nhau với 16 món đồ nghề, 43 trò nhỏ, 34 trò chớp nhoáng; chơi từng trò, giải đấu hoặc cả làng góp sức | cả làng trên TV, tay cầm đổi theo từng trò |
-| Chuyển Nhà Cấp Tốc | 1 đến 8 cùng khiêng đồ lên xe: 24 màn qua 8 vùng, 56 món đồ, đấu hai đội, dọn vào nhà mới, ca không nghỉ, 4 trò nhỏ | TV |
-| Thủ Thành Làng Gióng | 1 đến 8 cùng giữ làng: 20 màn qua 5 vùng, 8 tướng, 12 tháp, 10 chúa trùm; vô tận, thử thách hôm nay, đối đầu hai làng | TV |
-| Mini Golf Miền Tây | 1 đến 8: 36 lỗ ở bốn vùng, đánh cùng lúc hoặc theo lượt; đấu gậy, ăn xu, đua, tiệc 14 món đồ, đồng đội, thử thách sao | TV hoặc từng điện thoại |
-| Ma Sói | 1 đến 8 người, làng 5 đến 16 dân (máy vào thay chỗ trống): 19 vai, ba bộ vai hoặc tự chọn, đêm trên điện thoại, ngày cãi nhau và bỏ phiếu, cuối ván chiếu lại từng đêm | TV là sân đình, vai kín trên điện thoại |
-| Ban Nhạc Xóm | 1 đến 6, chơi tự do không điểm: 13 nhạc cụ như piano, organ, vĩ cầm, trống, kèn, sáo, đàn tranh; thu vòng lặp, đệm tự động | sân khấu trên TV, điện thoại là nhạc cụ |
-| Hầm Ngục Thú Bông | 1 đến 8 cùng đội: chuyến đi 3 hoặc 5 chương, hầm hôm nay, đấu trùm, xuống mãi; 51 vũ khí, 8 thú, 8 trùm | TV hoặc từng điện thoại |
-| Sân Lưới | 1 đến 8: cầu lông, pickleball, bóng chuyền; giao hữu, cúp, tiệc năm luật vui, đập thùng, giữ bóng lâu | TV |
-| Đồ Vật Trốn Tìm | 1 đến 8 (máy vào cho đủ 4): biến thành đồ vật mà trốn thợ săn; chợ quê, phố cổ, hẻm cơm tấm, nhà Tết, chợ nổi, trường làng; kinh điển, lây nhiễm, đảo vai | điện thoại; TV là góc thợ săn hoặc toàn cảnh, trưởng phòng chọn |
-| Quán Nói Xạo | 1 đến 8: mười trò nói dối bằng lá bài, xúc xắc, máy kéo, vòng quay; leo mười bàn | TV, đồ giấu trên điện thoại |
-| Poker | 1 đến 8: Texas Hold'em giải đấu hoặc bàn tự do, short deck, Omaha, leo mười bàn, chỉ chip ảo | TV, bài úp trên điện thoại |
-| Đua Kart | 1 đến 4 trên TV, tới 8 trên điện thoại, máy cho đủ 8: đua lẻ, giải đấu, hành trình 18 chặng | TV chia màn hình, hoặc từng điện thoại |
-| Đêm Zombie | 1 đến 8: chiến dịch 12 màn, sinh tồn theo đợt hoặc vô tận | TV chung camera, TV chia màn hình (4 người), hoặc từng điện thoại |
-| Biệt Đội Phá Rào | 1 đến 8, cùng nhau qua 12 màn dài hoặc màn ngẫu nhiên | TV |
-| Hai Đứa | đúng 2, phiêu lưu 28 màn, 7 chương, mỗi chương một cặp khả năng, có chương Lửa và Nước, khổng lồ và tí hon, đỉnh núi tuyết; mỗi chương một trùm | TV, tự chia đôi khi hai người đi xa nhau |
-| Võ Đài Thú | 1 đến 8, tám con thú mỗi con một lối đánh: giữ võ đài, đấu đội thay người, leo tháp 10 tầng, luyện tập với 32 thử thách | TV |
-| Loạn Đả Mây | 1 đến 8, đánh văng nhau khỏi đảo, chia đội, cùng chống 10 đợt | TV |
-| Người Que Ẩu Đả | 1 đến 8, ván vài giây trên 16 sàn, súng rơi từ trời, khiên bật đạn, leo tháp 20 tầng cùng nhau | TV |
-| Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
-| Cờ Tướng Sân Đình | 1 đến 8 người, chia hai bên: cờ mở, cờ úp, thế cờ đố, leo bậc với máy | điện thoại hoặc TV |
-| Trống Đồng Đại Chiến | 1 đến 8: đấu tướng hai làng tới 4 đấu 4, 8 tướng, bản đồ hai đường hoặc một đường | điện thoại, TV tường thuật |
-| Đấu Trường Sơn Màu | 1 đến 8: bắn súng sơn góc nhìn thứ nhất, 3 sân, 7 súng, đấu đội, giữ vòng chiếm, cúp 8 trận | điện thoại, TV là khán đài |
-| Bóng Phủi Xóm Mình | 1 đến 8: đá banh mini 3 đến 5 người mỗi đội, Cúp Xóm 8 trận, luân lưu | TV |
-| Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |
-| Caro Sân Trường | 1 đến 8: đấu X và O, mỗi người một nét, caro chớp cùng đánh một lúc, 30 thế đố, leo bậc | điện thoại hoặc TV |
-| Mùa Nước Nổi | 1 đến 8 xuồng bắn cá miền Tây: đua điểm, chia đội, 16 chặng với bốn trùm | TV |
-| Vượt Ải Chợ Nổi | 1 đến 8, 26 bài thi chạy nhảy: đua, sinh tồn, tranh điểm, đấu đội; đại hội vương miện, loại dần hoặc tính giờ; tủ đồ mở dần | TV |
-| Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
-| Vũ Hội Ngón Tay | 1 đến 8, thảm nhảy chín ô bằng hai ngón cái hoặc làn chạy, 21 bài và thêm được nhạc của bạn, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
-| Trùm Bắn Vịt | 1 đến 8, điện thoại là súng chĩa lên TV; 12 màn đi săn có ba trùm, đấu điểm, hai đội | TV |
-| Bắn Tăng | 1 đến 8, đấu đơn, chia đội hoặc hợp sức 24 ải có nâng cấp | TV |
-| Bida 3D | 1 đến 8: 8 bi, 9 bi, phăng, ba băng, 24 thế bi câu đố | TV, ngắm và lấy lực trên điện thoại |
-| Cờ Cá Ngựa | 1 đến 8, có thẻ phép, chia đội | TV |
-| Phố Chợ Phát Tài | 1 đến 8, mua sạp xây lầu, 3 khu phố | TV, tài sản và lời mời trên điện thoại |
-| Vòng Quay Đạn | 1 đến 8, tự do, chia đội hoặc leo mười bàn | TV, đồ nghề nằm trên điện thoại |
-| Lá Cuối | 1 đến 8, cùng màu cùng số, chồng lá phạt, luật thêm, leo mười bàn | TV, bài úp trên điện thoại |
-| Tiến Lên | 1 đến 4, luật miền Nam hoặc miền Bắc, leo mười bàn | TV, bài úp trên điện thoại |
-| Xì Dách | 1 đến 8, thay nhau làm cái, lá mánh, leo mười bàn, chỉ chơi điểm | TV, bài úp trên điện thoại |
+| Scribble Telephone (Vẽ Bậy Đoán Bừa) | 1 to 8, draw on the phone, pass it on and guess: 13 modes such as pass-around, blind drawing, animation, guess race and fake artist; save albums as pictures or GIFs | TV replays every stroke, the paper is on the phone |
+| Moving Day Madness (Chuyển Nhà Cấp Tốc) | 1 to 8 haul furniture to the truck: 24 stages in 8 regions, 56 items, team versus team, moving in, endless shift, 4 mini games | TV |
+| Giong Village Defence (Thủ Thành Làng Gióng) | 1 to 8 defend the village together: 20 stages in 5 regions, 8 heroes, 12 towers, 10 bosses; endless, daily challenge, village versus village | TV |
+| Delta Mini Golf (Mini Golf Miền Tây) | 1 to 8: 36 holes in four regions, all at once or in turns; stroke play, coins, race, party with 14 items, teams, star challenge | TV overview and a 3D view from the ball on phones |
+| True Goose, Sly Duck (Ngỗng Thật Vịt Gian) | 1 to 8, bots fill up to 6: chores around the map while hidden ducks sabotage, then meet and vote; 3 maps, 22 roles, 19 chores, four modes | your own view on each phone, the TV shows shared news and meetings |
+| Festival of a Hundred Games (Hội Làng Trăm Trò) | 1 to 8: five festival boards and over 40 minigames; play the board, single games, a tournament or co-op | everyone on the TV, the controller changes with each game |
+| Werewolf (Ma Sói) | 1 to 8 people in a village of 5 to 16 (bots fill in): 19 roles, three role sets or your own, secret nights on the phone, daytime debate and votes, a night-by-night replay at the end | TV shows the village square, roles stay on phones |
+| [Backyard Band](https://konnn04.is-a.dev/vibe-arcade-game/games/band/) | 1 to 6, free play with no score: 13 instruments such as piano, organ, violin, drums, brass, flutes and dan tranh; loops and auto accompaniment | the stage is on the TV, each phone is an instrument |
+| [Plushie Dungeon](https://konnn04.is-a.dev/vibe-arcade-game/games/dungeon/) | 1 to 8 as a team: a 3- or 5-chapter run, daily dungeon, boss rush, endless; 51 weapons, 8 animals, 8 bosses | TV, or each phone |
+| Sân Lưới (net sports) | 1 to 8: badminton, pickleball, volleyball; friendly, cup, party rules, target smash, long rally | TV |
+| Object Hideaway (prop hunt) | 1 to 8, bots fill up to 4: turn into an everyday object and hide; six Vietnamese maps; classic, infection, swapped roles | phones; the TV shows the hunters' view or the whole map, the room owner decides |
+| Tall Tale Diner (bluffing) | 1 to 8: ten lying games with cards, dice, slots and a wheel; ten-table climb | TV, secrets stay on the phones |
+| [Poker](https://konnn04.is-a.dev/vibe-arcade-game/games/poker/) | 1 to 8: Texas Hold'em tournament or cash table, short deck, Omaha, ten-table climb, play chips only | TV, hole cards on the phones |
+| [Kart Race](https://konnn04.is-a.dev/vibe-arcade-game/games/kart/) | 1 to 4 on the TV, up to 8 on phones, bots fill up to 8: single race, cups, an 18-stage journey | TV split screen, or each phone |
+| [Zombie Night](https://konnn04.is-a.dev/vibe-arcade-game/games/zombie/) | 1 to 8: a 12-mission campaign, wave survival or endless | Shared TV camera, TV split screen (4 players), or each phone |
+| Biệt Đội Phá Rào (co-op raid) | 1 to 8, 12 long missions together or random ones | TV |
+| [Two of Us](https://konnn04.is-a.dev/vibe-arcade-game/games/duo/) | exactly 2, a 30-level adventure in 7 chapters, each with its own ability pair and boss, including Fire and Water | TV, splits when the two walk apart |
+| Võ Đài Thú (fighting) | 1 to 8, eight animals with their own styles: king of the ring, tag teams, a 10-floor tower, training with 32 challenges | TV |
+| Loạn Đả Mây (brawl) | 1 to 8, knock each other off the island, teams, or 10 waves together | TV |
+| Người Que Ẩu Đả (stickman scrap) | 1 to 8, seconds-long rounds on 16 boards, weapons from the sky, a 20-floor co-op tower | TV |
+| Bom Nước Xóm Nhỏ (water bombs) | 1 to 8, trap rivals in bubbles, teams, 20 co-op stages | TV |
+| Cờ Tướng Sân Đình (Chinese chess) | 1 to 8 players in two camps: open chess, hidden chess, puzzles, a ladder of computer rivals | phone or TV |
+| Trống Đồng Đại Chiến (MOBA) | 1 to 8: up to 4v4, 8 heroes, two-lane or one-lane map | phone, the TV is a live broadcast |
+| [Duck Boss](https://konnn04.is-a.dev/vibe-arcade-game/games/duck/) | 1 to 8, aim the phone at the TV or swipe to shoot through 12 stages and three bosses | TV |
+| [Paint Arena](https://konnn04.is-a.dev/vibe-arcade-game/games/fps/) | 1 to 8: first-person paint shooter, 4 maps, team matches, zone control, paint bombs, best-of-five weapon purchases and an eight-round cup | phone, the TV is the grandstand |
+| Bóng Phủi Xóm Mình (mini football) | 1 to 8: 3 to 5 a side, an 8-match cup, penalty shoot-outs | TV |
+| Bếp Xóm Đỏ Lửa (co-op cooking) | 1 to 8: 20 co-op levels, two-team cook-off, endless shift | TV |
+| Caro Sân Trường (gomoku) | 1 to 8: X against O, own marks, real-time flash gomoku, 30 puzzles, a ladder | phone or TV |
+| Mùa Nước Nổi (Mekong fishing) | 1 to 8 boats with net guns: points race, teams, a 16-leg journey with four bosses | TV |
+| Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 26 trials: races, survival, scoring and team events; a multi-round crown show, knockout or timed; unlockable outfits | TV |
+| Vườn Rắn Ham Ăn (snakes) | 1 to 8, survival, fruit feast or 20 co-op gardens | TV |
+| Vũ Hội Ngón Tay (finger dance) | 1 to 8, two fingers are your legs, 21 songs, custom tracks and a 12-night tour | TV, dance floor on the phones |
+| [Tank Battle](https://konnn04.is-a.dev/vibe-arcade-game/games/tank/) | 1 to 8, free for all, teams or 24 co-op stages with upgrades | TV |
+| [3D Billiards](https://konnn04.is-a.dev/vibe-arcade-game/games/pool/) | 1 to 8: 8-ball, 9-ball, carom, three-cushion, 24 puzzle layouts | TV, aim and power on the phone |
+| Cờ Cá Ngựa (horse race board game) | 1 to 8, magic cards, teams | TV |
+| Phố Chợ Phát Tài (market trading) | 1 to 8, buy stalls and build, 3 districts | TV, assets and offers on the phones |
+| [Shell Roulette](https://konnn04.is-a.dev/vibe-arcade-game/games/buckshot/) | 1 to 8, free for all, teams or the ten-table climb | TV, items stay on the phones |
+| [Last Card](https://konnn04.is-a.dev/vibe-arcade-game/games/uno/) | 1 to 8, match colour or number, stacked penalties, house rules, ten-table climb | TV, hidden cards on the phones |
+| [Tien Len](https://konnn04.is-a.dev/vibe-arcade-game/games/tienlen/) | 1 to 4, Southern or Northern Vietnamese rules, ten-table climb | TV, hidden cards on the phones |
+| [Xi Dach](https://konnn04.is-a.dev/vibe-arcade-game/games/xidach/) | 1 to 8, Vietnamese blackjack with a rotating dealer and trick cards, points only | TV, hidden cards on the phones |
 
-Nút trên điện thoại kéo đổi chỗ, đổi cỡ, đổi tay được: bấm **Chỉnh nút** ở menu game hoặc lúc tạm dừng. Mỗi điện thoại nhớ riêng từng game.
+Phone buttons can be moved, resized and mirrored with **Edit buttons** in the game menu or while paused. Each phone remembers its layout per game.
 
-Thiếu người thì máy vào thay. Sao, kỷ lục và màn đã mở lưu trên máy làm màn hình. Nhân vật, màn chơi và hình của mọi game đều tự làm; tiếng động và nhạc là bản thu CC0, ghi nguồn ở [CREDITS.md](packages/sdk/src/sound/CREDITS.md) và [của Ban Nhạc Xóm](games/band/assets/CREDITS.md).
+Bots fill empty seats. Stars, records and unlocked levels are saved on the screen device. Characters, levels and art in every game are our own; sounds and music are CC0 recordings, listed in [CREDITS.md](packages/sdk/src/sound/CREDITS.md) and [the band's own list](games/band/assets/CREDITS.md).
 
-Tham số dòng lệnh: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
+Flags: `--port 8080 --https-port 8443 --ip 192.168.1.5 --no-open --no-update-check`.
 
-Máy có internet thì chương trình hỏi GitHub Releases và nhắc khi có bản mới; không có mạng vẫn chơi bình thường. Thêm `--no-update-check` để tắt.
+When the host has internet it asks GitHub Releases and tells you about a newer version; without internet everything still works. Add `--no-update-check` to turn it off.
 
-## Phát triển
+## Development
 
-Cần Go 1.26, Node 22 trở lên và pnpm.
+Use Go 1.26, Node.js 24 and the pnpm version specified in package.json. Run the host and the web dev server in separate terminals.
 
-```
-pnpm install
-pnpm dev                              # web ở cổng 5173, cần server Go chạy ở 8080
-cd host && go run . --no-open         # server
-pnpm test && pnpm typecheck           # luật chơi
-node scripts/build.mjs lab && pnpm e2e   # chơi thử bằng Chrome thật
-node scripts/build.mjs windows linux     # ra file trong release/
+```sh
+pnpm install --frozen-lockfile
+(cd host && go run . --no-open)
+# In a second terminal at the repository root
+pnpm dev
 ```
 
-Trên laptop, thêm `&dev=1` vào địa chỉ tay cầm để thử mà không cần điện thoại.
+Open the web app on port 5173. Vite forwards host requests to port 8080. To test the controller on a laptop, append `&dev=1` to the room URL.
 
-```
-host/            server Go: phòng, chuyển tiếp tin, HTTPS, nhúng sẵn web
-web/             sảnh, vòng đời trận đấu, khung tay cầm
-packages/sdk     kiểu dữ liệu, điều khiển, âm thanh, nội suy
-packages/kit3d   tiện ích three.js dùng chung
-packages/cards   bàn, lá bài và khung lượt chơi cho game bài
-games/<tên>/     mỗi game một thư mục, có package.json riêng, chỉ tải khi mở
-android/         vỏ APK chạy server Go
-host/about.json  tên tác giả, mã nguồn, link ủng hộ
+```sh
+pnpm typecheck && pnpm test
+(cd host && go test ./...)
+node scripts/build.mjs lab && pnpm e2e
+node scripts/build.mjs windows linux
 ```
 
-Thêm game mới: [docs/ADD_GAME.md](docs/ADD_GAME.md). Phát hành: [docs/RELEASE.md](docs/RELEASE.md).
+The Go server in `host/` embeds the web app in `web/`. The SDK handles input, sound and interpolation. Shared graphics and card utilities live in `packages/kit3d` and `packages/cards`. Each folder in `games/` provides a game that loads on demand. The Android app wraps the same Go server.
+
+- [Add a game](docs/ADD_GAME.md) and [design the controls](docs/UX.md)
+- [Build and deploy the static site](docs/SITE.md)
+- [Configure the host and publish releases](docs/RELEASE.md)
+- [Release history](CHANGELOG.md) and [Vietnamese notes](CHANGELOG.vi.md)
+- [Dance music credits](games/dance/audio/CREDITS.md)
+
+Players can export progress from the main screen. The optional rating form stores stars on the phone unless the host configures Discord feedback. The host reads `DISCORD_WEBHOOK_URL` and `DONATE_URL` at startup. Keep private settings out of Git.

@@ -89,7 +89,7 @@ func loadCert(dir string, ips []string) (tls.Certificate, error) {
 	serial, _ := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 120))
 	tpl := &x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: "Arcade LAN"},
+		Subject:      pkix.Name{CommonName: "Riikon Arcade Games"},
 		NotBefore:    time.Now().Add(-24 * time.Hour),
 		NotAfter:     time.Now().Add(390 * 24 * time.Hour),
 		KeyUsage:     x509.KeyUsageDigitalSignature,

@@ -1,4 +1,6 @@
-ARCADE LAN  ·  BẢN THỬ WINDOWS
+English instructions: QUICKSTART.txt
+
+RIIKON ARCADE GAMES  ·  BẢN THỬ WINDOWS
 
 1. Giải nén, chạy try-update.exe trên máy tính và chọn Màn hình.
 2. Kết nối điện thoại vào cùng Wi-Fi rồi quét mã trên màn hình để vào phòng.

@@ -3,6 +3,7 @@ import './en'
 import { LEVELS, levelName, OPEN } from './levels'
 
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'duo',
   title: 'Hai Đứa',
   tagline: 'Phiêu lưu cho đúng hai người, thiếu một là kẹt',

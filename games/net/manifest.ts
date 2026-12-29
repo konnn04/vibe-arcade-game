@@ -3,6 +3,7 @@ import './en'
 import { FUNS, TIERS, VENUES } from './data'
 const nm = { bad: 'Cầu lông', pic: 'Pickleball', vol: 'Bóng chuyền' }, train = (o: Options) => o.mode === 'crate' || o.mode === 'keep', rec = (k: string) => (s: Save) => { const v = Math.max(...['bad', 'pic', 'vol'].map((q) => s[k + '_' + q] ?? 0)); return v ? '★ ' + v : '' }
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'net', title: 'Sân Lưới', tagline: 'Cầu lông, pickleball, bóng chuyền', accent: '#18a0a8', orientation: 'landscape', usesTilt: false, kind: 'team', tags: "cau long badminton pickleball pickle ball bong chuyen volleyball bai bien tennis the thao vot dap luoi", pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: (o) => (o.sport === 'vol' ? (Number(o.team) || 2) * (o.mode === 'crate' || o.mode === 'cup' ? 1 : 2) : (o.size === '2' ? 2 : 1) * (o.mode === 'crate' || o.mode === 'cup' ? 1 : 2)), phoneView: () => false,
   howto: ['Chạy tới vòng tròn báo điểm rơi. Bật Tự chạy thì thú tự tới chỗ, bạn chỉ lo đánh', 'Giữ nút để lấy đà, thả đúng lúc vòng tròn khép lại là cú Hoàn hảo. Giữ luôn thì thú tự đánh', 'Gạt cần lúc đánh để chọn góc và độ sâu', 'Mỗi nút một kiểu cú: đập, phông, bỏ nhỏ, tạt. Bóng chuyền thì đỡ, chuyền, đập, chắn', 'Đánh hay làm đầy thanh hứng khởi, đầy thì bấm Chiêu. Mỗi con thú có chiêu riêng', 'Đông hơn số chỗ trên sân thì thay người sau mỗi bốn pha'],
   resume: (s): Options => { const v = Math.max(s.cup_bad ?? 0, s.cup_pic ?? 0, s.cup_vol ?? 0); return v ? { tier: String(Math.min(3, v + 1)) } : ({} as Options) },

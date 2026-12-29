@@ -4,6 +4,7 @@ import { MINIS } from './mini'
 import { BOARDS } from './boards'
 const stars = (s: Save, id: string) => (s['r_' + id] !== undefined ? '★'.repeat(s['m_' + id] ?? 0) + ' ' + s['r_' + id] : '')
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'party', title: 'Hội Làng Trăm Trò', tagline: 'Choảng nhau giành cúp trên bàn hội 3D, xen giữa hơn bốn mươi trò', accent: '#c8402e', orientation: 'landscape', usesTilt: true, kind: 'party', tags: "party mario minigame warioware tiệc tùng hội làng trò chơi dân gian", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Hội choảng: tới lượt thì dùng một món đồ nghề, rồi đổ xúc xắc để đi', 'Mang đủ xu tới rương vàng để đổi cúp, nhiều cúp nhất là thắng', 'Hết máu là đo ván, rơi xu ra đường cho người khác nhặt', 'Mỗi vòng kết thúc bằng một trò, hạng cao thì được xu và đi trước', 'Đất trống chiếm được: thu xu hoặc hút máu ai giẫm vào', 'Khi người khác ngắm bắn, đoán Trúng hay Trượt để kiếm xu'],
   options: [

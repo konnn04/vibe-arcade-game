@@ -2,6 +2,7 @@ import type { GameManifest } from '@arcade/sdk'
 import './en'
 const F = ['Mở màn', 'Bến nước', 'Vuốt nhanh', 'Lá cọ', 'Trùm Gấu', 'Lửa tím', 'Đai vàng', 'Tia sét', 'Bóng mèo', 'Trùm Cọp']
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'fight', title: 'Võ Đài Thú', tagline: 'Tám võ sĩ, liên hoàn, đỡ, vật, tuyệt chiêu và đấu đội', accent: '#a82f3c', orientation: 'landscape', usesTilt: false, kind: 'action', tags: "đối kháng đánh nhau võ", pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Đấm liền ba cái là hất tung, bấm Chiêu để nối tiếp', 'Giữ Đỡ để chặn; ngồi đỡ chặn quét chân, đứng đỡ chặn đòn bổ; đỡ mãi thì vỡ thế', 'Đỡ + Đấm là vật, phá được thế đỡ; bấm vật đúng lúc để thoát', 'Chiêu, Tiến + Chiêu, Lùi + Chiêu là ba chiêu; đầy nộ thì Xuống + Chiêu ra tuyệt chiêu', 'Đỡ + Chiêu cường hoá; đang bị đánh bấm Chiêu để thoát đòn', 'Đấu đội: bấm Đổi để đồng đội vào sân, Xuống + Đổi gọi hỗ trợ'],
   resume: (s): Record<string, string> => ({ sv: JSON.stringify(s) }),

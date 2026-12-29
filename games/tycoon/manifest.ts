@@ -1,6 +1,7 @@
 import type { GameManifest } from '@arcade/sdk'
 import './en'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'tycoon', title: 'Phố Chợ Phát Tài', tagline: 'Mua sạp, xây lầu, làm giàu cả phố', accent: '#22566a', orientation: 'portrait', usesTilt: false, kind: 'board', tags: "cờ tỷ phú", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Đi bộ đổ một xúc xắc, đi xe đổ hai', 'Ghé đất trống thì mua, không mua thì cả bàn đấu giá', 'Khách ghé sạp của bạn phải trả tiền', 'Giữ trọn một phường thì được xây tới lầu', 'Ghé bến thì đi đò sang bến khác, ghé sân đình thì treo lồng đèn', 'Hết vòng, ai có gia tài lớn nhất là thắng'],
   options: [

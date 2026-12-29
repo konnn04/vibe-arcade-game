@@ -1,0 +1,207 @@
+# Nhật ký thay đổi
+
+[English](CHANGELOG.md)
+
+## 0.12.1
+
+- Đổi tên thành Riikon Arcade Games, cập nhật video giới thiệu và thêm liên kết ủng hộ Ko-fi.
+- Thêm [trang giới thiệu](https://konnn04.is-a.dev/vibe-arcade-game/) với bộ lọc 40 game, video chơi thử, liên kết riêng và ảnh chia sẻ cho mỗi game.
+- Mục Cách chơi và trang web có tên người đóng góp. Tài liệu mặc định dùng tiếng Anh, có bản tiếng Việt đi kèm.
+
+## 0.12.0
+
+- Đấu Trường Sơn Màu có thêm thể thức Tính tiền. Mỗi đội cần thắng 3 trong tối đa 5 hiệp Đặt bom. Bạn có 10 giây mua súng trước mỗi hiệp và được hoàn xu khi đổi súng trong thời gian mua.
+- Cả bốn sân sơn có diện tích gấp 3,24 lần. Thanh máu, đạn và thông tin súng gọn hơn.
+- Đánh gôn trên điện thoại có góc nhìn 3D sát phía sau bóng. Vuốt để ngắm, đổi góc nhìn hoặc xem toàn sân. TV vẫn có góc quay riêng.
+- Ma Sói dành thêm thời gian cho cảnh đếm phiếu, xử án và lật vai. Sói đi đêm có dáng đi mới. Mỗi người gặp nạn được công bố lần lượt với hiệu ứng riêng khi bật lật vai.
+- Phòng Quay Đạn sửa lỗi quay đầu khi ngắm. Máy giữa bàn lần lượt phát đạn và vật phẩm.
+- Hai Đứa thêm Đèo gió đổi chiều và Đường về qua sông băng, nâng tổng số lên 30 màn. Mỗi màn cũ có thêm hai thử thách.
+- Võ Đài Thú cho chỉnh máu mỗi lớp, số lớp máu và tốc độ hồi máu.
+- Vũ Hội Ngón Tay thu gọn thông báo chấm điểm, sửa nút chọn khi tên bài dài và cho xóa bài tự thêm. Bấm Chơi tiếp sau khi tạm dừng sẽ đếm 3–2–1.
+- Thêm màn giới thiệu, tùy chỉnh tên ứng dụng và hiện phiên bản khi chơi. Giữ màn hình sáng khi đang mở phòng trên thiết bị hỗ trợ. Có thể xuất tệp tiến độ và nhập lại trên máy khác.
+- Thông báo dùng chung chuyển sang dạng băng ngang. Bổ sung 13 bản nhạc nền CC0 và đổi thứ tự phát để ít lặp lại.
+- Điện thoại hiện lời mời góp ý sau 5 phút chơi hoặc bảng đánh giá 1–5 sao cuối ván. Chủ máy có thể bật nhận góp ý qua Discord và đặt đường dẫn ủng hộ theo [hướng dẫn cấu hình](https://github.com/konnn04/vibe-arcade-game/blob/v0.12.0/docs/RELEASE.md).
+- Giảm tình trạng tự tạm dừng do tay cầm báo mất kết nối khi trình duyệt bận dựng cảnh 3D.
+
+## 0.11.0
+
+- Đấu Trường Sơn Màu: thêm kiểu Đặt bom trên cả bốn sân. Giữ 3 giây để đặt bom sơn ở A hoặc B, phe thủ có 35 giây để tới gỡ. Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2, đội thắng 3 hiệp trước thắng trận.
+- Đấu Trường Sơn Màu: thêm sân Xóm Lò Gốm với ngõ giữa, đường vòng sau xưởng và gác phơi nhìn xuống A. Máy biết nhặt bom, đặt, canh và quay về gỡ.
+- Đấu Trường Sơn Màu: Chợ Làng, Bến Container và Phố Đèn Lồng có thêm góc vát, bậc cao thấp, sạp, xe và thùng kê xiên. Đi sát tường chéo thì trượt dọc tường, lựu đạn nảy và vết sơn bám đúng mặt.
+
+## 0.10.2
+
+- Hội Làng Trăm Trò: đi tới rương cúp là dừng lại, kể cả khi chưa đủ xu; mở hoặc bỏ qua xong thì đi nốt số bước xúc xắc còn dư. Pháo Thăng Thiên bay tới rương thì tắt ngay, sau đó vẫn được đổ xúc xắc.
+
+## 0.10.1
+
+- Vũ Hội Ngón Tay: kiểu Làn chạy bốn làn cầm dọc điện thoại; đường chạy vẽ phối cảnh, trên hẹp dưới rộng, cầm ngang thì nghiêng nhiều hơn. Thêm mục Cầm máy để tự chọn dọc hay ngang.
+- Vũ Hội Ngón Tay: bộ phân tích nhạc đo thêm độ ngân của từng nốt, nên bài có sẵn lẫn nhạc bạn tự thêm đều có dải giữ dài và bước vuốt, cả ở kiểu Thảm chín ô.
+- Vũ Hội Ngón Tay: điệu xoay quay cả người theo bước chân, không còn vặn thân; tạm dừng thì nhạc nhỏ dần, chơi tiếp thì to dần, hết giật.
+- Bấm nút trên điện thoại đã có tiếng.
+
+## 0.10.0
+
+- Hội Làng Trăm Trò: hội choảng đi chậm lại. Nhân vật đi bộ từng ô, mỗi lượt có màn giới thiệu, giẫm ô nào thì hiện bảng giải thích chuyện vừa xảy ra, tai hoạ và quái có đủ thời gian để xem. Thêm mục Nhịp chơi: Thong thả, Vừa, Nhanh.
+- Hội Làng Trăm Trò: hướng dẫn năm trang ngay đầu ván, cả nhà bấm Hiểu rồi thì vào chơi luôn.
+- Hội Làng Trăm Trò: xúc xắc 3D lăn trên đầu nhân vật rồi dừng đúng số.
+- Hội Làng Trăm Trò: dựng lại Núi Rồng Phun Lửa thành bốn bậc như khán đài nên không ô nào bị khuất; các bàn khác dời cây cối khỏi tầm nhìn, ô ở khúc cua không còn chồng lên nhau.
+- Hội Làng Trăm Trò: tay cầm mới có nút xúc xắc lớn, túi đồ thành danh sách kèm công dụng, luôn thấy máu, xu, cúp và đường tới rương; lúc chờ biết ai đang chơi và khi nào tới mình.
+- Vũ Hội Ngón Tay: bỏ tám bài do máy soạn, thay bằng chín bài điện tử thu sẵn: house, electro, synthwave, dubstep, techno, melodic EDM.
+
+## 0.9.2
+
+- Sửa phòng chờ không cuộn được khi dùng điện thoại làm màn hình: danh sách game, mã phòng và ghế người chơi đều hiện đủ, cả khi cầm ngang lẫn cầm dọc.
+- Màn chọn kiểu chơi trên màn hình thấp rộng hơn, mã phòng không còn đè lên hướng dẫn.
+- App Android: màn hình chiếu không còn dải trống phía trên.
+
+## 0.9.1
+
+- Đấu Trường Sơn Màu thêm bốn khẩu: Cò Trắng bắn tỉa từng phát, Chích Chòe mỗi lần bóp ra ba viên, Bìm Bịp hoa cải liên thanh, Diều Hâu ổ quay nòng to.
+- Đấu Trường Sơn Màu: giữ nút Bắn để mở ngắm, thả ra thì bắn; chạm nhanh vẫn bắn ngay. Mặc định cho súng có ống ngắm, chọn mọi súng hoặc tắt trong nút bánh răng.
+
+## 0.9.0
+
+- Game mới Trùm Bắn Vịt: điện thoại là súng, chĩa lên TV mà bắn. 12 màn đi săn với ba trùm, đấu điểm, hai đội; ba khẩu súng, thùng quà, đêm soi đèn pin. Máy không có cảm biến thì vuốt để ngắm.
+- Vũ Hội Ngón Tay có kiểu nút Thảm chín ô, cầm dọc máy chơi bằng hai ngón cái.
+- Vũ Hội Ngón Tay thêm 12 bài thu sẵn (CC0). Bấm Thêm nhạc của bạn để nạp bài riêng, game tự tìm nhịp và dựng bản nhảy.
+- Màn hình TV làm lại như máy thùng: bảng đèn, màn chờ tự chơi, bục nhận giải, chuyển cảnh.
+- Các nút trên điện thoại có biểu tượng động.
+- Võ Đài: chiêu nộ của cả tám nhân vật có cảnh quay riêng.
+
+## 0.8.0
+
+- Hội Làng Trăm Trò làm lại phần bàn hội thành Hội choảng: năm bàn 3D nhiều tầng, đi từng người, có máu và 16 món đồ nghề để đấm, bắn, cho nổ, tráo chỗ, gọi ma. Mang xu tới rương vàng đổi cúp, chiếm đất trống thu xu, đấu tay đôi, đoán trúng hay trượt khi người khác ra đòn. Mỗi bàn có tai hoạ riêng: trâu lồng, nước dâng, rồng phun lửa, Ông Kẹ, thiên thạch.
+- Hội Làng có thêm 8 trò hành động: Đèn Kéo Quân, Chày Quay, Sàn Sập, Bay Qua Hang Dơi, Đạn Phấn, Dưa Nổ, Cầu Đá Bí Mật, Dốc Dưa Lăn.
+- Bấm vào game nào thì hiện bảng giới thiệu có clip chơi thật rồi mới vào.
+- Thêm 24 bài nhạc nền, mỗi không khí có từ hai tới bốn bài và tự đổi bài khi nghe lâu. Tạm dừng thì nhạc nhỏ lại chứ không mất.
+- Đấu Trường Sơn Màu: tâm ngắm nhỏ gọn, chọn được kiểu, cỡ và màu.
+- Nút ngôn ngữ, âm thanh, toàn màn hình thành biểu tượng, rê chuột vào thì hiện chữ. Tay cầm có nút toàn màn hình.
+- Mục nào bấm ra bảng chọn đều có mũi tên.
+
+## 0.7.6
+
+- Game mới Chuyển Nhà Cấp Tốc: cùng nhau khiêng, ném, kéo đồ ra xe cho kịp giờ. 24 màn qua 8 vùng, 56 món đồ có món phải hai người khiêng; thêm đấu hai đội, dọn vào nhà mới, nhà hôm nay, ca không nghỉ và 4 trò nhỏ.
+
+## 0.7.5
+
+- Game mới Thủ Thành Làng Gióng: vừa điều khiển tướng vừa xây tháp giữ làng, 20 màn qua 5 vùng, 8 tướng, 12 tháp, 16 loại giặc, 10 chúa trùm; thêm Vô tận, Thử thách hôm nay và Đối đầu hai làng.
+- Ma Sói làm lại cho dễ hiểu: lật thẻ vai có hình và cách thắng, mỗi lúc điện thoại chỉ hỏi một việc và nói rõ để làm gì, chọn người bằng thẻ chân dung, nút ghi đúng tên người sắp chọn. TV có cảnh bị cắn, treo, lật vai, phiếu bay về từng người. 19 vai đều có tranh.
+- Ma Sói: sửa lỗi Kẻ Sát Nhân bỏ qua người chọn đầu tiên; thành tích chuyển vào Sổ.
+- Game mới Mini Golf Miền Tây: 36 lỗ ở sông nước, đồi chè, phố cổ, hội chợ Tết; bảy kiểu chơi, 14 món đồ quậy phá, chiếu lại cú đẹp.
+- Ngỗng Thật Vịt Gian làm lại cho dễ hiểu: bản đồ nhỏ luôn hiện, vệt và mũi tên dẫn tới việc cần làm, cảnh bị hạ và báo xác hiện cùng lúc trên TV lẫn điện thoại, dùng tài riêng thấy rõ đang nhắm ai và tới đâu, họp bằng thẻ từng con. Hồn ma chỉ được nghịch sau khi làng biết có con gục, để khỏi lộ.
+- Chữ có hai dấu như ề, ế, ổ, ẩ được vẽ lại cho tách rõ ở mọi game; trước đây dấu huyền dính vào dấu mũ nên “Miền” nhìn thành “Miên”.
+- Bảng Cách chơi trên TV mở ra đúng chỗ.
+
+## 0.7.3
+
+- Menu trận gọn lại: thẻ chế độ có lời giải thích, mục nào nhiều lựa chọn thì mở bảng riêng, bản đồ có hình. Game nào cũng có nút Cách chơi, mở được cả lúc tạm dừng.
+- Đấu Trường Sơn Màu: súng không còn che màn khi ngắm, có chấm đỏ; bảng chọn súng có hình súng thật và chỉ số.
+- Đồ Vật Trốn Tìm: khoá chỗ rồi gạt cần là bay camera đi xem quanh; trúng đạn thì camera về ngay chỗ món đồ.
+- Hầm Ngục Thú Bông: vũ khí, bình thuốc, rương, tượng, lò rèn có nhãn tên và công dụng; mũi tên chỉ phòng kế và bạn đang gục; thanh tiến độ phòng, băng báo khi có người gục hoặc được cứu.
+- Trống Đồng Đại Chiến: lúc chọn tướng có tên, vai trò, và TV hiện ai đang chọn gì.
+
+## 0.7.2
+
+- Game mới Hội Làng Trăm Trò: ba bàn cờ hội, 35 trò nhỏ, 34 trò chớp nhoáng; chơi hội cờ, từng trò, giải đấu hoặc cả làng góp sức.
+
+## 0.7.1
+
+- Game mới Ngỗng Thật Vịt Gian: đi lại trên bản đồ, làm việc vặt, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc vặt, bốn chế độ.
+- Game mới Vẽ Bậy Đoán Bừa: 13 cách chơi vẽ và đoán, kho đề có sẵn hoặc tự thêm, TV chiếu lại từng nét, lưu tập tranh thành ảnh hoặc GIF.
+- Chữ đậm có dấu huyền, dấu hỏi trên ê, ô, â dễ đọc hơn ở mọi game.
+- Game mới Ma Sói: 19 vai, ba bộ vai hoặc tự chọn, máy biết khai, nói dối và bỏ phiếu; đêm ai cũng bấm như nhau nên không lộ vai.
+- Đồ Vật Trốn Tìm: cân lại hai phe theo số người và bản đồ. 5 người có hai thợ săn; thợ săn đi một mình được thêm giây mỗi lần bắt trúng; Trường làng huýt sáo dày hơn, Phố cổ và Nhà ba gian thưa hơn.
+- Hai Đứa: tường không còn che nút, đồ và người chơi (camera cao hơn, tường tự khoét, viền sáng). Bản đồ dài và rộng hơn, thêm hai chương Đầm nấm khổng lồ và Đỉnh núi tuyết (tổng 28 màn), mỗi chương có trùm, có đoạn rượt đuổi, trò đấu nhỏ và gợi ý khi kẹt lâu.
+- Vượt Ải Chợ Nổi: thêm 12 bài thi (tổng 26), có bài đấu đội; Đại hội vương miện nhiều vòng với hai bài chung kết, người bị loại vẫn ném bóng nước và đoán nhà vô địch; tủ đồ mở bằng xu và vương miện.
+- Võ Đài Thú: mỗi con thú có nét riêng và thêm chiêu Lùi + Chiêu; thế đỡ và vỡ thế, thoát vật, lướt, thoát đòn. Thêm chế độ đấu đội thay người, luyện tập với 32 thử thách, bảng chiêu trên điện thoại, màu lông mở theo độ thành thạo.
+- Hầm Ngục Thú Bông: nút ghép vũ khí ghi rõ giá và khoá lại khi thiếu xu.
+
+## 0.7.0
+
+- Sáu game mới: Đồ Vật Trốn Tìm, Hầm Ngục Thú Bông, Sân Lưới (cầu lông, pickleball, bóng chuyền), Ban Nhạc Xóm, Quán Nói Xạo, Poker.
+- Chơi mượt hơn khi máy chủ là điện thoại: hình đi thẳng từ laptop tới điện thoại, bộ đệm tự co giãn theo Wi-Fi, tướng chạy ngay theo cần. Trong app Android có nút “Chơi bằng máy này”.
+- Thay toàn bộ nhạc nền và tiếng súng, chiêu, nổ bằng bản thu CC0; nhạc nối vòng liền mạch.
+- Vòng Quay Đạn: nạp đạn, uống thuốc, cưa nòng, còng tay, cầm súng có động tác thật; càng ít máu càng nhiều băng gạc.
+- Màn hình vuông hoặc hẹp không còn bị cắt hai bên. Menu dài luôn thấy nút Bắt đầu. Bảng kết quả bỏ số hạng khi cả nhóm cùng hạng.
+
+## 0.6.3
+
+- Phòng chờ trên TV hiện đủ tên mọi game, thấy hết danh sách không phải cuộn ở hầu hết cỡ màn hình; nút góc phải không còn che bộ lọc.
+
+## 0.6.2
+
+- Nhắc khi có bản mới, lấy từ GitHub Releases: hiện ở cửa sổ lệnh, ở trang web mở trên máy chủ và trong app Android (có nút tải thẳng APK). Không có internet thì bỏ qua; tắt bằng `--no-update-check`.
+
+## 0.6.1
+
+- App Android có giao diện mới, nút Chia sẻ gửi link qua mọi ứng dụng (đang có một phòng thì link vào thẳng phòng), nút Chép link, xếp hai cột khi máy nằm ngang hoặc trên TV.
+- App và cửa sổ lệnh trên máy tính hiện phiên bản, tác giả, mã nguồn, nguồn âm thanh và link ủng hộ nếu có.
+- App báo đúng địa chỉ khi cổng 8080 đang bận.
+
+## 0.6.0
+
+- Nút trên điện thoại xếp lại theo thế tay cầm máy chơi game và game bắn súng di động: nút đánh to dưới ngón cái phải, nút phụ xếp vòng quanh. Giữ nút đánh rồi kéo để ngắm.
+- Chỉnh nút: kéo đổi chỗ, đổi cỡ, độ rõ, đổi tay trái phải; mỗi máy nhớ riêng từng game.
+- Sảnh có tìm kiếm không cần dấu và lọc theo nhóm.
+- Game mới Người Que Ẩu Đả: 16 sàn, 8 vũ khí, khiên bật đạn, tháp 20 tầng.
+- Game mới Bom Nước Xóm Nhỏ: 8 sàn, bong bóng, 20 ải hợp sức với bốn trùm.
+- Tám nhân vật thú mới dựng trong Blender: mèo, gấu trúc, cáo, thỏ, cún, trâu, voi, cọp. Có lông, xương, tai đuôi đung đưa, chớp mắt. Mỗi người tự chọn con thú và màu trên điện thoại, không ai trùng ai; dùng trong mọi game.
+- Âm thanh đổi hết sang bản thu thật, giấy phép CC0: 160 bản thu cho 57 loại tiếng và 14 bài nhạc nền. Nguồn ghi ở `packages/sdk/src/sound/CREDITS.md`.
+- Vòng Quay Đạn: trúng phát cuối thì ngửa người, ghế đổ, nằm sàn; trúng mà còn sống thì chao ghế.
+- Game mới Cờ Tướng Sân Đình: cờ mở, cờ úp, thế cờ đố, leo bậc với máy, chơi theo đội.
+- Game mới Trống Đồng Đại Chiến: đấu tướng ngay trên điện thoại, 8 tướng, tới 4 đấu 4, máy chơi ba mức. TV là màn tường thuật tự tìm giao tranh.
+- Game mới Đấu Trường Sơn Màu: bắn súng sơn góc nhìn thứ nhất ngay trên điện thoại, 3 sân, 7 súng, bốn kiểu chơi. TV là khán đài, máy quay tự tìm chỗ đang đánh nhau.
+- Hai Đứa: chương mới Lửa và Nước, tám màn trong Đền Hai Dòng: hồ dung nham và hồ nước đổi dòng, ngọc theo màu, đẩy đá, bè, nồi hơi, vòi phun. Màn đầu chương mở sẵn.
+- Game mới Bóng Phủi Xóm Mình: đá banh mini vài phút một trận, bốn sân, Cúp Xóm tám đối thủ, luân lưu, sút lửa, chiếu lại bàn thắng.
+- Game mới Bếp Xóm Đỏ Lửa: nấu món Việt cùng nhau qua 20 màn, năm khu bếp, thi bếp hai đội, ca không nghỉ, phụ bếp máy biết chia việc.
+- Game mới Caro Sân Trường: đấu X và O theo phe, mỗi người một nét, caro chớp tám người cùng đánh, 30 thế đố, mười bậc máy.
+- Game mới Mùa Nước Nổi: bắn cá miền Tây, 14 loài cá tôm, bốn vùng sông nước, bốn trùm, 16 chặng.
+- Biệt Đội Phá Rào: leo tường, nút đá, cứu bạn thì đổi nhân vật, chế độ trúng là gục.
+
+## 0.5.0
+
+- Tám game mới: Biệt Đội Phá Rào, Võ Đài Thú, Loạn Đả Mây, Vượt Ải Chợ Nổi, Vườn Rắn Ham Ăn, Vũ Hội Ngón Tay, Cờ Cá Ngựa, Phố Chợ Phát Tài.
+- Nhân vật dựng lại bằng Blender, có khớp tay chân và nét mặt.
+- Giao diện điện thoại làm lại, không còn tràn trên máy nhỏ; có script đo tràn cho từng game (`scripts/overflow.mjs`).
+- Đua Kart: hành trình 18 chặng có sao, năm loại xe chọn trên điện thoại, bốn đường mới, lật gương, kỷ lục từng đường.
+- Bắn Tăng: hợp sức 24 ải trong bốn chương, tám nâng cấp, năm loại xe địch mới, hai trùm mới, hai bản đồ mới.
+- Đêm Zombie: chiến dịch có sao, sinh tồn vô tận với chín kỹ năng, đợt đặc biệt, kỷ lục từng bản đồ.
+- Hai Đứa: chương bốn Tháp đồng hồ trên mây, ba màn, khả năng ngưng giờ và lướt gió.
+- Bida 3D: 24 thế bi câu đố có sao, cả đội cùng giải.
+- Vòng Quay Đạn, Lá Cuối, Tiến Lên, Xì Dách: leo mười bàn với đối thủ có tên. Thêm luật miền Bắc, luật thêm cho Lá Cuối, lá mánh cho Xì Dách.
+- Bài Uno đổi tên thành Lá Cuối.
+
+## 0.4.0
+
+- Ba game bài mới, bài úp chỉ hiện trên điện thoại của từng người:
+  - Bài Uno: 2 đến 8 người, chồng lá phạt, hô UNO và bắt người quên hô, một hoặc ba ván.
+  - Tiến Lên miền Nam: 2 đến 4 người, chặt heo, bốn đôi thông chặt ngoài lượt, cóng, thối, tới trắng, nút gợi ý, một hoặc năm ván.
+  - Xì Dách: 2 đến 8 người thay nhau làm cái, xét từng nhà, xì bàng, xì dách, ngũ linh. Chỉ chơi điểm.
+- Gói `packages/cards` để thêm game bài khác: bàn 3D, lá bài, tay bài trên điện thoại.
+
+## 0.3.0
+
+- Mẫu 3D dựng bằng Blender cho tám linh vật (dùng ở mọi game), xe kart, xe tăng, đồ nghề và cảnh vật của Đua Kart và Hai Đứa. Màu từng người chơi được tô lúc vào trận.
+- Bộ dựng mẫu chung ở `tools/blender`, chạy một lệnh là xuất lại toàn bộ.
+
+## 0.2.0
+
+- Sảnh chỉ chọn game; mỗi game có màn hình tải và menu riêng, phía sau là trận do máy chơi.
+- Đêm Zombie: chiến dịch 12 nhiệm vụ trên 6 bản đồ, có trùm, thời tiết và vũ khí mới. Chế độ sinh tồn vẫn còn.
+- Game mới Hai Đứa: phiêu lưu cho đúng hai người, 3 chương, 9 màn, mỗi chương một cặp khả năng.
+- Game mới Bida 3D: 8 bi, 9 bi, phăng, ba băng; có xoáy, máy biết đánh.
+- Game mới Bắn Tăng: 4 bản đồ, đấu tự do, chia đội, 12 màn cùng nhau.
+- Đua Kart: giải đấu 3 hoặc 5 chặng, thêm Đỉnh Tuyết và Lòng Núi Lửa, núp gió, xuất phát nhanh, 2 vật phẩm mới, thời gian vòng nhanh nhất.
+- Vòng Quay Đạn: chia hai đội, trận ba ván khó dần, 2 món đồ nghề mới.
+- Sửa: khi máy chủ khởi động lại, màn hình phụ không còn giành quyền của màn hình chính.
+- Bầu trời phản chiếu lên vật liệu trong Đua Kart, Hai Đứa và Vòng Quay Đạn.
+
+## 0.1.0
+
+- Máy chủ một file cho Windows, Linux và Android; chơi hoàn toàn trong mạng LAN.
+- Phòng: 1 đến 2 màn hình, tối đa 8 điện thoại, vào bằng QR hoặc mã 4 chữ, tự nối lại đúng chỗ cũ.
+- Giao diện tiếng Việt và tiếng Anh, mỗi máy chọn riêng, mặc định theo ngôn ngữ của máy.
+- Đua Kart: 3 đường đua, 6 vật phẩm, lái bằng nút hoặc nghiêng máy, hình trên TV hoặc trên điện thoại.
+- Đêm Zombie: 2 bản đồ, 3 góc nhìn, 5 loại zombie, 4 loại súng, cứu đồng đội.
+- Vòng Quay Đạn: 2 đến 8 người, 7 món đồ nghề, thông tin riêng trên từng điện thoại.

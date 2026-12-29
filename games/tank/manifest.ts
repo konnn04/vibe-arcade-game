@@ -4,6 +4,7 @@ import './en'
 
 const coop = (o: Record<string, string>) => o.mode === 'coop'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'tank',
   title: 'Bắn Tăng',
   tagline: 'Đạn dội tường, mìn và xe tăng đồ chơi',

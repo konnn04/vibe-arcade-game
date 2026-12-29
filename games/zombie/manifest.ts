@@ -5,6 +5,7 @@ import './en'
 const surv = (o: Record<string, string>) => o.mode === 'surv'
 
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'zombie',
   title: 'Đêm Zombie',
   tagline: 'Chiến dịch 12 màn, hoặc cầm cự từng đợt',

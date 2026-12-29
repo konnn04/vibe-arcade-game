@@ -2,6 +2,7 @@ import type { GameManifest } from '@arcade/sdk'
 import './en'
 import { sizeOf } from './data'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'moba', title: 'Trống Đồng Đại Chiến', tagline: 'Hai làng đấu tướng ngay trên điện thoại', accent: '#c8862a', orientation: 'landscape', usesTilt: false, kind: 'team', tags: "moba liên quân liên minh tốc chiến đấu tướng trống đồng chòi lính rơm arena", pad: true, minPlayers: 1,
   maxPlayers: (o) => sizeOf(o) * (o.side === 'one' ? 1 : 2), maxSeats: (o) => sizeOf(o) * 2, phoneView: () => true,
   howto: ['Mỗi người xem trận đấu của mình ngay trên điện thoại, TV là màn tường thuật cho khán giả', 'Đẩy cần để chạy, giữ Đánh để đánh kẻ gần nhất', 'Chiêu: chạm là tự ngắm, giữ rồi kéo để chọn hướng, kéo vào dấu × để huỷ', 'Đánh nhát cuối lên lính rơm được nhiều vàng. Mua đồ lúc nào cũng được', 'Phá chòi theo thứ tự từ ngoài vào, rồi phá trống đồng của làng kia là thắng', 'Đừng vào tầm chòi địch khi không có lính rơm đi trước', 'Nấp trong bụi cỏ thì địch không thấy. Hạ Thuồng Luồng giữa sông, cả làng mạnh lên'],

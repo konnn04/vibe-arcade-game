@@ -8,6 +8,7 @@ const RIVALS = ['Tèo', 'Bông', 'Cà Pháo', 'Mít Ướt', 'Sấm Sét', 'Ốc
 
 const phone = (o: Record<string, string>) => o.display === 'phone'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'kart',
   title: 'Đua Kart',
   tagline: 'Trượt cua, nhặt vật phẩm, về nhất',

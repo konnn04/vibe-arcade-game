@@ -2,6 +2,7 @@ import type { GameManifest } from '@arcade/sdk'
 import './en'
 import { CUP, PITCHES } from './data'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'ball', title: 'Bóng Phủi Xóm Mình', tagline: 'Đá banh mini, một trận vài phút', accent: '#22a85a', orientation: 'landscape', usesTilt: false, kind: 'team', tags: "đá banh bóng đá sút football soccer fifa penalty luân lưu mini", pad: true, minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false,
   howto: ['Có bóng: Chuyền tới bạn theo hướng cần gạt, giữ lâu thì chuyền bổng. Giữ Sút để lấy đà rồi thả', 'Không có bóng: Xoạc để cướp, hoặc Gọi bóng để đồng đội máy chuyền cho bạn', 'Giữ Chạy để tăng tốc, hết hơi thì đợi hồi', 'Bóng dội tường lưới, không có ném biên nên chơi liên tục', 'Chuyền và cướp bóng làm đầy thanh lửa. Đầy thanh thì cú sút kế tiếp là Sút lửa', 'Luân lưu: người sút chọn góc, người bắt đoán hướng, lần lượt từng người'],
   resume: (s): Record<string, string> => { let i = 1; while (i < CUP.length && s['c' + i]) i++; return i > 1 ? { cup: String(i) } : {} },

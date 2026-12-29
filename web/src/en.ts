@@ -1,5 +1,6 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Người đóng góp': 'Contributors',
   'Góp ý': 'Feedback', 'Đánh giá ván chơi': 'Rate this round', 'Cảm ơn bạn!': 'Thank you!', '{0} sao': '{0} stars',
   'Trải nghiệm': 'Experience', 'Báo lỗi': 'Report bug', 'Bạn gặp lỗi gì?': 'What went wrong?', 'Bạn muốn cải thiện điều gì?': 'What could be improved?',
   'Gửi sao và nội dung lên Discord của tác giả. Đừng ghi thông tin riêng tư.': 'Your rating and comments go to the creator’s Discord. Leave out private information.',

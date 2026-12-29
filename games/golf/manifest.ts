@@ -7,6 +7,7 @@ const medal = (v: number) => ['', 'Đồng', 'Bạc', 'Vàng'][v] ?? ''
 const starsOf = (s: Save, c: string) => Array.from({ length: 9 }, (_, i) => s[`s_${c}_${i}`] ?? 0).reduce((a, b) => a + b, 0)
 const bestOf = (s: Save, c: string) => Array.from({ length: 9 }, (_, i) => s[`r_${c}_${i}`]).filter((v) => v !== undefined)
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'golf',
   title: 'Mini Golf Miền Tây',
   tagline: 'Kéo, thả, lăn qua cầu khỉ, xuồng ghe và hội chợ Tết',

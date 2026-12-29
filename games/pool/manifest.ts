@@ -4,6 +4,7 @@ import './en'
 
 const carom = (o: Record<string, string>) => o.mode === 'carom', quiz = (o: Record<string, string>) => o.mode === 'quiz'
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'pool',
   title: 'Bida 3D',
   tagline: 'Bida lỗ 8 bi, 9 bi và bida phăng',

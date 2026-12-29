@@ -4,6 +4,7 @@ import { TABLES } from './rules'
 
 const N = 30, cast = ladderCast(TABLES), turn = (o: Options) => o.mode === 'duel' || o.mode === 'free' || !o.mode
 export default {
+  contributors: ['Konnn04', 'ai:Claude'],
   id: 'caro', title: 'Caro Sân Trường', tagline: 'Năm nét thẳng hàng trên trang vở ô ly', accent: '#2458c8', orientation: 'portrait', usesTilt: false, kind: 'board', tags: "co caro cờ ca rô gomoku tic tac toe x o", minPlayers: 2, maxPlayers: () => 8, maxSeats: (o) => (o.mode === 'quiz' || onLadder(o) ? 9 : 8), phoneView: () => false,
   cast: (o) => (o.mode === 'quiz' ? ['Thầy Chủ Nhiệm'] : cast(o)), resume: (s): Options => ({ ...ladderResume(s), quiz: String(Math.min(N, (s.q ?? 0) + 1)) }),
   howto: ['Xếp năm nét thẳng hàng là thắng', 'Chạm ô để ướm, chạm lần nữa để đánh', 'Đấu phe: người cùng phe thay nhau đánh', 'Mỗi người một nét: từ bốn người thì bốn ô thẳng hàng là thắng', 'Caro chớp: ai cũng đánh cùng lúc, bốn ô thẳng hàng ăn điểm', 'Caro chớp: chiếm ngôi sao thì tẩy sạch nét người khác quanh đó'],

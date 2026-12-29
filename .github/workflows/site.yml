@@ -1,0 +1,75 @@
+name: Website
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build catalogue, site and share previews
+        run: node scripts/site.mjs
+      - name: Test the site under the project path
+        run: node scripts/site-test.mjs
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Publish only generated files to gh-page
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _site
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C _site
+          test -s _site/games.json && test -s _site/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          parent=()
+          if git ls-remote --exit-code --heads origin gh-page > /dev/null; then
+            git fetch --no-tags origin refs/heads/gh-page
+            parent=(-p FETCH_HEAD)
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pages-index"
+          git --work-tree="$PWD/_site" add -f -A -- .
+          tree=$(git write-tree)
+          git ls-tree --name-only "$tree" | grep -x games.json
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Publish website for $GITHUB_SHA")
+          git push origin "$commit:refs/heads/gh-page"
+      - name: Deploy the same artifact to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v5
