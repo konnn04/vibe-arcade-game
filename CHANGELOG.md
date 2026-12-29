@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.13.0
+
+- Fingertip Ball adds Taiko drums and Free choice. Each player can pick the nine-tile mat, scrolling lanes or drums on their phone and compete in the same round.
+- Expert difficulty adds denser runs and paired hits on strong beats. It also works with songs you import.
+- Use the speaker button to mute music and sound effects independently. Each browser remembers its own settings.
+
 ## 0.12.1
 
 - The app is now **Riikon Arcade Games**. The host, Android app, intro, in-game signs and trailer use the new name. The default support link goes to [Konnn04 on Ko-fi](https://ko-fi.com/konnn04).

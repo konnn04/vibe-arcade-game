@@ -1,14 +1,16 @@
+import { DanceStatus } from './status'
 import { useEffect, useMemo, useRef } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, useInput } from '@arcade/sdk/controls'
 import './controller.css'
 import MatPad from './matpad'
+import TaikoPad from './taikopad'
 import { setup } from './sim'
-import { chart, LANES, stepOf } from './songs'
+import { chart, LANES, padOf, stepOf } from './songs'
 export interface Hud { t: number; i: number; n: number; sc: number; combo: number; h: number[]; f: boolean; m: number; out: number; phase: string; pass: number; rank: number; acc: number; e: number }
 const LANE = ['#ff4fa0', '#ffc12e', '#3fc8ff', '#7be05a']
 /** Hai ngón tay là hai chân. Chạm để dậm, giữ để đứng, miết sang làn bên để lướt. Nốt cũng chạy ngay trên điện thoại. */
-export default function DancePad(p: ControllerProps<Hud>) { return setup(p.options).pad === 'mat' ? <MatPad {...p} /> : <LanePad {...p} /> }
+export default function DancePad(p: ControllerProps<Hud>) { const pad = padOf(p.options.pad, p.me.control); return pad === 'taiko' ? <TaikoPad {...p} /> : pad === 'mat' ? <MatPad {...p} /> : <LanePad {...p} /> }
 function LanePad({ send, hud: h, me, options, paused }: ControllerProps<Hud>) {
   const inp = useInput({ c: [0, 0, 0, 0], m: 0 }, send), cv = useRef<HTMLCanvasElement>(null), cfg = useMemo(() => setup(options), [options]), N = LANES[cfg.lvl], notes = useMemo(() => chart(cfg.song, cfg.lvl, cfg.mode === 'crew' ? h?.n ?? 1 : 0), [cfg, h?.n]), tap = useRef(new Map<number, { x: number; y: number; l: number }>()), sync = useRef({ off: NaN, at: 0 }), cur = useRef(h); cur.current = h; const flash = useRef<{ j: number; t: number }>({ j: -1, t: 0 }), old = useRef<number[]>([]), geo = useRef({ far: 1, Y: 0, H: 1, W: 1 })
   const frozen = useRef(paused)
@@ -21,7 +23,7 @@ function LanePad({ send, hud: h, me, options, paused }: ControllerProps<Hud>) {
     const draw = () => {
       id = requestAnimationFrame(draw); const g = c.getContext('2d')!, W = c.clientWidth, H = c.clientHeight, D = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * D) || c.height !== Math.round(H * D)) { c.width = Math.round(W * D); c.height = Math.round(H * D) } g.setTransform(D, 0, 0, D, 0, 0); const now = performance.now() / 1000, h = cur.current, live = !frozen.current && h?.phase === 'play' && now - sync.current.at < 1.2; if (live) last = now + sync.current.off; else if (frozen.current && h) last = h.t
       // Đường chạy phối cảnh: xa thì hẹp, gần thì rộng. s là độ to tại một độ cao, ở đáy màn là 1. Nằm ngang nghiêng nhiều hơn để thấy nốt lao tới.
-      const t = last, flat = W > H, far = flat ? 0.24 : 0.5, Y = H * (flat ? 0.76 : 0.8), hy = (Y / H) * (1 - far) + far, ahead = [1.9, 1.5, 1.15][cfg.lvl] / (cfg.mod === 'fast' ? 1.4 : 1), kd = (1 / far - 1 / hy) / ahead; geo.current = { far, Y, H, W }
+      const t = last, flat = W > H, far = flat ? 0.24 : 0.5, Y = H * (flat ? 0.76 : 0.8), hy = (Y / H) * (1 - far) + far, ahead = [1.9, 1.5, 1.15, 1.15][cfg.lvl] / (cfg.mod === 'fast' ? 1.4 : 1), kd = (1 / far - 1 / hy) / ahead; geo.current = { far, Y, H, W }
       const at = (dt: number) => 1 / Math.max(1 / 1.15, 1 / hy + dt * kd), yOf = (s: number) => ((s - far) / (1 - far)) * H, w = W / N, X = (l: number, s: number) => W / 2 + (l * w - W / 2) * s
       const quad = (l0: number, l1: number, s0: number, m0: number, m1: number, s1: number) => { g.beginPath(); g.moveTo(X(l0, s0), yOf(s0)); g.lineTo(X(l1, s0), yOf(s0)); g.lineTo(X(m1, s1), yOf(s1)); g.lineTo(X(m0, s1), yOf(s1)); g.closePath() }
       const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a1a5c'); bg.addColorStop(1, '#1a1030'); g.fillStyle = bg; g.fillRect(0, 0, W, H); quad(0, N, 1, 0, N, far); g.fillStyle = '#140b26'; g.fill()
@@ -52,10 +54,7 @@ function LanePad({ send, hud: h, me, options, paused }: ControllerProps<Hud>) {
     <div className="pad da-pad" style={{ ['--c' as any]: me.color }}>
       <canvas ref={cv} role="application" aria-label={tr('Sàn nhảy hai ngón tay')} onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(), l = lane(e); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* con trỏ đã mất */ } tap.current.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top, l }); step(l); put() }}
         onPointerMove={(e) => { const q = tap.current.get(e.pointerId); if (!q) return; const r = e.currentTarget.getBoundingClientRect(), l = lane(e); q.x = e.clientX - r.left; q.y = e.clientY - r.top; if (l !== q.l) { q.l = l; step(l); put() } }} onPointerUp={end} onPointerCancel={end} />
-      <div className="da-top"><b>{h ? h.sc : 0}</b><span>{h ? (h.combo > 4 ? tr('chuỗi {0}', h.combo) : tr('chuẩn {0}%', h.acc)) : ''}</span></div>
-      <div className={`da-m ${h?.f ? 'f' : ''}`}><span>{h?.f ? tr('Cao hứng! x2') : h && h.e >= 0 ? tr('Năng lượng {0}', h.e) : tr('Cao hứng')}</span><i><s style={{ width: `${h?.m ?? 0}%` }} /></i></div>
-      {h && h.t < 0 && <p className="da-tip">{tr('Hai ngón tay là hai chân: chạm để dậm, giữ để đứng, miết để lướt')}</p>}
-      {h && (h.out > 0 || h.phase !== 'play') && <div className="da-out"><b>{h.phase !== 'play' ? (h.pass < 0 ? tr('Chưa đạt!') : tr('Hết bài!')) : tr('Bạn rời sàn rồi')}</b><span>{h.phase !== 'play' ? tr('chuẩn {0}%', h.acc) : tr('Cổ vũ bạn bè nhé')}</span></div>}
+      <DanceStatus h={h} tip={tr('Hai ngón tay là hai chân: chạm để dậm, giữ để đứng, miết để lướt')} />
     </div>
   )
 }

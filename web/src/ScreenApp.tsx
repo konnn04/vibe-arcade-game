@@ -1,11 +1,12 @@
+import { AudioButton } from './AudioButton'
 import { useScreenWakeLock } from './wakeLock'
 import { Version } from './Feedback'
 import { Progress } from './ProgressFiles'
 import QRCode from 'qrcode'
-import { FullButton, IconButton, LangButton, toggleFull } from '@arcade/sdk/controls'
+import { FullButton, LangButton, toggleFull } from '@arcade/sdk/controls'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { tr } from '@arcade/sdk'
-import { audioReady, duckMusic, playMusic, setMuted, sfx, unlockAudio } from '@arcade/sdk/audio'
+import { duckMusic, playMusic, sfx, unlockAudio } from '@arcade/sdk/audio'
 import { HostSession } from './host'
 import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
 import { gameById } from './registry'
@@ -37,6 +38,7 @@ export function ScreenApp({ back }: { back(): void }) {
       <h1>{tr('Màn hình')}</h1>
       <button className="big" onClick={() => { unlockAudio(); setCode('') }}>{tr('Mở phòng mới')}</button>
       <Progress />
+      <AudioButton />
       {rooms.length > 0 && <>
         <p className="lead">{tr('Hoặc làm màn hình thứ hai cho phòng đang mở')}</p>
         <div className="roomlist">
@@ -61,8 +63,6 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
   const s = useSyncExternalStore(net.subscribe, net.get)
   const isHost = !!s.members.find((m) => m.id === s.me?.id)?.host
   const [host, setHost] = useState<HostSession | null>(null)
-  const [muted, mute] = useState(false)
-  const [sound, setSound] = useState(audioReady())
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => { if (s.me) { store('room', s.room); store('token', net.token) } }, [s.me, s.room])
@@ -76,10 +76,9 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
   useEffect(() => { if (host && box.current) box.current.replaceChildren(host.stage) }, [host])
   useScreenWakeLock()
   useEffect(() => {
-    const un = () => { unlockAudio(); setTimeout(() => setSound(audioReady()), 100) }
-    addEventListener('pointerdown', un)
-    addEventListener('keydown', un)
-    return () => { removeEventListener('pointerdown', un); removeEventListener('keydown', un) }
+    addEventListener('pointerdown', unlockAudio)
+    addEventListener('keydown', unlockAudio)
+    return () => { removeEventListener('pointerdown', unlockAudio); removeEventListener('keydown', unlockAudio) }
   }, [])
 
   const st = s.state
@@ -130,8 +129,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
       <Wipe k={phase === 'paused' || (phase === 'results' && inGame) ? 'playing' : phase} />
       <div className="corner">
         <LangButton />
-        {!sound && <IconButton icon="mute" label={tr('Bật tiếng')} onClick={unlockAudio} />}
-        {sound && <IconButton icon={muted ? 'mute' : 'sound'} label={tr(muted ? 'Mở tiếng' : 'Tắt tiếng')} onClick={() => { setMuted(!muted); mute(!muted) }} />}
+        <AudioButton />
         <FullButton />
       </div>
     </div>

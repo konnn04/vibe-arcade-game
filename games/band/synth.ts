@@ -1,4 +1,4 @@
-import { isMuted } from '@arcade/sdk/audio'
+import { getMuted, subscribeAudio } from '@arcade/sdk/audio'
 import bankJson from './bank.json'
 import { KIT, SPEC, type Inst } from './music'
 import type { BandGame, Place, Snd } from './sim'
@@ -18,9 +18,9 @@ interface V { id: number; i: Inst; m: number; src: AudioBufferSourceNode; g: Gai
 /** Bộ máy phát mẫu. Nhận AudioContext bất kỳ nên đo được bằng OfflineAudioContext. */
 export class Synth {
   master: GainNode; private lim: WaveShaperNode; private dry: GainNode; private wet: GainNode; private conv: ConvolverNode | null = null; private pans: (StereoPannerNode | null)[] = []
-  private bufs = new Map<string, { b: AudioBuffer; sh: number }>(); private asked = new Map<string, Promise<void>>(); voices: V[] = []; private place = ''; muted = false; vol = 1; private duck = 1
+  private bufs = new Map<string, { b: AudioBuffer; sh: number }>(); private asked = new Map<string, Promise<void>>(); voices: V[] = []; private place = ''; muted = getMuted().music; vol = 1; private duck = 1
   constructor(public ac: BaseAudioContext, private rich: boolean, public level = 1) {
-    this.master = ac.createGain(); this.master.gain.value = level; this.dry = ac.createGain(); this.wet = ac.createGain(); this.wet.gain.value = 0
+    this.master = ac.createGain(); this.master.gain.value = this.muted ? 0 : level; this.dry = ac.createGain(); this.wet = ac.createGain(); this.wet.gain.value = 0
     // Chặn đỉnh bằng đường cong mềm: không thêm chút trễ nào, khác với bộ nén có đệm nhìn trước 6 ms
     this.lim = ac.createWaveShaper(); const n = 4097, c = new Float32Array(n); for (let k = 0; k < n; k++) { const x = ((k / (n - 1)) * 2 - 1) * 3, a = Math.abs(x), y = a < 0.6 ? a : 0.6 + 0.37 * Math.tanh((a - 0.6) / 0.37); c[k] = Math.sign(x) * y } this.lim.curve = c
     const pre = ac.createGain(); pre.gain.value = 1 / 3; this.dry.connect(this.master); this.wet.connect(this.master); this.master.connect(pre).connect(this.lim).connect(ac.destination)
@@ -73,17 +73,23 @@ class Engine {
   syn: Synth | null = null; private anchor = NaN; private seen = 0; private timer = 0; private users = 0; private shut = false
   /** Giờ của lần phát trực tiếp gần nhất, cho bài đo độ trễ. */
   last = { at: 0, m: 0, n: 0 }
+  private unsubscribe?: () => void
+  private updateMute = () => {
+    const s = this.syn, m = getMuted().music
+    if (s && s.muted !== m) { s.muted = m; s.apply(0.015) }
+  }
   start(rich: boolean, level = 1) {
     this.users++; this.anchor = NaN; this.shut = false
     if (!this.syn) { const C = window.AudioContext ?? (window as any).webkitAudioContext; if (!C) return; this.syn = new Synth(new C({ latencyHint: 'interactive' }), rich, level) }
+    this.unsubscribe ??= subscribeAudio(this.updateMute)
+    this.syn.muted = getMuted().music
     this.syn.level = level; this.syn.apply(); this.wake(); if (rich) { void this.syn.loadAll(['piano', 'drums', 'bass', 'guitar']); clearInterval(this.timer); this.timer = window.setInterval(this.watch, 150) }
     if (new URLSearchParams(location.search).has('dev')) (window as any).__band = this
   }
   wake() { const a = this.syn?.ac as AudioContext | undefined; if (a && a.state !== 'running') void a.resume().catch(() => {}) }
-  /** Tạm dừng hay thoát game: không còn nhịp nào tới thì nhả hết. Nút tắt tiếng của màn hình chỉ chỉnh được phần âm chung, nên đọc theo chữ trên nút. */
+  /** Tạm dừng hay thoát game: không còn nhịp nào tới thì nhả hết. */
   private watch = () => {
     const s = this.syn; if (!s) return; if (performance.now() - this.seen > 350 && s.voices.length) { s.all(0.25); this.anchor = NaN }
-    const m = isMuted(); if (m !== s.muted) { s.muted = m; s.apply() }
   }
   /** Neo giờ mô phỏng vào đồng hồ âm thanh. */
   sync(g: BandGame) { const s = this.syn; this.seen = performance.now(); if (!s || s.ac.state !== 'running') { this.wake(); return } const a = s.ac.currentTime - g.t; if (Number.isNaN(this.anchor) || Math.abs(a - this.anchor) > 0.09) this.anchor = a; else this.anchor += (a - this.anchor) * 0.01; s.room(g.place); if (s.vol !== g.vol) { s.vol = g.vol; s.apply() } }
@@ -95,6 +101,6 @@ class Engine {
     else void this.fx(x.n)
   }
   private async fx(n: string) { const { sfx } = await import('@arcade/sdk/audio'); if (n === 'pop') { sfx('cork', 0.7); sfx('swish', 0.5) } else { sfx(n === 'ovation' ? 'crowd' : n, 0.7); if (n === 'ovation') sfx('clap', 0.8) } }
-  stop() { if (--this.users > 0) return; this.users = 0; this.shut = true; clearInterval(this.timer); this.syn?.all(0.2) }
+  stop() { if (--this.users > 0) return; this.users = 0; this.shut = true; this.unsubscribe?.(); this.unsubscribe = undefined; clearInterval(this.timer); this.syn?.all(0.2) }
 }
 export const engine = new Engine()

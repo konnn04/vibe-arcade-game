@@ -4,7 +4,7 @@ import { setSfx } from '@arcade/sdk/audio'
 import { readSave, writeSave } from './progress'
 import { assignLooks, changeLook } from './colors'
 import { COLORS, type Member, type Net, type RoomState } from './net'
-import { defaults, gameById, learn, loadScreen } from './registry'
+import { controlOption, defaults, gameById, learn, loadScreen } from './registry'
 
 const STEP = 1 / 60
 const SNAP_MS = 33
@@ -106,6 +106,14 @@ export class HostSession {
       }
       return
     }
+    if (d?.k === 'control' && this.st.phase === 'menu' && this.st.game) {
+      const g = gameById(this.st.game)!, option = controlOption(g, this.st.options)
+      const choice = option?.choices.find((c) => c.value === d.v && c.value !== option.individual)
+      if (d.game === g.id && choice && !choice.locked?.(this.st.save) && this.humans().some((p) => p.id === from)) {
+        this.patch({ controls: { ...this.st.controls, [from]: choice.value } })
+      }
+      return
+    }
     if (d?.k === 'look') { const looks = ['loading', 'playing', 'paused'].includes(this.st.phase) ? null : changeLook(this.st.looks, from, d.v); if (looks) this.patch({ looks }); return }
     if (d?.k === 'nav' && from === this.st.leader) this.nav(d.a, d.v)
   }
@@ -162,7 +170,7 @@ export class HostSession {
   private async open(g: GameManifest) {
     const id = ++this.opening
     const save = readSave(g.id)
-    this.patch({ phase: 'opening', game: g.id, options: { ...(this.picked.get(g.id) ?? defaults(g)), ...g.resume?.(save) }, save, note: '', result: null })
+    this.patch({ phase: 'opening', game: g.id, controls: {}, options: { ...(this.picked.get(g.id) ?? defaults(g)), ...g.resume?.(save) }, save, note: '', result: null })
     try {
       // Giữ màn hình chờ đủ lâu để đọc được, kể cả khi game đã có sẵn trong bộ nhớ.
       await Promise.all([loadScreen(g.id), new Promise((r) => setTimeout(r, 900))])
@@ -211,7 +219,9 @@ export class HostSession {
     this.teardown()
     const cast = g.cast?.(o)
     const bots = clamp(cast ? cast.length : Math.max(this.st.bots, g.minPlayers - hs.length), 0, g.maxSeats(o) - hs.length)
+    const option = controlOption(g, o)
     const players: GamePlayer[] = hs.map((m) => { const l = this.st.looks[m.id]; return { id: m.id, slot: l.p, name: m.name || `P${m.slot + 1}`, color: COLORS[l.c], bot: false, online: true } })
+    if (option) for (const p of players) p.control = this.st.controls?.[p.id] ?? option.default
     const all = COLORS.map((_, i) => i), free = all.filter((i) => !players.some((p) => p.slot === i)), hue = all.filter((i) => !players.some((p) => p.color === COLORS[i]))
     for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[hue[i]], bot: true, online: true })
     const round = this.st.round + 1

@@ -29,3 +29,5 @@ export const known = (g: GameManifest, o: Options) => g.options.every((x) => o[x
 export const learn = boot
 export const loadPad = async (id: string) => (await Promise.all([pads[dir(id) + 'controller.tsx'](), boot(id)]))[0]
 export const defaults = (g: GameManifest): Options => Object.fromEntries(g.options.map((o) => [o.id, o.default]))
+
+export const controlOption = (g: GameManifest, o: Options) => g.options.find((q) => q.individual && q.individual === o[q.id] && (!q.when || q.when(o)))

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## 0.13.0
+
+- Vũ Hội Ngón Tay thêm Trống Taiko và kiểu Tự do. Mỗi người có thể chọn Thảm chín ô, Làn chạy hoặc Trống Taiko trên điện thoại để thi chung một ván.
+- Mức Cực khó có chuỗi nốt dày hơn và nốt đôi ở phách mạnh, dùng được cả với bài tự thêm.
+- Nút loa cho phép tắt riêng nhạc nền và hiệu ứng âm thanh. Mỗi trình duyệt nhớ lựa chọn riêng.
+
 ## 0.12.1
 
 - Đổi tên thành Riikon Arcade Games, cập nhật video giới thiệu và thêm liên kết ủng hộ Ko-fi.

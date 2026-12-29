@@ -11,6 +11,7 @@ export interface RoomState {
   catalog?: number
   game: string | null
   options: Options
+  controls?: Record<string, string>
   save: Save
   bots: number
   leader: string | null

@@ -1,12 +1,13 @@
+import { AudioButton } from './AudioButton'
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { getLang, setLang, tr, type Caps, type ControllerProps } from '@arcade/sdk'
-import { sfx, unlockAudio } from '@arcade/sdk/audio'
+import { getMuted, sfx, subscribeAudio, unlockAudio } from '@arcade/sdk/audio'
 import { buzz, FullButton, LangButton } from '@arcade/sdk/controls'
 import { LayoutEdit } from '@arcade/sdk/layout'
 import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
 import { LookPicker, PetPic } from './Look'
 import { Ico } from './Ico'
-import { gameById, known, learn, loadPad, loadScreen } from './registry'
+import { controlOption, gameById, known, learn, loadPad, loadScreen } from './registry'
 import { Feedback, Version } from './Feedback'
 import { useScreenWakeLock } from './wakeLock'
 import { RemoteStage } from './RemoteStage'
@@ -74,6 +75,7 @@ function PickRoom({ back, pick }: { back(): void; pick(c: string): void }) {
 }
 
 function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Caps): void }) {
+  const muted = useSyncExternalStore(subscribeAudio, getMuted)
   const [name, setName] = useState(load('name'))
   const [busy, setBusy] = useState(false)
   const [https, setHttps] = useState('')
@@ -105,12 +107,12 @@ function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Ca
         <ul className="caps" aria-label={tr('Kiểm tra thiết bị')}>
           <Row ok={touch} label="Cảm ứng" text={touch ? 'Dùng được' : 'Không có'} />
           <Row ok={vib} label="Rung" text={vib ? 'Dùng được' : 'Trình duyệt này không hỗ trợ'} />
-          <Row ok label="Loa tay cầm" text="Bật khi vào phòng" />
+          <Row ok={!(muted.music && muted.effects)} label="Loa tay cầm" text={muted.music && muted.effects ? 'Tắt' : muted.music ? 'Hiệu ứng âm thanh' : muted.effects ? 'Nhạc nền' : 'Bật'} />
           <Row ok={secure ? null : false} label="Nghiêng máy" text={secure ? 'Kiểm tra khi vào phòng' : 'Cần mở bằng kết nối bảo mật'} />
         </ul>
         <button className="big" disabled={busy}>{!busy && <Ico n="start" />}{tr(busy ? 'Đang kiểm tra…' : 'Vào chơi')}</button>
       </form>
-      <LangButton />
+      <div className="veil-ic"><AudioButton /><LangButton /></div>
       {https && <details className="tilt"><summary>{tr('Tôi muốn lái bằng cách nghiêng máy')}</summary>
         <p>{tr('Trình duyệt sẽ báo kết nối không riêng tư, vì chứng chỉ do chính máy chủ trong nhà bạn tạo ra. Chọn “Nâng cao”, rồi “Tiếp tục truy cập”.')}</p>
         <a className="button" href={`${https}${q.has('dev') ? '&dev=1' : ''}#${new URLSearchParams({ l: getLang(), n: name, t: load('token-' + room) })}`}>{tr('Mở kết nối bảo mật')}</a></details>}
@@ -161,12 +163,19 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
   else {
     const quit = () => { net.leave(); exit(true) }
-    const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room} · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</span><FullButton /><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
+    const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room}<small> · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</small></span><AudioButton /><FullButton /><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
+    const individual = g && controlOption(g, st.options)
+    const controls = individual && <div className="ph-control">
+      <b>{tr('Kiểu nút của bạn')}</b>
+      <div>{individual.choices.filter((c) => c.value !== individual.individual).map((c) =>
+        <button key={c.value} disabled={c.locked?.(st.save)} aria-pressed={(st.controls?.[s.me!.id] ?? individual.default) === c.value}
+          onClick={() => { buzz(10); net.send('host', { k: 'control', game: g.id, v: c.value }) }}>{tr(c.label)}</button>)}</div>
+    </div>
     const fix = g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>
     const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
     const note = st.note && <p className="note">{tr(st.note)}</p>
     if (st.phase === 'results' && meIn) body = <main className="ph two">{top}<div className="ph-foot"><h1>{st.result && tr(st.result.title)}</h1>{leader ? <>{note}<AfterMatch st={st} nav={nav} /></> : <p>{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}</div><div className="ph-body"><Ranking st={st} me={s.me.id} /></div></main>
-    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{note}{leader ? <div className="acts"><button className="big" onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p><div className="acts"><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
+    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{controls}{note}{leader ? <div className="acts"><button className="big" onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p><div className="acts"><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
     else if ((st.phase === 'lobby' || !g) && leader) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}<GameList nav={nav} /></div></main>
     else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><Clip id={g.id} /><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></> : <p className="lead">{tr(st.phase === 'lobby' || !g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
   }
@@ -177,9 +186,9 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
       {st && meIn && (active || st.phase === 'results') && <Feedback key={st.round} net={net} st={st} />}
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
       {active && st!.phase === 'playing' && <PadFull />}
-      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
+      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><AudioButton /><FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
       {active && st?.countdown && <div className="resume-count" role="status">{st.countdown}</div>}
-      {active && st!.phase === 'paused' && !st!.countdown && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
+      {active && st!.phase === 'paused' && !st!.countdown && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><AudioButton /><FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
         {leader ? <PauseMenu nav={nav} id={g?.id} /> : <><p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>{g && <GuideButton id={g.id} />}</>}{g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>}</div></div>}
       {look && !active && st && s.me && mine && <LookPicker looks={st.looks} id={s.me.id} members={s.members} pick={(v) => { buzz(10); wished.current = true; wear(v) }} done={() => { save('look', JSON.stringify(mine)); setLook(false) }} />}
       {edit && g && s.me && <EditPad id={g.id} st={st!} caps={caps} me={meIn ?? { id: s.me.id, slot: s.me.slot, name: '', color, bot: false, online: true }} done={() => setEdit(false)} />}
@@ -213,7 +222,7 @@ function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: 
   const phoneView = !fallback && g.phoneView(st.options)
   const [viewOk, setViewOk] = useState(!phoneView)
   const status = useSyncExternalStore(net.subscribe, net.get).status
-  const way = g.way?.(st.options) ?? g.orientation, wrongWay = useWrongWay(way)
+  const way = g.way?.(st.options, me) ?? g.orientation, wrongWay = useWrongWay(way)
   useEffect(() => {
     let dead = false
     loadPad(g.id).then((m) => { if (!dead) setC(() => m.default) }).catch((e) => { console.error(e); setErr(true) })

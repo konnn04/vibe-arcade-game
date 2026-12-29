@@ -11,9 +11,40 @@ export const stepOf = (s: Song) => 60 / s.bpm / 4
 export const BARS = 4
 export const lengthOf = (s: Song) => s.form.length * BARS * 16 * stepOf(s)
 export interface Note { t: number; l: number; /** Giây phải giữ. */ d: number; /** Làn trước đó nếu là bước lướt. */ s: number; /** Ô nhịp. */ b: number; /** Người phải nhảy khi chung sức, -1 là tất cả. */ w: number }
-export const LANES = [2, 3, 4]
-/** Bản nhảy: mức 0 chỉ phách chính với hai làn, mức 2 gần như đủ giai điệu với bốn làn. */
-export function chart(s: Song, lvl: number, crew = 0, mat = false): Note[] { const n = beats(s, s.tr, lvl, crew); return mat ? spread(n, s) : n }
+export const PADS = { mat: 'Thảm chín ô', lane: 'Làn chạy', taiko: 'Trống Taiko' }
+export type Pad = keyof typeof PADS
+export function padOf(room?: string, control?: string): Pad {
+  const pad = room === 'free' ? control : room
+  return pad === 'lane' || pad === 'taiko' ? pad : 'mat'
+}
+export function screenPad(room: string, players: { bot: boolean; control?: string }[]): Pad {
+  if (room !== 'free') return padOf(room)
+  const styles = new Set(players.filter((p) => !p.bot).map((p) => padOf(room, p.control)))
+  return styles.size === 1 ? [...styles][0] : 'lane'
+}
+export const LEVELS: Record<string, number> = { easy: 0, mid: 1, hard: 2, expert: 3 }
+export const LANES = [2, 3, 4, 4]
+export function chart(s: Song, lvl: number, crew = 0, mat = false): Note[] {
+  if (lvl === LEVELS.expert) return expert(s, crew, mat)
+  const n = beats(s, s.tr, lvl, crew)
+  return mat ? spread(n, s) : n
+}
+/** Trống dùng cùng điểm nhấn và thời lượng giữ. Mặt trống theo tiếng trầm, vành theo tiếng cao. */
+export function padChart(s: Song, level: number, crew: number, pad: Pad): Note[] {
+  const notes = chart(s, level, crew, pad === 'mat')
+  if (pad !== 'taiko') return notes
+  const free = [-1, -1], step = stepOf(s)
+  for (const n of notes) {
+    const k = Math.round(n.t / step)
+    let l = Number(Number(s.tr.hi[k]) > Number(s.tr.lo[k]))
+    // Chừa tay đang giữ. Nốt đôi luôn có một mặt và một vành.
+    if (free[l] > n.t - 0.14 && free[1 - l] < free[l]) l = 1 - l
+    free[l] = n.t + n.d
+    n.l = l
+    n.s = -1
+  }
+  return notes
+}
 /** Chọn bước từ chỗ nhấn của bài thu sẵn: mỗi ô nhịp lấy vài tiếng mạnh nhất, đoạn cao trào thì dày hơn. */
 function beats(s: Song, r: Track, lvl: number, crew: number): Note[] {
   const n = LANES[lvl], st = stepOf(s), grid = [4, 2, 1][lvl], out: Note[] = [], ks: { k: number; v: number; p: number }[] = []; let lane = 0, pp = 0, dir = 1
@@ -49,6 +80,70 @@ function spread(src: Note[], s: Song): Note[] {
     const s0 = n.s < 0 ? -1 : at[h]; hand = h; at[h] = l; free[h] = n.t + n.d + st; last = n.t; return { ...n, l, s: s0 }
   })
 }
+/** Cực khó dùng chung nhịp cho cả hai kiểu nút. Một bước k bằng 1/4 phách. */
+function expert(song: Song, crew: number, mat: boolean): Note[] {
+  const r = song.tr, st = stepOf(song), end = r.form.length * BARS * 16
+  const steps: number[] = []
+  let run = 0
+  for (let bar = 1; bar < end / 16; bar++) {
+    const part = r.form[bar >> 2], calm = part === 'c', peak = part === 'B'
+    const budget = calm ? 7 : peak ? 14 : 11
+    // Các bài nhanh có chuỗi ngắn hơn. Chừa chỗ lấy nhịp trước phách mạnh.
+    const limit = calm ? 3 : song.bpm > 155 ? 5 : peak ? 8 : 6
+    const candidates: { k: number; score: number }[] = []
+    for (let j = 0; j < 16; j++) {
+      const k = bar * 16 + j, bass = Number(r.lo[k]), high = Number(r.hi[k])
+      if (!(bass + high > 0)) continue
+      const strength = high + bass * (j % 4 ? 0.65 : 1)
+      if (strength < (j % 2 ? (calm ? 4 : peak ? 1.8 : 2.5) : 1)) continue
+      candidates.push({ k, score: strength + (j % 4 === 0 ? 5 : j % 2 === 0 ? 2 : 0) })
+    }
+    const picks = candidates.sort((a, b) => b.score - a.score).slice(0, budget).sort((a, b) => a.k - b.k)
+    for (const { k } of picks) {
+      if (steps.at(-1) !== k - 1) run = 0
+      // Bỏ nhịp yếu trước phách chính thay vì cắt mất phách đó.
+      if (run >= limit || (run >= limit - 1 && k % 4 === 3)) continue
+      steps.push(k)
+      run++
+    }
+  }
+
+  const owner = (bar: number) => crew < 2 || (r.form[bar >> 2] === 'B' && bar % 4 > 1) ? -1 : Math.floor(bar / 2) % crew
+  const out: Note[] = [], pos = mat ? [3, 5] : [0, 3], last = [-99, -99]
+  let hand = 0, slide = -1, lastPair = -16, lastSlide = -16
+  for (const [i, k] of steps.entries()) {
+    const prev = k - (steps[i - 1] ?? 0), next = steps[i + 1] ?? end, gap = next - k
+    const b = k >> 4, w = owner(b), part = r.form[b >> 2], pitch = Number(r.pit[k])
+    const ring = r.len ? parseInt(r.len[k], 17) : gap
+    // Nốt đôi chỉ vào điểm nhấn đủ xa hai nốt lân cận. Không nối vuốt khi đổi người.
+    const pair = slide < 0 && part !== 'c' && k % 4 === 0 && prev >= 2 && gap >= 2 &&
+      k - lastPair >= (part === 'B' ? 8 : 16) && Number(r.lo[k]) + Number(r.hi[k]) >= 6
+    const link = !pair && slide < 0 && k - lastSlide >= 16 && next < end && gap * st >= 0.2 &&
+      gap <= 6 && ring >= gap && r.pit[k] !== r.pit[next] && w === owner(next >> 4)
+    const hold = link ? gap : !pair && slide < 0 && gap >= 4 && ring >= 3 ? Math.min(ring, gap - 2, 10) : 0
+    if (pair) lastPair = k
+    if (link) lastSlide = next
+    for (let j = 0; j < (pair ? 2 : 1); j++) {
+      const h = j ? 1 - hand : hand, from = pos[h]
+      let l: number
+      if (mat) {
+        // Mỗi tay ở một bên. Khi phải đổi ô nhanh hoặc vuốt, chỉ đi sang ô kề.
+        const choices = SIDE[h].filter((q) => q !== from && q !== pos[1 - h] && (q !== 4 || (!pair && out.at(-1)?.s !== 4)) &&
+          ((slide < 0 && (k - last[h]) * st > 0.35) || Math.abs(Math.floor(q / 3) - Math.floor(from / 3)) <= 1))
+        l = choices[(pitch + k % 16 + h) % choices.length]
+      } else {
+        l = slide >= 0 || (k - last[h]) * st < 0.3 ? from ^ 1 : 2 * h + Number(pitch >= 5)
+      }
+      out.push({ t: k * st, l, d: hold * st, s: slide, b, w })
+      pos[h] = l
+      last[h] = k
+    }
+    slide = link ? pos[hand] : -1
+    if (!link) hand = 1 - hand
+  }
+  return out
+}
+
 export type Mod = '' | 'fast' | 'hide' | 'sway' | 'blink'
 export const MODS: Record<Exclude<Mod, ''>, string> = { fast: 'Nốt chạy nhanh', hide: 'Nốt tan trước vạch', sway: 'Sàn lắc lư', blink: 'Đèn chập chờn' }
 export interface Night { name: string; song: string; lvl: number; k: 'acc' | 'combo' | 'miss'; v: number; mod: Mod }

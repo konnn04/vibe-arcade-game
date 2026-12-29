@@ -7,9 +7,17 @@ export default help({
       crew: ['Cả nhóm chia nhau một bài, chung thanh năng lượng. Hụt nhiều cạn năng lượng là thua cả.', 'The group splits one song and shares an energy bar. Too many misses and everyone loses.'],
       last: ['Cứ một đoạn người điểm thấp nhất rời sàn, ai trụ lại cuối thì thắng.', 'Every so often the lowest scorer leaves the floor. Last one dancing wins.'],
     },
+    level: {
+      easy: ['Dậm theo phách chính.', 'Tap along to the main beat.'],
+      mid: ['Thêm nhịp xen kẽ và nốt giữ.', 'Adds offbeats and holds.'],
+      hard: ['Bám sát giai điệu, kết hợp giữ và vuốt.', 'Follow the melody with holds and slides.'],
+      expert: ['Đổi ngón liên tục ở đoạn dồn. Dậm cả hai ngón khi hai nốt cùng tới phách mạnh.', 'Alternate thumbs through rapid runs. Tap with both thumbs when two notes land on a strong beat.'],
+    },
     pad: {
+      taiko: ['Cầm ngang. Khi nốt tới vạch, gõ mặt trống đỏ hoặc vành xanh ở một trong hai bên. Nốt dài thì giữ tới hết.', 'Hold sideways. As notes reach the line, tap the red drumhead or blue rim on either side. Hold long notes to the end.'],
+      free: ['Mỗi người chọn kiểu nút trên điện thoại trước khi bắt đầu. Cả phòng chơi cùng nhạc, độ khó và cách tính điểm.', 'Choose your controls on your phone before starting. Everyone shares the song, difficulty and scoring.'],
       mat: ['Cầm dọc điện thoại, chín ô như thảm nhảy thật, chơi bằng hai ngón cái.', 'Hold the phone upright. Nine tiles like a real dance mat, played with two thumbs.'],
-      lane: ['Giày chạy tới theo làn: Dễ hai làn, Vừa ba làn, Khó bốn làn.', 'Shoes run at you in lanes: two on Easy, three on Medium, four on Hard.'],
+      lane: ['Giày chạy tới theo làn: Dễ hai làn, Vừa ba làn, Khó và Cực khó bốn làn.', 'Shoes run at you in lanes: two on Easy, three on Medium, four on Hard and Expert.'],
     },
     hold: {
       auto: ['Bốn làn thì cầm dọc, ít làn hơn thì cầm ngang.', 'Upright for four lanes, sideways for fewer.'],
@@ -42,6 +50,8 @@ export default help({
       ['Dậm đúng nhịp để lấy điểm, chuỗi dài được thêm điểm.', 'Stomp on the beat to score, and long combos add more.'],
       ['Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi một lúc.', 'Accurate dancing fills Fever, which doubles your points for a while.']],
     [['Điều khiển', 'Controls'],
+      ['Trống Taiko cầm ngang. Nốt đỏ gõ mặt trống, nốt xanh gõ vành. Hai nốt cùng tới thì gõ cả hai, có đuôi thì giữ.', 'Play Taiko in landscape. Tap the head for red and the rim for blue. Hit both for a pair and hold notes with tails.'],
+      ['Ở kiểu Tự do, chọn Kiểu nút của bạn trên điện thoại trước khi trưởng phòng bắt đầu.', 'In Free choice, pick Your controls on your phone before the leader starts.'],
       ['Thảm chín ô: cầm dọc máy, vòng sáng thu khít ô nào thì dậm ô đó.', 'Nine-tile mat: hold the phone upright and hit a tile as its ring closes in.'],
       ['Ô có vòng cung thì giữ tới khi cung chạy hết.', 'Hold tiles with an arc until the arc runs out.'],
       ['Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang. Đổi được ở mục Cầm máy.', 'Lanes: hold the phone upright for four lanes, sideways for fewer. Change it under Phone grip.'],

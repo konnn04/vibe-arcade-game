@@ -15,6 +15,8 @@ export interface GamePlayer {
   color: string
   bot: boolean
   online: boolean
+  /** Kiểu điều khiển riêng đã chốt khi bắt đầu ván. */
+  control?: string
 }
 
 export type Options = Record<string, string>
@@ -25,6 +27,8 @@ export interface GameOption {
   id: string
   label: string
   desc?: string
+  /** Giá trị cho phép mỗi tay cầm tự chọn một trong các kiểu còn lại. */
+  individual?: string
   choices: OptionChoice[]
   default: string
   /** Chỉ hiện khi hợp với các lựa chọn khác. */
@@ -49,7 +53,7 @@ export interface GameManifest {
   howto: string[]
   orientation: 'landscape' | 'portrait'
   /** Chiều cầm máy đổi theo tuỳ chọn thì khai thêm hàm này. */
-  way?(o: Options): 'landscape' | 'portrait'
+  way?(o: Options, me?: GamePlayer): 'landscape' | 'portrait'
   usesTilt: boolean
   /** Tay cầm có nút dời chỗ được (dùng PadArea). */
   pad?: boolean

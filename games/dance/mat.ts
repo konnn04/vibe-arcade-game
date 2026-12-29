@@ -1,5 +1,7 @@
 /** Thảm nhảy chín ô: hình vẽ chung cho điện thoại và màn hình lớn. Toạ độ 0..1 theo cạnh thảm. */
 export const TILE = ['#ff6a5e', '#ffd23f', '#22cfd0', '#a45ae8', '#ff3f9d', '#ff6a5e', '#22cfd0', '#a45ae8', '#ffd23f']
+/** Khi nốt dồn, làm mờ vòng còn xa để mắt bắt được phách sắp tới. */
+export const ringFocus = (u: number) => Math.min(1, 0.2 + 1.8 * (1 - u) ** 3)
 const INK = '#2a1636'
 type C = CanvasRenderingContext2D
 /** Tâm và cỡ từng ô. Ô chéo là hình thoi bo góc, ô thẳng hàng là hình tròn, ở giữa là ô lớn. */

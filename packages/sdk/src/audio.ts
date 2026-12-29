@@ -3,7 +3,27 @@ import clips from './sound/sfx.json'
 import songs from './sound/music.json'
 
 let ac: AudioContext | null = null
-let master: GainNode
+type Channel = 'music' | 'effects'
+let outputs: Record<Channel, GainNode>
+function readMute(channel: Channel) {
+  try { return localStorage.getItem('arcade.mute.' + channel) === '1' } catch { return false }
+}
+let muted = { music: readMute('music'), effects: readMute('effects') }
+const listeners = new Set<() => void>()
+export const getMuted = (): Readonly<typeof muted> => muted
+export function subscribeAudio(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+/** Tắt ở đầu ra để nhạc, động cơ và các âm đang phát vẫn chạy đúng nhịp. */
+export function setMuted(channel: Channel, off: boolean) {
+  if (muted[channel] === off) return
+  muted = { ...muted, [channel]: off }
+  if (ac) outputs[channel].gain.setTargetAtTime(off ? 0 : 1, ac.currentTime, 0.015)
+  try { localStorage.setItem('arcade.mute.' + channel, off ? '1' : '0') } catch { /* chỉ lưu trong phiên */ }
+  listeners.forEach((listener) => listener())
+}
+
 let noise: AudioBuffer
 
 export function unlockAudio() {
@@ -13,9 +33,16 @@ export function unlockAudio() {
     const ctx: AudioContext = new C()
     ac = ctx
     const comp = ctx.createDynamicsCompressor()
-    master = ctx.createGain()
+    const master = ctx.createGain()
     master.gain.value = 0.55
     master.connect(comp).connect(ctx.destination)
+    const output = (channel: Channel) => {
+      const node = ctx.createGain()
+      node.gain.value = muted[channel] ? 0 : 1
+      node.connect(master)
+      return node
+    }
+    outputs = { music: output('music'), effects: output('effects') }
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const d = noise.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -24,18 +51,13 @@ export function unlockAudio() {
   if (ac.state !== 'running') void ac.resume().then(startTrack)
   else if (!playing) void startTrack()
 }
-export const audioReady = () => ac?.state === 'running'
-let muted = false
-/** Người dùng đang tắt tiếng; game tự phát âm thanh riêng thì hỏi ở đây. */
-export const isMuted = () => muted
-export function setMuted(m: boolean) { muted = m; if (ac) master.gain.setTargetAtTime(m ? 0 : 0.55, ac.currentTime, 0.02) }
 
 function env(vol: number, at: number, dur: number, attack = 0.004) {
   const g = ac!.createGain()
   g.gain.setValueAtTime(0.0001, at)
   g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), at + attack)
   g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
-  g.connect(master)
+  g.connect(outputs.effects)
   return g
 }
 function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, delay = 0) {
@@ -70,6 +92,20 @@ let sprite: AudioBuffer | null = null
 let shift = 0
 let asked = false
 const decode = async (url: string) => ac!.decodeAudioData(await (await fetch(url)).arrayBuffer())
+/** Tải một lần rồi phát từng mẫu ngắn qua kênh hiệu ứng. */
+export async function loadEffects(url: string) {
+  if (!ac) return
+  const buffer = await decode(url)
+  return (offset: number, duration: number, volume: number) => {
+    if (!ac || !sfxOn || muted.effects) return
+    const source = ac.createBufferSource(), gain = ac.createGain()
+    source.buffer = buffer
+    gain.gain.value = volume
+    source.connect(gain).connect(outputs.effects)
+    source.onended = () => gain.disconnect()
+    source.start(ac.currentTime, offset, duration)
+  }
+}
 async function loadBank() {
   if (asked) return
   asked = true
@@ -107,7 +143,7 @@ export function sfx(name: string, vol = 1) {
   s.buffer = sprite
   s.playbackRate.value = tuned.has(name) ? 1 : 0.94 + Math.random() * 0.12
   g.gain.value = e[0] * Math.min(vol, 1.3) * 1.25
-  s.connect(g).connect(master)
+  s.connect(g).connect(outputs.effects)
   s.onended = () => { live--; g.disconnect() }
   live++
   s.start(now, Math.max(0, at + shift), len)
@@ -130,7 +166,7 @@ export class EngineSound {
       this.g.gain.value = 0
       this.f = ac.createBiquadFilter()
       this.f.type = 'lowpass'
-      this.s.connect(this.f).connect(this.g).connect(master)
+      this.s.connect(this.f).connect(this.g).connect(outputs.effects)
       this.s.start(0, Math.random() * 0.4)
     }
     const t = ac.currentTime
@@ -175,7 +211,7 @@ async function startTrack() {
     s.loopEnd = Math.min(to, b.duration)
     g.gain.value = 0
     g.gain.setTargetAtTime(level(), ac.currentTime, 0.3)
-    s.connect(g).connect(master)
+    s.connect(g).connect(outputs.music)
     s.start()
     playing = { s, g }
     // Đổi bài ở cuối vòng đầu thay vì phát lặp một đoạn nhiều lần.
@@ -218,7 +254,7 @@ export class Tape {
     // Vừa đặt lại mà vẫn lệch là do khung hình giật, đợi thêm chút rồi mới đặt tiếp
     if (this.s && ac.currentTime - this.last < 0.7) return
     const back = !this.s && t > 0.5; this.stop(); const at = t + this.off, when = Math.max(ac.currentTime, ac.currentTime - at); if (at >= this.b.duration) return
-    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, back ? 0.22 : 0.01); s.connect(g).connect(master); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = ac.currentTime
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, back ? 0.22 : 0.01); s.connect(g).connect(outputs.music); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = ac.currentTime
   }
   /** fade: nhỏ dần nhanh hay chậm (giây), tạm dừng thì để chậm. */
   stop(fade = 0.02) { if (!this.s || !ac) return; const g = this.g!, v = g.gain.value; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, fade); this.s.stop(ac.currentTime + fade * 5 + 0.05); this.s.onended = () => g.disconnect(); this.s = null }

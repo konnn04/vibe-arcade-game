@@ -1,5 +1,10 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Trống Taiko': 'Taiko drums', 'Tự do': 'Free choice', 'Mặt trống': 'Drumhead', 'Vành trống': 'Rim',
+  'Tự do cho phép mỗi người chọn kiểu nút riêng trước khi bắt đầu': 'In Free choice, pick your own controls before starting',
+  'Trống Taiko cầm ngang, đỏ gõ mặt, xanh gõ vành, nốt dài thì giữ': 'Taiko drums use landscape. Red hits the head, blue hits the rim. Hold long notes.',
+  'Đỏ gõ mặt, xanh gõ vành. Hai nốt cùng lúc thì gõ cả hai.': 'Red for the head, blue for the rim. Hit both for paired notes.',
+  'Cực khó': 'Expert',
   'Xóa bài': 'Delete', 'Xóa bài “{0}” khỏi máy chủ?': 'Delete “{0}” from the server?', 'Không xóa được bài nhạc.': 'Could not delete the song.',
   'Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân': 'Nine-tile mat: hold the phone upright and let two thumbs be your feet', 'Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó': 'Hit a tile when its ring closes in', 'Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai': 'Hold tiles with an arc until it runs out, and hit both when two light up', 'Kiểu Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang, giày tới vòng tròn thì dậm': 'Lanes: upright for four lanes, sideways for fewer, tap when a shoe reaches the circle', 'Dải dài thì giữ, dải uốn có mũi tên thì giữ rồi miết sang làn bên': 'Hold long ribbons, and slide across when a ribbon bends to an arrow', 'Cầm máy': 'Phone grip', 'Dọc': 'Upright', 'Ngang': 'Sideways',
   'Kiểu nút': 'Button layout', 'Thảm chín ô': 'Nine-tile mat', 'Làn chạy': 'Scrolling lanes', 'Thêm nhạc của bạn': 'Add your own music', 'Chọn một tệp nhạc trong máy này, game tự tìm nhịp và dựng bản nhảy.': 'Pick a music file on this device. The game finds the beat and builds the dance.',
