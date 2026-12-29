@@ -28,6 +28,7 @@ export default help({
     [['Điều khiển', 'Controls'],
       ['Cần trái để chạy, vuốt nửa bên phải để nhìn.', 'Left stick to run, swipe the right half to look.'],
       ['Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn, Bom sơn.', 'Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload, Paint bomb.'],
+      ['Súng có ống ngắm: giữ nút Bắn để mở ngắm, thả ra thì bắn. Chạm nhanh thì bắn ngay. Đang giữ mà bấm Ngắm là thôi không bắn.', 'Scoped guns: hold Fire to open the scope and release to shoot. A quick tap fires at once. Press Aim while holding to cancel.'],
       ['Chạm hình súng để đổi súng. Nút bánh răng chỉnh tốc độ xoay, tự bắn, ngắm bằng nghiêng máy.', 'Tap the gun picture to switch guns. The gear button sets turn speed, auto-fire and tilt aiming.']],
     [['Vũ khí', 'Weapons'],
       ['Chuồn Chuồn chạy nhanh đánh gần, Sếu Đỏ tầm nào cũng ổn, Trâu Rừng băng to nhưng nặng.', 'Dragonfly is quick and close range, Red Crane works at any range, Buffalo has a big magazine but is heavy.'],

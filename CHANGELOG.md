@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.9.1
+
+- Đấu Trường Sơn Màu thêm bốn khẩu: Cò Trắng bắn tỉa từng phát, Chích Chòe mỗi lần bóp ra ba viên, Bìm Bịp hoa cải liên thanh, Diều Hâu ổ quay nòng to.
+- Đấu Trường Sơn Màu: giữ nút Bắn để mở ngắm, thả ra thì bắn; chạm nhanh vẫn bắn ngay. Mặc định cho súng có ống ngắm, chọn mọi súng hoặc tắt trong nút bánh răng.
+
 ## 0.9.0
 
 - Game mới Trùm Bắn Vịt: điện thoại là súng, chĩa lên TV mà bắn. 12 màn đi săn với ba trùm, đấu điểm, hai đội; ba khẩu súng, thùng quà, đêm soi đèn pin. Máy không có cảm biến thì vuốt để ngắm.

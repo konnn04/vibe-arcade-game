@@ -24,28 +24,37 @@ function Fire({ slot, set, big }: { slot: string; set(d: boolean): void; big?: b
   const at = useSlot(slot), [on, setOn] = useState(false), drag = useDrag((d) => { setOn(d); if (d) buzz(10); set(d) }); if (!at) return null
   return <div role="button" aria-label={tr(big ? 'Bắn' : 'Bắn tay trái')} className={`pad-btn round pad-item fc-fire ${big ? 'big' : ''} ${on ? 'is-down' : ''} ${at.edit?.sel ? 'is-sel' : ''}`} style={at.style} {...(at.edit ? at.edit.on : drag)}><svg className="pad-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M9 21h6v-9c0-4-1.500-7-3-9-1.500 2-3 5-3 9zM8.500 22h7v1.500h-7z" /></svg></div>
 }
-const GunPic = ({ w }: { w: number }) => pad.pics[w] ? <img src={pad.pics[w]} alt="" draggable={false} /> : <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={['M2 7h16v3h-5l-1 5H9l-1-4H2zM10 2h4v5h-4z', 'M0 6h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 6h24v3H12l-3 2-6 3H0z', 'M0 8h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 4h8v2H8z', 'M0 6h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 5h14v4h-8l-1 6H6z', 'M1 5h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z'][w]} /></svg>
+const GunPic = ({ w }: { w: number }) => pad.pics[w] ? <img src={pad.pics[w]} alt="" draggable={false} /> : <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={['M2 7h16v3h-5l-1 5H9l-1-4H2zM10 2h4v5h-4z', 'M0 6h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 6h24v3H12l-3 2-6 3H0z', 'M0 8h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 4h8v2H8z', 'M0 6h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 5h14v4h-8l-1 6H6z', 'M1 5h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z', 'M0 7h24v2H14l-1 5h-3l-1-4H6v1H1zM9 4h7v2H9z', 'M1 5h18v2h5v2h-5l-2 2h-4l-1 4H9l-1-4H5v4H2z', 'M0 6h24v3H14a4 4 0 1 1-7 1L3 12H0z', 'M2 5h22v3H11l-1 2H7l-2 5H1l2-7z'][w]} /></svg>
 
 /** Bốn chỉ số để so súng, quy về 0..1. */
-const statsOf = (w: number): [string, number][] => { const g = GUNS[w]; return [['Lực bắn', Math.min(1, (g.dmg * g.pel) / 100)], ['Tốc độ bắn', Math.min(1, g.rate / 11)], ['Tầm xa', Math.min(1, g.far / 40)], ['Chạy nhanh', (g.walk - 0.8) / 0.28]] }
+const statsOf = (w: number): [string, number][] => { const g = GUNS[w]; return [['Lực bắn', Math.min(1, (g.dmg * g.pel) / 100)], ['Tốc độ bắn', Math.min(1, (g.burst ? g.burst / (g.rest! + (g.burst - 1) / g.rate) : g.rate) / 11)], ['Tầm xa', Math.min(1, g.far / 40)], ['Chạy nhanh', (g.walk - 0.8) / 0.28]] }
 
 export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>) {
   const inp = useInput({ mx: 0, my: 0, y: 0, p: 0, sp: -1, f: false, a: false, c: false, j: 0, r: 0, g: 0, w: 0, m: undefined as number | undefined }, send)
-  const press = useRef([false, false]), [gear, setGear] = useState(false), [gyro, setGyro] = useState(false), [low, setLow] = useState(false), [aim, setAim] = useState(false), [, redraw] = useState(0), look = useDrag()
+  const press = useRef([false, false]), hud = useRef(h), manual = useRef(false), hs = useRef({ t: 0, use: false, on: false, at: 0, n: 0 }), [gear, setGear] = useState(false), [gyro, setGyro] = useState(false), [low, setLow] = useState(false), [aim, setAim] = useState(false), [, redraw] = useState(0), look = useDrag()
   useGyroAim(gyro, (y, p) => { pad.turn(-y * 520 / pad.sens, -p * 560 / pad.sens) })
-  useEffect(() => { pad.on = true; let id = 0; const f = () => { id = requestAnimationFrame(f); const c = inp.cur, y = Math.round(pad.yaw * 1e4) / 1e4, p = Math.round(pad.pitch * 1e4) / 1e4, fire = press.current[0] || press.current[1] || (pad.auto && pad.hot && pad.can); pad.f = fire; if (fire !== c.f) inp.set({ f: fire, y, p, sp: pad.sp }, true); else if (y !== c.y || p !== c.p || pad.sp !== c.sp) inp.set({ y, p, sp: pad.sp }) }; f(); return () => { cancelAnimationFrame(id); pad.on = false; pad.f = pad.a = pad.c = false; pad.mx = pad.my = 0 } }, [])
+  hud.current = h
+  const wants = () => { const g = GUNS[hud.current?.w ?? 1]; return !manual.current && hud.current?.w !== TOAD && (pad.hold === 2 || (pad.hold === 1 && !!g.scope)) }
+  const shut = () => { const q = hs.current; q.use = q.on = false; q.at = 0 }
+  /** Giữ nút Bắn: chạm nhanh thì bắn thường, giữ thì mở ngắm rồi thả ra mới bắn. Súng liên thanh thì vừa ngắm vừa bắn. */
+  const trigger = (i: number, d: boolean) => {
+    const was = press.current[0] || press.current[1], q = hs.current; press.current[i] = d; const now = press.current[0] || press.current[1]
+    if (now && !was) { const on = q.on; q.use = wants(); q.on = on && q.use; q.t = performance.now(); q.at = 0 }
+    else if (!now && was && q.use) { if (q.t === Infinity || (q.on && GUNS[hud.current?.w ?? 1].auto)) shut(); else { q.at = performance.now(); q.n = pad.n } }
+  }
+  useEffect(() => { pad.on = true; let id = 0; const f = () => { id = requestAnimationFrame(f); const c = inp.cur, y = Math.round(pad.yaw * 1e4) / 1e4, p = Math.round(pad.pitch * 1e4) / 1e4, T = performance.now(), q = hs.current, down = press.current[0] || press.current[1], gun = GUNS[hud.current?.w ?? 1]; if (q.use && down && !q.on && T - q.t > 170 && pad.can) { q.on = true; buzz(8) } const pulse = q.at > 0 && (T - q.at < 90 || (pad.n === q.n && pad.can && T - q.at < 450)); if (q.at && !pulse) shut(); const a = manual.current || q.on; if (a !== pad.a) { pad.a = a; inp.set({ a }, true) } const fire = pulse || (down && (!q.use || (q.on && gun.auto))) || (pad.auto && pad.hot && pad.can); pad.f = fire; if (fire !== c.f) inp.set({ f: fire, y, p, sp: pad.sp }, true); else if (y !== c.y || p !== c.p || pad.sp !== c.sp) inp.set({ y, p, sp: pad.sp }) }; f(); return () => { cancelAnimationFrame(id); pad.on = false; pad.f = pad.a = pad.c = false; pad.mx = pad.my = 0 } }, [])
   pad.can = !!h && h.mag > 0 && !h.rl && h.st === 0
   // Vào lại sân thì đứng thẳng, bỏ ngắm
-  useEffect(() => { if (h?.st) { setLow(false); setAim(false); pad.c = pad.a = false; inp.set({ a: false, c: false }) } }, [h?.st])
+  useEffect(() => { if (h?.st) { setLow(false); setAim(false); manual.current = false; shut(); pad.c = pad.a = false; inp.set({ a: false, c: false }) } }, [h?.st])
   const tap = (k: 'r' | 'g' | 'w') => (d: boolean) => d && inp.set({ [k]: inp.cur[k] + 1 }, true), num = (k: string, v: number, lo: number, hi: number) => { (pad as any)[k] = Math.min(hi, Math.max(lo, v)); pad.save(); redraw((n) => n + 1) }
   const choose = h && h.pick && (h.st === 1 || h.ph === 'ready'), shown = h ? [h.main, PISTOL, ...(h.toad || h.w === TOAD ? [TOAD] : [])].filter((v, i, a) => a.indexOf(v) === i) : []
   return (
     <PadArea id="fps" slots={LAY} className={`fc ${choose ? 'choose' : ''}`} style={{ ['--c' as any]: me.color }}>
       <div className="fc-look" aria-label={tr('Nhìn quanh')} {...look} />
       <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => { pad.mx = r2(x); pad.my = r2(y); inp.set({ mx: pad.mx, my: pad.my }, !x && !y) }} />
-      <Fire slot="fire" big set={(d) => { press.current[0] = d }} />
-      <Fire slot="fire2" set={(d) => { press.current[1] = d }} />
-      <PadButton slot="aim" icon="aim" className={aim ? 'fc-on' : ''} label={tr('Ngắm')} onChange={(d) => { if (!d) return; const v = !aim; setAim(v); pad.a = v; inp.set({ a: v }, true) }}>{tr('Ngắm')}</PadButton>
+      <Fire slot="fire" big set={(d) => { trigger(0, d) }} />
+      <Fire slot="fire2" set={(d) => { trigger(1, d) }} />
+      <PadButton slot="aim" icon="aim" className={aim ? 'fc-on' : ''} label={tr('Ngắm')} onChange={(d) => { if (!d) return; if (hs.current.use && hs.current.on) { shut(); hs.current.use = true; hs.current.t = Infinity; return } const v = !aim; setAim(v); manual.current = v; pad.a = v; inp.set({ a: v }, true) }}>{tr('Ngắm')}</PadButton>
       <PadButton slot="jump" icon="jump" label={tr('Nhảy')} onChange={(d) => { if (!d) return; pad.j = 1; if (low) { setLow(false); pad.c = false } inp.set({ j: inp.cur.j + 1, c: false }, true) }}>{tr('Nhảy')}</PadButton>
       <PadButton slot="low" icon="shield" className={low ? 'fc-on' : ''} label={tr('Ngồi')} onChange={(d) => { if (!d) return; const v = !low; setLow(v); pad.c = v; inp.set({ c: v }, true) }}>{tr('Ngồi')}</PadButton>
       <PadButton slot="load" className={h && h.mag <= h.max * 0.25 && !h.rl ? 'fc-low' : ''} label={tr('Nạp đạn')} onChange={tap('r')}><svg className="pad-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" aria-hidden><path d="M19 8a8 8 0 1 0 1 6M20 3v6h-6" /></svg></PadButton>
@@ -54,6 +63,7 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
       <button className="fc-gear" aria-label={tr('Chỉnh cách ngắm')} onClick={() => setGear(!gear)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="3.500" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100" /></svg></button>
       {gear && <div className="fc-set"><p><span>{tr('Tốc độ xoay')}</span><button aria-label={tr('Chậm hơn')} onClick={() => num('sens', pad.sens - 1, 1, 10)}>−</button><b>{pad.sens}</b><button aria-label={tr('Nhanh hơn')} onClick={() => num('sens', pad.sens + 1, 1, 10)}>+</button></p>
         <button aria-pressed={pad.auto} onClick={() => { pad.auto = !pad.auto; pad.save(); redraw((n) => n + 1) }}>{tr(pad.auto ? 'Tự bắn khi đúng tâm: bật' : 'Tự bắn khi đúng tâm: tắt')}</button>
+        <div className="fc-h"><span>{tr('Giữ nút Bắn để mở ngắm, thả ra thì bắn')}</span>{['Tắt', 'Súng có ống ngắm', 'Mọi súng'].map((n, i) => <button key={n} aria-pressed={pad.hold === i} onClick={() => num('hold', i, 0, 2)}>{tr(n)}</button>)}</div>
         <div className="fc-x"><i className={`fc-xp k-${pad.xs}`} style={{ ['--k' as any]: pad.xk, ['--x' as any]: XHAIR[pad.xc] }} aria-hidden><i /><i /><i /><i /><u /></i>
           <div><span>{tr('Kiểu tâm')}</span>{XKIND.map((k, i) => <button key={k} aria-pressed={pad.xs === k} onClick={() => { pad.xs = k; pad.save(); redraw((n) => n + 1) }}>{tr(['Chữ thập', 'Chấm', 'Vòng'][i])}</button>)}</div>
           <div><span>{tr('Cỡ tâm')}</span>{XSIZE.map((k, i) => <button key={k} aria-pressed={pad.xk === k} onClick={() => num('xk', k, 0.7, 1.6)}>{tr(['Nhỏ', 'Vừa', 'Lớn'][i])}</button>)}</div>

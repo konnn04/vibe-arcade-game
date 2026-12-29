@@ -5,7 +5,7 @@ import { Nav, navOf } from './world'
 
 const { hypot, atan2, sin, cos, abs, min, max } = Math
 /** Tầm đánh ưa thích của từng khẩu. */
-const LIKE = [7, 13, 3.5, 21, 12, 8, 10]
+const LIKE = [7, 13, 3.5, 21, 12, 8, 10, 19, 13, 4, 10]
 /** Máy chơi bằng đúng các nút của người: có góc nhìn, có thời gian phản xạ, tay ngắm có sai số giảm dần. */
 export class Brain {
   private path: number[] = []; private goal = -1; private foe = -1; private seen = 0; private lost = 9; private lx = 0; private ly = 0; private lz = 0; private t = 0; private ex = 0; private ey = 0; private tx = 0; private ty = 0; private et = 0; private side = 1; private st = 0; private burst = 0; private stuck = 0; private px = 0; private pz = 0; private rec = 0; private nadeT = 4; private crouch = 0; private alert = 0; private gx = 0
@@ -32,7 +32,7 @@ export class Brain {
       const k = 1 - Math.exp(-9 * dt); this.ex += (this.tx - this.ex) * k; this.ey += (this.ty - this.ey) * k
       const lead = m.w === TOAD ? l / 27 : 0, oq = S.me[o.i], ax = o.x + oq.vx * lead, az = o.z + oq.vz * lead, aim = o.y + (m.w === TOAD ? 0.3 + l * l * 0.0042 : (o.cr ? 0.6 : sk > 0.7 ? 1.15 : 0.95)); wy = atan2(ax - m.x, az - m.z) + this.ex; wp = atan2(aim - ey, l) + this.ey + this.rec
       const react = 0.52 - sk * 0.34, on = hypot(wrapAngle(atan2(o.x - m.x, o.z - m.z) - m.yaw), 0) < 0.07 + 0.5 / l + (gun.pel > 1 ? 0.06 : 0), can = this.seen > react && on
-      n.a = (l > 9 || m.w === 3) && m.w !== 2; if (can && !(m.w === 3 && (this.seen < react + 0.35 || !m.ads))) { this.burst -= dt; if (this.burst < -(0.16 + (1 - sk) * 0.4)) this.burst = gun.auto ? 0.35 + r() * 0.5 + (l < 8 ? 0.5 : 0) : 0.3; n.f = gun.auto ? this.burst > 0 : (this.gx -= dt) <= 0; if (!gun.auto && n.f) this.gx = 0.1 + (1 - sk) * 0.35 * r() }
+      n.a = (l > 9 || !!gun.scope) && gun.pel < 2; if (can && !(gun.scope && (this.seen < react + 0.35 || !m.ads))) { this.burst -= dt; if (this.burst < -(0.16 + (1 - sk) * 0.4)) this.burst = gun.auto ? 0.35 + r() * 0.5 + (l < 8 ? 0.5 : 0) : 0.3; n.f = gun.auto ? this.burst > 0 : (this.gx -= dt) <= 0; if (!gun.auto && n.f) this.gx = 0.1 + (1 - sk) * 0.35 * r() }
       if (this.st <= 0) { this.st = 0.35 + r() * 0.8; this.side = r() < 0.5 ? -1 : 1; this.crouch = l > 8 && r() < 0.16 + sk * 0.1 ? 1 : 0; if (r() < 0.05 + sk * 0.06 && l < 10) n.j++ }
       n.c = !!this.crouch; mx = this.side * (0.45 + sk * 0.5); my = l > like * 1.35 ? -0.8 : l < like * 0.55 ? 0.7 : 0; if (m.w === TOAD && l < 4.5) { my = 1; n.f = false; if (l < 3.5) n.w++ }
       if (m.hp < 32 && sk > 0.3) my = max(my, 0.8)
