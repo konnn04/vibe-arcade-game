@@ -6,7 +6,7 @@ interface Own { id: string; name: string; tr: Track; hard: number }
 const COL: [string, string][] = [['#ff4fa0', '#3fc8ff'], ['#7be05a', '#ffc12e'], ['#a45ae8', '#ff8a4a'], ['#2fd6c4', '#ff5a8a']]
 let list: OptionChoice[] = []
 export const bind = (l: OptionChoice[]) => { list = l }
-const okTrack = (t: any): t is Track => !!t && t.bpm > 40 && t.bpm < 260 && typeof t.off === 'number' && /^[cAB]{1,120}$/.test(t.form) && [t.lo, t.hi, t.pit].every((s) => typeof s === 'string' && /^\d+$/.test(s) && s.length === t.form.length * 64)
+const okTrack = (t: any): t is Track => !!t && t.bpm > 40 && t.bpm < 260 && typeof t.off === 'number' && /^[cAB]{1,120}$/.test(t.form) && [t.lo, t.hi, t.pit].every((s) => typeof s === 'string' && /^\d+$/.test(s) && s.length === t.form.length * 64) && (t.len === undefined || (typeof t.len === 'string' && /^[0-9a-g]+$/.test(t.len) && t.len.length === t.form.length * 64))
 function learn(o: Own) {
   if (!okTrack(o?.tr) || !/^u-[a-z0-9]+$/.test(o.id) || SONGS.some((s) => s.id === o.id)) return
   const name = String(o.name).slice(0, 40); SONGS.push(recorded(o.id, name, '', `/api/songs/${o.id}.snd`, o.tr, COL[SONGS.length % 4], o.hard | 0)); list.push({ value: o.id, label: '♪ ' + name })

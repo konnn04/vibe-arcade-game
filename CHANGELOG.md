@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 0.10.1
+
+- Vũ Hội Ngón Tay: kiểu Làn chạy bốn làn cầm dọc điện thoại; đường chạy vẽ phối cảnh, trên hẹp dưới rộng, cầm ngang thì nghiêng nhiều hơn. Thêm mục Cầm máy để tự chọn dọc hay ngang.
+- Vũ Hội Ngón Tay: bộ phân tích nhạc đo thêm độ ngân của từng nốt, nên bài có sẵn lẫn nhạc bạn tự thêm đều có dải giữ dài và bước vuốt, cả ở kiểu Thảm chín ô.
+- Vũ Hội Ngón Tay: điệu xoay quay cả người theo bước chân, không còn vặn thân; tạm dừng thì nhạc nhỏ dần, chơi tiếp thì to dần, hết giật.
+- Bấm nút trên điện thoại đã có tiếng.
+
 ## 0.10.0
 
 - Hội Làng Trăm Trò: hội choảng đi chậm lại. Nhân vật đi bộ từng ô, mỗi lượt có màn giới thiệu, giẫm ô nào thì hiện bảng giải thích chuyện vừa xảy ra, tai hoạ và quái có đủ thời gian để xem. Thêm mục Nhịp chơi: Thong thả, Vừa, Nhanh.

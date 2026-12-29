@@ -141,6 +141,8 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   useEffect(() => { if (st?.phase !== 'menu' && st?.phase !== 'paused') setEdit(false) }, [st?.phase, st?.game])
   // Nạp trước tay cầm ngay khi phòng mở game, để bấm Bắt đầu là vào nhanh.
   useEffect(() => { if (st?.game && (st.phase === 'opening' || st.phase === 'menu')) { loadPad(st.game).catch(() => {}); if (gameById(st.game)?.phoneView(st.options)) loadScreen(st.game).catch(() => {}) } }, [st?.game, st?.phase, st?.options])
+  // Bấm nút nào trên điện thoại cũng có tiếng; nút trong trận thì để game tự lo. Mở lại loa luôn, vì máy hay tắt tiếng khi khoá màn hình.
+  useEffect(() => { const h = (e: Event) => { const t = (e.target as Element | null)?.closest?.('button, a, summary, select, label'); if (!t || (t.closest('.controller') && !t.closest('.veil'))) return; unlockAudio(); sfx('click', 0.9) }; document.addEventListener('click', h, true); return () => document.removeEventListener('click', h, true) }, [])
   useEffect(() => { const h = (e: Event) => e.preventDefault(); addEventListener('contextmenu', h); return () => removeEventListener('contextmenu', h) }, [])
 
   if (s.status === 'failed') return <main className="landing"><h1>{tr('Đã ngắt kết nối')}</h1><p className="lead">{tr(ERRORS[s.error ?? ''] ?? 'Có lỗi xảy ra.')}</p><button className="big" onClick={() => exit(s.error === 'no_room')}>{tr(s.error === 'no_room' ? 'Nhập mã khác' : 'Vào lại')}</button></main>

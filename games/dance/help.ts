@@ -9,7 +9,12 @@ export default help({
     },
     pad: {
       mat: ['Cầm dọc điện thoại, chín ô như thảm nhảy thật, chơi bằng hai ngón cái.', 'Hold the phone upright. Nine tiles like a real dance mat, played with two thumbs.'],
-      lane: ['Đặt máy nằm ngang, bốn làn giày chạy tới.', 'Lay the phone sideways and follow four lanes of shoes.'],
+      lane: ['Giày chạy tới theo làn: Dễ hai làn, Vừa ba làn, Khó bốn làn.', 'Shoes run at you in lanes: two on Easy, three on Medium, four on Hard.'],
+    },
+    hold: {
+      auto: ['Bốn làn thì cầm dọc, ít làn hơn thì cầm ngang.', 'Upright for four lanes, sideways for fewer.'],
+      up: ['Luôn cầm dọc, dễ với hai ngón cái.', 'Always upright, easy for two thumbs.'],
+      side: ['Luôn cầm ngang, đường chạy trên hẹp dưới rộng.', 'Always sideways, with a track that is narrow far away and wide up close.'],
     },
     night: { _: ['Mỗi đêm định sẵn bài, độ khó và yêu cầu: độ chuẩn, chuỗi liên tiếp hoặc số lần hụt tối đa.', 'Each night sets the song, level and goal: accuracy, combo, or a limit on misses.'] },
     song: {
@@ -39,9 +44,9 @@ export default help({
     [['Điều khiển', 'Controls'],
       ['Thảm chín ô: cầm dọc máy, vòng sáng thu khít ô nào thì dậm ô đó.', 'Nine-tile mat: hold the phone upright and hit a tile as its ring closes in.'],
       ['Ô có vòng cung thì giữ tới khi cung chạy hết.', 'Hold tiles with an arc until the arc runs out.'],
-      ['Làn chạy: đặt máy nằm ngang, dùng hai ngón tay làm chân.', 'Lanes: lay the phone sideways and use two fingers as your feet.'],
+      ['Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang. Đổi được ở mục Cầm máy.', 'Lanes: hold the phone upright for four lanes, sideways for fewer. Change it under Phone grip.'],
       ['Giày chạy tới vòng tròn thì dậm đúng làn.', 'Tap the lane when a shoe reaches the circle.'],
-      ['Giày có đuôi thì giữ tới hết đuôi. Giày có vệt trắng thì miết ngón sang.', 'Hold tailed shoes to the end. Slide your finger for shoes with a white streak.'],
+      ['Dải dài thì giữ tới hết. Dải uốn có mũi tên thì giữ rồi miết sang bên.', 'Hold long ribbons to the end. When a ribbon bends to an arrow, hold and slide across.'],
       ['Hai giày cùng lúc thì dậm cả hai chân.', 'Two shoes at once means both feet.']],
     [['Mẹo', 'Tips'],
       ['Có nhạc riêng thì vào mục Bài nhạc, bấm Thêm nhạc của bạn. Game tự tìm nhịp.', 'Got your own music? Open Song and press Add your own music. The game finds the beat itself.'],

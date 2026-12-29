@@ -201,14 +201,15 @@ export class Tape {
   at(t: number, live: boolean) {
     if (!ac || ac.state !== 'running') return
     if (!this.b) { if (!this.busy && !this.bad) { this.busy = true; decode(this.url).then((b) => (this.b = b), () => (this.bad = true)).finally(() => (this.busy = false)) } return }
-    if (!live) return this.stop()
+    if (!live) return this.stop(0.28)
     const want = ac.currentTime - t; if (this.s && Math.abs(want - this.t0) < 0.06) return
     // Vừa đặt lại mà vẫn lệch là do khung hình giật, đợi thêm chút rồi mới đặt tiếp
     if (this.s && ac.currentTime - this.last < 0.7) return
-    this.stop(); const at = t + this.off, when = Math.max(ac.currentTime, ac.currentTime - at); if (at >= this.b.duration) return
-    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, 0.01); s.connect(g).connect(master); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = ac.currentTime
+    const back = !this.s && t > 0.5; this.stop(); const at = t + this.off, when = Math.max(ac.currentTime, ac.currentTime - at); if (at >= this.b.duration) return
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, back ? 0.22 : 0.01); s.connect(g).connect(master); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = ac.currentTime
   }
-  stop() { if (!this.s || !ac) return; const g = this.g!; g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, ac.currentTime, 0.02); this.s.stop(ac.currentTime + 0.15); this.s.onended = () => g.disconnect(); this.s = null }
+  /** fade: nhỏ dần nhanh hay chậm (giây), tạm dừng thì để chậm. */
+  stop(fade = 0.02) { if (!this.s || !ac) return; const g = this.g!, v = g.gain.value; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, fade); this.s.stop(ac.currentTime + fade * 5 + 0.05); this.s.onended = () => g.disconnect(); this.s = null }
 }
 /** Giải mã một tệp nhạc bất kỳ mà trình duyệt đọc được. */
 export async function decodeFile(b: ArrayBuffer) { const c = new OfflineAudioContext(1, 1, 44100); return c.decodeAudioData(b) }

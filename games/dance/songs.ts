@@ -22,10 +22,20 @@ function beats(s: Song, r: Track, lvl: number, crew: number): Note[] {
     for (let j = 0; j < 16; j += grid) { const k = b * 16 + j, v = Number(r.lo[k]) * (j % 4 ? 0.5 : 0.9) + Number(r.hi[k]) + (j % 4 === 0 ? 2.5 : j % 2 === 0 ? 1 : 0) + (j === 0 ? 2 : 0); if (v > 4.6) c.push({ k, v, p: Number(r.pit[k]) }) }
     ks.push(...c.sort((x, y) => y.v - x.v).slice(0, want).sort((x, y) => x.k - y.k))
   }
+  // Độ ngân của tiếng ở đó; bài cũ không đo thì ước từ khoảng trống tới tiếng rõ kế tiếp
+  const rings = (k: number) => { if (r.len) return parseInt(r.len[k] ?? '0', 17); let e = 1; while (e < 8 && Number(r.hi[k + e] ?? 9) < 3 && Number(r.lo[k + e] ?? 9) < 7) e++; return e }
+  let slid = -99, chain = 0, long = -99, busy = -1, till = -1, from = -1
   ks.forEach((m, i) => {
-    const g = m.k - (ks[i - 1]?.k ?? m.k - 16), f = (ks[i + 1]?.k ?? m.k + 16) - m.k, bar = Math.floor(m.k / 16), q = r.form[bar >> 2], w = crew > 1 ? (q === 'B' && bar % 4 > 1 ? -1 : Math.floor(bar / 2) % crew) : -1; if (g === 1 && i > 2 && m.k - ks[i - 3].k === 3) return
-    if (m.p !== pp) dir = m.p > pp ? 1 : -1; pp = m.p; let l = n === 2 ? lane ^ 1 : g >= 6 && m.k % 32 === 0 ? lane : lane + dir; if (l < 0) l = 1; if (l >= n) l = n - 2; lane = l
-    const d = f >= 6 ? Math.min(f - 3, 12) * st : 0; out.push({ t: m.k * st, l, d, s: -1, b: bar, w }); if (q === 'B' && lvl && m.k % (lvl > 1 ? 16 : 32) === 0) out.push({ t: m.k * st, l: (l + (n > 2 ? 2 : 1)) % n, d, s: -1, b: bar, w })
+    const g = m.k - (ks[i - 1]?.k ?? m.k - 16), f = (ks[i + 1]?.k ?? m.k + 16) - m.k, bar = Math.floor(m.k / 16), q = r.form[bar >> 2], w = crew > 1 ? (q === 'B' && bar % 4 > 1 ? -1 : Math.floor(bar / 2) % crew) : -1; if (from < 0 && g === 1 && i > 2 && m.k - ks[i - 3].k === 3) return
+    if (m.k >= till) busy = -1; if (busy >= 0 && g === 1) return
+    if (m.p !== pp) dir = m.p > pp ? 1 : -1; pp = m.p; let l = n === 2 ? lane ^ 1 : g >= 6 && m.k % 32 === 0 ? lane : lane + dir; if (l < 0) l = 1; if (l >= n) l = n - 2; if (from >= 0 && l === from) l = from ? from - 1 : 1; if (l === busy) l = l + 1 < n && dir > 0 ? l + 1 : l ? l - 1 : l + 1; const s0 = from; lane = l; from = -1
+    const R = rings(m.k), nx = ks[i + 1], nb = nx ? Math.floor(nx.k / 16) : 0, same = !!nx && (crew < 2 || Math.floor(nb / 2) === Math.floor(bar / 2)) && !(f === 1 && i > 1 && nx.k - ks[i - 2].k === 3), D = f >= 6 ? Math.min(f - 3, 12) : 0; let d = D, link = false
+    // Tiếng ngân liền sang nốt khác cao độ: giữ rồi vuốt sang làn bên. Tiếng ngân dài mà nhạc vẫn dồn: một ngón giữ, ngón kia bấm tiếp.
+    if (busy < 0 && same && nx.p !== m.p && f >= [4, 2, 2][lvl] && f <= 8 && R >= Math.min(f - 1, 5) && (s0 >= 0 ? chain < lvl : m.k - slid >= [24, 14, 12][lvl])) { link = true; d = f; chain = s0 >= 0 ? chain + 1 : 0; slid = nx.k; from = l }
+    else if (busy < 0 && lvl && f <= 6 && R >= 6 && m.k - long >= 20 && s0 < 0 && (crew < 2 || (m.k + R) >> 5 === m.k >> 5)) { d = Math.min(R, 14); busy = l; till = m.k + d + 1; long = till }
+    else if (busy < 0 && !d && f >= 4 && R >= (lvl ? 3 : 4) && !out.at(-1)?.d) d = Math.min(R, f - 2)
+    if (busy >= 0 && busy !== l) d = 0
+    out.push({ t: m.k * st, l, d: d * st, s: s0, b: bar, w }); if (busy < 0 && !link && s0 < 0 && q === 'B' && lvl && m.k % (lvl > 1 ? 16 : 32) === 0) out.push({ t: m.k * st, l: (l + (n > 2 ? 2 : 1)) % n, d: d * st, s: -1, b: bar, w })
   })
   return out
 }
@@ -35,8 +45,8 @@ function spread(src: Note[], s: Song): Note[] {
   const at = [3, 5], st = stepOf(s), free = [0, 0]; let hand = 0, last = -9; const N = (a: number, b: number) => Math.max(Math.abs(a % 3 - b % 3), Math.abs(Math.floor(a / 3) - Math.floor(b / 3)))
   let salt = 7; for (const c of s.id) salt = (salt * 31 + c.charCodeAt(0)) % 9973
   return src.map((n, i) => {
-    const k = Math.round(n.t / st), pair = src[i - 1]?.t === n.t || src[i + 1]?.t === n.t, h = (src[i - 1]?.t === n.t ? 1 - hand : free[1 - hand] <= n.t + 0.01 ? 1 - hand : hand), rnd = ((k % 32) * 7 + (Math.floor(k / 128) + salt) * 13 + n.l * 5) % 11, o = SIDE[h].filter((q) => (!pair || q !== 4) && q !== at[1 - h] && (n.t - last < st * 2.5 ? N(q, at[h]) <= 1 : true) && (q !== at[h] || n.t - last > st * 3)), l = o[rnd % o.length] ?? (h ? 5 : 3)
-    hand = h; at[h] = l; free[h] = n.t + n.d + st; last = n.t; return { ...n, l, s: -1 }
+    const k = Math.round(n.t / st), pair = src[i - 1]?.t === n.t || src[i + 1]?.t === n.t, h = n.s >= 0 ? hand : (src[i - 1]?.t === n.t ? 1 - hand : free[1 - hand] <= n.t + 0.01 ? 1 - hand : hand), rnd = ((k % 32) * 7 + (Math.floor(k / 128) + salt) * 13 + n.l * 5) % 11, o = SIDE[h].filter((q) => (!pair || q !== 4) && q !== at[1 - h] && (n.s < 0 || (q !== at[h] && N(q, at[h]) <= 1)) && (n.t - last < st * 2.5 ? N(q, at[h]) <= 1 : true) && (q !== at[h] || n.t - last > st * 3)), l = o[rnd % o.length] ?? (h ? 5 : 3)
+    const s0 = n.s < 0 ? -1 : at[h]; hand = h; at[h] = l; free[h] = n.t + n.d + st; last = n.t; return { ...n, l, s: s0 }
   })
 }
 export type Mod = '' | 'fast' | 'hide' | 'sway' | 'blink'

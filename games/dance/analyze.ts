@@ -5,6 +5,7 @@ export interface Track {
   /** Mỗi nốt móc kép một chữ số: tiếng trầm (trống cái) mạnh cỡ nào. */ lo: string
   /** Tiếng trung và cao (giai điệu, trống con). */ hi: string
   /** Cao độ 0..9 tại đó. */ pit: string
+  /** Tiếng tại đó ngân bao nhiêu móc kép, 0..g (16). Bài thêm từ bản cũ không có. */ len?: string
   /** Mỗi bốn ô nhịp một chữ: c lắng, A vừa, B cao trào. */ form: string
   /** 0..1, nhịp có đều từ đầu tới cuối không. */ sure: number
 }
@@ -54,7 +55,24 @@ export function analyze(x: Float32Array, first?: number): Track {
   const bars = Math.max(4, Math.floor((F / fr - t0) / (beat * 4) / 4) * 4), K = bars * 16, a = new Float32Array(K), b = new Float32Array(K), p = new Float32Array(K); for (let k = 0; k < K; k++) { const t = t0 + k * step, i = Math.round(t * fr); a[k] = at(L, t); b[k] = at(H, t); p[k] = pit[Math.min(F - 1, i + 3)] ?? 0 }
   const cap = (v: Float32Array) => { const s = [...v].filter((q) => q > 0).sort((q, r) => q - r); return s[Math.floor(s.length * 0.93)] || 1 }, ca = cap(a), cb = cap(b)
   const pw = Array.from({ length: bars / 4 }, (_, i) => { let s = 0; const g = Math.round((t0 + i * beat * 16) * fr), n = Math.round(beat * 16 * fr); for (let k = 0; k < n; k++) s += en[g + k] ?? 0; return s / n }), srt = [...pw].sort((q, r) => q - r), mid = srt[Math.floor(srt.length / 2)]
-  return { bpm: Math.round(bpm * 100) / 100, off: Math.round((t0 + LAG) * 10000) / 10000, lo: [...a].map((v) => digit(v / ca)).join(''), hi: [...b].map((v) => digit(v / cb)).join(''), pit: [...p].map(digit).join(''), form: pw.map((v) => (v < mid * 0.62 ? 'c' : v >= mid * 1.02 ? 'B' : 'A')).join(''), sure: Math.round(sure * 100) / 100 }
+  return { bpm: Math.round(bpm * 100) / 100, off: Math.round((t0 + LAG) * 10000) / 10000, lo: [...a].map((v) => digit(v / ca)).join(''), hi: [...b].map((v) => digit(v / cb)).join(''), pit: [...p].map(digit).join(''), form: pw.map((v) => (v < mid * 0.62 ? 'c' : v >= mid * 1.02 ? 'B' : 'A')).join(''), sure: Math.round(sure * 100) / 100, len: ring(x, bpm, t0 + LAG, K) }
 }
 /** Khung phân tích nhìn thấy tiếng trước khi tâm khung tới nơi; đo bằng tiếng gõ mẫu trong bài kiểm tra. */
 export const LAG = 0.0323
+/** Đo độ ngân: tại mỗi móc kép tìm nốt nổi nhất ở dải giọng hát và nhạc cụ, rồi theo đúng cao độ đó tới khi tắt, đổi nốt hoặc bị đánh lại. */
+export function ring(x: Float32Array, bpm: number, off: number, K: number): string {
+  const M = 2048, B = 190, G = HZ / HOP, st = 15 / bpm, F = Math.max(1, Math.floor((x.length - M) / HOP)), cs = new Float32Array(M / 2), sn = new Float32Array(M / 2), win = new Float32Array(M), re = new Float32Array(M), im = new Float32Array(M), S = new Float32Array(F * B); let out = ''
+  for (let i = 0; i < M / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / M); sn[i] = -Math.sin(2 * Math.PI * i / M) } for (let i = 0; i < M; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / M)
+  for (let f = 0; f < F; f++) { for (let i = 0; i < M; i++) { re[i] = x[f * HOP + i] * win[i]; im[i] = 0 } fft(re, im, cs, sn); for (let i = 0; i < B; i++) S[f * B + i] = Math.hypot(re[i], im[i]) }
+  const near = (f: number, b: number) => { let m = 0; for (let j = -1; j <= 1; j++) m = Math.max(m, S[f * B + b + j] ?? 0); return m }
+  for (let k = 0; k < K; k++) {
+    const f0 = Math.round((off + k * st) * G - M / HOP / 2), a = f0 + 4, z = Math.round(f0 + st * G); if (a < 0 || z >= F) { out += '0'; continue }
+    // Nốt nổi nhất: đỉnh hẹp, nhô khỏi hai bên, nên tiếng trống và tiếng xì không tính
+    let best = 0, at = 0; for (let b = 14; b < B - 6; b++) { let v = 0, side = 0; for (let f = a; f <= z; f++) { v += S[f * B + b]; side += S[f * B + b - 5] + S[f * B + b + 5] } if (v > side * 0.9 && v * Math.sqrt(b) > best) { best = v * Math.sqrt(b); at = b } }
+    if (!at) { out += '0'; continue }
+    let top = 0; for (let f = a; f <= z; f++) top = Math.max(top, near(f, at)); let n = 1, prev = top
+    for (; n < 16; n++) { const p = Math.round(f0 + n * st * G), q = Math.round(f0 + (n + 1) * st * G); if (q >= F) break; let v = 0, lo = 1e9; for (let f = p + 2; f <= q; f++) { const e = near(f, at); v = Math.max(v, e); lo = Math.min(lo, e) } if (v < top * 0.34 || v > prev * 1.7) break; prev = Math.max(v, prev * 0.5) }
+    out += n.toString(17)
+  }
+  return out
+}

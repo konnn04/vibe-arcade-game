@@ -1,18 +1,19 @@
 import type { GameManifest, OptionChoice, Save } from '@arcade/sdk'
 import './en'
 import { add, bind, boot } from './own'
-import { MODS, SONGS, TOUR } from './songs'
+import { LANES, MODS, SONGS, TOUR } from './songs'
 const free = (o: Record<string, string>) => o.mode !== 'tour', L: Record<string, number> = { easy: 0, mid: 1, hard: 2 }
 const best = (id: string) => (s: Save) => { const b = Math.max(0, ...Object.values(L).map((l) => s[`a_${id}_${l}`] ?? 0)); return b ? b + '%' : '' }
 const songs: OptionChoice[] = SONGS.map((q) => ({ value: q.id, label: q.name, mark: best(q.id) }))
 bind(songs)
 export default {
-  id: 'dance', title: 'Vũ Hội Ngón Tay', tagline: 'Hai ngón tay là hai chân, nhảy đúng nhịp', accent: '#7a2a78', orientation: 'landscape', way: (o) => (o.pad === 'lane' ? 'landscape' : 'portrait'), usesTilt: false, kind: 'party', tags: "nhạc nhảy rhythm ngón tay", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false, boot,
-  howto: ['Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân', 'Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó', 'Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai', 'Kiểu Làn chạy: đặt máy nằm ngang, giày chạy tới vòng tròn thì dậm', 'Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi', 'Tivi trễ tiếng cũng không sao, game tự bù theo nhịp của bạn'],
+  id: 'dance', title: 'Vũ Hội Ngón Tay', tagline: 'Hai ngón tay là hai chân, nhảy đúng nhịp', accent: '#7a2a78', orientation: 'landscape', way: (o) => (o.pad !== 'lane' ? 'portrait' : o.hold === 'up' ? 'portrait' : o.hold === 'side' ? 'landscape' : LANES[free(o) ? L[o.level] ?? 0 : TOUR[Number(o.night ?? 1) - 1]?.lvl ?? 0] > 3 ? 'portrait' : 'landscape'), usesTilt: false, kind: 'party', tags: "nhạc nhảy rhythm ngón tay", minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, phoneView: () => false, boot,
+  howto: ['Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân', 'Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó', 'Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai', 'Kiểu Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang, giày tới vòng tròn thì dậm', 'Dải dài thì giữ, dải uốn có mũi tên thì giữ rồi miết sang làn bên', 'Nhảy chuẩn đầy thanh Cao hứng thì điểm nhân đôi', 'Tivi trễ tiếng cũng không sao, game tự bù theo nhịp của bạn'],
   resume: (s) => ({ night: String(Math.min(TOUR.length, TOUR.findIndex((_, i) => !s['n' + (i + 1)]) + 1 || TOUR.length)) }),
   options: [
     { id: 'mode', label: 'Chế độ', scene: true, default: 'score', choices: [{ value: 'score', label: 'Đấu điểm' }, { value: 'tour', label: 'Lưu diễn 12 đêm' }, { value: 'crew', label: 'Chung sức' }, { value: 'last', label: 'Loại dần' }] },
     { id: 'pad', label: 'Kiểu nút', scene: true, default: 'mat', choices: [{ value: 'mat', label: 'Thảm chín ô' }, { value: 'lane', label: 'Làn chạy' }] },
+    { id: 'hold', label: 'Cầm máy', default: 'auto', when: (o) => o.pad === 'lane', choices: [{ value: 'auto', label: 'Tự chọn' }, { value: 'up', label: 'Dọc' }, { value: 'side', label: 'Ngang' }] },
     { id: 'night', label: 'Đêm diễn', scene: true, default: '1', when: (o) => !free(o), choices: TOUR.map((n, i) => ({ value: String(i + 1), label: n.name, locked: (s) => i > 0 && !s['n' + i], mark: (s) => '★'.repeat(s['n' + (i + 1)] ?? 0) })) },
     { id: 'song', label: 'Bài nhạc', scene: true, default: 'still', when: free, choices: songs, add: { label: 'Thêm nhạc của bạn', accept: 'audio/*,.mp3,.m4a,.ogg,.wav', note: 'Chọn một tệp nhạc trong máy này, game tự tìm nhịp và dựng bản nhảy.', run: add } },
     { id: 'level', label: 'Độ khó', scene: true, default: 'easy', when: free, choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }] },
