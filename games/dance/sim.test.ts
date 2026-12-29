@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
 import { chart, LANES, lengthOf, LEVELS, padChart, screenPad, SONGS, stepOf, TOUR } from './songs'
+import { SongClock } from './clock'
 import { DanceSim } from './sim'
 const mk = (h: number, b: number): GamePlayer[] => Array.from({ length: h + b }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= h, online: true }))
 const make = (h: number, b: number, o: Record<string, string> = {}, seed = 5) => { const out: { r: GameResult | null; save: Record<string, number> } = { r: null, save: {} }; return { out, s: new DanceSim({ players: mk(h, b), options: o, seed, vibrate() {}, sound() {}, setSave: (k, v) => (out.save[k] = v), end: (r) => (out.r = r) }) } }
@@ -72,18 +73,45 @@ test('Cực khó chơi trọn bài ở cả hai kiểu nút và lưu điểm ri�
   }
 })
 
-test('Taiko giữ nhịp và điểm của từng bài, không gõ lên nút đang giữ', () => {
+test('Taiko giữ đúng nhịp của bài, nốt đôi thành nốt lớn, nốt dồn không đè nốt khác', () => {
   for (const song of SONGS) for (const level of Object.values(LEVELS)) {
-    const base = chart(song, level, 3), drums = padChart(song, level, 3, 'taiko')
-    const rhythm = (notes: typeof drums) => notes.map((n) => [n.t, n.d, n.w])
-    expect(rhythm(drums)).toEqual(rhythm(base))
-    const free = [-1, -1]
-    for (const n of drums) {
-      expect(n.s).toBe(-1)
-      expect(n.t - free[n.l], song.id).toBeGreaterThan(0.07)
-      free[n.l] = n.t + n.d
-    }
+    const base = chart(song, level, 3), drums = padChart(song, level, 3, 'taiko'), at = `${song.id} mức ${level}`
+    expect(drums.map((n) => n.t), at).toEqual([...new Set(base.map((n) => n.t))])
+    drums.forEach((n, i) => { if (n.roll) expect(n.t + n.d, at).toBeLessThan(drums[i + 1]?.t ?? Infinity) })
+    const reds = drums.filter((n) => !n.roll && !n.l).length / drums.length
+    expect(reds, at).toBeGreaterThan(0.2); expect(reds, at).toBeLessThan(0.85)
   }
+})
+
+/** Người gõ trống: gõ mọi nốt, nốt lớn hai tay, nốt dồn gõ luân phiên. wire là độ trễ gói tin tới máy chính. */
+const thump = (g: ReturnType<typeof make>, wire = () => 0, wrong = false) => {
+  const s = g.s, E: { t: number; z: number }[] = [], c = [0, 0, 0, 0]
+  s.notes.forEach((n, i) => { if (n.roll) for (let t = n.t + 0.02, k = 0; t < n.t + n.d; t += 0.09) E.push({ t, z: k++ % 2 }); else { const l = wrong ? n.l ^ 1 : n.l; E.push({ t: n.t, z: l + (i % 2) * 2 }); if (n.big) E.push({ t: n.t + 0.01, z: l + (1 - (i % 2)) * 2 }) } })
+  // Đường truyền giữ thứ tự: gói sau không vượt gói trước
+  let gate = 0, k = 0; const Q = E.sort((a, b) => a.t - b.t).map((e) => ({ ...e, at: (gate = Math.max(gate, e.t + wire())) })); s.input('p0', { c: [...c], m: 0 })
+  for (let f = 0; f < 9000 && !g.out.r; f++) { while (k < Q.length && Q[k].at <= s.state.t) { c[Q[k].z]++; s.input('p0', { c: [...c], m: 1 << Q[k].z, t: Q[k].t }); k++ } s.step(1 / 60) }
+}
+test('Taiko chơi tới cuối ở mọi mức, gõ sai màu thì hụt', () => {
+  for (const level of ['easy', 'mid', 'hard', 'expert']) {
+    const g = make(1, 0, { pad: 'taiko', level, song: 'bouncer' }); thump(g)
+    expect(g.s.state.pl[0].best, level).toBe(g.s.notes.filter((n) => !n.roll).length); expect(g.s.acc(0)).toBe(100); expect(g.out.r).toBeTruthy()
+  }
+  const g = make(1, 0, { pad: 'taiko', level: 'hard', song: 'bouncer' }); thump(g, undefined, true); expect(g.s.state.pl[0].best).toBe(0)
+})
+test('sóng chập chờn tới 150 ms vẫn chấm đúng giờ chạm, cả ba kiểu nút', () => {
+  let k = 0; const wire = () => ((k++ * 37) % 100) / 100 * 0.15
+  const g = make(1, 0, { pad: 'taiko', level: 'expert', song: 'santa' }); thump(g, wire); expect(g.s.acc(0)).toBe(100)
+  for (const pad of ['mat', 'lane']) {
+    const q = make(1, 0, { pad, level: 'mid', song: 'still' }), c = Array(9).fill(0), E = q.s.notes.flatMap((n) => { const w = wire(); return [{ t: n.t, at: n.t + w, l: n.l, on: true }, { t: n.t + Math.max(n.d, 0.06), at: n.t + Math.max(n.d, 0.06) + w, l: n.l, on: false }] }).sort((a, b) => a.at - b.at); let m = 0, i = 0
+    q.s.input('p0', { c: [...c], m: 0 }); for (let f = 0; f < 9000 && !q.out.r; f++) { while (i < E.length && E[i].at <= q.s.state.t) { const e = E[i++]; if (e.on) { c[e.l]++; m |= 1 << e.l } else m &= ~(1 << e.l); q.s.input('p0', { c: [...c], m, t: e.t }) } q.s.step(1 / 60) }
+    expect(q.s.state.pl[0].h[3], pad).toBeLessThan(2); expect(q.s.acc(0), pad).toBeGreaterThan(97)
+  }
+})
+test('đồng hồ nhạc trên điện thoại không giật khi gói tin tới sớm muộn', () => {
+  const c = new SongClock(); let last = -9, worst = 0, seed = 1
+  const Q = Array.from({ length: 80 }, (_, i) => { seed = (seed * 16807) % 2147483647; return { t: i / 4, at: i / 4 + 0.01 + (seed % 100) / 100 * 0.12 } }); let k = 0
+  for (let now = 0; now < 19; now += 1 / 60) { while (k < Q.length && Q[k].at <= now) c.hear(Q[k++].t, now); const t = c.at(now); if (now > 4) { expect(t).toBeGreaterThan(last); worst = Math.max(worst, Math.abs(t - last - 1 / 60)); expect(Math.abs(t - now)).toBeLessThan(0.06) } last = t }
+  expect(worst).toBeLessThan(0.002)
 })
 
 test('Tự do chấm ba tay cầm khác nhau trong một phòng, giữ nguyên kiểu khi kết nối lại', () => {
@@ -95,34 +123,18 @@ test('Tự do chấm ba tay cầm khác nhau trong một phòng, giữ nguyên k
   expect(screenPad('free', players.slice(2))).toBe('taiko')
   s.setOnline('p2', false)
   s.setOnline('p2', true)
-  const charts = pads.map((pad) => padChart(s.S, s.cfg.lvl, 0, pad))
+  const charts = pads.map((pad) => padChart(s.S, s.cfg.lvl, 0, pad)), k = [0, 0, 0]
   const counters = players.map(() => Array(9).fill(0))
   players.forEach(({ id }, i) => s.input(id, { c: [...counters[i]], m: 0 }))
-  let k = 0
   for (let frame = 0; frame < 9000 && s.state.phase !== 'over'; frame++) {
-    while (k < s.notes.length && s.notes[k].t <= s.state.t) {
-      players.forEach(({ id }, i) => {
-        const n = charts[i][k]
-        counters[i][n.l]++
+    players.forEach(({ id }, i) => {
+      while (k[i] < charts[i].length && charts[i][k[i]].t <= s.state.t) {
+        const n = charts[i][k[i]++]; counters[i][n.l]++
         s.input(id, { c: [...counters[i]], m: 1 << n.l })
-      })
-      k++
-    }
+      }
+    })
     s.step(1 / 60)
   }
   expect(s.state.phase).toBe('over')
-  for (const p of s.state.pl) {
-    expect(p.best).toBe(s.notes.length)
-    expect(p.sc).toBe(s.state.pl[0].sc)
-  }
-})
-
-test('Taiko chơi được tới cuối cả khi gõ đôi và giữ nốt dài', () => {
-  for (const level of ['easy', 'mid', 'hard', 'expert']) {
-    const g = make(1, 0, { pad: 'taiko', level, song: 'bouncer' })
-    play(g)
-    expect(g.s.state.pl[0].best).toBe(g.s.notes.length)
-    expect(g.s.acc(0)).toBe(100)
-    expect(g.out.r).toBeTruthy()
-  }
+  s.state.pl.forEach((p, i) => { expect(p.best).toBe(charts[i].filter((n) => !n.roll).length); expect(p.h[3]).toBe(0) })
 })

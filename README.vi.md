@@ -16,7 +16,7 @@ Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn h
 
 Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
 
-## 40 game đang có
+## 41 game đang có
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
@@ -43,6 +43,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
 | Cờ Tướng Sân Đình | 1 đến 8 người, chia hai bên: cờ mở, cờ úp, thế cờ đố, leo bậc với máy | điện thoại hoặc TV |
 | Trống Đồng Đại Chiến | 1 đến 8: đấu tướng hai làng tới 4 đấu 4, 8 tướng, bản đồ hai đường hoặc một đường | điện thoại, TV tường thuật |
+| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống hòn đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây, nhặt đồ, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
 | Đấu Trường Sơn Màu | 1 đến 8: bắn súng sơn góc nhìn thứ nhất, 4 sân, đấu đội, giữ vòng, đặt bom sơn, mua súng BO5, cúp 8 trận | điện thoại, TV là khán đài |
 | Bóng Phủi Xóm Mình | 1 đến 8: đá banh mini 3 đến 5 người mỗi đội, Cúp Xóm 8 trận, luân lưu | TV |
 | Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |
@@ -50,7 +51,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Mùa Nước Nổi | 1 đến 8 xuồng bắn cá miền Tây: đua điểm, chia đội, 16 chặng với bốn trùm | TV |
 | Vượt Ải Chợ Nổi | 1 đến 8, 26 bài thi chạy nhảy: đua, sinh tồn, tranh điểm, đấu đội; đại hội vương miện, loại dần hoặc tính giờ; tủ đồ mở dần | TV |
 | Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
-| Vũ Hội Ngón Tay | 1 đến 8, thảm nhảy chín ô bằng hai ngón cái hoặc làn chạy, 21 bài và thêm được nhạc của bạn, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
+| Vũ Hội Ngón Tay | 1 đến 8, thảm chín ô, làn chạy và trống Taiko cùng phòng, bốn mức khó, 21 bài và thêm được nhạc của bạn, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
 | Trùm Bắn Vịt | 1 đến 8, điện thoại là súng chĩa lên TV; 12 màn đi săn có ba trùm, đấu điểm, hai đội | TV |
 | Bắn Tăng | 1 đến 8, đấu đơn, chia đội hoặc hợp sức 24 ải có nâng cấp | TV |
 | Bida 3D | 1 đến 8: 8 bi, 9 bi, phăng, ba băng, 24 thế bi câu đố | TV, ngắm và lấy lực trên điện thoại |

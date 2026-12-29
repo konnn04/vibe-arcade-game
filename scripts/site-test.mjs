@@ -42,8 +42,10 @@ try {
   await page.waitForFunction(()=>!document.querySelector('dialog[open]'))
   await page.click('#language')
   await page.type('#query','dau truong son mau')
-  assert.equal(await page.$$eval('.tile',nodes=>nodes.length),1)
-  await page.click('.tile')
+  const titles = await page.$$eval('.tile strong',nodes=>nodes.map(n=>n.textContent))
+  const title = id => games.find(g=>g.id===id).vi.title
+  assert.deepEqual([...titles].sort(),[title('fps'),title('survival')].sort())
+  await page.click('.tile:nth-child('+(titles.indexOf(title('fps'))+1)+')')
   assert.ok(page.url().endsWith('/games/fps/'))
   await page.click('.gallery button:nth-child(2)')
   await page.waitForFunction(()=>document.querySelector('.still')?.naturalWidth>0)

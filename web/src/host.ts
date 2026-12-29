@@ -288,7 +288,7 @@ export class HostSession {
       else if (this.st.countdown !== left) this.patch({ countdown: left })
       return
     }
-    const dt = this.last ? Math.min(Math.max(now - this.last, 0) / 1000, 0.1) : 0
+    const dt = this.last ? Math.min(Math.max(now - this.last, 0) / 1000, g.catchUp ?? 0.1) : 0
     this.last = this.last ? Math.max(now, this.last) : now
     if (this.st.phase === 'playing' || this.demo) {
       this.acc += dt

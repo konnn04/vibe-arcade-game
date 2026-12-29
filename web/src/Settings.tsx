@@ -119,7 +119,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
           const all = rest.filter((x) => x.group === o.group)
           return <button key={'g:' + o.group} className="gs-tile gs-pop" aria-haspopup="dialog" onClick={() => setOpen('g:' + o.group)}><span>{tr(o.group)}</span><b>{tr('Đang bật {0} trên {1}', all.filter((x) => isOn(st, x)).length, all.length)}</b><Caret /></button>
         })}
-        {cast ? <div className="gs-tile gs-flat"><span>{tr('Đối thủ')}</span><b>{cast.map((n) => tr(n)).join(', ')}</b></div> : <div className="gs-tile gs-flat gs-step"><span>{tr('Máy chơi cùng')}</span><b>{st.bots}</b>
+        {cast?.length === 0 ? null : cast ? <div className="gs-tile gs-flat"><span>{tr('Đối thủ')}</span><b>{cast.map((n) => tr(n)).join(', ')}</b></div> : <div className="gs-tile gs-flat gs-step"><span>{tr('Máy chơi cùng')}</span><b>{st.bots}</b>
           {nav && <><button aria-label={tr('Bớt máy')} disabled={st.bots < 1} onClick={() => nav('bots', st.bots - 1)}>−</button><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button></>}</div>}
       </div>
       {groups.length > 0 && group.length > 0 && <Sheet title={tr(open.slice(2))} close={() => setOpen('')}>

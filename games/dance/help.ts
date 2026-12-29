@@ -14,7 +14,7 @@ export default help({
       expert: ['Đổi ngón liên tục ở đoạn dồn. Dậm cả hai ngón khi hai nốt cùng tới phách mạnh.', 'Alternate thumbs through rapid runs. Tap with both thumbs when two notes land on a strong beat.'],
     },
     pad: {
-      taiko: ['Cầm ngang. Khi nốt tới vạch, gõ mặt trống đỏ hoặc vành xanh ở một trong hai bên. Nốt dài thì giữ tới hết.', 'Hold sideways. As notes reach the line, tap the red drumhead or blue rim on either side. Hold long notes to the end.'],
+      taiko: ['Kiểu osu!taiko, cầm ngang. Nốt đỏ gõ giữa trống, nốt xanh gõ ngoài vành, tay nào cũng được. Nốt to gõ hai tay để gấp đôi điểm. Dải vàng thì gõ liên tục, trống lắc thì gõ đỏ xanh luân phiên cho hết số.', 'osu!taiko style, held sideways. Red notes hit the center, blue notes hit the rim, with either hand. Hit big notes with both hands for double points. Drum along yellow rolls, and alternate red and blue on a shaker until the count runs out.'],
       free: ['Mỗi người chọn kiểu nút trên điện thoại trước khi bắt đầu. Cả phòng chơi cùng nhạc, độ khó và cách tính điểm.', 'Choose your controls on your phone before starting. Everyone shares the song, difficulty and scoring.'],
       mat: ['Cầm dọc điện thoại, chín ô như thảm nhảy thật, chơi bằng hai ngón cái.', 'Hold the phone upright. Nine tiles like a real dance mat, played with two thumbs.'],
       lane: ['Giày chạy tới theo làn: Dễ hai làn, Vừa ba làn, Khó và Cực khó bốn làn.', 'Shoes run at you in lanes: two on Easy, three on Medium, four on Hard and Expert.'],

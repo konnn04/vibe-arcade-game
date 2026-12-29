@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md)
 
+## 0.14.0
+
+- Thêm game riêng **Đấu Trường Sơn Màu: Sinh Tồn** cho 1 đến 8 điện thoại. Chơi đơn, đội bốn người hoặc một mình đấu đội. Máy bù đủ 64 hoặc 100 đấu thủ.
+- Nhảy khỏi máy bay trên Đảo Mắt Bão, bung và cắt dù, nhặt đồ trong nhà, lái ô tô hoặc xe máy. Du thuyền phóng tên lửa phá nhà và thả khí độc khi vòng an toàn thu hẹp.
+- Cứu đồng đội ngã tại chỗ hoặc gọi người bị loại trở lại từ trạm hồi sinh dùng một lần.
+- Đảo Mắt Bão ghép từ sáu vùng Việt Nam: Hà Nội có Hồ Gươm, Khuê Văn Các, Cột cờ và cầu Long Biên, Sài Gòn có chợ Bến Thành, nhà thờ Đức Bà, Bitexco và Landmark 81, thêm phố cổ Hội An, ruộng bậc thang Sa Pa, vịnh Hạ Long và chợ nổi Miền Tây.
+- Mang hai súng cùng lúc, tranh thùng tiếp tế thả dù. Nút bấm là biểu tượng kéo chỗ được, thông tin trên màn hình thu gọn.
+- **Trống Taiko làm lại theo kiểu osu!taiko**: một dải nốt chạy về vòng đích bên trái, đỏ gõ giữa trống, xanh gõ ngoài vành, tay nào cũng được. Nốt to gõ hai tay được gấp đôi điểm, dải vàng gõ liên tục, trống lắc gõ đỏ xanh luân phiên cho hết số.
+- Vũ Hội Ngón Tay hết giật và hết mất nốt oan. Điện thoại gửi kèm lúc chạm nên mạng chập chờn không làm lệch điểm, nốt chạy đều thay vì nhảy cóc, nhạc không còn khựng khi máy chủ bận.
+
 ## 0.13.0
 
 - Vũ Hội Ngón Tay thêm Trống Taiko và kiểu Tự do. Mỗi người có thể chọn Thảm chín ô, Làn chạy hoặc Trống Taiko trên điện thoại để thi chung một ván.

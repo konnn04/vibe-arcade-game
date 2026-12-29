@@ -3,6 +3,7 @@ import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/controls'
 import { MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
+import { GUNICON } from './icons'
 import { GUNS, MAIN, PISTOL, PRICE, TOAD } from './kit'
 import { pad, XHAIR, XKIND, XSIZE } from './look'
 
@@ -24,7 +25,7 @@ function Fire({ slot, set, big }: { slot: string; set(d: boolean): void; big?: b
   const at = useSlot(slot), [on, setOn] = useState(false), drag = useDrag((d) => { setOn(d); if (d) buzz(10); set(d) }); if (!at) return null
   return <div role="button" aria-label={tr(big ? 'Bắn' : 'Bắn tay trái')} className={`pad-btn round pad-item fc-fire ${big ? 'big' : ''} ${on ? 'is-down' : ''} ${at.edit?.sel ? 'is-sel' : ''}`} style={at.style} {...(at.edit ? at.edit.on : drag)}><svg className="pad-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M9 21h6v-9c0-4-1.500-7-3-9-1.500 2-3 5-3 9zM8.500 22h7v1.500h-7z" /></svg></div>
 }
-const GunPic = ({ w }: { w: number }) => pad.pics[w] ? <img src={pad.pics[w]} alt="" draggable={false} /> : <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={['M2 7h16v3h-5l-1 5H9l-1-4H2zM10 2h4v5h-4z', 'M0 6h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 6h24v3H12l-3 2-6 3H0z', 'M0 8h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 4h8v2H8z', 'M0 6h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 5h14v4h-8l-1 6H6z', 'M1 5h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z', 'M0 7h24v2H14l-1 5h-3l-1-4H6v1H1zM9 4h7v2H9z', 'M1 5h18v2h5v2h-5l-2 2h-4l-1 4H9l-1-4H5v4H2z', 'M0 6h24v3H14a4 4 0 1 1-7 1L3 12H0z', 'M2 5h22v3H11l-1 2H7l-2 5H1l2-7z'][w]} /></svg>
+const GunPic = ({ w }: { w: number }) => pad.pics[w] ? <img src={pad.pics[w]} alt="" draggable={false} /> : <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={GUNICON[w]} /></svg>
 
 /** Bốn chỉ số để so súng, quy về 0..1. */
 const statsOf = (w: number): [string, number][] => { const g = GUNS[w]; return [['Lực bắn', Math.min(1, (g.dmg * g.pel) / 100)], ['Tốc độ bắn', Math.min(1, (g.burst ? g.burst / (g.rest! + (g.burst - 1) / g.rate) : g.rate) / 11)], ['Tầm xa', Math.min(1, g.far / 40)], ['Chạy nhanh', (g.walk - 0.8) / 0.28]] }

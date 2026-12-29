@@ -1,0 +1,242 @@
+import { clamp, lerp, rng } from '@arcade/sdk'
+import { World, type Box, type GameMap } from '../fps/world'
+import { MODELS, type Kind, type Plan } from './plans'
+
+/** Đảo Mắt Bão là Việt Nam thu nhỏ: bắc là -z, Hà Nội ở trên, Sài Gòn ở dưới, sông chảy ngang giữa. */
+export interface Point { x: number; z: number }
+export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+export const yacht = { x: 472, z: 112 }
+export const RADIUS = 390, FLOOR = 3.6
+export const shore = (x: number, z: number) => RADIUS + 17 * Math.sin(x * .031 + z * .014) + 9 * Math.sin(z * .062)
+
+export interface Area extends Point { name: string; r: number }
+export const AREAS: Area[] = [
+  { name: 'Hà Nội', x: -45, z: -235, r: 125 }, { name: 'Sài Gòn', x: 60, z: 212, r: 130 }, { name: 'Hội An', x: 236, z: 18, r: 78 },
+  { name: 'Sa Pa', x: -215, z: -92, r: 88 }, { name: 'Hạ Long', x: 236, z: -220, r: 88 }, { name: 'Miền Tây', x: -212, z: 172, r: 108 },
+]
+/** Đường phố rải nhựa, đường quê là đất. Dùng để vẽ nền, đặt xe và chọn chỗ đáp cho máy. */
+export interface Road { p: [number, number][]; w: number; town: boolean }
+const road = (w: number, town: boolean, ...p: [number, number][]): Road => ({ p, w, town })
+export const roads: Road[] = [
+  road(9, true, [-16, -300], [-16, 280]), road(9, true, [110, -150], [110, 130]),
+  // Hà Nội
+  road(8, true, [-140, -300], [66, -300]), road(8, true, [-106, -330], [-106, -150]), road(8, true, [-106, -272], [-16, -272]), road(8, true, [-106, -158], [110, -158]), road(7, true, [66, -300], [66, -158]),
+  // Sài Gòn
+  road(10, true, [-46, 130], [172, 130]), road(10, true, [-46, 205], [172, 205]), road(9, true, [-16, 280], [140, 280]), road(10, true, [64, 130], [64, 280]), road(9, true, [140, 130], [140, 280]),
+  // Hội An
+  road(6, true, [110, 0], [302, 0]), road(6, true, [190, 30], [302, 30]), road(6, true, [302, 0], [302, 30]),
+  // Đường quê
+  road(5, false, [-106, -158], [-150, -128], [-160, -84], [-160, 20], [-172, 60], [-150, 98], [-130, 130], [-46, 130]),
+  road(5, false, [-160, -72], [-205, -52], [-250, -66], [-272, -108]), road(5, false, [110, -158], [168, -196], [226, -206], [262, -176]),
+  road(5, false, [-150, 98], [-215, 128], [-290, 132]), road(5, false, [-46, 205], [-110, 214], [-170, 206], [-262, 210]), road(5, false, [-172, 60], [-90, 66], [-16, 70]), road(5, false, [172, 130], [214, 96], [246, 30]),
+]
+const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+export const river = (x: number) => -42 - 17 * Math.sin(x / 70)
+/** Khoảng cách tới mép chữ nhật, âm là nằm trong. */
+const rect = (x: number, z: number, x0: number, x1: number, z0: number, z1: number) => Math.max(x0 - x, x - x1, z0 - z, z - z1)
+const FLAT: [number, number, number, number, number, number][] = [
+  [-150, 114, -336, -146, 3.4, 26], [-52, 176, 118, 296, 3.4, 26], [152, 310, -14, 58, 3, 22], [-304, -112, 92, 246, 2.3, 24], [176, 276, -262, -168, 2.6, 22], [-30, -2, -150, 125, 3.5, 24], [98, 122, -150, 125, 3.5, 22], [-170, -150, -72, 14, 4.2, 14],
+]
+export const LAKE = { x: -61, z: -215, a: 31, b: 45 }, ISLE = { x: -58, z: -204, r: 10 }, NGOC = { x: -60, z: -240, r: 9 }
+const plots: { x: number; z: number; r: number; y: number }[] = []
+function raw(x: number, z: number) {
+  const bump = (cx: number, cz: number, s: number) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * s * s))
+  let h = 5.4 + 2.1 * Math.sin(x / 41) + 1.8 * Math.cos(z / 47) + 1.3 * Math.sin((x + z) / 23) + 13 * bump(-95, 28, 26) + 11 * bump(48, 62, 25) + 9 * bump(178, -96, 24)
+  const mount = 40 * bump(-216, -92, 47) + 12 * bump(-262, -40, 26)
+  if (mount > 2) { // Ruộng bậc thang
+    const step = 3.4, m = mount + 1.4 * Math.sin(x / 13) * Math.cos(z / 15), k = Math.floor(m / step)
+    h = lerp(h, h * .3 + (k + smooth(.62, 1, m / step - k)) * step, smooth(2, 8, mount))
+  }
+  for (const [x0, x1, z0, z1, y, e] of FLAT) h = lerp(y, h, smooth(0, e, rect(x, z, x0, x1, z0, z1)))
+  for (const p of plots) h = lerp(p.y, h, smooth(p.r, p.r + 8, Math.hypot(x - p.x, z - p.z)))
+  const dig = (d: number, half: number, deep: number, bank = 8) => { h = lerp(deep, h, smooth(half, half + bank, d)) }
+  dig(Math.abs(z - river(x)), 13, -3.4, 10)
+  dig((Math.hypot((x - LAKE.x) / LAKE.a, (z - LAKE.z) / LAKE.b) - 1) * LAKE.a + 6, 0, -2.4, 6)
+  for (const i of [ISLE, NGOC]) h = Math.max(h, 1.5 - smooth(i.r - 4, i.r + 4, Math.hypot(x - i.x, z - i.z)) * 6)
+  dig(rect(x, z, -420, -120, 164, 176), 0, -2); dig(rect(x, z, -214, -204, 170, 420), 0, -2)
+  dig(rect(x, z, 163, 173, -40, 62), 0, -2, 5)
+  return Math.max(-5, Math.min(h, (shore(x, z) - Math.hypot(x, z)) * .27))
+}
+/** Độ cao tính sẵn trên lưới đúng bằng lưới vẽ, nên chân luôn chạm đất và tra rất nhanh. */
+export const CELLS = 240, SPAN = 900, UNIT = SPAN / CELLS
+const heights = new Float32Array((CELLS + 1) ** 2)
+export function ground(x: number, z: number) {
+  const u = (x + SPAN / 2) / UNIT, v = (z + SPAN / 2) / UNIT
+  if (!(u >= 0 && v >= 0 && u < CELLS && v < CELLS)) return -5
+  const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * (CELLS + 1) + i, n = CELLS + 1
+  // Mỗi ô chia thành hai tam giác theo đường chéo của PlaneGeometry
+  return a + b <= 1 ? heights[k] + (heights[k + 1] - heights[k]) * a + (heights[k + n] - heights[k]) * b
+    : heights[k + n + 1] + (heights[k + n] - heights[k + n + 1]) * (1 - a) + (heights[k + 1] - heights[k + n + 1]) * (1 - b)
+}
+export const land = (x: number, z: number) => Math.max(-.6, ground(x, z))
+
+export interface Stop extends Point { y: number }
+export interface House extends Point {
+  y: number; levels: number; r: number; w: number; d: number; kind: Kind; color: string; boxes: Box[]
+  /** Các chỗ thang đưa tới, từ dưới lên. */ stops: Stop[]
+  /** Công trình lớn không sập khi trúng tên lửa. */ solid: boolean
+}
+export interface Drop extends Point { y: number; type: number; house?: number }
+export interface Tree extends Point { k: 'dua' | 'bang' | 'thong' | 'chuoi' | 'phuong'; s: number }
+export interface Car extends Point { a: number }
+export const houses: House[] = [], trees: Tree[] = [], stations: Point[] = [], cars: Car[] = [], drops: Drop[] = []
+/** Chỗ đứng trống trên đường, để máy đáp và chạy tới. */
+export const spots: Point[] = []
+export const rocks: { x: number; z: number; r: number; h: number }[] = [{ x: 254, z: -186, r: 9, h: 25 }, { x: 190, z: -262, r: 11, h: 31 }, { x: 278, z: -236, r: 8, h: 21 }]
+export const boats: (Point & { a: number; k: number })[] = []
+/** Cột điện theo từng con phố, nối dây lần lượt. */
+export const poles: (Point & { y: number })[][] = []
+const fixed: Box[] = []
+/** Quay theo góc phần tư, trùng với rotation.y = r·90° của three.js. */
+export function turn(r: number, x: number, z: number): [number, number] { return r === 1 ? [z, -x] : r === 2 ? [-x, -z] : r === 3 ? [-z, x] : [x, z] }
+function put(kind: Kind, x: number, z: number, r = 0, color = '#f3dfb0', levels = 1, y = ground(x, z)) {
+  const p: Plan = MODELS[kind](levels, color)
+  const boxes = p.boxes.map((b) => {
+    const [ax, az] = turn(r, b.x0, b.z0), [bx, bz] = turn(r, b.x1, b.z1)
+    return { ...b, x0: x + Math.min(ax, bx), x1: x + Math.max(ax, bx), z0: z + Math.min(az, bz), z1: z + Math.max(az, bz), y0: b.y0 + y, y1: b.y1 + y }
+  })
+  const at = ([X, Y, Z]: [number, number, number]) => { const [dx, dz] = turn(r, X, Z); return { x: x + dx, y: y + Y, z: z + dz } }
+  houses.push({ x, z, y, levels, r, w: r % 2 ? p.d : p.w, d: r % 2 ? p.w : p.d, kind, color, boxes, stops: p.stops.map(at), solid: !!p.solid })
+  return p.loot.map((l) => ({ ...at(l), house: houses.length - 1 }))
+}
+/** Vàng, xanh cốm, hồng phai, kem của nhà phố Việt Nam. */
+export const PAINT = ['#f0c65c', '#f4e3b8', '#8fc9b4', '#f0a58c', '#a9cbe0', '#e8b04a', '#f7efdc', '#c9d68c']
+function build() {
+  const random = rng(4161), pick = <T,>(l: T[]) => l[Math.floor(random() * l.length)]
+  for (const [x, z, y] of [[-190, -40, 9], [-228, -28, 11], [-162, -110, 8], [-262, -84, 17], [-196, -128, 20], [-60, 92, 5], [196, 96, 5], [60, -96, 5], [-90, -70, 5], [176, -140, 5], [-290, -10, 5], [20, 98, 5]]) plots.push({ x, z, r: 13, y })
+  for (let j = 0; j <= CELLS; j++) for (let i = 0; i <= CELLS; i++) heights[j * (CELLS + 1) + i] = raw(i * UNIT - SPAN / 2, j * UNIT - SPAN / 2)
+
+  const found: (Stop & { house: number })[] = []
+  const add = (...a: Parameters<typeof put>) => { found.push(...put(...a)) }
+  /** Dãy nhà ống sát vách, thỉnh thoảng chừa một con hẻm. */
+  const row = (kind: Kind, from: number, to: number, line: number, r: number, wide: number, lv: [number, number]) => {
+    let n = 0
+    for (let c = from; c <= to; c += wide) {
+      if (++n % 6 === 0) { c -= wide * .4; continue }
+      const levels = lv[0] + Math.floor(random() * (lv[1] - lv[0] + 1)), color = kind === 'hoian' ? pick(['#efb93f', '#f2c75a', '#e6a93a']) : pick(PAINT)
+      if (r % 2) add(kind, line, c, r, color, levels); else add(kind, c, line, r, color, levels)
+    }
+  }
+  // Hà Nội: phố cổ, Hồ Gươm, Văn Miếu, Cột cờ, chùa Một Cột
+  row('ong', -132, -26, -312.5, 0, 5.5, [2, 4]); row('ong', -4, 56, -312.5, 0, 5.5, [2, 4]); row('ong', -98, -26, -286, 2, 5.5, [2, 3]); row('ong', -262, -172, -118.5, 1, 5.5, [2, 4])
+  add('rua', ISLE.x, ISLE.z, 0, '#b9b3a4', 1, 1.4); add('ngocson', NGOC.x, NGOC.z, 1, '#c8452f', 1, 1.4); add('thehuc', -43, NGOC.z, 1, '#d8301f', 1, 1.4)
+  add('cotco', 91, -278, 0, '#a5563c'); add('khue', 26, -214, 0, '#c23a28'); add('vanmieu', 26, -236, 0, '#d9c7a0'); add('motcot', -135, -192, 1, '#8c4a34')
+  row('ong', 4, 56, -170.5, 0, 5.5, [2, 3]); add('chungcu', 40, -284, 0, '#f0c65c', 4)
+  // Sài Gòn
+  add('benthanh', 24, 168); add('ducba', 88, 170, 0, '#c2603f'); add('buudien', 122, 169, 3, '#eebf45'); add('bitexco', 86, 240, 2, '#5f9fc4'); add('landmark', 118, 250, 0, '#7fb2cf')
+  row('ong', -4, 56, 217.5, 2, 5.5, [3, 5]); row('ong', -4, 56, 267.5, 0, 5.5, [2, 5]); row('ong', 138, 200, -28.5, 1, 5.5, [2, 4]); row('ong', 212, 274, -28.5, 1, 5.5, [2, 4]); row('ong', 138, 274, 152.5, 3, 5.5, [3, 5])
+  add('chungcu', 10, 242, 0, '#f4e3b8', 5); add('chungcu', 40, 242, 0, '#8fc9b4', 6); add('chungcu', 20, 142, 2, '#f0a58c', 2)
+  // Hai cây cầu lớn qua sông
+  add('longbien', -16, river(-16), 0, '#8a4a34', 1, 3.5); add('bason', 110, river(110), 0, '#e9e4d8', 1, 3.5)
+  // Hội An
+  row('hoian', 182, 296, 9.5, 2, 8.2, [2, 2]); row('hoian', 194, 296, 20.5, 0, 8.2, [1, 2]); row('hoian', 194, 280, 39.5, 2, 8.2, [1, 2]); add('chuacau', 168, 0, 0, '#c8553c', 1, 2.9)
+  // Miền Tây, Hạ Long, Sa Pa và xóm lẻ
+  for (const [x, z, r] of [[-280, 154, 0], [-256, 153, 0], [-232, 154, 0], [-182, 153, 0], [-158, 154, 0], [-262, 192, 2], [-236, 190, 2], [-184, 191, 2], [-150, 192, 2], [-192, 224, 3], [-226, 232, 1]]) add('ngoi', x, z, r, pick(['#9fcfc4', '#f1dca6', '#b7d59a']))
+  add('go', -134, 170, 0, '#9a6a42', 1, 2.2); add('go', -209, 208, 1, '#9a6a42', 1, 2.2); add('go', -160, river(-160), 0, '#b9b2a6', 2, 4.2)
+  for (const [x, z, r] of [[206, -190, 0], [226, -186, 0], [214, -222, 2], [240, -222, 2], [262, -208, 3]]) add('ngoi', x, z, r, pick(['#8fc4dd', '#f1dca6', '#f0a58c']))
+  for (const [x, z] of [[-190, -40], [-228, -28], [-162, -110], [-262, -84], [-196, -128]]) add('sapa', x, z, 0, '#8a5a3a')
+  for (const [x, z] of [[-60, 92], [196, 96], [60, -96], [-90, -70], [176, -140], [-290, -10], [20, 98]]) add('ngoi', x, z, Math.floor(random() * 4), pick(PAINT))
+  for (const [x, z] of [[286, -272], [262, -296], [306, -246]]) add('be', x, z, 0, pick(['#3d9ad1', '#59b98a', '#e0744a']), 1, .1)
+
+  const item = () => pick([0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 12])
+  for (const l of found) drops.push({ ...l, type: item() })
+  for (const r of rocks) { r.h = Math.max(r.h, 1); for (const [k, u] of [[1, .45], [.74, .8], [.44, 1]]) fixed.push(box(r.x, ground(r.x, r.z) - 2, r.z, r.r * 1.5 * k, r.h * u + 2, r.r * 1.5 * k, '#8c9488')) }
+  const free = (x: number, z: number, m: number) => ground(x, z) > .8 && !houses.some((h) => Math.abs(x - h.x) < h.w / 2 + m && Math.abs(z - h.z) < h.d / 2 + m) && !rocks.some((r) => dist(r, { x, z }) < r.r + m)
+  const lane = (x: number, z: number) => Math.min(...roads.map((r) => gap(r, x, z)))
+  let turnNo = 0
+  for (const r of roads) for (let i = 1; i < r.p.length; i++) {
+    const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l
+    for (let s = 7; s < l - 4; s += 13) {
+      const n = ++turnNo, side = n % 2 ? 1 : -1, x = ax + ux * s, z = az + uz * s, o = r.w / 2 - 1.3
+      if (!free(x, z, .8)) continue
+      spots.push({ x, z })
+      if (n % 5 === 0) cars.push({ x: x - uz * o * side, z: z + ux * o * side, a: Math.atan2(ux, uz) })
+      if (n % 2 === 0) { const X = x + uz * (r.w / 2 + 1.6) * side, Z = z - ux * (r.w / 2 + 1.6) * side; if (free(X, Z, .7)) drops.push({ x: X, z: Z, y: ground(X, Z), type: item() }) }
+      if (n % 27 === 5) { const X = x - uz * (r.w / 2 + 3) * side, Z = z + ux * (r.w / 2 + 3) * side; if (free(X, Z, 2.5)) stations.push({ x: X, z: Z }) }
+    }
+  }
+  for (const r of roads) if (r.town) for (let i = 1; i < r.p.length; i++) {
+    const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, line: (Point & { y: number })[] = []
+    for (let s = 9; s < l - 6; s += 27) { const x = ax + ux * s - uz * (r.w / 2 + .6), z = az + uz * s + ux * (r.w / 2 + .6); if (free(x, z, .35) && lane(x, z) > .3 && ground(x, z) > 2) { line.push({ x, z, y: ground(x, z) }); fixed.push(box(x, ground(x, z), z, .3, 7.4, .3, '#8a8680')) } else if (line.length) poles.push(line.splice(0)) }
+    if (line.length) poles.push(line)
+  }
+  const tree = (x: number, z: number, k: Tree['k'], s = .85 + random() * .4) => { trees.push({ x, z, k, s }); fixed.push(box(x, ground(x, z) - 1, z, .6, 5.5, .6, '#795136')) }
+  // Hàng cây vỉa hè
+  for (const r of roads) if (r.town) for (let i = 1; i < r.p.length; i++) {
+    const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l
+    for (let s = 12, n = 0; s < l - 8; s += 17, n++) { const o = (r.w / 2 + 1.7) * (n % 2 ? 1 : -1), x = ax + ux * s + uz * o, z = az + uz * s - ux * o; if (free(x, z, 1) && lane(x, z) > 1.2) tree(x, z, az > 90 ? pick(['bang', 'phuong', 'dua']) : az > -40 ? 'dua' : pick(['bang', 'bang', 'phuong']), .8 + random() * .25) }
+  }
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, x = LAKE.x + Math.cos(a) * (LAKE.a + 5), z = LAKE.z + Math.sin(a) * (LAKE.b + 5); if (free(x, z, 2) && lane(x, z) > 1) tree(x, z, i % 3 ? 'bang' : 'phuong') }
+  for (let i = 0; i < 1500; i++) {
+    const x = random() * 760 - 380, z = random() * 760 - 380, y = ground(x, z)
+    if (y < .9 || !free(x, z, 3) || lane(x, z) < 2.5 || trees.some((t) => dist(t, { x, z }) < 6)) continue
+    const town = FLAT.slice(0, 3).some(([x0, x1, z0, z1]) => rect(x, z, x0, x1, z0, z1) < 0), paddy = rect(x, z, -304, -112, 92, 246) < 0, hill = Math.hypot(x + 216, z + 92) < 88
+    if (town || (paddy && random() < .8)) continue
+    if (i % 7 === 0) drops.push({ x, z, y, type: item() })
+    else if (trees.length < 520) tree(x, z, hill ? 'thong' : y < 3 ? 'dua' : paddy ? 'chuoi' : z > 60 ? pick(['dua', 'chuoi', 'phuong']) : z < -60 ? pick(['bang', 'thong', 'phuong']) : pick(['bang', 'dua', 'phuong']))
+  }
+  for (let i = 0; i < 26; i++) { const west = i < 13, x = west ? -300 + i * 14 : 190 + (i - 13) * 10, z = west ? 170 + (i % 2 ? 3 : -3) : river(x) + 9 + (i % 3) * 2; if (ground(x, z) < -.9) boats.push({ x, z, a: 1.3 + random() * .5, k: west ? i % 2 : 2 }) }
+}
+function box(x: number, y: number, z: number, w: number, h: number, d: number, c: string): Box {
+  return { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2, m: '', c }
+}
+/** Khoảng cách từ một điểm tới mép đường, âm là đang đứng trên đường. */
+export function gap(r: Road, x: number, z: number) {
+  let o = 1e9
+  for (let i = 1; i < r.p.length; i++) {
+    const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1)
+    o = Math.min(o, Math.hypot(x - ax - dx * t, z - az - dz * t))
+  }
+  return o - r.w / 2
+}
+export const place = (p: Point) => AREAS.find((a) => dist(a, p) < a.r)
+
+/** Đảo có vài nghìn khối nên tia ngắm chỉ xét các ô mà nó đi qua. Mọi khối đều thẳng trục. */
+const CELL = 12, SIDE = 80
+class Island extends World {
+  private cells: Box[][] = []
+  constructor(map: GameMap) {
+    super(map)
+    for (const b of map.box) for (let i = this.at(b.x0); i <= this.at(b.x1); i++) for (let j = this.at(b.z0); j <= this.at(b.z1); j++) (this.cells[i * SIDE + j] ??= []).push(b)
+  }
+  private at(v: number) { return clamp(Math.floor(v / CELL) + SIDE / 2, 0, SIDE - 1) }
+  override ray(x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) {
+    const ix = 1 / (dx || 1e-9), iy = 1 / (dy || 1e-9), iz = 1 / (dz || 1e-9)
+    let i = Math.floor(x / CELL), j = Math.floor(z / CELL), T = far, n = -1
+    const si = dx > 0 ? 1 : -1, sj = dz > 0 ? 1 : -1
+    let nextX = ((i + (dx > 0 ? 1 : 0)) * CELL - x) * ix, nextZ = ((j + (dz > 0 ? 1 : 0)) * CELL - z) * iz
+    for (let from = 0; from < T;) {
+      for (const b of this.cells[(i + SIDE / 2) * SIDE + j + SIDE / 2] ?? []) {
+        const ax = (b.x0 - x) * ix, bx = (b.x1 - x) * ix, ay = (b.y0 - y) * iy, by = (b.y1 - y) * iy, az = (b.z0 - z) * iz, bz = (b.z1 - z) * iz
+        const nx = ax < bx ? ax : bx, ny = ay < by ? ay : by, nz = az < bz ? az : bz, a = nx > ny ? (nx > nz ? nx : nz) : ny > nz ? ny : nz
+        if (a > 0 && a < T && a < Math.min(ax > bx ? ax : bx, ay > by ? ay : by, az > bz ? az : bz)) { T = a; n = a === nx ? (dx > 0 ? 1 : 0) : a === ny ? (dy > 0 ? 3 : 2) : dz > 0 ? 5 : 4 }
+      }
+      if (nextX < nextZ) { from = nextX; nextX += CELL * Math.abs(ix); i += si } else { from = nextZ; nextZ += CELL * Math.abs(iz); j += sj }
+      if (Math.abs(i) >= SIDE / 2 || Math.abs(j) >= SIDE / 2) break
+    }
+    return { t: T, n, nx: n === 0 ? 1 : n === 1 ? -1 : 0, ny: n === 2 ? 1 : n === 3 ? -1 : 0, nz: n === 4 ? 1 : n === 5 ? -1 : 0 }
+  }
+}
+/** The scenery and the simulation share the same layout. Rebuild the collision grid only on collapse. */
+export function terrain(ruins: number[]): World {
+  const site = { x: 0, z: 0, y: 0, r: 0 }
+  return new Island({ name: '', W: 510, H: 510, look: 'cang', sites: [site, site], prop: [], spawn: [], item: [], zone: [], box: fixed.concat(houses.flatMap((h, i) => ruins.includes(i) ? [] : h.boxes)) })
+}
+build()
+{ // Bỏ món đồ rơi trúng gốc cây hay cột điện
+  const w = terrain([]), ok = drops.filter((d) => d.house !== undefined || !w.hit(d.x, d.y + .1, d.z, 1.5, .5))
+  drops.splice(0, drops.length, ...ok)
+}
+export function clear(w: World, a: Point & { y: number }, b: Point & { y: number }) {
+  const dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y
+  for (let i = 1; i < 8; i++) {
+    const u = i / 8
+    if (ground(a.x + dx * u, a.z + dz * u) > a.y + 1.35 + dy * u) return false
+  }
+  return w.sees(a.x, a.y + 1.35, a.z, b.x, b.y + 1.2, b.z)
+}
+export const route = (time: number) => ({ x: clamp((time - 5) / 20, 0, 1) * 760 - 380, y: 175, z: 0 })
+export function dropY(d: Drop, ruins: number[]) {
+  return d.house !== undefined && ruins.includes(d.house) ? ground(d.x, d.z) : d.y
+}
+export const clock = (t: number) => Math.max(0, Math.ceil(t))

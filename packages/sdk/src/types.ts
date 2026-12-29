@@ -97,6 +97,8 @@ export interface HostCtx {
 export interface GameHost<S = any> {
   state: S
   step(dt: number): void
+  /** Máy khựng thì chạy bù tối đa bấy nhiêu giây, mặc định 0,1. Game theo nhạc cần nhiều hơn để không lệch bài. */
+  catchUp?: number
   input(id: string, data: any): void
   /** Dữ liệu riêng cho tay cầm của một người. Chỉ được gửi khi thay đổi. */
   hud(id: string): unknown

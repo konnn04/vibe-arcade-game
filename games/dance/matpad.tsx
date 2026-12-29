@@ -3,27 +3,28 @@ import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, useInput } from '@arcade/sdk/controls'
 import type { Hud } from './controller'
 import { drawMat, drawTile, led, ringFocus, shape, spot, TILE } from './mat'
+import { useSongClock } from './clock'
 import { setup } from './sim'
 import { chart, LEVELS, stepOf } from './songs'
 const { max, min, round, PI, sin } = Math, LEAD = [1.5, 1.25, 1, 0.8, 0.62], JC = ['#ffe27a', '#8be86a', '#8ad0ff', '#ff8a7a']
 const saved = () => { try { return Number(localStorage.getItem('dance-lead') ?? 2) } catch { return 2 } }
 /** Thảm nhảy cầm dọc: hai ngón cái bấm chín ô. Vòng khép lại vừa khít ô thì bấm, có cung tròn thì giữ. */
 export default function MatPad({ send, hud: h, me, options, paused }: ControllerProps<Hud>) {
-  const inp = useInput({ c: Array(9).fill(0) as number[], m: 0 }, send), cv = useRef<HTMLCanvasElement>(null), cfg = useMemo(() => setup(options), [options]), notes = useMemo(() => chart(cfg.song, cfg.lvl, cfg.mode === 'crew' ? h?.n ?? 1 : 0, true), [cfg, h?.n])
-  const tap = useRef(new Map<number, number>()), sync = useRef({ off: NaN, at: 0 }), cur = useRef(h), box = useRef({ x: 0, y: 0, S: 1 }), pop = useRef(Array.from({ length: 9 }, () => ({ t: -9, j: -1 }))), flash = useRef({ j: -1, t: 0 }), old = useRef<number[]>([]), [lead, setLead] = useState(() => max(0, min(4, saved()))), L = useRef(lead); L.current = lead; cur.current = h
+  const inp = useInput({ c: Array(9).fill(0) as number[], m: 0, t: -9 }, send), cv = useRef<HTMLCanvasElement>(null), cfg = useMemo(() => setup(options), [options]), notes = useMemo(() => chart(cfg.song, cfg.lvl, cfg.mode === 'crew' ? h?.n ?? 1 : 0, true), [cfg, h?.n])
+  const tap = useRef(new Map<number, number>()), cur = useRef(h), box = useRef({ x: 0, y: 0, S: 1 }), pop = useRef(Array.from({ length: 9 }, () => ({ t: -9, j: -1 }))), flash = useRef({ j: -1, t: 0 }), old = useRef<number[]>([]), [lead, setLead] = useState(() => max(0, min(4, saved()))), L = useRef(lead); L.current = lead; cur.current = h
   const frozen = useRef(paused)
   frozen.current = paused
   if (h && h.h.join() !== old.current.join()) { const j = h.h.findIndex((v, i) => v > (old.current[i] ?? 0)); if (j >= 0 && old.current.length) { flash.current = { j, t: performance.now() }; const l = pop.current.reduce((a, q, i) => (q.t > pop.current[a].t ? i : a), 0); if (j < 3) pop.current[l].j = j } old.current = h.h }
-  useEffect(() => { if (!h) return; const now = performance.now() / 1000, o = h.t - now, s = sync.current; if (Number.isNaN(s.off) || Math.abs(o - s.off) > 0.4 || o > s.off) s.off = o; else s.off += (o - s.off) * 0.06; s.at = now }, [h?.t])
+  const clock = useSongClock(h, paused)
   const speed = (d: number) => { const v = max(0, min(4, lead + d)); setLead(v); buzz(10); try { localStorage.setItem('dance-lead', String(v)) } catch { /* máy chặn lưu */ } }
-  const put = () => { let m = 0; tap.current.forEach((l) => (m |= 1 << l)); inp.set({ c: [...inp.cur.c], m }, true) }
+  const put = () => { let m = 0; tap.current.forEach((l) => (m |= 1 << l)); inp.set({ c: [...inp.cur.c], m, t: clock() }, true) }
   useEffect(() => {
     const c = cv.current!, base = document.createElement('canvas'), hot = document.createElement('canvas'); let id = 0, last = 0, key = ''
     const draw = () => {
       id = requestAnimationFrame(draw); const g = c.getContext('2d')!, W = c.clientWidth, H = c.clientHeight, D = min(2, devicePixelRatio || 1); if (!W || !H) return; if (c.width !== round(W * D) || c.height !== round(H * D)) { c.width = round(W * D); c.height = round(H * D) }
       const S = min(W - 12, H * 0.72), X = (W - S) / 2, Y = H - S - max(10, min(H * 0.045, 40)); box.current = { x: X, y: Y, S }; const q = round(S * D)
       if (key !== String(q)) { key = String(q); for (const k of [base, hot]) k.width = k.height = q; drawMat(base.getContext('2d')!, q); const z = hot.getContext('2d')!; for (let i = 0; i < 9; i++) drawTile(z, i, q, 1) }
-      const now = performance.now() / 1000, h = cur.current, live = !frozen.current && h?.phase === 'play' && now - sync.current.at < 1.2; if (live) last = now + sync.current.off; else if (frozen.current && h) last = h.t; const dense = cfg.lvl === LEVELS.expert, t = last, st = stepOf(cfg.song), b = t / st / 4, pulse = (1 - (b - Math.floor(b))) ** 2, ahead = LEAD[L.current] * (cfg.mod === 'fast' ? 0.75 : 1)
+      const now = performance.now() / 1000, h = cur.current, live = !frozen.current && h?.phase === 'play'; if (live) last = clock(); else if (frozen.current && h) last = h.t; const dense = cfg.lvl === LEVELS.expert, t = last, st = stepOf(cfg.song), b = t / st / 4, pulse = (1 - (b - Math.floor(b))) ** 2, ahead = LEAD[L.current] * (cfg.mod === 'fast' ? 0.75 : 1)
       g.setTransform(D, 0, 0, D, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#24104a'); bg.addColorStop(1, '#5a1a6a'); g.fillStyle = bg; g.fillRect(0, 0, W, H)
       // Đèn chạy viền theo nhịp
       const nL = Math.floor(H / 30); for (let i = 0; i < nL; i++) { g.fillStyle = (i + Math.floor(b * 2)) % 3 ? 'rgba(255,255,255,.13)' : TILE[i % 9]; for (const x of [5, W - 5]) { g.beginPath(); g.arc(x, (i + 0.5) * (H / nL), 2.6, 0, 7); g.fill() } }
@@ -46,7 +47,7 @@ export default function MatPad({ send, hud: h, me, options, paused }: Controller
       g.save(); g.translate(X, Y); const bob = 1 + (live && t > 0 ? pulse * 0.006 : 0); g.translate(S / 2, S / 2); g.scale(bob, bob); g.translate(-S / 2, -S / 2); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.drawImage(base, 0, 0, S, S); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0
       const lit = (i: number, a: number) => { const p = spot(i), r = p.r * 1.16; g.globalAlpha = a; g.drawImage(hot, (p.x - r) * q, (p.y - r) * q, r * 2 * q, r * 2 * q, (p.x - r) * S, (p.y - r) * S, r * 2 * S, r * 2 * S); g.globalAlpha = 1 }
       const held = new Set(tap.current.values()); held.forEach((i) => lit(i, 0.75))
-      if (h && !Number.isNaN(sync.current.off)) {
+      if (h) {
         const soon: { l: number; u: number; my: boolean; d: number; a: number; s: number }[] = []; for (const n of notes) { if (n.t - t > ahead) break; if (n.t + n.d + 0.12 < t) continue; if (!n.d && n.t + 0.12 < t) continue; soon.push({ l: n.l, u: (n.t - t) / ahead, my: n.w < 0 || n.w === h.i, d: n.d, a: n.t, s: n.s }) }
         // Đường nối tới bước kế để mắt kịp dẫn tay
         const w = soon.filter((n) => n.u > -0.1 && n.my); if (w[1] && w[0].l !== w[1].l) { const p = spot(w[0].l), z = spot(w[1].l); g.setLineDash([S * 0.018, S * 0.022]); g.lineDashOffset = -now * 60; g.lineWidth = S * 0.012; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(p.x * S, p.y * S); g.lineTo(z.x * S, z.y * S); g.stroke(); g.setLineDash([]) }

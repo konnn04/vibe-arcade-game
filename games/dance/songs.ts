@@ -10,7 +10,7 @@ export const song = (id?: string) => SONGS.find((s) => s.id === id) ?? SONGS[0]
 export const stepOf = (s: Song) => 60 / s.bpm / 4
 export const BARS = 4
 export const lengthOf = (s: Song) => s.form.length * BARS * 16 * stepOf(s)
-export interface Note { t: number; l: number; /** Giây phải giữ. */ d: number; /** Làn trước đó nếu là bước lướt. */ s: number; /** Ô nhịp. */ b: number; /** Người phải nhảy khi chung sức, -1 là tất cả. */ w: number }
+export interface Note { t: number; l: number; /** Giây phải giữ. */ d: number; /** Làn trước đó nếu là bước lướt. */ s: number; /** Ô nhịp. */ b: number; /** Người phải nhảy khi chung sức, -1 là tất cả. */ w: number; /** Taiko: nốt lớn, gõ hai tay được gấp đôi. */ big?: boolean; /** Taiko: 1 nốt dồn, 2 trống lắc cần gõ đủ `need` cái. */ roll?: 1 | 2; need?: number }
 export const PADS = { mat: 'Thảm chín ô', lane: 'Làn chạy', taiko: 'Trống Taiko' }
 export type Pad = keyof typeof PADS
 export function padOf(room?: string, control?: string): Pad {
@@ -29,21 +29,36 @@ export function chart(s: Song, lvl: number, crew = 0, mat = false): Note[] {
   const n = beats(s, s.tr, lvl, crew)
   return mat ? spread(n, s) : n
 }
-/** Trống dùng cùng điểm nhấn và thời lượng giữ. Mặt trống theo tiếng trầm, vành theo tiếng cao. */
+/**
+ * Trống Taiko dựng từ cùng điểm nhấn với hai kiểu kia: tiếng trầm là mặt đỏ, tiếng cao là vành xanh.
+ * Bước đôi thành một nốt lớn, chỗ ngân dài thành nốt dồn hoặc trống lắc, còn lại là nốt thường.
+ */
 export function padChart(s: Song, level: number, crew: number, pad: Pad): Note[] {
   const notes = chart(s, level, crew, pad === 'mat')
   if (pad !== 'taiko') return notes
-  const free = [-1, -1], step = stepOf(s)
-  for (const n of notes) {
-    const k = Math.round(n.t / step)
-    let l = Number(Number(s.tr.hi[k]) > Number(s.tr.lo[k]))
-    // Chừa tay đang giữ. Nốt đôi luôn có một mặt và một vành.
-    if (free[l] > n.t - 0.14 && free[1 - l] < free[l]) l = 1 - l
-    free[l] = n.t + n.d
-    n.l = l
-    n.s = -1
-  }
-  return notes
+  const out: Note[] = [], step = stepOf(s)
+  // Bản thu nào cũng thiên trầm hoặc thiên cao, nên so với chính bài đó để đỏ xanh luôn cân
+  const deep = (t: number) => { const k = Math.round(t / step); return Number(s.tr.lo[k]) - Number(s.tr.hi[k]) + (k % 8 === 0 ? 1.5 : 0) - Number(s.tr.pit[k]) * 0.1 }
+  const mid = notes.map((n) => deep(n.t)).sort((a, b) => a - b)[Math.floor(notes.length * 0.42)]
+  let same = 0, rolled = -99
+  notes.forEach((n, i) => {
+    const old = out.at(-1), k = Math.round(n.t / step)
+    if (old && n.t - old.t < 0.02) { if (!old.roll) old.big = true; return }
+    const next = notes.slice(i + 1).find((q) => q.t - n.t > 0.02)?.t ?? Infinity, steps = Math.min(Math.round(n.d / step), Math.floor((next - n.t) / step) - 2)
+    const q: Note = { t: n.t, l: 0, d: 0, s: -1, b: n.b, w: n.w }
+    if (steps >= 5 && k - rolled >= 96) {
+      rolled = k; q.d = steps * step; q.roll = steps >= 9 ? 2 : 1
+      if (q.roll === 2) q.need = Math.max(4, Math.round(q.d * [3, 4.5, 6, 7.5][level]))
+      out.push(q); same = 0; return
+    }
+    const lo = Number(s.tr.lo[k]), hi = Number(s.tr.hi[k])
+    // Năm nốt liền một màu thì đổi cho tay đỡ chán
+    q.l = Number(deep(n.t) < mid)
+    if (old && !old.roll && old.l === q.l) { if (++same > 4) { q.l ^= 1; same = 0 } } else same = 0
+    if (k % 64 === 0 && lo + hi >= 6) q.big = true
+    out.push(q)
+  })
+  return out
 }
 /** Chọn bước từ chỗ nhấn của bài thu sẵn: mỗi ô nhịp lấy vài tiếng mạnh nhất, đoạn cao trào thì dày hơn. */
 function beats(s: Song, r: Track, lvl: number, crew: number): Note[] {

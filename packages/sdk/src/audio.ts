@@ -244,17 +244,25 @@ function swap(fade: number) {
 }
 /** Một bài thu sẵn chạy bám theo giờ của trận: gọi at() mỗi khung hình. off là giây trong tệp ứng với giờ 0. */
 export class Tape {
-  private b: AudioBuffer | null = null; private s: AudioBufferSourceNode | null = null; private g: GainNode | null = null; private t0 = 0; private busy = false; private bad = false; private last = -99
+  private b: AudioBuffer | null = null; private s: AudioBufferSourceNode | null = null; private g: GainNode | null = null; private t0 = 0; private busy = false; private bad = false; private last = -99; private seen = 0; private rate = 1; private err = 0
   constructor(private url: string, private off = 0, private vol = 0.85) {}
   at(t: number, live: boolean) {
     if (!ac || ac.state !== 'running') return
     if (!this.b) { if (!this.busy && !this.bad) { this.busy = true; decode(this.url).then((b) => (this.b = b), () => (this.bad = true)).finally(() => (this.busy = false)) } return }
     if (!live) return this.stop(0.28)
-    const want = ac.currentTime - t; if (this.s && Math.abs(want - this.t0) < 0.06) return
-    // Vừa đặt lại mà vẫn lệch là do khung hình giật, đợi thêm chút rồi mới đặt tiếp
-    if (this.s && ac.currentTime - this.last < 0.7) return
+    const now = ac.currentTime, want = now - t
+    if (this.s) {
+      // Đo mỗi khung hình thì nhiễu, nên lọc cho êm. Lệch ít thì phát nhanh chậm vài phần trăm để đuổi kịp, tai không nhận ra; chỉ lệch hẳn mới đặt lại.
+      this.t0 -= (this.rate - 1) * (now - this.seen); this.seen = now
+      this.err += (this.t0 - want - this.err) * 0.06
+      if (Math.abs(this.err) < 0.25 || now - this.last < 0.7) {
+        const e = this.err, rate = Math.abs(e) > (this.rate === 1 ? 0.03 : 0.008) ? 1 + Math.max(-0.025, Math.min(0.025, e * 0.5)) : 1
+        if (Math.abs(rate - this.rate) > 0.002 || (rate === 1 && this.rate !== 1)) { this.rate = rate; this.s.playbackRate.setValueAtTime(rate, now) }
+        return
+      }
+    }
     const back = !this.s && t > 0.5; this.stop(); const at = t + this.off, when = Math.max(ac.currentTime, ac.currentTime - at); if (at >= this.b.duration) return
-    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, back ? 0.22 : 0.01); s.connect(g).connect(outputs.music); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = ac.currentTime
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, back ? 0.22 : 0.01); s.connect(g).connect(outputs.music); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = this.seen = ac.currentTime; this.rate = 1; this.err = 0
   }
   /** fade: nhỏ dần nhanh hay chậm (giây), tạm dừng thì để chậm. */
   stop(fade = 0.02) { if (!this.s || !ac) return; const g = this.g!, v = g.gain.value; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, fade); this.s.stop(ac.currentTime + fade * 5 + 0.05); this.s.onended = () => g.disconnect(); this.s = null }

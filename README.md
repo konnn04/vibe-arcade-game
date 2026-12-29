@@ -18,7 +18,7 @@ Steering by tilting needs HTTPS, because browsers only expose motion sensors on 
 
 The interface supports English and Vietnamese. Each device follows its own language and has a switch button.
 
-## The 40 games
+## The 41 games
 
 | Game | Players | Picture on |
 |---|---|---|
@@ -46,6 +46,7 @@ The interface supports English and Vietnamese. Each device follows its own langu
 | Cờ Tướng Sân Đình (Chinese chess) | 1 to 8 players in two camps: open chess, hidden chess, puzzles, a ladder of computer rivals | phone or TV |
 | Trống Đồng Đại Chiến (MOBA) | 1 to 8: up to 4v4, 8 heroes, two-lane or one-lane map | phone, the TV is a live broadcast |
 | [Duck Boss](https://konnn04.is-a.dev/vibe-arcade-game/games/duck/) | 1 to 8, aim the phone at the TV or swipe to shoot through 12 stages and three bosses | TV |
+| Paintball Arena: Survival | 1 to 8 phones, 64 or 100 contestants with bots. Drop onto an island built from Vietnamese landmarks, solo or in squads. Loot buildings, drive and outrun toxic gas. | phone, with a spectator view on TV |
 | [Paint Arena](https://konnn04.is-a.dev/vibe-arcade-game/games/fps/) | 1 to 8: first-person paint shooter, 4 maps, team matches, zone control, paint bombs, best-of-five weapon purchases and an eight-round cup | phone, the TV is the grandstand |
 | Bóng Phủi Xóm Mình (mini football) | 1 to 8: 3 to 5 a side, an 8-match cup, penalty shoot-outs | TV |
 | Bếp Xóm Đỏ Lửa (co-op cooking) | 1 to 8: 20 co-op levels, two-team cook-off, endless shift | TV |
@@ -53,7 +54,7 @@ The interface supports English and Vietnamese. Each device follows its own langu
 | Mùa Nước Nổi (Mekong fishing) | 1 to 8 boats with net guns: points race, teams, a 16-leg journey with four bosses | TV |
 | Vượt Ải Chợ Nổi (obstacle course) | 1 to 8, 26 trials: races, survival, scoring and team events; a multi-round crown show, knockout or timed; unlockable outfits | TV |
 | Vườn Rắn Ham Ăn (snakes) | 1 to 8, survival, fruit feast or 20 co-op gardens | TV |
-| Vũ Hội Ngón Tay (finger dance) | 1 to 8, two fingers are your legs, 21 songs, custom tracks and a 12-night tour | TV, dance floor on the phones |
+| Vũ Hội Ngón Tay (finger dance) | 1 to 8, mix a nine-tile mat, lanes and Taiko drums in one room. Four difficulty levels, 21 songs, custom tracks and a 12-night tour | TV, dance floor on the phones |
 | [Tank Battle](https://konnn04.is-a.dev/vibe-arcade-game/games/tank/) | 1 to 8, free for all, teams or 24 co-op stages with upgrades | TV |
 | [3D Billiards](https://konnn04.is-a.dev/vibe-arcade-game/games/pool/) | 1 to 8: 8-ball, 9-ball, carom, three-cushion, 24 puzzle layouts | TV, aim and power on the phone |
 | Cờ Cá Ngựa (horse race board game) | 1 to 8, magic cards, teams | TV |

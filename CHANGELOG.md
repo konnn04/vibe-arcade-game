@@ -2,6 +2,16 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.14.0
+
+- **Paintball Arena: Survival** is a separate game for 1–8 phones. Play solo, in squads of four or alone against squads. Bots fill the island to 64 or 100 contestants.
+- Leave the cargo plane over Storm Eye Island, cut and redeploy your parachute, raid buildings and drive cars or motorbikes. The yacht fires missiles and releases toxic gas as the safe zone shrinks.
+- Revive fallen teammates in the field or bring them back from a single-use recall station.
+- Storm Eye Island brings together six Vietnamese regions. Hanoi has Hoan Kiem Lake, Khue Van Cac, the Flag Tower and Long Bien Bridge. Saigon has Ben Thanh Market, Notre-Dame, Bitexco and Landmark 81. Around them are Hoi An old town, the Sa Pa rice terraces, Ha Long Bay and the Mekong floating market.
+- Carry two guns and fight over supply crates that parachute in. Phone controls are now movable icon buttons, with a more compact HUD.
+- **Taiko drums now play like osu!taiko.** Notes scroll along one lane to a target on the left. Red hits the center and blue hits the rim, with either hand. Hit big notes with both hands for double points, drum along yellow rolls and alternate colors on shakers.
+- Fingertip Ball no longer stutters or drops well-timed notes. Phones send the moment you tapped, so an unsteady network doesn't cost you points. Notes scroll evenly and music keeps playing smoothly when the host is busy.
+
 ## 0.13.0
 
 - Fingertip Ball adds Taiko drums and Free choice. Each player can pick the nine-tile mat, scrolling lanes or drums on their phone and compete in the same round.
