@@ -3,7 +3,7 @@ import { clamp, msg } from '@arcade/sdk'
 import { setSfx } from '@arcade/sdk/audio'
 import { assignLooks, changeLook } from './colors'
 import { COLORS, type Member, type Net, type RoomState } from './net'
-import { defaults, gameById, loadScreen } from './registry'
+import { defaults, gameById, learn, loadScreen } from './registry'
 
 const STEP = 1 / 60
 const SNAP_MS = 33
@@ -108,10 +108,13 @@ export class HostSession {
   nav(a: string, v?: any) {
     const s = this.st
     const g = gameById(s.game)
-    if (a === 'game' && s.phase === 'lobby') { const n = gameById(v); if (n) void this.open(n) }
+    if (a === 'peek' && s.phase === 'lobby') { if (gameById(v)) this.patch({ peek: v }) }
+    else if (a === 'game' && s.phase === 'lobby') { const n = gameById(v); if (n) void this.open(n) }
     else if (a === 'option' && s.phase === 'menu') {
       const o = g!.options.find((x) => x.id === v?.id)
       const c = o?.choices.find((x) => x.value === v.value)
+      // Bài nhạc vừa được thêm từ điện thoại: nạp danh sách rồi chọn lại
+      if (o?.add && !c && !v.again) { void learn(g!.id)?.then(() => this.nav('option', { ...v, again: true })); return }
       if (!o || !c || c.locked?.(s.save) || s.options[o.id] === c.value) return
       this.patch({ options: { ...s.options, [o.id]: c.value }, note: '' })
       this.picked.set(g!.id, this.st.options)

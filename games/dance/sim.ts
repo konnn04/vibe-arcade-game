@@ -5,12 +5,12 @@ export const WIN = [0.05, 0.095, 0.15], PTS = [100, 70, 35]
 export interface Dancer { sc: number; combo: number; best: number; h: number[]; meter: number; fever: number; down: number; out: number; off: number; step: number; hold: number }
 export interface DanceGame { phase: 'play' | 'end' | 'over'; t: number; len: number; pl: Dancer[]; energy: number; knock: number; note: Text; ev: GameEvent[]; pass: number }
 export type DMode = 'score' | 'crew' | 'last' | 'tour'
-export function setup(o: Record<string, string>) { const mode = (o.mode ?? 'score') as DMode, n = mode === 'tour' ? TOUR[Number(o.night ?? 1) - 1] ?? TOUR[0] : null; return { mode, night: n, song: song(n?.song ?? o.song), lvl: n ? n.lvl : ({ easy: 0, mid: 1, hard: 2 }[o.level] ?? 0), mod: (n ? n.mod : o.mod === 'none' ? '' : o.mod ?? '') as Mod } }
+export function setup(o: Record<string, string>) { const mode = (o.mode ?? 'score') as DMode, n = mode === 'tour' ? TOUR[Number(o.night ?? 1) - 1] ?? TOUR[0] : null; return { mode, night: n, song: song(n?.song ?? o.song), lvl: n ? n.lvl : ({ easy: 0, mid: 1, hard: 2 }[o.level] ?? 0), pad: o.pad === 'lane' ? 'lane' : 'mat', mod: (n ? n.mod : o.mod === 'none' ? '' : o.mod ?? '') as Mod } }
 const { max, min, round, abs } = Math
 export class DanceSim implements GameHost<DanceGame> {
   state: DanceGame; notes: Note[]; S: Song; cfg: ReturnType<typeof setup>; private ev = new EventLog(); private r: () => number; private bot = new Set<string>(); private done: Uint8Array[]; private held: { n: number; l: number; t: number }[][]; private cnt = new Map<string, number[]>(); private from: number[]; private plan: Float32Array[]; private cut: number[] = []; private mark: number[]; private tail = 0
   constructor(private ctx: HostCtx) {
-    const P = ctx.players, c = (this.cfg = setup(ctx.options)); this.S = c.song; this.r = rng(ctx.seed); P.forEach((p) => p.bot && this.bot.add(p.id)); this.notes = chart(c.song, c.lvl, c.mode === 'crew' ? P.length : 0); this.from = P.map(() => 0); this.done = P.map(() => new Uint8Array(this.notes.length)); this.held = P.map(() => []); this.mark = P.map(() => 0)
+    const P = ctx.players, c = (this.cfg = setup(ctx.options)); this.S = c.song; this.r = rng(ctx.seed); P.forEach((p) => p.bot && this.bot.add(p.id)); this.notes = chart(c.song, c.lvl, c.mode === 'crew' ? P.length : 0, c.pad === 'mat'); this.from = P.map(() => 0); this.done = P.map(() => new Uint8Array(this.notes.length)); this.held = P.map(() => []); this.mark = P.map(() => 0)
     const acc = { easy: 0.74, mid: 0.88, hard: 0.96 }[ctx.options.bots] ?? 0.88; this.plan = P.map(() => Float32Array.from(this.notes, () => (this.r() < acc ? (this.r() + this.r() - 1) * (0.19 - acc * 0.12) : 9)))
     const len = lengthOf(c.song); if (c.mode === 'last') { const a = 16 * 4 * stepOf(c.song), k = P.length - 1; for (let i = 1; i <= k; i++) this.cut.push(a + ((len - a) * i) / k - 0.01) }
     this.state = { phase: 'play', t: -3.2, len, pl: P.map(() => ({ sc: 0, combo: 0, best: 0, h: [0, 0, 0, 0], meter: 0, fever: 0, down: 0, out: 0, off: 0, step: 0, hold: 0 })), energy: 60, knock: this.cut[0] ?? 0, note: c.night ? c.night.name : c.song.name, ev: this.ev.list, pass: 0 }
@@ -22,8 +22,8 @@ export class DanceSim implements GameHost<DanceGame> {
   snapshot(): DanceGame { const s = this.state, q = (v: number) => round(v * 1000) / 1000; return { ...s, t: q(s.t), pl: s.pl.map((p) => ({ ...p, h: [...p.h], meter: round(p.meter), fever: q(p.fever), off: 0 })), ev: [...s.ev] } }
   setOnline(id: string, on: boolean) { if (on) this.bot.delete(id); else this.bot.add(id); this.cnt.delete(id) }
   input(id: string, d: any) {
-    const i = this.ctx.players.findIndex((p) => p.id === id); if (i < 0 || !Array.isArray(d?.c) || this.bot.has(id)) return; const old = this.cnt.get(id), c = d.c.slice(0, 4).map(Number), m = Number(d.m) || 0, p = this.state.pl[i]; this.cnt.set(id, c); const was = p.down; p.down = m
-    if (!old) return; c.forEach((v: number, l: number) => { if (v > (old[l] ?? 0)) this.press(i, l) }); for (let l = 0; l < 4; l++) if (was & (1 << l) && !(m & (1 << l))) this.lift(i, l)
+    const i = this.ctx.players.findIndex((p) => p.id === id); if (i < 0 || !Array.isArray(d?.c) || this.bot.has(id)) return; const old = this.cnt.get(id), c = d.c.slice(0, 9).map(Number), m = Number(d.m) || 0, p = this.state.pl[i]; this.cnt.set(id, c); const was = p.down; p.down = m
+    if (!old) return; c.forEach((v: number, l: number) => { if (v > (old[l] ?? 0)) this.press(i, l) }); for (let l = 0; l < 9; l++) if (was & (1 << l) && !(m & (1 << l))) this.lift(i, l)
   }
   press(i: number, l: number) {
     const s = this.state, p = s.pl[i]; if (s.phase !== 'play' || p.out) return; p.step++; const now = s.t - p.off; let b = -1, bd = WIN[2]

@@ -5,7 +5,8 @@ import { buzz, FullButton, LangButton } from '@arcade/sdk/controls'
 import { LayoutEdit } from '@arcade/sdk/layout'
 import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
 import { LookPicker, PetPic } from './Look'
-import { gameById, loadPad, loadScreen } from './registry'
+import { Ico } from './Ico'
+import { gameById, known, learn, loadPad, loadScreen } from './registry'
 import { RemoteStage } from './RemoteStage'
 import { Clip, GuideButton, OptionRows } from './Settings'
 import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
@@ -106,7 +107,7 @@ function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Ca
           <Row ok label="Loa tay cầm" text="Bật khi vào phòng" />
           <Row ok={secure ? null : false} label="Nghiêng máy" text={secure ? 'Kiểm tra khi vào phòng' : 'Cần mở bằng kết nối bảo mật'} />
         </ul>
-        <button className="big" disabled={busy}>{tr(busy ? 'Đang kiểm tra…' : 'Vào chơi')}</button>
+        <button className="big" disabled={busy}>{!busy && <Ico n="start" />}{tr(busy ? 'Đang kiểm tra…' : 'Vào chơi')}</button>
       </form>
       <LangButton />
       {https && <details className="tilt"><summary>{tr('Tôi muốn lái bằng cách nghiêng máy')}</summary>
@@ -157,11 +158,11 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   else {
     const quit = () => { net.leave(); exit(true) }
     const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room} · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</span><FullButton /><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
-    const fix = g?.pad && <button onClick={() => setEdit(true)}>{tr('Chỉnh nút')}</button>
+    const fix = g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>
     const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
     const note = st.note && <p className="note">{tr(st.note)}</p>
     if (st.phase === 'results' && meIn) body = <main className="ph two">{top}<div className="ph-foot"><h1>{st.result && tr(st.result.title)}</h1>{leader ? <>{note}<AfterMatch st={st} nav={nav} /></> : <p>{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}</div><div className="ph-body"><Ranking st={st} me={s.me.id} /></div></main>
-    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{note}{leader ? <div className="row"><button className="big" onClick={() => nav('start')}>{tr('Bắt đầu')}</button><button onClick={() => nav('lobby')}>{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p><div className="row"><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
+    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{note}{leader ? <div className="acts"><button className="big" onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p><div className="acts"><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
     else if ((st.phase === 'lobby' || !g) && leader) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}<GameList nav={nav} /></div></main>
     else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><Clip id={g.id} /><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></> : <p className="lead">{tr(st.phase === 'lobby' || !g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
   }
@@ -170,9 +171,9 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
       {body}
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
       {active && st!.phase === 'playing' && <PadFull />}
-      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><FullButton /></div><div className="row"><button className="big" onClick={() => setMenu(false)}>{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button onClick={() => { setMenu(false); setEdit(true) }}>{tr('Chỉnh nút')}</button>}<button onClick={() => { net.leave(); exit(true) }}>{tr('Rời phòng')}</button></div></div></div>}
+      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
       {active && st!.phase === 'paused' && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
-        {leader ? <PauseMenu nav={nav} id={g?.id} /> : <><p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>{g && <GuideButton id={g.id} />}</>}{g?.pad && <button onClick={() => setEdit(true)}>{tr('Chỉnh nút')}</button>}</div></div>}
+        {leader ? <PauseMenu nav={nav} id={g?.id} /> : <><p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>{g && <GuideButton id={g.id} />}</>}{g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>}</div></div>}
       {look && !active && st && s.me && mine && <LookPicker looks={st.looks} id={s.me.id} members={s.members} pick={(v) => { buzz(10); wished.current = true; wear(v) }} done={() => { save('look', JSON.stringify(mine)); setLook(false) }} />}
       {edit && g && s.me && <EditPad id={g.id} st={st!} caps={caps} me={meIn ?? { id: s.me.id, slot: s.me.slot, name: '', color, bot: false, online: true }} done={() => setEdit(false)} />}
       {(s.status !== 'online' || (st && !hostOn)) && <div className="veil"><div className="veil-in"><div className="spin" /><h1>{tr(s.status !== 'online' ? 'Đang kết nối lại' : 'Chờ màn hình')}</h1><p className="lead">{tr(s.status !== 'online' ? 'Giữ nguyên trang này, bạn vẫn còn chỗ trong trận.' : 'Màn hình chính vừa mất kết nối.')}</p></div></div>}
@@ -204,22 +205,24 @@ function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: 
   const phoneView = g.phoneView(st.options)
   const [viewOk, setViewOk] = useState(!phoneView)
   const status = useSyncExternalStore(net.subscribe, net.get).status
-  const wrongWay = useWrongWay(g.orientation)
+  const way = g.way?.(st.options) ?? g.orientation, wrongWay = useWrongWay(way)
   useEffect(() => {
     let dead = false
     loadPad(g.id).then((m) => { if (!dead) setC(() => m.default) }).catch((e) => { console.error(e); setErr(true) })
-    ;(screen.orientation as any)?.lock?.(g.orientation).catch(() => {})
+    ;(screen.orientation as any)?.lock?.(way).catch(() => {})
     return () => { dead = true }
-  }, [g.id])
+  }, [g.id, way])
   // Gửi lại sau mỗi lần nối mạng để màn hình chính gửi lại trạng thái tay cầm.
   useEffect(() => { if (C && viewOk && status === 'online') net.send('host', { k: 'ready', round: st.round }) }, [C, viewOk, st.round, status])
+  const [seen, setSeen] = useState(0), ok = known(g, st.options)
+  useEffect(() => { if (!ok) void learn(g.id)?.then(() => setSeen((n) => n + 1)) }, [ok, seen > 0, g.id])
   const send = useRef((d: unknown) => net.send('host', { k: 'in', d }, false)).current
   return (
     <div className={`controller ${phoneView ? 'pad-glass' : ''}`}>
       {phoneView && <RemoteStage net={net} st={st} mode="phone" focus={me.id} onReady={() => setViewOk(true)} />}
-      {C && <C send={send} hud={hud} me={me} players={st.players} options={st.options} caps={caps} />}
+      {C && (ok || seen > 0) && <C send={send} hud={hud} me={me} players={st.players} options={st.options} caps={caps} />}
       {(st.phase === 'loading' || !C) && <div className="veil solid" style={{ background: g.accent }}><div className="veil-in"><h1>{tr(g.title)}</h1>{err ? <><p className="lead">{tr('Tải tay cầm thất bại.')}</p><button className="big" onClick={() => location.reload()}>{tr('Tải lại')}</button></> : <><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul><p className="lead">{tr(C && viewOk ? 'Đang chờ người khác…' : 'Đang tải tay cầm…')}</p></>}</div></div>}
-      {wrongWay && <div className="veil solid"><div className="veil-in"><div className={`turn ${g.orientation}`} /><h1>{tr(g.orientation === 'landscape' ? 'Xoay ngang điện thoại' : 'Dựng dọc điện thoại')}</h1></div></div>}
+      {wrongWay && <div className="veil solid"><div className="veil-in"><div className={`turn ${way}`} /><h1>{tr(way === 'landscape' ? 'Xoay ngang điện thoại' : 'Dựng dọc điện thoại')}</h1></div></div>}
     </div>
   )
 }

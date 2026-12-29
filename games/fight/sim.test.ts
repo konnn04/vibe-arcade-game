@@ -25,7 +25,7 @@ test('đứng đỡ chặn đấm, không chặn quét chân; ngồi đỡ chặ
 test('vật phá thế đỡ', () => { const g = duel(0, 1, 0.9); g.hold('p1', { g: true }); go(g.s, 0.05); g.tap('p0', 'l', { g: true }); go(g.s, 0.3); expect(g.o.hp).toBeLessThan(g.o.max) })
 test('chiêu tốn nộ, hết nộ thì không ra', () => { const g = duel(); g.f.en = 10; g.tap('p0', 's'); go(g.s, 0.1); expect(g.f.mv).toBe(''); g.f.en = 60; g.tap('p0', 's'); go(g.s, 0.05); expect(g.f.mv).toBe('a'); expect(g.f.en).toBeLessThan(40) })
 test('mọi chiêu của tám võ sĩ đều trúng được đối thủ đứng yên', () => {
-  for (let c = 0; c < 8; c++) for (const id of ['a', 'b', 'sup'] as const) { const g = duel(c, 1, 1); g.tap('p0', 's', id === 'b' ? { mx: 1 } : id === 'sup' ? { my: 1 } : {}); go(g.s, 1.9); expect(g.o.hp, FIGHTERS[c].name + ' ' + moveOf(c, id).name).toBeLessThan(g.o.max) }
+  for (let c = 0; c < 8; c++) for (const id of ['a', 'b', 'sup'] as const) { const g = duel(c, 1, 1); g.tap('p0', 's', id === 'b' ? { mx: 1 } : id === 'sup' ? { my: 1 } : {}); go(g.s, id === 'sup' ? 3 : 1.9); expect(g.o.hp, FIGHTERS[c].name + ' ' + moveOf(c, id).name).toBeLessThan(g.o.max) }
 })
 test('60 giải toàn máy đều có người thắng, không ai ra khỏi sàn', () => {
   const win = Array(8).fill(0), use = Array(8).fill(0); let time = 0
@@ -63,7 +63,7 @@ const perform = (g: ReturnType<typeof train>, list: MoveId[]) => {
     run(() => g.f.mv === id); g.idle()
     if (i < list.length - 1) run(() => g.f.mv !== id || g.x.xs[0].hits > 0)
   }
-  run(() => false, 2)
+  run(() => false, list.includes('sup') ? 3.2 : 2)
 }
 test('mọi thử thách liên hoàn đều làm được', () => {
   const bad: string[] = []

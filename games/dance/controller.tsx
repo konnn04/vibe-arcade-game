@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, useInput } from '@arcade/sdk/controls'
 import './controller.css'
+import MatPad from './matpad'
 import { setup } from './sim'
 import { chart, LANES } from './songs'
-interface Hud { t: number; i: number; n: number; sc: number; combo: number; h: number[]; f: boolean; m: number; out: number; phase: string; pass: number; rank: number; acc: number; e: number }
+export interface Hud { t: number; i: number; n: number; sc: number; combo: number; h: number[]; f: boolean; m: number; out: number; phase: string; pass: number; rank: number; acc: number; e: number }
 const LANE = ['#ff4fa0', '#ffc12e', '#3fc8ff', '#7be05a']
 /** Hai ngón tay là hai chân. Chạm để dậm, giữ để đứng, miết sang làn bên để lướt. Nốt cũng chạy ngay trên điện thoại. */
-export default function DancePad({ send, hud: h, me, options }: ControllerProps<Hud>) {
+export default function DancePad(p: ControllerProps<Hud>) { return setup(p.options).pad === 'mat' ? <MatPad {...p} /> : <LanePad {...p} /> }
+function LanePad({ send, hud: h, me, options }: ControllerProps<Hud>) {
   const inp = useInput({ c: [0, 0, 0, 0], m: 0 }, send), cv = useRef<HTMLCanvasElement>(null), cfg = useMemo(() => setup(options), [options]), N = LANES[cfg.lvl], notes = useMemo(() => chart(cfg.song, cfg.lvl, cfg.mode === 'crew' ? h?.n ?? 1 : 0), [cfg, h?.n]), tap = useRef(new Map<number, { x: number; y: number; l: number }>()), sync = useRef({ off: NaN, at: 0 }), cur = useRef(h); cur.current = h; const flash = useRef<{ j: number; t: number }>({ j: -1, t: 0 }), old = useRef<number[]>([])
   if (h && h.h.join() !== old.current.join()) { const j = h.h.findIndex((v, i) => v > (old.current[i] ?? 0)); if (j >= 0 && old.current.length) flash.current = { j, t: performance.now() }; old.current = h.h }
   useEffect(() => { if (!h) return; const now = performance.now() / 1000, o = h.t - now, s = sync.current; if (Number.isNaN(s.off) || Math.abs(o - s.off) > 0.4 || o > s.off) s.off = o; else s.off += (o - s.off) * 0.06; s.at = now }, [h?.t])

@@ -1,0 +1,14 @@
+import { expect, test } from 'vitest'
+import type { GamePlayer, GameResult } from '@arcade/sdk'
+import { DUCK, STAGES } from './data'
+import { DuckSim } from './sim'
+const make = (h: number, b: number, o: Record<string, string> = {}, seed = 4) => { const out: { r: GameResult | null; save: Record<string, number> } = { r: null, save: {} }, players: GamePlayer[] = Array.from({ length: h + b }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= h, online: true })); const s = new DuckSim({ players, options: o, seed, vibrate() {}, sound() {}, setSave: (k: string, v: number) => (out.save[k] = v), end: (r: GameResult) => (out.r = r) } as any); return { s, out } }
+const go = (s: DuckSim, t: number) => { for (let i = 0; i < t * 60; i++) s.step(1 / 60) }
+test('ngắm trúng thì rơi và có điểm, bắn trượt mất chuỗi, hết đạn phải nạp', () => {
+  const { s } = make(1, 0, { aid: 'hard' }), p = s.state.p[0]; go(s, 4.4); let n = 0; const fire = (x: number, y: number) => { s.input('p0', { x, y, sx: x, sy: y, n: ++n, r: 0, g: 0 }); go(s, 0.25) }
+  s.state.b = []; const b = s.add('vit', 0.2, 0.1, 18, 0, 0); fire(0.2, 0.1); expect(b.st).toBe(1); expect(p.pts).toBeGreaterThan(90); expect(p.combo).toBe(1); s.state.b = []; fire(-0.9, 0.9); expect(p.combo).toBe(0); for (let i = 0; i < 5; i++) fire(-0.9, 0.9); expect(p.ammo).toBeLessThan(6); s.input('p0', { x: 0, y: 0, n, r: 1, g: 0 }); go(s, 1); expect(p.ammo).toBe(6)
+})
+test('bắn vịt con bị trừ điểm, bom nổ lan', () => { const { s } = make(1, 0), p = s.state.p[0]; go(s, 4.4); s.state.b = []; p.pts = 500; s.add('con', 0, 0, 16, 0, 0); s.input('p0', { x: 0, y: 0, sx: 0, sy: 0, n: 1, r: 0, g: 0 }); expect(p.pts).toBe(350); go(s, 0.3); s.state.b = []; s.add('bom', 0, 0.2, 16, 0, 0); const v = s.add('vit', 0.15, 0.3, 16, 0, 0); s.input('p0', { x: 0, y: 0.2, sx: 0, sy: 0.2, n: 2, r: 0, g: 0 }); expect(v.st).toBe(1) })
+test('màn nào máy cũng chơi hết được, màn đầu dễ qua', () => { const pass: number[] = []; STAGES.forEach((_, i) => { const { s, out } = make(0, 3, { mode: 'camp', stage: String(i + 1), bots: 'hard' }, 9 + i); go(s, 90); expect(out.r, 'màn ' + (i + 1)).toBeTruthy(); pass.push(s.state.pass) }); console.log('sao', pass.join(' ')); expect(pass[0]).toBeGreaterThan(0); expect(pass.filter(Boolean).length).toBeGreaterThan(7) })
+test('đấu điểm và hai đội đủ vòng thì xếp hạng', () => { for (const mode of ['duel', 'team']) { const { s, out } = make(0, 4, { mode, rounds: '3' }); go(s, 200); expect(out.r!.rows.length).toBe(4); expect(s.state.round).toBe(2) } })
+test('dữ liệu gửi lạ không làm hỏng trận', () => { const { s } = make(1, 1); go(s, 5); for (const d of [null, 5, { x: NaN, y: 'a', n: 1e9, g: 7 }, { n: -4, r: 1.5 }]) s.input('p0', d); go(s, 2); expect(Number.isFinite(s.state.p[0].x)).toBe(true); expect(Object.keys(DUCK).length).toBeGreaterThan(10) })

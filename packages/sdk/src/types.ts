@@ -33,6 +33,8 @@ export interface GameOption {
   scene?: boolean
   /** Nhiều mục cùng nhóm (như bật tắt từng vai) gom vào một ô, bấm mới mở ra. */
   group?: string
+  /** Nút thêm lựa chọn của riêng mình, ví dụ nạp một bài nhạc. Trả về giá trị vừa thêm. */
+  add?: { label: string; accept: string; note: string; run(f: File, say: (t: Text) => void): Promise<string> }
 }
 
 export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
@@ -44,6 +46,8 @@ export interface GameManifest {
   accent: string
   howto: string[]
   orientation: 'landscape' | 'portrait'
+  /** Chiều cầm máy đổi theo tuỳ chọn thì khai thêm hàm này. */
+  way?(o: Options): 'landscape' | 'portrait'
   usesTilt: boolean
   /** Tay cầm có nút dời chỗ được (dùng PadArea). */
   pad?: boolean
@@ -63,6 +67,8 @@ export interface GameManifest {
   resume?(s: Save): Options
   /** true: hình 3D hiện trên điện thoại từng người. */
   phoneView(o: Options): boolean
+  /** Nạp thêm lựa chọn lưu trên máy chủ, gọi mỗi khi mở game hoặc gặp lựa chọn lạ. */
+  boot?(): Promise<void>
 }
 
 export interface ResultRow { id: string; name: string; color: string; rank: number; detail: Text }

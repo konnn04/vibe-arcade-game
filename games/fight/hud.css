@@ -24,8 +24,12 @@
 .fi.training .fi-mv { bottom: 18%; }
 .fi-cine { position: absolute; inset: 0; opacity: 0; transition: opacity .12s; } .fi.cine .fi-cine { opacity: 1; }
 .fi-cine > i { position: absolute; left: 0; right: 0; height: 9%; background: #06030f; } .fi-cine > i + i { bottom: 0; } .fi-cine > i:first-child { top: 0; }
-.fi-cine > div { position: absolute; left: 0; right: 0; bottom: 11%; padding: .3em 2em .45em; background: linear-gradient(90deg, var(--c, #ffd23f), rgba(27,21,48,.9) 45%, rgba(27,21,48,0)); transform: skewY(-2deg); } .fi.cine .fi-cine > div { animation: fi-slide .3s cubic-bezier(.2,1.3,.4,1); } @keyframes fi-slide { from { translate: -60% 0; } }
+.fi-cine > div { position: absolute; left: 0; right: 0; bottom: 7%; padding: .1em 2em .2em; background: linear-gradient(90deg, var(--c, #ffd23f), rgba(27,21,48,.9) 45%, rgba(27,21,48,0)); transform: skewY(-2deg); } .fi.cine .fi-cine > div { animation: fi-slide .3s cubic-bezier(.2,1.3,.4,1); } @keyframes fi-slide { from { translate: -60% 0; } }
 .fi-cine[data-side='1'] > div { text-align: right; background: linear-gradient(270deg, var(--c, #ffd23f), rgba(27,21,48,.9) 45%, rgba(27,21,48,0)); }
 .fi-cine b { display: block; font-size: 3.4em; line-height: 1.1; color: #ffd23f; text-shadow: 0 .07em 0 #1b1530; } .fi-cine small { font-size: 1.2em; }
 .fi.cine .fi-co, .fi.cine .fi-call, .fi.cine .fi-mv, .fi.cine .fi-train, .fi.cine .fi-q { visibility: hidden; }
 .fi-pick section { flex: 1 1 0; min-width: 0; } .fi-pick section h3 { margin: 0 0 .1em; font-size: 1em; text-align: center; text-shadow: 0 .08em 0 #1b1530; } .fi-pick > div > section > div { display: flex; flex-direction: row; } .fi-pick small { display: block; opacity: .75; font-weight: 600; font-size: .75em; }
+/* Tên chiêu nộ bật ra từng chữ, chớp trắng theo nhịp đánh */
+.fi-cine b { font-size: 3.7em; font-style: italic; -webkit-text-stroke: .05em #1b1530; paint-order: stroke fill; } .fi-cine b i { display: inline-block; font-style: inherit; } .fi.cine .fi-cine b i { animation: fi-slam .28s cubic-bezier(.2, 1.4, .4, 1) backwards; } @keyframes fi-slam { from { opacity: 0; transform: scale(3) translateY(-.4em); } }
+.fi.cine .fi-cine > div { animation: fi-slide .35s .3s cubic-bezier(.2, 1.3, .4, 1) backwards; } .fi.cine .fi-top { opacity: .001; } .fi-top { transition: opacity .15s; }
+.fi-cine > em { position: absolute; inset: 0; background: #fff; opacity: 0; } .fi-cine.bang > em { animation: fi-bang .22s ease-out; } @keyframes fi-bang { from { opacity: .75; } }

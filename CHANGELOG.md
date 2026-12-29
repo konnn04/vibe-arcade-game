@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.9.0
+
+- Game mới Trùm Bắn Vịt: điện thoại là súng, chĩa lên TV mà bắn. 12 màn đi săn với ba trùm, đấu điểm, hai đội; ba khẩu súng, thùng quà, đêm soi đèn pin. Máy không có cảm biến thì vuốt để ngắm.
+- Vũ Hội Ngón Tay có kiểu nút Thảm chín ô, cầm dọc máy chơi bằng hai ngón cái.
+- Vũ Hội Ngón Tay thêm 12 bài thu sẵn (CC0). Bấm Thêm nhạc của bạn để nạp bài riêng, game tự tìm nhịp và dựng bản nhảy.
+- Màn hình TV làm lại như máy thùng: bảng đèn, màn chờ tự chơi, bục nhận giải, chuyển cảnh.
+- Các nút trên điện thoại có biểu tượng động.
+- Võ Đài: chiêu nộ của cả tám nhân vật có cảnh quay riêng.
+
 ## 0.8.0
 
 - Hội Làng Trăm Trò làm lại phần bàn hội thành Hội choảng: năm bàn 3D nhiều tầng, đi từng người, có máu và 16 món đồ nghề để đấm, bắn, cho nổ, tráo chỗ, gọi ma. Mang xu tới rương vàng đổi cúp, chiếm đất trống thu xu, đấu tay đôi, đoán trúng hay trượt khi người khác ra đòn. Mỗi bàn có tai hoạ riêng: trâu lồng, nước dâng, rồng phun lửa, Ông Kẹ, thiên thạch.

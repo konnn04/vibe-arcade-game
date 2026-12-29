@@ -9,7 +9,7 @@ const vite = await createServer({ configFile: 'web/vite.config.ts', server: { mi
 for (const id of ids) {
   const m = (await vite.ssrLoadModule(`/@fs/${process.cwd().replace(/\\/g, '/')}/games/${id}/manifest.ts`)).default, base = Object.fromEntries(m.options.map((o) => [o.id, o.default])), first = m.options[0]
   for (const o of m.options) {
-    if (!o.scene || (id === 'zombie' && o.id === 'mission') || !WANT.includes(o.id) || o.choices.length < 2 || o.choices.length > MAX) continue
+    if (!o.scene || (id === 'zombie' && o.id === 'mission') || !(WANT.includes(o.id) || (id === 'duck' && o.id === 'stage')) || o.choices.length < 2 || o.choices.length > MAX) continue
     // Mục chỉ hiện ở một chế độ thì chuyển sang chế độ đó trước
     const set = o.when && !o.when(base) ? first.choices.map((c) => ({ ...base, [first.id]: c.value })).find((v) => o.when(v)) : base
     if (set) jobs.push({ id, o: o.id, set, vals: o.choices.map((c) => c.value).filter((v) => id === 'party' || !['mix', 'any', 'rand'].includes(v)) })
@@ -17,6 +17,8 @@ for (const id of ids) {
 }
 await vite.close(); console.log(jobs.map((j) => `${j.id}.${j.o}×${j.vals.length}`).join(' '))
 await run({ phones: 1, port: 25940 + (process.pid % 40), bin: process.env.LAB_BIN }, async (l) => {
+  // Mở khoá hết màn để chụp đủ
+  await l.tv.evaluate((g) => { for (const id of g) localStorage.setItem('save-' + id, JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['s' + (i + 1), 1])))) }, ids)
   await l.tv.addStyleTag({ content: 'body.shot *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } body.shot canvas { visibility: visible !important; }' })
   let at = ''
   for (const j of jobs) {

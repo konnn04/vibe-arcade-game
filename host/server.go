@@ -21,6 +21,7 @@ type Server struct {
 	update    atomic.Pointer[Update] // bản mới hơn, nil khi chưa thấy
 	hub       *Hub
 	static    fs.FS
+	songs     string // thư mục nhạc người chơi tự thêm
 	ip        string
 	httpPort  int
 	httpsPort int
@@ -47,6 +48,10 @@ func (sv *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/sse/open", sv.sseOpen)
 	mux.HandleFunc("GET /api/sse/stream", sv.sseStream)
 	mux.HandleFunc("POST /api/sse/send", sv.sseSend)
+	mux.HandleFunc("GET /api/songs", sv.songList)
+	mux.HandleFunc("GET /api/songs/{name}", sv.songGet)
+	mux.HandleFunc("PUT /api/songs/{name}", sv.songPut)
+	mux.HandleFunc("DELETE /api/songs/{name}", sv.songDelete)
 	mux.HandleFunc("/", sv.files)
 	return mux
 }

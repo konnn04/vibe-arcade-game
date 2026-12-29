@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Ico } from './Ico'
 import { createPortal } from 'react-dom'
 import { tr, type GameOption } from '@arcade/sdk'
 import type { RoomState } from './net'
-import { clipOf, coverOf, gameById, helpOf, picOf } from './registry'
+import { clipOf, coverOf, gameById, helpOf, known, learn, picOf } from './registry'
 
 /** Mũi tên báo ô này bấm vào sẽ mở bảng chọn. */
 const Caret = () => <svg className="gs-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 5.500 8 10.500 13 5.500" /></svg>
@@ -43,10 +44,16 @@ export function IntroSheet({ id, players, close, play }: { id: string; players: 
       <div className="gs-intro" style={{ ['--accent' as any]: g.accent }}>
         <Clip id={id} />
         <ul className="howto">{g.howto.slice(0, 5).map((x) => <li key={x}>{tr(x)}</li>)}</ul>
-        <div className="row"><button className="big" disabled={!play} onClick={play}>{tr('Chơi game này')}</button><GuideButton id={id} /><small>{tr('Tối đa {0} người', players)}</small></div>
+        <div className="row"><button className="big" disabled={!play} onClick={play}><Ico n="start" />{tr('Chơi game này')}</button><GuideButton id={id} /><small>{tr('Tối đa {0} người', players)}</small></div>
       </div>
     </Sheet>
   )
+}
+/** Nút nạp tệp của người chơi thành một lựa chọn mới. */
+function AddOwn({ add, done }: { add: NonNullable<GameOption['add']>; done(v: string): void }) {
+  const f = useRef<HTMLInputElement>(null), [say, setSay] = useState(''), [busy, setBusy] = useState(false)
+  return <div className="gs-add"><button disabled={busy} onClick={() => f.current?.click()}><b>+</b> {tr(add.label)}</button><p role="status">{say || tr(add.note)}</p>
+    <input ref={f} type="file" accept={add.accept} hidden onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ''; if (!x) return; setBusy(true); add.run(x, (t) => setSay(tr(t))).then(done, (er) => setSay(tr(er instanceof Error && er.message ? er.message : 'Có lỗi xảy ra.'))).finally(() => setBusy(false)) }} /></div>
 }
 /** Hướng dẫn đầy đủ: luật nhanh, từng phần của game và ý nghĩa mọi chế độ. */
 export function GuideSheet({ id, close }: { id: string; close(): void }) {
@@ -64,7 +71,7 @@ export function GuideSheet({ id, close }: { id: string; close(): void }) {
 }
 export function GuideButton({ id }: { id: string }) {
   const [on, set] = useState(false)
-  return <><button onClick={() => set(true)}>{tr('Cách chơi')}</button>{on && <GuideSheet id={id} close={() => set(false)} />}</>
+  return <><button className="k-help" onClick={() => set(true)}><Ico n="help" />{tr('Cách chơi')}</button>{on && <GuideSheet id={id} close={() => set(false)} />}</>
 }
 
 /**
@@ -72,7 +79,8 @@ export function GuideButton({ id }: { id: string }) {
  * Không có nav (người không phải trưởng phòng) thì chỉ xem.
  */
 export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
-  const g = gameById(st.game)!, h = helpOf(g.id), [open, setOpen] = useState('')
+  const g = gameById(st.game)!, h = helpOf(g.id), [open, setOpen] = useState(''), [, again] = useState(0), ok = known(g, st.options)
+  useEffect(() => { if (!ok) void learn(g.id)?.then(() => again((n) => n + 1)) }, [ok, g.id, st.options])
   const shown = g.options.filter((o) => !o.when || o.when(st.options)), main = mainOf(shown), rest = shown.filter((o) => o !== main)
   const about = (o: GameOption, v?: string) => { const t = v === undefined ? o.desc ?? h.opts[o.id]?._ : o.choices.find((c) => c.value === v)?.desc ?? h.opts[o.id]?.[v]; return t ? tr(t) : '' }
   const groups = [...new Set(rest.map((o) => o.group).filter(Boolean))] as string[], cast = g.cast?.(st.options)
@@ -106,6 +114,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
         <div className="gs-picks">{group.map((o) => <button key={o.id} disabled={!nav} aria-pressed={isOn(st, o)} className="gs-pick gs-sw" onClick={() => nav?.('option', flip(st, o))}><b>{tr(o.label)}</b><i />{about(o) && <p>{about(o)}</p>}</button>)}</div>
       </Sheet>}
       {chosen && <Sheet title={tr(chosen.label)} note={about(chosen)} close={() => setOpen('')}>
+        {chosen.add && nav && <AddOwn add={chosen.add} done={(value) => { setOpen(''); nav('option', { id: chosen.id, value }) }} />}
         <div className={chosen.choices.some((c) => picOf(g.id, chosen.id, c.value)) ? 'gs-picks pics' : chosen.choices.length > 6 && !chosen.choices.some((c) => about(chosen, c.value)) ? 'gs-picks gs-tight' : 'gs-picks'}>
           {chosen.choices.map((c, i) => {
             const off = c.locked?.(st.save), pic = picOf(g.id, chosen.id, c.value), mark = c.mark?.(st.save), num = String(i + 1)

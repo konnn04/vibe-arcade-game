@@ -17,7 +17,7 @@ export interface FightGame {
   /** Màu lông đã chọn và độ thành thạo từng con. */ skin: Record<string, number>; xp: number[]
   /** Đấu đội: danh sách hai bên, người đang đứng sàn, hồi chiêu đổi người và hỗ trợ. */ team: Member[][] | null; act: number[]; cd: number[]; as: number[]; help: Helper[]; picks: Record<string, number[]>; size: number
   /** Luyện tập: kiểu hình nộm, thử thách đã xong, chuỗi đòn vừa đánh. */ dummy: Dummy; done: number[]; seq: MoveId[]; dmg: number
-  /** Đang quay cận cảnh tuyệt chiêu của bên nào. */ cine: number
+  /** Đang quay cận cảnh tuyệt chiêu của bên nào. */ cine: number; /** Đoạn cận cảnh này dài mấy giây: lần đầu dài, các lần sau ngắn lại. */ cineD: number
 }
 export type Dummy = 'stand' | 'crouch' | 'block' | 'attack' | 'jump' | 'bot'
 export const DUMMIES: Dummy[] = ['stand', 'crouch', 'block', 'attack', 'jump', 'bot']
@@ -39,6 +39,7 @@ const MEMO: Record<string, number> = {}
 
 export class FightSim implements GameHost<FightGame> {
   state: FightGame
+  private supN: number[] = []
   private ev = new EventLog(); r: Rng; private inp = new Map<string, In>(); private off = new Set<string>(); xs: X[] = []; bx = new Map<number, BX>(); private ids = 0; private skill: number; private ended = false; private slow = 0; private saved: Record<string, number> = {}; private kos: Record<string, number> = {}; private cmds = new Map<string, number>(); private lose = -1; private trainC = 0
   constructor(private ctx: HostCtx) {
     this.r = rng(ctx.seed)
@@ -49,7 +50,7 @@ export class FightSim implements GameHost<FightGame> {
     const queue = shuffle(this.r, P.map((p) => p.id))
     // Luyện tập thì người thật tập trước, máy đứng chờ
     if (mode === 'train') queue.sort((a, b) => Number(!!P.find((p) => p.id === a)?.bot) - Number(!!P.find((p) => p.id === b)?.bot))
-    const s: FightGame = this.state = { mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'team' ? (ctx.options.sets === '2' ? 2 : 1) : mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue, wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, PET.indexOf(p.slot % 8)])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list, skin: {}, xp: FIGHTERS.map((_, c) => this.val('x' + c)), team: null, act: [0, 0], cd: [0, 0], as: [0, 0], help: [], picks: {}, size: 1, dummy: DUMMIES.includes(ctx.options.dummy as Dummy) ? ctx.options.dummy as Dummy : 'stand', done: [], seq: [], dmg: 0, cine: -1 }
+    const s: FightGame = this.state = { mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'team' ? (ctx.options.sets === '2' ? 2 : 1) : mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue, wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, PET.indexOf(p.slot % 8)])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list, skin: {}, xp: FIGHTERS.map((_, c) => this.val('x' + c)), team: null, act: [0, 0], cd: [0, 0], as: [0, 0], help: [], picks: {}, size: 1, dummy: DUMMIES.includes(ctx.options.dummy as Dummy) ? ctx.options.dummy as Dummy : 'stand', done: [], seq: [], dmg: 0, cine: -1, cineD: 1 }
     for (const p of P) if (p.bot) s.pick[p.id] = Math.floor(this.r() * 8)
     if (mode === 'team') this.makeTeams()
     // Không có người thật (cảnh nền menu) thì vào đánh luôn
@@ -110,7 +111,7 @@ export class FightSim implements GameHost<FightGame> {
       if (q.length < 2) { s.pick['#cpu'] ??= Math.floor(this.r() * 8); s.wins['#cpu'] ??= 0; q.push('#cpu') }
       s.f = [q[0], q[1]].map((id, i) => this.fighter(id, i, s.pick[id], this.skill)); s.note = s.need > 1 ? msg('Hiệp {0}', s.rounds[0] + s.rounds[1] + 1) : msg('{0} đấu {1}', this.label(0), this.label(1))
     }
-    s.bolts = []; s.help = []; this.bx.clear(); s.phase = 'intro'; s.t = 0; s.clock = s.mode === 'team' ? 120 : s.mode === 'train' ? 99 : 60; s.freeze = 0; s.cine = -1; this.slow = 0; this.ev.push('bell')
+    s.bolts = []; s.help = []; this.bx.clear(); s.phase = 'intro'; s.t = 0; s.clock = s.mode === 'team' ? 120 : s.mode === 'train' ? 99 : 60; s.freeze = 0; s.cine = -1; if (s.round < 2) this.supN = []; this.slow = 0; this.ev.push('bell')
   }
   private label(i: number): Text { const f = this.state.f[i]; return this.name(f.id) || msg(FIGHTERS[f.c].name) }
 
@@ -381,7 +382,7 @@ export class FightSim implements GameHost<FightGame> {
     if (m.kind === 'blink') { this.ev.push('blink', { x: f.x, y: 1, a: m.col }); f.x = clamp(o.x + f.f * 1.3, -WALL, WALL); f.f = o.x >= f.x ? 1 : -1; this.ev.push('blink', { x: f.x, y: 1, a: m.col }) }
     // Tuyệt chiêu nối từ cú hất: giữ đối thủ lơ lửng thêm cho kịp trúng
     if (id === 'sup' && o.st === 'stun' && o.y > 0) { this.xs[1 - i].vy = Math.max(this.xs[1 - i].vy, 10); this.xs[1 - i].juggle = Math.min(this.xs[1 - i].juggle, 2) }
-    if (id === 'sup') { this.state.freeze = 0.95; this.state.cine = i; this.ev.push('super', { x: f.x, y: f.y + 1, a: i, b: m.name }) } else if (m.name) this.ev.push('spec', { x: f.x, y: f.y + 1, a: m.col, b: m.name, z: f.ex ? 1 : 0 }); else this.ev.push('swing', { x: f.x, y: f.y + 1, a: id })
+    if (id === 'sup') { const nth = (this.supN[i] = (this.supN[i] ?? 0) + 1); this.state.cineD = this.state.freeze = nth > 1 ? 1.35 : 2; this.state.cine = i; this.ev.push('super', { x: f.x, y: f.y + 1, a: i, b: m.name }) } else if (m.name) this.ev.push('spec', { x: f.x, y: f.y + 1, a: m.col, b: m.name, z: f.ex ? 1 : 0 }); else this.ev.push('swing', { x: f.x, y: f.y + 1, a: id })
     return true
   }
   private burst(i: number) {

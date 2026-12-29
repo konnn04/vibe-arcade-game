@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { tr, type Kind } from '@arcade/sdk'
+import { Attract } from './Arcade'
+import { Ico } from './Ico'
 import type { RoomState } from './net'
 import { coverOf, defaults, games } from './registry'
 import { findGames, KINDS } from './search'
@@ -17,11 +19,12 @@ export const ERRORS: Record<string, string> = {
 type Nav = (a: string, v?: unknown) => void
 
 /** Danh sách game. Bấm vào thì xem giới thiệu trước, thiết lập nằm trong menu của game đó. */
-export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
+export function GameList({ nav, disabled, peek }: { nav: Nav; disabled?: boolean; /** Có thì đặt máy khoe game lên đầu (chỉ trên TV). */ peek?: string }) {
   const [text, setText] = useState(''), [kind, setKind] = useState<Kind | ''>(''), [look, setLook] = useState(''), list = findGames(games, text, kind, tr)
   const most = (id: string) => { const g = games.find((x) => x.id === id)!; return Math.max(g.maxPlayers(defaults(g)), ...g.options.flatMap((o) => o.choices.map((c) => g.maxPlayers({ ...defaults(g), [o.id]: c.value })))) }
   return (<>
     {look && <IntroSheet id={look} players={most(look)} close={() => setLook('')} play={disabled ? undefined : () => { setLook(''); nav('game', look) }} />}
+    {peek !== undefined && <Attract peek={peek} open={setLook} />}
     <div className="finder">
       <input type="search" value={text} placeholder={tr('Tìm game')} aria-label={tr('Tìm game')} autoComplete="off" enterKeyHint="search" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
       <div className="kinds"><button aria-pressed={!kind} onClick={() => setKind('')}>{tr('Tất cả')}</button>{KINDS.map(([k, t]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(kind === k ? '' : k)}>{tr(t)}</button>)}</div>
@@ -29,7 +32,7 @@ export function GameList({ nav, disabled }: { nav: Nav; disabled?: boolean }) {
     {!list.length && <p className="none">{tr('Không có game nào khớp.')} <button onClick={() => { setText(''); setKind('') }}>{tr('Xem tất cả')}</button></p>}
     <div className="picker" aria-label={tr('Chọn game')}>
       {list.map((g) => (
-        <button key={g.id} className="cover" disabled={disabled} style={{ ['--accent' as any]: g.accent }} onClick={() => setLook(g.id)}>
+        <button key={g.id} data-id={g.id} className="cover" disabled={disabled} style={{ ['--accent' as any]: g.accent }} onClick={() => { setLook(g.id); nav('peek', g.id) }}>
           <img src={coverOf(g.id)} alt="" />
           <b>{tr(g.title)}</b><span>{tr(g.tagline)}</span><small>{tr('Tối đa {0} người', most(g.id))}</small>
         </button>
@@ -52,22 +55,22 @@ export function Ranking({ st, me }: { st: RoomState; me?: string }) {
 export function AfterMatch({ st, nav }: { st: RoomState; nav: Nav }) {
   const next = st.result?.next
   return (
-    <div className="row">
-      {next && <button className="big" onClick={() => nav('next')}>{tr(st.result?.nextText ?? 'Màn tiếp theo')}</button>}
-      <button className={next ? '' : 'big'} onClick={() => nav('start')}>{tr('Chơi lại')}</button>
-      <button onClick={() => nav('menu')}>{tr('Menu game')}</button>
-      <button onClick={() => nav('lobby')}>{tr('Đổi game')}</button>
+    <div className="acts">
+      {next && <button className="big" onClick={() => nav('next')}><Ico n="next" />{tr(st.result?.nextText ?? 'Màn tiếp theo')}</button>}
+      <button className={next ? 'k-again' : 'big'} onClick={() => nav('start')}><Ico n="again" />{tr('Chơi lại')}</button>
+      <button className="k-menu" onClick={() => nav('menu')}><Ico n="menu" />{tr('Menu game')}</button>
+      <button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button>
     </div>
   )
 }
 export function PauseMenu({ nav, id }: { nav: Nav; id?: string }) {
   return (
-    <div className="row">
-      <button className="big" onClick={() => nav('resume')}>{tr('Chơi tiếp')}</button>
-      <button onClick={() => nav('restart')}>{tr('Chơi lại từ đầu')}</button>
+    <div className="acts">
+      <button className="big" onClick={() => nav('resume')}><Ico n="play" />{tr('Chơi tiếp')}</button>
+      <button className="k-again" onClick={() => nav('restart')}><Ico n="again" />{tr('Chơi lại từ đầu')}</button>
       {id && <GuideButton id={id} />}
-      <button onClick={() => nav('menu')}>{tr('Menu game')}</button>
-      <button onClick={() => nav('lobby')}>{tr('Đổi game')}</button>
+      <button className="k-menu" onClick={() => nav('menu')}><Ico n="menu" />{tr('Menu game')}</button>
+      <button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button>
     </div>
   )
 }

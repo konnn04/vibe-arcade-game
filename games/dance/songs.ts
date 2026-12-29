@@ -1,5 +1,7 @@
+import type { Track } from './analyze'
+import { REC } from './tracks'
 /** Nhạc tự soạn cho game: mỗi bài là vài câu giai điệu ngắn, hoà âm, bộ gõ và bố cục. Bản nhảy lấy từ chính giai điệu. */
-export interface Song { id: string; name: string; bpm: number; root: number; scale: number[]; prog: number[][]; A: string; B: string; C: string; up: number; form: string; drum: keyof typeof DRUM; bass: keyof typeof BASS; wave: OscillatorType; color: [string, string]; hard: number }
+export interface Song { id: string; name: string; bpm: number; root: number; scale: number[]; prog: number[][]; A: string; B: string; C: string; up: number; form: string; drum: keyof typeof DRUM; bass: keyof typeof BASS; wave: OscillatorType; color: [string, string]; hard: number; /** Bài thu sẵn: tệp nhạc và chỗ nhấn đã phân tích, thay cho câu nhạc tự soạn. */ file?: string; tr?: Track; by?: string }
 // Câu nhạc 2 ô nhịp = 32 nốt móc kép. Số: bậc trong thang âm; - ngân tiếp; . nghỉ
 const DRUM = {
   disco: ['k...k...k...k...', '....s.......s...', '..h...h...h...h.'], swing: ['k.....k.k.......', '....s.......s..s', 'h..hh..hh..hh..h'], rain: ['k..k..k...k.k...', '....s.......s...', 'h.h.h.h.h.h.h.hh'],
@@ -17,6 +19,9 @@ export const SONGS: Song[] = [
   { id: 'vit', name: 'Vịt Chạy Đồng', bpm: 138, root: 55, scale: DOR, prog: [[0, 0, 5, 3], [5, 3, 10, 0]], A: '0.02.24...4.6...5.54.42...2.0...', B: '7.7.67..4.4.24..5.5.45..2.24.4..', C: '7---6---5---4---3---2---4-------', up: 1, form: 'iABAcBABo', drum: 'break', bass: 'octave', wave: 'square', color: ['#ffd23f', '#3fc8ff'], hard: 4 },
   { id: 'phao', name: 'Pháo Bông Cuối Hẻm', bpm: 146, root: 57, scale: MAJ, prog: [[9, 5, 0, 7], [5, 7, 4, 9]], A: '4.4.5.4.2...0.2.4.4.5.7.6-------', B: '9.8.7...7.6.4...5.6.7.6.4.2.1...', C: '2-------4-------5-------6-------', up: -1, form: 'iABABcABBo', drum: 'fire', bass: 'gallop', wave: 'sawtooth', color: ['#ff5a4a', '#5ad0ff'], hard: 4 },
 ]
+/** Bài thu sẵn từ kết quả phân tích. */
+export const recorded = (id: string, name: string, by: string, file: string, tr: Track, color: [string, string], hard: number): Song => ({ id, name, by, file, tr, color, hard, bpm: tr.bpm, form: tr.form, root: 57, scale: MIN, prog: [[0, 0, 0, 0]], A: '', B: '', C: '', up: 0, drum: 'disco', bass: 'long', wave: 'sine' })
+for (const r of REC) SONGS.push(recorded(...r))
 export const song = (id?: string) => SONGS.find((s) => s.id === id) ?? SONGS[0]
 export const stepOf = (s: Song) => 60 / s.bpm / 4
 export const BARS = 4
@@ -33,6 +38,7 @@ export interface Snd { t: number; w: 'k' | 's' | 'h' | 'b' | 'l' | 'c' | 'x'; f:
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12)
 /** Toàn bộ tiếng của bài, xếp theo giờ. */
 export function score(s: Song): Snd[] {
+  if (s.tr) return [] // bài thu sẵn phát từ tệp, không cần đàn lại
   const st = stepOf(s), o: Snd[] = [], [K, S, H] = DRUM[s.drum], B = BASS[s.bass]
   ;[...s.form].forEach((q, i) => { for (let b = 0; b < BARS; b++) { const p = s.prog[q === 'B' ? 1 : 0][b], ch = s.root + p, third = s.scale.some((x) => (x - p + 24) % 12 === 4) ? 4 : 3; for (let j = 0; j < 16; j++) { const t = (i * 64 + b * 16 + j) * st, fill = b === 3 && j >= 12 && q !== 'c'
     if (K[j] === 'k' && q !== 'c') o.push({ t, w: 'k', f: 0, d: 0, v: 1 }); if ((S[j] === 's' && q !== 'c' && (q !== 'i' || b > 1)) || fill) o.push({ t, w: 's', f: 0, d: 0, v: fill ? 0.7 : 1 }); if (H[j] === 'h' && q !== 'o') o.push({ t, w: 'h', f: 0, d: 0, v: q === 'c' ? 0.5 : 1 })
@@ -44,7 +50,33 @@ export function score(s: Song): Snd[] {
 export interface Note { t: number; l: number; /** Giây phải giữ. */ d: number; /** Làn trước đó nếu là bước lướt. */ s: number; /** Ô nhịp. */ b: number; /** Người phải nhảy khi chung sức, -1 là tất cả. */ w: number }
 export const LANES = [2, 3, 4]
 /** Bản nhảy: mức 0 chỉ phách chính với hai làn, mức 2 gần như đủ giai điệu với bốn làn. */
-export function chart(s: Song, lvl: number, crew = 0): Note[] {
+export function chart(s: Song, lvl: number, crew = 0, mat = false): Note[] { const n = s.tr ? beats(s, s.tr, lvl, crew) : sung(s, lvl, crew); return mat ? spread(n, s) : n }
+/** Chọn bước từ chỗ nhấn của bài thu sẵn: mỗi ô nhịp lấy vài tiếng mạnh nhất, đoạn cao trào thì dày hơn. */
+function beats(s: Song, r: Track, lvl: number, crew: number): Note[] {
+  const n = LANES[lvl], st = stepOf(s), grid = [4, 2, 1][lvl], out: Note[] = [], ks: { k: number; v: number; p: number }[] = []; let lane = 0, pp = 0, dir = 1
+  for (let b = 1; b < r.form.length * 4; b++) {
+    const q = r.form[b >> 2], want = { c: [2, 3, 5], A: [3, 5, 8], B: [4, 7, 11] }[q as 'A']![lvl], c: { k: number; v: number; p: number }[] = []
+    for (let j = 0; j < 16; j += grid) { const k = b * 16 + j, v = Number(r.lo[k]) * (j % 4 ? 0.5 : 0.9) + Number(r.hi[k]) + (j % 4 === 0 ? 2.5 : j % 2 === 0 ? 1 : 0) + (j === 0 ? 2 : 0); if (v > 4.6) c.push({ k, v, p: Number(r.pit[k]) }) }
+    ks.push(...c.sort((x, y) => y.v - x.v).slice(0, want).sort((x, y) => x.k - y.k))
+  }
+  ks.forEach((m, i) => {
+    const g = m.k - (ks[i - 1]?.k ?? m.k - 16), f = (ks[i + 1]?.k ?? m.k + 16) - m.k, bar = Math.floor(m.k / 16), q = r.form[bar >> 2], w = crew > 1 ? (q === 'B' && bar % 4 > 1 ? -1 : Math.floor(bar / 2) % crew) : -1; if (g === 1 && i > 2 && m.k - ks[i - 3].k === 3) return
+    if (m.p !== pp) dir = m.p > pp ? 1 : -1; pp = m.p; let l = n === 2 ? lane ^ 1 : g >= 6 && m.k % 32 === 0 ? lane : lane + dir; if (l < 0) l = 1; if (l >= n) l = n - 2; lane = l
+    const d = f >= 6 ? Math.min(f - 3, 12) * st : 0; out.push({ t: m.k * st, l, d, s: -1, b: bar, w }); if (q === 'B' && lvl && m.k % (lvl > 1 ? 16 : 32) === 0) out.push({ t: m.k * st, l: (l + (n > 2 ? 2 : 1)) % n, d, s: -1, b: bar, w })
+  })
+  return out
+}
+/** Rải bước ra thảm chín ô cho hai ngón cái: tay nào giữ nửa bên đó, hai tay thay phiên, mỗi hai ô nhịp lặp lại một kiểu đi. */
+export const SIDE = [[0, 3, 6, 1, 4], [2, 5, 8, 7, 4]]
+function spread(src: Note[], s: Song): Note[] {
+  const at = [3, 5], st = stepOf(s), free = [0, 0]; let hand = 0, last = -9; const N = (a: number, b: number) => Math.max(Math.abs(a % 3 - b % 3), Math.abs(Math.floor(a / 3) - Math.floor(b / 3)))
+  let salt = 7; for (const c of s.id) salt = (salt * 31 + c.charCodeAt(0)) % 9973
+  return src.map((n, i) => {
+    const k = Math.round(n.t / st), pair = src[i - 1]?.t === n.t || src[i + 1]?.t === n.t, h = (src[i - 1]?.t === n.t ? 1 - hand : free[1 - hand] <= n.t + 0.01 ? 1 - hand : hand), rnd = ((k % 32) * 7 + (Math.floor(k / 128) + salt) * 13 + n.l * 5) % 11, o = SIDE[h].filter((q) => (!pair || q !== 4) && q !== at[1 - h] && (n.t - last < st * 2.5 ? N(q, at[h]) <= 1 : true) && (q !== at[h] || n.t - last > st * 3)), l = o[rnd % o.length] ?? (h ? 5 : 3)
+    hand = h; at[h] = l; free[h] = n.t + n.d + st; last = n.t; return { ...n, l, s: -1 }
+  })
+}
+function sung(s: Song, lvl: number, crew = 0): Note[] {
   const n = LANES[lvl], st = stepOf(s), gap = [4, 2, 1][lvl], grid = [4, 2, 1][lvl], out: Note[] = []; let last = -99, lane = 0, dir = 1, pd = 0, rep = 0, run = 0
   const on = melody(s); [...s.form].forEach((q, i) => { if (q === 'i') for (let j = 32 - 16; j < 32; j += 8) on.push({ k: i * 64 + j, d: j % 16 ? 1 : 0, n: 1, q }) }); on.sort((a, b) => a.k - b.k)
   // Mức khó: thêm bước đệm vào chỗ trống theo tiếng trống

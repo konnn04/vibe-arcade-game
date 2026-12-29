@@ -62,7 +62,7 @@ func main() {
 	}
 
 	static, _ := fs.Sub(webdist, "webdist")
-	sv := &Server{hub: newHub(), static: static, ip: *ip, sse: map[string]*sseSession{}}
+	sv := &Server{hub: newHub(), static: static, ip: *ip, songs: filepath.Join(*data, "songs"), sse: map[string]*sseSession{}}
 	l, hp, err := listen(*port)
 	if err != nil {
 		log.Fatalf("Không mở được cổng / Cannot open port %d: %v", *port, err)

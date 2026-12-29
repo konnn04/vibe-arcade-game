@@ -7,10 +7,12 @@ import { HostSession } from './host'
 import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
-import { Clip, GuideButton, OptionRows } from './Settings'
+import { GuideButton, OptionRows } from './Settings'
 import { PetPic } from './Look'
 import { UpdateNote } from './UpdateNote'
-import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
+import { Confetti, Crt, LoadBar, Marquee, Podium, Rays, Wipe } from './Arcade'
+import { Ico } from './Ico'
+import { AfterMatch, ERRORS, GameList, PauseMenu } from './ui'
 
 const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
 
@@ -107,20 +109,22 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
       {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
       {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
       {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} />}
-      {phase === 'opening' && g && <div className="loading" style={{ background: g.accent }}><h1>{tr(g.title)}</h1><div className="ld-row"><Clip id={g.id} /><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></div><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></div>}
+      {phase === 'opening' && g && <div className="loading" style={{ background: g.accent }}><Rays /><Marquee><h1>{tr(g.title)}</h1></Marquee><div className="ld-row"><Crt id={g.id} /><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></div><LoadBar n={0} of={1} /></div>}
       {phase === 'loading' && st && g && (
         <div className="loading" style={{ background: g.accent }}>
-          <h1>{tr(g.title)}</h1>
+          <Rays /><Marquee><h1>{tr(g.title)}</h1></Marquee>
           <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
-          <div className="chips">{st.players.filter((p) => !p.bot).map((p) => <span key={p.id} className={st.ready.includes(p.id) ? 'ok' : ''}><em style={{ background: p.color }} />{p.name} {st.ready.includes(p.id) ? tr('sẵn sàng') : tr('đang tải…')}</span>)}</div>
+          <div className="chips">{st.players.filter((p) => !p.bot).map((p) => <span key={p.id} className={st.ready.includes(p.id) ? 'ok' : ''}>{st.looks?.[p.id] ? <PetPic look={st.looks[p.id]} /> : <em style={{ background: p.color }} />}{p.name} {st.ready.includes(p.id) ? tr('sẵn sàng') : tr('đang tải…')}</span>)}</div>
+          <LoadBar n={st.ready.length} of={st.players.filter((p) => !p.bot).length} />
         </div>
       )}
-      {phase === 'paused' && st && <Veil><h1>{tr('Tạm dừng')}</h1>{st.note && <p className="lead">{tr(st.note)}</p>}
+      {phase === 'paused' && st && <Veil><Marquee><h1>{tr('Tạm dừng')}</h1></Marquee>{st.note && <p className="lead">{tr(st.note)}</p>}
         {isHost && <PauseMenu nav={nav} id={g?.id} />}</Veil>}
-      {phase === 'results' && st && <Veil><h1>{st.result && tr(st.result.title)}</h1><Ranking st={st} />
+      {phase === 'results' && st && <Veil><Confetti /><Marquee><h1>{st.result && tr(st.result.title)}</h1></Marquee><Podium st={st} />
         {isHost && <AfterMatch st={st} nav={nav} />}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
       {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
       {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ Arcade LAN còn đang mở không.')}</p></Veil>}
+      <Wipe k={phase === 'paused' || (phase === 'results' && inGame) ? 'playing' : phase} />
       <div className="corner">
         <LangButton />
         {!sound && <IconButton icon="mute" label={tr('Bật tiếng')} onClick={unlockAudio} />}
@@ -147,17 +151,19 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
   const leader = players.find((p) => p.id === st.leader)
   return (
     <div className="lobby">
+      <Rays />
       <aside className="join">
-        <h2>{tr('Quét để vào chơi')}</h2>
+        <Marquee><h2>{tr('Quét để vào chơi')}</h2></Marquee>
         <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
         <p className="addr">{base}</p>
         <p className="code" aria-label={tr('Mã phòng')}>{s.room}</p>
+        <div className="coins" aria-hidden><i /><i /></div>
         <p className="hint">{tr('Điện thoại phải dùng chung mạng Wi-Fi với máy này.')}</p>
         {info && info.ips.length > 1 && <button onClick={() => setIp(ipIx + 1)}>{tr('Không vào được? Thử địa chỉ khác')}</button>}
         <UpdateNote />
       </aside>
       <section className="choose">
-        <GameList nav={nav} disabled={!canEdit} />
+        <GameList nav={nav} disabled={!canEdit} peek={st.peek ?? ''} />
         <div className="startrow">
           <p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : leader ? tr('{0} có thể chọn game bằng điện thoại', leader.name || `P${leader.slot + 1}`) : tr('Đang chờ điện thoại đầu tiên')}</p>
           <button className="quiet" onClick={quit}>{tr('Đóng phòng')}</button>
@@ -175,10 +181,10 @@ function GameMenu({ net, st, canEdit, nav }: { net: Net; st: RoomState; canEdit:
   return (
     <div className={canEdit ? 'gmenu' : 'gmenu flat'} style={{ ['--accent' as any]: g.accent }}>
       <section>
-        <button className="quiet" disabled={!canEdit} onClick={() => nav('lobby')}>{tr('← Đổi game')}</button>
-        <h1>{tr(g.title)}</h1>
+        <button className="quiet" disabled={!canEdit} onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button>
+        <Marquee><h1>{tr(g.title)}</h1></Marquee>
         <OptionRows st={st} nav={canEdit ? nav : undefined} />
-        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}>{tr('Bắt đầu')}</button><GuideButton id={g.id} /><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
+        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><GuideButton id={g.id} /><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
       </section>
       <ul className="howto gm-how">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul>
       <p className="gm-room">{tr('Mã phòng')} <b>{s.room}</b></p>
@@ -195,7 +201,7 @@ function Slots({ net, canEdit }: { net: Net; canEdit: boolean }) {
           const p = players.find((m) => m.slot === i)
           const look = p && s.state?.looks?.[p.id]
           return <li key={i} className={p ? (p.online ? 'in' : 'off') : ''} style={{ ['--c' as any]: look ? COLORS[look.c] : c }}>
-            {look ? <PetPic look={look} /> : <i>{i + 1}</i>}<b>{p ? p.name || `P${i + 1}` : tr('Trống')}</b>
+            {look ? <PetPic look={look} /> : <i>{i + 1}</i>}<b>{p ? p.name || `P${i + 1}` : tr('Mời vào')}</b>
             {p && <small>{tr(!p.online ? 'mất kết nối' : p.caps?.gyro ? 'có nghiêng' : 'cảm ứng')}</small>}
             {p && canEdit && <button aria-label={tr('Mời {0} ra', p.name || `P${i + 1}`)} onClick={() => net.kickPlayer(p.id)}>×</button>}
           </li>

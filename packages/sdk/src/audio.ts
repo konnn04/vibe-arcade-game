@@ -194,6 +194,24 @@ function swap(fade: number) {
   hush(fade)
   void startTrack()
 }
+/** Một bài thu sẵn chạy bám theo giờ của trận: gọi at() mỗi khung hình. off là giây trong tệp ứng với giờ 0. */
+export class Tape {
+  private b: AudioBuffer | null = null; private s: AudioBufferSourceNode | null = null; private g: GainNode | null = null; private t0 = 0; private busy = false; private bad = false; private last = -99
+  constructor(private url: string, private off = 0, private vol = 0.85) {}
+  at(t: number, live: boolean) {
+    if (!ac || ac.state !== 'running') return
+    if (!this.b) { if (!this.busy && !this.bad) { this.busy = true; decode(this.url).then((b) => (this.b = b), () => (this.bad = true)).finally(() => (this.busy = false)) } return }
+    if (!live) return this.stop()
+    const want = ac.currentTime - t; if (this.s && Math.abs(want - this.t0) < 0.06) return
+    // Vừa đặt lại mà vẫn lệch là do khung hình giật, đợi thêm chút rồi mới đặt tiếp
+    if (this.s && ac.currentTime - this.last < 0.7) return
+    this.stop(); const at = t + this.off, when = Math.max(ac.currentTime, ac.currentTime - at); if (at >= this.b.duration) return
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.b; g.gain.value = 0; g.gain.setTargetAtTime(this.vol, when, 0.01); s.connect(g).connect(master); s.start(when, Math.max(0, at)); this.s = s; this.g = g; this.t0 = want; this.last = ac.currentTime
+  }
+  stop() { if (!this.s || !ac) return; const g = this.g!; g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, ac.currentTime, 0.02); this.s.stop(ac.currentTime + 0.15); this.s.onended = () => g.disconnect(); this.s = null }
+}
+/** Giải mã một tệp nhạc bất kỳ mà trình duyệt đọc được. */
+export async function decodeFile(b: ArrayBuffer) { const c = new OfflineAudioContext(1, 1, 44100); return c.decodeAudioData(b) }
 /** Cho game tự chơi nhạc theo giờ của mình: at tính theo audioNow(). */
 export const audioNow = () => (ac?.state === 'running' ? ac.currentTime : -1)
 export const voice = (type: OscillatorType, f0: number, f1: number, dur: number, vol: number, at: number) => { if (ac?.state === 'running') tone(type, f0, f1, dur, vol, Math.max(0, at - ac.currentTime)) }

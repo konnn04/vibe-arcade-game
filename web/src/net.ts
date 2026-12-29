@@ -19,6 +19,7 @@ export interface RoomState {
   note: Text
   /** Con thú và màu của từng người trong phòng. */
   looks: Record<string, Look>
+  /** Game trưởng phòng đang xem giới thiệu, để TV chiếu theo. */ peek?: string
 }
 export type NetStatus = 'connecting' | 'online' | 'reconnecting' | 'failed'
 export interface NetSnap {

@@ -3,6 +3,7 @@ import { playMusic, sfx } from '@arcade/sdk/audio'
 import { blobShadow, Hero, Particles, Stage, type PoseName } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { arena, type ArenaScene } from './arena'
+import { Cine } from './cine'
 import './hud.css'
 import { COMBOS, FIGHTERS, INPUT, moveOf, PET, SKINS, titleOf, type Arena } from './moves'
 import type { Bolt, F, FightGame } from './sim'
@@ -28,8 +29,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
   const beamM = new THREE.MeshBasicMaterial({ color: '#c8f0ff', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })
   const ringM = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), rings = Array.from({ length: 5 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.78, 1, 40), ringM.clone()); m.visible = false; scene.add(m); return { m, t: 1, s: 1 } })
   const ring = (x: number, y: number, s: number, c: string, flat = false) => { const q = rings.reduce((a, b) => (a.t > b.t ? a : b)); q.t = 0; q.s = s; q.m.visible = true; q.m.position.set(x, y, 0.3); q.m.rotation.x = flat ? -Math.PI / 2 : 0; (q.m.material as THREE.MeshBasicMaterial).color.set(c) }
+  const cn = new Cine(scene, fx), look = new THREE.Vector3(); let cu = 1
   const hud = document.createElement('div'); hud.className = 'fi'; stage.hud.append(hud)
-  hud.innerHTML = '<div class="fi-cine"><i></i><i></i><div><small></small><b></b></div></div><div class="fi-top"><div class="fi-s"></div><div class="fi-clk"></div><div class="fi-s r"></div></div><div class="fi-co"></div><div class="fi-co r"></div><div class="fi-call"></div><div class="fi-call r"></div><div class="fi-train"></div><div class="fi-big"></div><div class="fi-mv"></div><div class="fi-q"></div><div class="fi-pick"></div>'
+  hud.innerHTML = '<div class="fi-cine"><i></i><i></i><em></em><div><small></small><b></b></div></div><div class="fi-top"><div class="fi-s"></div><div class="fi-clk"></div><div class="fi-s r"></div></div><div class="fi-co"></div><div class="fi-co r"></div><div class="fi-call"></div><div class="fi-call r"></div><div class="fi-train"></div><div class="fi-big"></div><div class="fi-mv"></div><div class="fi-q"></div><div class="fi-pick"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, $$ = (q: string) => [...hud.querySelectorAll<HTMLElement>(q)]
   const size = () => stage.hud.style.setProperty('--u', String(clamp(Math.min(stage.W / 62, stage.H / 34), 8, 34)))
   size()
@@ -93,14 +95,19 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
           v.g.position.set((i - (n - 1) / 2) * gap, 0, 0.4); v.g.rotation.y = Math.sin(time * 0.7 + i) * 0.25; v.h.pose(s.ok.includes(p.id) ? 'cheer' : 'guard', time + i, dt)
         })
       }
+      const cine = !picking && s.cine >= 0 && s.freeze > 0, pu = cine && cu < 1 ? cu : 0; cu = cine ? 1 - s.freeze / s.cineD : 1; const solo = cine && cn.covers(cu); if (!cine && pu !== cu) cn.hide(); A!.g.visible = !solo
       s.f.forEach((f, i) => {
         const own = colorOf(f), col = SKINS[f.sn]?.[2] || own, key = f.c + col + own + f.id
         let v = hv[i]
         if (!v || v.key !== key) { if (v) { drop(v.mark); scene.remove(v.g, v.sh) } v = mk(f.c, col, own); v.key = key; v.ry = f.f * 1.25; scene.add(v.g, v.sh, v.mark); hv[i] = v }
-        v.g.visible = v.sh.visible = v.mark.visible = !picking
+        v.g.visible = v.sh.visible = v.mark.visible = !picking && !solo; if (solo && s.cine === i) v.g.visible = true
         v.dizzy = Math.max(0, v.dizzy - dt)
         const [p, k, t, fast] = poseOf(f, s, v), m = f.mv ? moveOf(f.c, f.mv) : null
-        v.h.pose(p, t, dt, k, fast)
+        if (!cine || s.cine !== i) v.h.pose(p, t, dt, k, fast)
+        if (cine && s.cine === i) {
+          const [cp, ck] = cn.play(f.c, cu, dt, time, f, v.h, colorOf(f)); v.h.pose(cp, time, dt, ck, 22); v.ry = damp(v.ry, cn.turn * f.f, 16, dt); v.lean = 0; v.g.position.set(f.x, f.y + cn.lift, 0); v.g.rotation.set(0, v.ry, 0); v.h.root.rotation.x = 0; v.g.scale.set(f.big * cn.puff, f.big * (1 + (cn.puff - 1) * 0.5), f.big * cn.puff); v.h.flash(moveOf(f.c, 'sup').col!, 0.12 + Math.max(0, Math.sin(time * 20)) * 0.12)
+          if (cn.beat(f.c, pu, cu)) { shake = 0.55; flashT = 1; $('.fi-cine').classList.remove('bang'); void $('.fi-cine').offsetWidth; $('.fi-cine').classList.add('bang') } return
+        }
         // Xoay người: quay mặt về đối thủ, đòn xoay thì quay tròn, ngã thì nằm ngửa
         v.ry = damp(v.ry, f.f * (f.st === 'win' ? 0.25 : 1.2), 14, dt)
         const spin = m?.kind === 'spin' && f.st === 'move' ? time * 22 : 0, slide = f.st === 'move' && m?.under, lie = f.st === 'down' ? -1.45 : f.st === 'stun' && f.y > 0.1 ? -0.9 : slide ? -1.15 : 0
@@ -162,7 +169,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
           case 'dash': sfx('swish', 0.5); fx.emit({ x, y: Math.max(0.15, y - 0.6), z: 0, n: 10, spread: 1.8, color: '#e8dccc', size: 0.32, grow: 0.7, life: 0.3 }); break
           case 'swing': sfx('swish', 0.8); break
           case 'spec': sfx('launch', 0.55); $('.fi-mv').textContent = (e.z ? '★ ' : '') + tr(e.b); $('.fi-mv').style.color = e.a; mvT = 1; break
-          case 'super': { sfx('thunder', 0.7); sfx('boost', 0.8); sfx('ooh', 0.8); zoom = 1.25; zx = x; const f = s.f[e.a]; $('.fi-cine b').textContent = tr(e.b); $('.fi-cine small').textContent = `${nameOf(f)} · ${tr(FIGHTERS[f.c].name)}`; ($('.fi-cine') as HTMLElement).style.setProperty('--c', colorOf(f)); $('.fi-cine').dataset.side = String(e.a); mvT = 0; ring(x, y, 3.4, '#ffd23f'); fx.emit({ x, y, z: -0.6, n: 26, spread: 9, color: '#ffd23f', size: 0.16, life: 0.6, glow: 1, drag: 3 }); break }
+          case 'super': { sfx('thunder', 0.7); sfx('boost', 0.8); sfx('ooh', 0.8); zoom = 1.25; zx = x; const f = s.f[e.a]; $('.fi-cine b').innerHTML = [...tr(e.b)].map((c, k) => `<i style="animation-delay:${0.55 + k * 0.03}s">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join(''); $('.fi-cine small').textContent = `${nameOf(f)} · ${tr(FIGHTERS[f.c].name)}`; ($('.fi-cine') as HTMLElement).style.setProperty('--c', colorOf(f)); $('.fi-cine').dataset.side = String(e.a); mvT = 0; ring(x, y, 3.4, '#ffd23f'); fx.emit({ x, y, z: -0.6, n: 26, spread: 9, color: '#ffd23f', size: 0.16, life: 0.6, glow: 1, drag: 3 }); break }
           case 'slam': sfx('boom', 0.6); shake = Math.max(shake, 0.4); ring(x, 0.06, e.b, e.a, true); fx.emit({ x, y: 0.1, z: 0, n: 30, spread: 5, vy: 4, color: '#c8b498', size: 0.42, grow: 0.8, life: 0.6, gravity: 9 }); break
           case 'blink': sfx('warp', 0.5); fx.emit({ x, y, z: 0, n: 26, spread: 3, color: e.a, size: 0.55, grow: 0.6, life: 0.5, glow: 0.6 }); break
           case 'pop': sfx('pot', 0.7); fx.emit({ x, y, z: 0, n: 20, spread: 5, color: e.a, size: 0.3, life: 0.4, glow: 1 }); break
@@ -181,8 +188,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
       flashT = damp(flashT, 0, 12, dt); flash.intensity = flashT * 40; fx.update(dt)
 
       // Cận cảnh tuyệt chiêu: phông tối lại, hai vạch đen, tên chiêu
-      const cine = !picking && s.cine >= 0 && s.freeze > 0
-      dark = damp(dark, cine ? 1 : 0, cine ? 14 : 7, dt)
+      dark = 0; for (const m of bolts.values()) m.visible = !solo; for (const v of helpers.values()) v.g.visible = v.sh.visible = !solo
       veil.visible = dark > 0.02; veilM.opacity = dark * 0.72; hemi.intensity = hemiK * (1 - dark * 0.35)
       hud.classList.toggle('cine', cine)
 
@@ -194,7 +200,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
       cx = damp(cx, picking ? 0 : close ? zx : clamp((a.x + b.x) / 2, -6.4, 6.4), close ? 9 : 5, dt); cw = damp(cw, close ? (cine ? 3.8 : 4.6) : wide, close ? 9 : 4, dt)
       const dist = cw / 2 / Math.tan((36 * Math.PI) / 360) / Math.min(asp, 1.78) + 1.2; shake = Math.max(0, shake - dt * 1.4)
       const hi = picking ? 0 : Math.max(a.y, b.y) * 0.22, sx = Math.sin(time * 61) * shake * 0.35, sy = Math.cos(time * 53) * shake * 0.35
-      cam.position.set(cx + sx + Math.sin(time * 0.2) * 0.12, 1.5 + dist * 0.085 + hi + sy, dist); cam.lookAt(cx + sx, 1.25 + hi * 0.8 + sy + cw * 0.035 - (picking && s.team ? cw * 0.07 : 0), 0)
+      cam.position.set(cx + sx + Math.sin(time * 0.2) * 0.12, 1.5 + dist * 0.085 + hi + sy, dist); look.set(cx + sx, 1.25 + hi * 0.8 + sy + cw * 0.035 - (picking && s.team ? cw * 0.07 : 0), 0); if (cine) cn.shoot(s.f[s.cine].c, cu, cam, s.f[s.cine], look, shake, time); else cam.lookAt(look)
 
       const l = getLang()
       const tk = JSON.stringify([picking, s.mode, s.f.map((f) => [f.id, f.c]), s.rounds, s.wins, s.queue, s.act, s.xp, l])
