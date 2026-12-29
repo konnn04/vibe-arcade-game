@@ -1,5 +1,5 @@
 {
-  "version": "0.12.1",
+  "version": "0.13.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -2322,6 +2322,8 @@
         "title": "Fingertip Ball",
         "tagline": "Two fingers are your feet, dance to the beat",
         "howto": [
+          "In Free choice, pick your own controls before starting",
+          "Taiko drums use landscape. Red hits the head, blue hits the rim. Hold long notes.",
           "Nine-tile mat: hold the phone upright and let two thumbs be your feet",
           "Hit a tile when its ring closes in",
           "Hold tiles with an arc until it runs out, and hit both when two light up",
@@ -2341,6 +2343,8 @@
           {
             "title": "Controls",
             "lines": [
+              "Play Taiko in landscape. Tap the head for red and the rim for blue. Hit both for a pair and hold notes with tails.",
+              "In Free choice, pick Your controls on your phone before the leader starts.",
               "Nine-tile mat: hold the phone upright and hit a tile as its ring closes in.",
               "Hold tiles with an arc until the arc runs out.",
               "Lanes: hold the phone upright for four lanes, sideways for fewer. Change it under Phone grip.",
@@ -2369,6 +2373,8 @@
         "title": "Vũ Hội Ngón Tay",
         "tagline": "Hai ngón tay là hai chân, nhảy đúng nhịp",
         "howto": [
+          "Tự do cho phép mỗi người chọn kiểu nút riêng trước khi bắt đầu",
+          "Trống Taiko cầm ngang, đỏ gõ mặt, xanh gõ vành, nốt dài thì giữ",
           "Kiểu Thảm chín ô: cầm dọc điện thoại, hai ngón cái làm hai chân",
           "Vòng sáng thu nhỏ khít ô nào thì dậm đúng ô đó",
           "Ô có vòng cung thì giữ tới khi cung chạy hết, hai ô sáng thì dậm cả hai",
@@ -2388,6 +2394,8 @@
           {
             "title": "Điều khiển",
             "lines": [
+              "Trống Taiko cầm ngang. Nốt đỏ gõ mặt trống, nốt xanh gõ vành. Hai nốt cùng tới thì gõ cả hai, có đuôi thì giữ.",
+              "Ở kiểu Tự do, chọn Kiểu nút của bạn trên điện thoại trước khi trưởng phòng bắt đầu.",
               "Thảm chín ô: cầm dọc máy, vòng sáng thu khít ô nào thì dậm ô đó.",
               "Ô có vòng cung thì giữ tới khi cung chạy hết.",
               "Làn chạy: bốn làn thì cầm dọc, ít làn thì cầm ngang. Đổi được ở mục Cầm máy.",
