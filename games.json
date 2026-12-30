@@ -1,12 +1,12 @@
 {
-  "version": "0.21.0",
+  "version": "0.21.1",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
       "type": "github",
       "name": "Konnn04",
-      "url": "https://github.com/konnn04",
-      "avatar": "https://avatars.githubusercontent.com/u/85620049?v=4&s=96"
+      "url": "https://github.com/Konnn04",
+      "avatar": "https://github.com/Konnn04.png?size=96"
     },
     "ai:Claude": {
       "type": "ai",
@@ -5619,16 +5619,18 @@
       "images": [],
       "en": {
         "title": "Fishing King",
-        "tagline": "Land empty-handed, then fish, grill and sell your way to better gear",
+        "tagline": "Land empty-handed, fish for a living and beat bosses to open new islands",
         "howto": [
           "You arrive empty-handed. Gather shells by the water, sell them at the fish stall and buy a bamboo rod",
           "With the rod, hold Cast to charge and let go. When the float sinks, tap Hook",
           "Hold Reel to pull the fish in. Let go when it surges or the line snaps",
           "A caught fish hangs from the rod. Turn inland, then tap Drop fish or switch weapons and it falls and runs",
+          "Each island adds something: island 2 has the gamble basin, island 3 the grills, island 4 the stove",
           "Pick the fish up and stand by the grill to cook it in your hand. Step away to stop",
           "Sell fish to buy a knife, guns and bait. You have four gear slots and can buy more after each island",
           "Gamble basin: drop a fish on red, black or green",
-          "Once the boat fare is earned, blow the horn on the pier to call the boss"
+          "Once the boat fare is earned, blow the horn on the pier to call the boss",
+          "After beating the boss, take the trophy it drops to Old Tu to open the next island"
         ],
         "guide": [
           {
@@ -5665,6 +5667,14 @@
             ]
           },
           {
+            "title": "Opening islands",
+            "lines": [
+              "Island 1 only has a fish stall for raw fish. Island 2 has the gamble basin, island 3 the grills and island 4 the stove.",
+              "A beaten boss drops a trophy under a golden beam. Take it to Old Tu beside the fish stall, then blow the horn to sail on.",
+              "If the carrier goes down the trophy drops for anyone to take. After 90 seconds Old Tu fetches it himself."
+            ]
+          },
+          {
             "title": "Kitchen and money",
             "lines": [
               "Hold a fish by the grill and its price climbs to nearly double in the green zone. Step away to stop. Stay too long and it burns.",
@@ -5689,16 +5699,18 @@
       },
       "vi": {
         "title": "Vua Chài",
-        "tagline": "Tay không lên đảo, câu cá, nướng rồi bán lấy tiền mua đồ",
+        "tagline": "Tay không lên đảo, câu cá bán lấy tiền, hạ trùm để mở đảo mới",
         "howto": [
           "Lên đảo tay không: nhặt sò ốc ở mép nước, bán ở Quầy cá rồi mua cần tre",
           "Cầm cần, giữ Quăng lấy đà rồi thả. Phao chìm thì bấm Giật",
           "Giữ Kéo để quay dây. Cá giật mạnh thì thả tay kẻo đứt",
           "Cá dính câu treo trên cần. Quay vào bờ, bấm Thả cá hoặc đổi vũ khí thì nó mới rơi xuống và chạy",
+          "Mỗi đảo mở thêm đồ: đảo 2 có thau cá độ, đảo 3 có lò nướng, đảo 4 có bếp nấu",
           "Nhặt cá, cầm trên tay đứng sát lò là tự chín, bước ra xa là ngừng",
           "Bán lấy tiền mua dao, súng, mồi. Bạn có bốn ô đồ nghề, qua đảo mới mua thêm được",
           "Thau cá độ: thả cá vào đỏ, đen hoặc xanh lá",
-          "Đủ tiền ghe thì ra cầu tàu thổi tù và gọi trùm"
+          "Đủ tiền ghe thì ra cầu tàu thổi tù và gọi trùm",
+          "Hạ trùm xong, nhặt vật nó rớt đem nộp Ông Tư thì mới đi đảo sau được"
         ],
         "guide": [
           {
@@ -5732,6 +5744,14 @@
               "Mỗi phát trúng lúc cá đang bay làm nó nảy lên và tăng giá.",
               "Cá ở trên bờ lâu quá sẽ nhảy lại xuống nước.",
               "Vòng xanh là sắp giật điện, cá phồng và nháy đỏ là sắp nổ."
+            ]
+          },
+          {
+            "title": "Mở đảo",
+            "lines": [
+              "Đảo 1 chỉ có quầy cá, bán cá sống. Đảo 2 có thau cá độ, đảo 3 có lò nướng, đảo 4 có bếp nấu.",
+              "Hạ trùm thì nó rớt một vật quý có cột sáng vàng. Nhặt lên, đem nộp Ông Tư cạnh quầy cá, rồi thổi tù và để sang đảo sau.",
+              "Người cầm bị gục thì vật rớt lại, ai nhặt cũng được. Quá 90 giây không ai nộp thì Ông Tư tự ra lấy."
             ]
           },
           {
