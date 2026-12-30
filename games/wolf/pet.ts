@@ -1,5 +1,5 @@
 import sheet from '../../web/src/assets/pets.webp?url'
-import { COLORS } from '../../web/src/colors'
+import { COLORS, PETS } from '../../web/src/colors'
 
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0)
 const memo = new Map<string, number>()
@@ -10,5 +10,5 @@ const near = (c: string) => {
   return k
 }
 /** Ảnh chân dung con thú của một người, đúng con và màu đang ngồi trên màn hình. */
-export const petBg = (p: number, c: string) => ({ backgroundImage: `url(${sheet})`, backgroundPosition: `${(near(c) / 7) * 100}% ${((p % 8) / 7) * 100}%` })
+export const petBg = (p: number, c: string) => ({ backgroundImage: `url(${sheet})`, backgroundPosition: `${(near(c) / 7) * 100}% ${((p % PETS.length) / (PETS.length - 1)) * 100}%` })
 export const petHtml = (p: number, c: string) => { const b = petBg(p, c); return `<span class="pt" style="--c:${c}"><i style="background-image:${b.backgroundImage.replace(/"/g, '')};background-position:${b.backgroundPosition}"></i></span>` }

@@ -19,7 +19,7 @@ function names(h: Hud | null): Record<B, [string, string]> {
 export default function NetPad({ send, hud: h, me, options }: ControllerProps<Hud>) {
   const [as, setAs] = useState(options.help !== 'off'), inp = useInput({ x: 0, y: 0, b: '', e: 0, as }, send), held = useRef<B[]>([]), N = names(h), press = (k: B) => (d: boolean) => { held.current = held.current.filter((q) => q !== k); if (d) held.current.push(k); inp.set({ b: held.current[held.current.length - 1] ?? '' }, true) }
   if (h && h.bench > 0) return <div className="pad np np-bench" style={{ ['--c' as any]: h.col }}><b>{h.sc[0]} : {h.sc[1]}</b><p>{tr('Bạn đang nghỉ, chờ thay người')}</p><p>{tr('Thứ tự vào sân: {0}', h.bench)}</p></div>
-  const sp = SPECIAL[h?.slot ?? me.slot % 8], full = (h?.en ?? 0) >= 20, say = !h ? '' : h.srv ? 'Bạn giao! Giữ nút, thả ở vùng vàng' : h.phase === 'rally' && h.own ? 'Bóng của bạn!' : ''
+  const sp = SPECIAL[(h?.slot ?? me.slot) % 8], full = (h?.en ?? 0) >= 20, say = !h ? '' : h.srv ? 'Bạn giao! Giữ nút, thả ở vùng vàng' : h.phase === 'rally' && h.own ? 'Bóng của bạn!' : ''
   return (
     <PadArea id="net" slots={LAY as any} className="np" style={{ ['--c' as any]: h?.col ?? me.color }}>
       <div className="np-top"><b>{h ? (h.tr ? h.tr[0] : `${h.sc[0]} : ${h.sc[1]}`) : ''}</b><span className={say ? 'on' : ''}>{tr(say || (h?.fast ? 'Đang bứt tốc!' : h?.arm ? 'Chiêu đã sẵn, đánh cú kế tiếp!' : ''))}</span></div>

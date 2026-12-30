@@ -3,7 +3,7 @@
 .sr-tools button { padding: .4em .9em; border: 0; border-radius: .5em; background: #0d2033b8; color: #eaf4f6; font: inherit; box-shadow: none; cursor: pointer; }
 .sr-tools button[aria-pressed=true] { background: #ffc451; color: #14223a; }
 .sr-keys { position: absolute; right: 1.6vh; bottom: 6.4vh; font-size: .82em; text-shadow: 0 1px 3px #0b1826; opacity: .85; }
-.sr-list { position: absolute; right: 1.6vh; top: 9.6vh; width: min(27vh, 30vw); max-height: 62vh; display: flex; flex-direction: column; border-radius: .6em; background: #0d20339c; overflow: hidden; pointer-events: auto; }
+.sr-list { position: absolute; right: 1.6vh; top: max(9.6vh, 64px); width: min(27vh, 30vw); max-height: 62vh; display: flex; flex-direction: column; border-radius: .6em; background: #0d20339c; overflow: hidden; pointer-events: auto; }
 .sr-list header { padding: .45em .7em; color: #ffdc79; background: #0d2033b0; }
 .sr-list ol { margin: 0; padding: .2em 0; list-style: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff50 transparent; }
 .sr-list li { display: grid; grid-template-columns: .7em 1fr 3.4em 1.6em; align-items: center; gap: .5em; padding: .16em .7em; cursor: pointer; }
@@ -24,3 +24,5 @@
 .sr-card em { grid-row: 2; font-style: normal; opacity: .85; }
 .sr-card svg { grid-area: 1 / 2 / 3 / 3; width: 5.2em; fill: #fff; align-self: center; }
 .sr-card s { grid-column: 1 / 3; height: .5em; margin-top: .3em; }
+/* La bàn nằm sát mép trên, thông báo của phòng nhường chỗ */
+.screen:has(.sr-tv) .toasts { top: 16vh; }

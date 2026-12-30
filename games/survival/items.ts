@@ -1,5 +1,5 @@
 /** Đồ rơi trên đảo. 0 tới 10 là súng theo GUNS, còn lại ở đây. */
-export const ARMOR = 11, KIT = 12, DRINK = 13, AMMO = 14, PACK = 18
+export const ARMOR = 11, KIT = 12, DRINK = 13, AMMO = 14, PACK = 18, MOLO = 19, FOG = 20
 /** Bốn cỡ đạn: nhẹ, trường, hoa cải, nặng. */
 export const AMMOS = [
   { name: 'Đạn nhẹ', pack: 30, cap: 180, color: '#f2c14e' },
@@ -11,8 +11,8 @@ export const AMMOS = [
 export const FEED = [0, 1, 2, 3, 1, 0, 3, 3, 1, 2, 3]
 export const CARRY = 5
 /** Sức nặng mỗi món, và túi chứa được bao nhiêu khi chưa có hoặc đã có ba lô. */
-export const LOAD = { ammo: [.3, .4, 1, 1], kit: 12, drink: 6, bag: 100, pack: 80 }
-export const nameOf = (type: number) => type === ARMOR ? 'Giáp' : type === KIT ? 'Hộp cứu thương' : type === DRINK ? 'Nước tăng lực' : type === PACK ? 'Ba lô' : AMMOS[type - AMMO]?.name ?? ''
+export const LOAD = { ammo: [.3, .4, 1, 1], kit: 12, drink: 6, bomb: 8, bag: 100, pack: 80 }
+export const nameOf = (type: number) => type === ARMOR ? 'Giáp' : type === KIT ? 'Hộp cứu thương' : type === DRINK ? 'Nước tăng lực' : type === PACK ? 'Ba lô' : type === MOLO ? 'Bom lửa' : type === FOG ? 'Bom khói' : AMMOS[type - AMMO]?.name ?? ''
 /** Giây để dùng, và tác dụng. */
 export const USE = { kit: 3.6, drink: 2.4, heal: 65, boost: 45 }
 /** Mỗi ký tự giữ sáu món: gói tin nhỏ dù đảo có hơn nghìn món. */

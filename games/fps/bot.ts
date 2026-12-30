@@ -12,6 +12,7 @@ export class Brain {
   private path: number[] = []; private goal = -1; private foe = -1; private seen = 0; private lost = 9; private lx = 0; private ly = 0; private lz = 0; private t = 0; private ex = 0; private ey = 0; private tx = 0; private ty = 0; private et = 0; private side = 1; private st = 0; private burst = 0; private stuck = 0; private px = 0; private pz = 0; private rec = 0; private nadeT = 4; private crouch = 0; private alert = 0; private gx = 0
   constructor(public sk: number, private r: Rng) {}
   reset() { this.task = -1; this.nadeT = 4; this.st = this.gx = this.burst = 0; this.path = []; this.goal = -1; this.foe = -1; this.seen = 0; this.lost = 9; this.t = 0; this.stuck = 0; this.rec = 0; this.alert = 0 }
+  private spin = 0; /** Muốn ném xa bao nhiêu mét. */ far = 0
   kick(k: number) { this.rec += k * (1.25 - this.sk * 0.8) }
   hurt(by: Man) { if (this.foe !== by.i && this.lost > 0.6) { this.foe = by.i; this.lx = by.x; this.ly = by.y; this.lz = by.z; this.lost = 0.7; this.seen = 0; this.alert = 2 } }
   private go(N: Nav, m: Man, to: number, S: FpsSim) { this.goal = to; const a = N.near(m.x, m.y, m.z), wild = this.r() * 9; this.path = N.path(a, to, (n) => abs(sin(n * 0.013 + wild)) * 0.5); void S }
@@ -20,7 +21,7 @@ export class Brain {
     // Nhìn quanh bốn tới tám lần một giây
     if (this.t <= 0) {
       this.t = 0.24 - sk * 0.11; let best = 1e9, bf = -1
-      for (const o of s.m) { if (o === m || o.st || o.gl || (s.mode !== 'ffa' && o.t === m.t)) continue; const l = hypot(o.x - m.x, o.z - m.z), off = abs(wrapAngle(atan2(o.x - m.x, o.z - m.z) - m.yaw)), hear = l < 7 && o.mv > 3 && !o.cr; if ((off > 1.05 && !hear && o.i !== this.foe) || l > 46) continue; if (!W.sees(m.x, ey, m.z, o.x, o.y + (o.cr ? 0.8 : 1.3), o.z)) continue; const v = l * (o.i === this.foe ? 0.65 : 1) + off * 4; if (v < best) { best = v; bf = o.i } }
+      for (const o of s.m) { if (o === m || o.st || o.gl || (s.mode !== 'ffa' && o.t === m.t)) continue; const l = hypot(o.x - m.x, o.z - m.z), off = abs(wrapAngle(atan2(o.x - m.x, o.z - m.z) - m.yaw)), hear = l < 7 && o.mv > 3 && !o.cr; if ((off > 1.05 && !hear && o.i !== this.foe) || l > 46) continue; if (!S.sees(m.x, ey, m.z, o.x, o.y + (o.cr ? 0.8 : 1.3), o.z)) continue; const v = l * (o.i === this.foe ? 0.65 : 1) + off * 4; if (v < best) { best = v; bf = o.i } }
       if (bf >= 0) { if (bf !== this.foe || this.lost > 1.2) { this.seen = 0; this.et = 0 } this.foe = bf; this.lost = 0 } else if (this.foe >= 0 && s.m[this.foe].st) { this.foe = -1; this.lost = 9 }
     }
     const f = this.foe >= 0 ? s.m[this.foe] : null, eye = !!f && this.lost < 0.3 && !f.st; if (eye) { this.seen += dt; this.lx = f!.x; this.ly = f!.y; this.lz = f!.z } else this.seen = max(0, this.seen - dt * 0.7)
@@ -45,6 +46,8 @@ export class Brain {
       if (m.hp < 32 && sk > 0.3) my = max(my, 0.8)
       // Đừng đi giật lùi xuống kênh hay húc tường: thử trước nửa mét
       const c = cos(m.yaw), z = sin(m.yaw), dx = (z * -my - c * mx), dz = (c * -my + z * mx); if (W.hit(m.x + dx * 0.7, m.y + 0.55, m.z + dz * 0.7, 1) ) { this.side *= -1; mx = -mx; if (W.hit(m.x - dx * 0.7, m.y + 0.55, m.z - dz * 0.7, 1)) mx = 0 } else if (W.floor(m.x + dx * 0.8, m.y + 0.1, m.z + dz * 0.8) < m.y - 1) { mx = -mx * 0.5; my = min(0, my) }
+      // Yếu máu thì thả khói che mình, địch nấp lì một chỗ thì ném lửa ép ra
+      if (this.nadeT <= 0 && this.seen > 0.7 && abs(o.y - m.y) < 2 && (q.sp[1] > 0 && m.hp < 45 && l > 7 && r() < 0.02 + sk * 0.03 || q.sp[0] > 0 && l > 6 && l < 13 && r() < 0.007 + sk * 0.012 + (o.mv < 1 ? 0.012 : 0))) { const fog = q.sp[1] > 0 && m.hp < 45; this.far = fog ? min(5, l * 0.45) : l; if (fog) n.s++; else n.b++; this.nadeT = 8 + r() * 8 }
       if (q.nade > 0 && this.nadeT <= 0 && l > 6 && l < 15 && this.seen > 0.8 && abs(o.y - m.y) < 2 && r() < 0.012 + sk * 0.012) { n.g++; this.nadeT = 9 + r() * 10 }
       if (q.mag[m.w] <= 0 && m.w !== PISTOL && m.w !== TOAD && l < 9 && sk > 0.4 && q.mag[PISTOL] > 0 && q.cd <= 0) n.w++
       this.path = []
@@ -99,6 +102,7 @@ export class Brain {
       if (s.zone && this.path.length === 0) n.c = r() < 0 || (sin(s.t * 0.4 + m.i) > 0.3)
     }
     this.px = m.x; this.pz = m.z
-    const turn = (eye ? 7 + sk * 9 : 6) * dt, cap = (3.2 + sk * 5) * dt, dy = wrapAngle(wy - m.yaw); m.yaw = wrapAngle(m.yaw + clamp(dy * min(1, turn), -cap, cap)); m.pitch = clamp(m.pitch + clamp((wp - m.pitch) * min(1, turn), -cap, cap), -1.3, 1.3); n.mx = mx; n.my = my
+    // Xoay có đà và có trần tốc độ như tay người, không giật phắt sang mục tiêu
+    const turn = (eye ? 5 + sk * 4 : 4) * dt, top = eye ? 2.3 + sk * 1.9 : 2.6, cap = top * dt, dy = wrapAngle(wy - m.yaw); this.spin += (clamp(dy * (eye ? 5 + sk * 3 : 4), -top, top) - this.spin) * min(1, dt * 10); m.yaw = wrapAngle(m.yaw + this.spin * dt); m.pitch = clamp(m.pitch + clamp((wp - m.pitch) * min(1, turn), -cap, cap), -1.3, 1.3); n.mx = mx; n.my = my
   }
 }

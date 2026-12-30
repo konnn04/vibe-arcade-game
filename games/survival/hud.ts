@@ -59,8 +59,10 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
       for(const [k,v,col] of cells){glyph(g,k,cx+f*.45,y,f*.95,col);g.fillStyle=col;g.fillText(v,cx+f*1.2,y+1);cx+=g.measureText(v).width+f*2.25}
     }
     const cells:[string,string,string][]=[['m',String(s.alive),'#fff7de']];if(!roam)cells.push(['x',String(p.k),'#ffb09a'])
-    pill(cells,W-Math.max(8,H*.03),top)
-    if(!big && t>INTRO)pill([[moving?'z':'c',clock((moving?s.close:s.wait)-t)+'s',moving?'#ffdc79':'#a9e8ff']],-.02*H,.02*H+size+f*1.25)
+    if(phone)pill(cells,W-Math.max(8,H*.03),top)
+    // Trên TV góc phải là chỗ của nút hệ thống, nên số người nằm dưới bản đồ nhỏ cùng giờ bo
+    const timer:[string,string,string][]=t>INTRO?[[moving?'z':'c',clock((moving?s.close:s.wait)-t)+'s',moving?'#ffdc79':'#a9e8ff']]:[]
+    if(!big && (timer.length||!phone))pill(phone?timer:[...timer,...cells],-.02*H,.02*H+size+f*1.25)
     // La bàn: dải ngắn ở giữa phía trên, chấm vàng là hướng vòng kế
     if(!big && p.f>=GLIDE && p.f<OUT){
       const w=Math.min(W*.26,H*.62), y=H*(phone?.165:.045), span=1.9, rose=['N','','E','','S','','W','']

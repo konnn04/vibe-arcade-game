@@ -142,14 +142,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @media (orientation: portrait) { .ph .kinds { flex-basis: 100%; flex-wrap: wrap; } .ph .kinds button { flex: 1 0 auto; min-height: 36px; padding: 0 .6em; } }
 
 /* Chọn nhân vật */
-.petpic { display: block; aspect-ratio: 150 / 190; background-size: 800% 800%; background-repeat: no-repeat; }
+.petpic { display: block; aspect-ratio: 150 / 190; background-size: 800% 1200%; background-repeat: no-repeat; }
 .slots .petpic { position: absolute; right: 1.2em; bottom: 0; height: 3.7em; opacity: 1; pointer-events: none; } .slots li:has(.petpic) { padding-right: 4.6em; }
 .ph-top .ph-pet { padding: 0; width: 44px; height: 44px; min-height: 0; border-radius: 50%; overflow: hidden; flex: none; background: rgba(255,250,240,.7); } .ph-pet .petpic { width: 62px; margin: 0 0 0 -9px; }
 .lookpick { background: color-mix(in srgb, var(--me) 34%, #241b3c); display: grid; grid-template: auto minmax(0, 1fr) auto auto / 1fr; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); place-items: center stretch; text-align: center; }
 .lp-me { display: flex; align-items: center; justify-content: center; gap: 14px; } .lp-me .petpic { height: min(24vh, 170px); } .lp-me h1 { margin: 0; }
-.lp-pets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; min-height: 0; } .lp-pets button { padding: 4px 2px; display: grid; justify-items: center; min-width: 0; line-height: 1.1; } .lp-pets .petpic { width: min(100%, 82px); } .lp-pets b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-pets [aria-pressed=true] { outline: 4px solid var(--me); outline-offset: -1px; }
+.lp-pets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; min-height: 0; } .lp-pets button { padding: 4px 2px; display: grid; justify-items: center; min-width: 0; line-height: 1.1; } .lp-pets .petpic { width: min(100%, 82px, 11vh); } .lp-pets b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-pets [aria-pressed=true] { outline: 4px solid var(--me); outline-offset: -1px; }
 .lp-cols { display: flex; justify-content: center; gap: 8px; } .lp-cols button { width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; box-shadow: none; } .lp-cols [aria-pressed=true] { outline: 4px solid #fff4dc; } .lookpick button:disabled { opacity: .32; }
-@media (orientation: landscape) { .lookpick { grid-template: minmax(0, 1fr) auto auto / 30% 1fr; align-items: center; } .lp-me { grid-row: 1 / 4; flex-direction: column; } .lp-me .petpic { height: 52vh; } .lp-pets .petpic { width: auto; height: 21vh; } .lp-cols button { width: 34px; height: 34px; } .lookpick .big { min-height: 44px; } }
+@media (orientation: landscape) { .lookpick { grid-template: minmax(0, 1fr) auto auto / 30% 1fr; align-items: center; } .lp-me { grid-row: 1 / 4; flex-direction: column; } .lp-me .petpic { height: 52vh; } .lp-pets { grid-template-columns: repeat(6, 1fr); } .lp-pets .petpic { width: auto; height: 21vh; } .lp-cols button { width: 34px; height: 34px; } .lookpick .big { min-height: 44px; } }
 
 /* Thiết lập trận: thẻ chế độ, ô mục, bảng chọn */
 .gs-opts { display: grid; gap: 10px; }

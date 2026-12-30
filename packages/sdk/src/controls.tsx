@@ -61,10 +61,10 @@ export function useInput<T extends object>(initial: T, send: (d: T) => void) {
   return api
 }
 
-export function PadButton(p: { onChange(down: boolean): void; className?: string; style?: CSSProperties; children?: ReactNode; disabled?: boolean; label?: string; /** Chỗ đặt trong PadArea, nhờ vậy người chơi dời được. */ slot?: string; icon?: string }) {
+export function PadButton(p: { onChange(down: boolean): void; /** Ngón tay đang đè đã kéo ngang bao nhiêu điểm ảnh. */ onDrag?(dx: number): void; className?: string; style?: CSSProperties; children?: ReactNode; disabled?: boolean; label?: string; /** Chỗ đặt trong PadArea, nhờ vậy người chơi dời được. */ slot?: string; icon?: string }) {
   const at = useSlot(p.slot)
   const [down, setDown] = useState(false)
-  const ptr = useRef<number | null>(null)
+  const ptr = useRef<number | null>(null), from = useRef(0)
   const up = (id: number) => {
     if (ptr.current !== id) return
     ptr.current = null
@@ -78,12 +78,13 @@ export function PadButton(p: { onChange(down: boolean): void; className?: string
       className={`pad-btn ${at ? 'round pad-item' : ''} ${p.className ?? ''} ${down ? 'is-down' : ''} ${p.disabled ? 'is-off' : ''}`}
       onPointerDown={(e) => {
         if (p.disabled || ptr.current !== null) return
-        ptr.current = e.pointerId
+        ptr.current = e.pointerId; from.current = e.clientX
         try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* con trỏ đã mất */ }
         setDown(true)
         buzz(12)
         p.onChange(true)
       }}
+      onPointerMove={p.onDrag && ((e) => { if (ptr.current === e.pointerId) p.onDrag!(e.clientX - from.current) })}
       onPointerUp={(e) => up(e.pointerId)} onPointerCancel={(e) => up(e.pointerId)} onLostPointerCapture={(e) => up(e.pointerId)}>
       {body}
     </div>

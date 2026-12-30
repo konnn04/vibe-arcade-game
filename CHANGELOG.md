@@ -2,6 +2,18 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.17.0
+
+- **Fire and smoke bombs in both shooting games.** Fire bombs shatter and burn for 7 seconds, hurting the thrower too. Smoke hides you for 15 seconds, even from bots, and puts out fire.
+- **Survival has a second map, Sunwind Island**, with Imperial Hue, Da Nang, Da Lat, Cham towers, the Central Highlands and the Mui Ne dunes. Trees, grass and buildings are rebuilt on both islands.
+- Survival adds breakable fences. Houses hit by missiles burst into blocks. Badly damaged vehicles catch fire, then explode 5 seconds after their health runs out, and ramming throws opponents aside.
+- Parachuting is slower, drifts with momentum and shows the chute opening. Push the stick lightly to walk or fully to run, and crouch while running to slide. New sounds cover footsteps, wind, parachutes, vehicles and collapsing houses.
+- Hold Aim and drag sideways to lean around corners in both shooting games. Guns and items have more detailed 3D models.
+- Bots now turn their heads with natural momentum instead of snapping to targets.
+- Four new characters: Mouse, Pig, Monkey and Chicken.
+- All 41 game covers now show the games themselves instead of drawings.
+- Fixed star ratings not reaching Discord: put the webhook in `arcade.json` next to the host file, and the host window tells you whether it was picked up. See the [guide](docs/RELEASE.md).
+
 ## 0.16.0
 
 - Survival now has a bag. Walk up to loot or a loot box to see a list and tap only what you want. In the bag you can use items, swap guns or drop things. Space is limited, and a backpack adds more.

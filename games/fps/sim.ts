@@ -1,10 +1,11 @@
 import { clamp, EventLog, msg, rng, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
+import { Bombs, FIRE, loft, SMOKE, veiled, type Field, type Lob } from './bombs'
 import { Brain } from './bot'
 import { CUP, GUNS, MAIN, MAXHP, NADES, PISTOL, PRICE, TEAM, TOAD } from './kit'
 import { EYE, EYELOW, MAPS, mapNo, starts, walk, worldOf, type Body, type World } from './world'
 
 /** st: 0 đang đánh, 1 dính sơn chờ vào lại. sp: đếm lần vào sân. gl: đang được che chở. rl: phần trăm nạp đạn. */
-export interface Man { id: string; i: number; slot: number; name: string; col: string; t: number; x: number; y: number; z: number; yaw: number; pitch: number; mv: number; hp: number; st: number; cr: number; ads: number; w: number; rl: number; sp: number; gl: number; gr: number; k: number; d: number }
+export interface Man { id: string; i: number; slot: number; name: string; col: string; t: number; x: number; y: number; z: number; yaw: number; pitch: number; mv: number; hp: number; st: number; cr: number; ads: number; /** Nghiêng đầu, -1 trái tới 1 phải. */ ln: number; w: number; rl: number; sp: number; gl: number; gr: number; k: number; d: number }
 export interface Shell { id: number; k: 'nade' | 'coc'; o: number; x: number; y: number; z: number }
 /** site = -1 trước khi đặt. carrier = -1 khi bom nằm trên sân. */
 export interface Bomb {
@@ -12,22 +13,23 @@ export interface Bomb {
   x: number; y: number; z: number; actor: number; progress: number
 }
 const ROUND_TIME = 100, FUSE = 35, WINS = 3
-export interface FpsGame { buy: boolean; readyTime: number; mode: 'tdm' | 'ffa' | 'zone' | 'bomb'; bomb: Bomb | null; map: number; phase: 'ready' | 'play' | 'round' | 'over'; t: number; left: number; goal: number; m: Man[]; sh: Shell[]; it: number[]; score: [number, number]; name: [Text, Text]; col: [string, string]; zone: { k: number; own: number; left: number } | null; note: Text; win: number; ev: GameEvent[] }
-export interface In { use: boolean; mx: number; my: number; f: boolean; a: boolean; c: boolean; j: number; r: number; g: number; w: number }
-export interface Self extends Body { cash: number; inp: In; last: In; mag: number[]; main: number; next: number; toad: number; nade: number; cd: number; rel: number; /** Viên thứ mấy trong loạt. */ bn: number; hot: number; hurt: number; dead: number; safe: number; fuse: number; lj: number; from: number }
+export interface FpsGame { buy: boolean; readyTime: number; mode: 'tdm' | 'ffa' | 'zone' | 'bomb'; bomb: Bomb | null; map: number; phase: 'ready' | 'play' | 'round' | 'over'; t: number; left: number; goal: number; m: Man[]; sh: Shell[]; /** Bom lửa, bom khói đang bay và đang toả. */ lob: Lob[]; field: Field[]; it: number[]; score: [number, number]; name: [Text, Text]; col: [string, string]; zone: { k: number; own: number; left: number } | null; note: Text; win: number; ev: GameEvent[] }
+export interface In { use: boolean; mx: number; my: number; f: boolean; a: boolean; c: boolean; j: number; r: number; g: number; w: number; ln: number; /** Bộ đếm ném bom lửa, bom khói. */ b: number; s: number }
+export interface Self extends Body { cash: number; inp: In; last: In; mag: number[]; main: number; next: number; toad: number; nade: number; /** Còn mấy bom lửa, bom khói; chờ tới lần cháy kế. */ sp: [number, number]; burn: number; cd: number; rel: number; /** Viên thứ mấy trong loạt. */ bn: number; hot: number; hurt: number; dead: number; safe: number; fuse: number; lj: number; from: number }
 interface Fly extends Shell { vx: number; vy: number; vz: number; t: number }
-const { hypot, sin, cos, sqrt, max, min, abs, atan2 } = Math, blank = (): In => ({ use: false, mx: 0, my: 0, f: false, a: false, c: false, j: 0, r: 0, g: 0, w: 0 }), SPEED = 5.5, LAG = 7, HIST = 16
+const { hypot, sin, cos, sqrt, max, min, abs, atan2 } = Math, blank = (): In => ({ use: false, mx: 0, my: 0, f: false, a: false, c: false, j: 0, r: 0, g: 0, w: 0, ln: 0, b: 0, s: 0 }), SPEED = 5.5, LAG = 7, HIST = 16
 const NPC = ['Bi', 'Su', 'Ken', 'Mun', 'Tom', 'Lem', 'Nu', 'Zin', 'Bo', 'Rit', 'Cola', 'Na']
 export const eyeOf = (m: { cr: number }) => (m.cr ? EYELOW : EYE)
 
 export class FpsSim implements GameHost<FpsGame> {
   state: FpsGame; me: Self[] = []; W: World; r: Rng; brains: (Brain | null)[] = []
   private ev = new EventLog(); private born = new Map<number, number>(); private clock = 0; private off = new Set<string>(); private fly: Fly[] = []; private ids = 0; private itT: number[]; private hist: Float32Array[] = []; private tick = 0; private ended = false; private chain: { n: number; t: number }[] = []; private arms: string; private frac = [0, 0]
+  bombs = new Bombs(() => this.W, (k, q) => k === 'bounce' ? this.log('bounce', { x: q.x, y: q.y, z: q.z }) : this.log('burst', { a: q.o, b: q.k, x: q.x, y: q.y, z: q.z }))
   constructor(private ctx: HostCtx) {
     const o = ctx.options, P = ctx.players, buy = o.rules === 'buy', cup = !buy && o.mode === 'cup' ? CUP[clamp((Number(o.cup) || 1) - 1, 0, CUP.length - 1)] : null; this.r = rng(ctx.seed)
     const mode = buy ? 'bomb' : cup ? cup.mode : (['tdm', 'ffa', 'zone', 'bomb'].includes(o.mode) ? o.mode : 'tdm') as FpsGame['mode'], map = cup ? cup.map : mapNo(o.map), sk = cup ? cup.sk : ({ easy: 0.08, mid: 0.42, hard: 0.95 }[o.level ?? 'mid'] ?? 0.42); this.W = worldOf(map); this.arms = buy ? 'pistol' : cup ? cup.arms : o.arms ?? 'all'
     for (const p of P) if (!p.online) this.off.add(p.id)
-    const m: Man[] = [], add = (id: string, slot: number, name: string, t: number, col: string, k: number) => { const i = m.length; m.push({ id, i, slot, name, col, t, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, mv: 0, hp: MAXHP, st: 0, cr: 0, ads: 0, w: 0, rl: 0, sp: 0, gl: 1, gr: 1, k: 0, d: 0 }); this.brains.push(new Brain(k, this.r)) }
+    const m: Man[] = [], add = (id: string, slot: number, name: string, t: number, col: string, k: number) => { const i = m.length; m.push({ id, i, slot, name, col, t, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, mv: 0, hp: MAXHP, st: 0, cr: 0, ads: 0, ln: 0, w: 0, rl: 0, sp: 0, gl: 1, gr: 1, k: 0, d: 0 }); this.brains.push(new Brain(k, this.r)) }
     if (cup) {
       // Người thật và đồng đội máy một phe; đối thủ mang tên trong danh sách
       const us = P.filter((p) => !p.bot), foe = P.filter((p) => p.bot), n = us.length, need = n > 4 ? Math.ceil(n * 0.8) : 4; us.forEach((p) => add(p.id, p.slot, p.name, 0, TEAM[0], 0.5)); if (!n) add('', 0, NPC[0], 0, TEAM[0], 0.5)
@@ -35,8 +37,8 @@ export class FpsSim implements GameHost<FpsGame> {
     } else if (mode === 'ffa') P.forEach((p, i) => add(p.id, p.slot, p.name, i, p.color, sk))
     else { const cnt = [0, 0]; for (const p of [...P.filter((q) => !q.bot), ...P.filter((q) => q.bot)]) { const coop = o.side === 'coop', hum = P.filter((q) => !q.bot).length, t = coop && !p.bot ? 0 : coop && cnt[1] < max(hum, cnt[0]) ? 1 : cnt[1] < cnt[0] ? 1 : 0; cnt[t]++; add(p.id, p.slot, p.name, t, TEAM[t], sk) } for (let k = 0; cnt[0] !== cnt[1]; k++) { const t = cnt[0] < cnt[1] ? 0 : 1; cnt[t]++; add('', (m.length * 3 + 1) % 8, NPC[k], t, TEAM[t], sk) } }
     const team = mode !== 'ffa', time = cup ? 210 : clamp(Number(o.time) || 240, 60, 900); this.itT = this.W.map.item.map(() => 0)
-    this.state = { buy, readyTime: buy ? 10 : 5, mode, bomb: null, map, phase: 'ready', t: 0, left: mode === 'bomb' ? ROUND_TIME : time, goal: mode === 'bomb' ? WINS : mode === 'zone' ? Math.round(time / 3.6) : Math.round((time / 60) * (team ? 3.2 * sqrt(m.length) : 3.6)), m, sh: [], it: this.itT.map(() => 1), score: [0, 0], name: cup ? [msg('Phe Mình'), msg(cup.name)] : [msg('Đội Đỏ'), msg('Đội Xanh')], col: cup ? [TEAM[0], cup.col] : [TEAM[0], TEAM[1]], zone: mode === 'zone' ? { k: 0, own: -1, left: 40 } : null, note: cup ? cup.tip : MAPS[map].name, win: -1, ev: this.ev.list }
-    this.me = m.map((q) => ({ cash: buy ? 1000 : 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7, inp: blank(), last: blank(), mag: GUNS.map((g) => g.mag), main: 1, next: this.gunFor(q.i), toad: 0, nade: NADES, cd: 0, rel: 0, bn: 0, hot: 0, hurt: 9, dead: 0, safe: 0, fuse: 0, lj: 0, from: -1 })); this.chain = m.map(() => ({ n: 0, t: 0 })); this.hist = m.map(() => new Float32Array(HIST * 4)); if (mode === 'bomb') this.setupRound(); else for (const q of m) this.spawn(q)
+    this.state = { buy, readyTime: buy ? 10 : 5, mode, bomb: null, map, phase: 'ready', t: 0, left: mode === 'bomb' ? ROUND_TIME : time, goal: mode === 'bomb' ? WINS : mode === 'zone' ? Math.round(time / 3.6) : Math.round((time / 60) * (team ? 3.2 * sqrt(m.length) : 3.6)), m, sh: [], lob: [], field: [], it: this.itT.map(() => 1), score: [0, 0], name: cup ? [msg('Phe Mình'), msg(cup.name)] : [msg('Đội Đỏ'), msg('Đội Xanh')], col: cup ? [TEAM[0], cup.col] : [TEAM[0], TEAM[1]], zone: mode === 'zone' ? { k: 0, own: -1, left: 40 } : null, note: cup ? cup.tip : MAPS[map].name, win: -1, ev: this.ev.list }
+    this.me = m.map((q) => ({ cash: buy ? 1000 : 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7, inp: blank(), last: blank(), mag: GUNS.map((g) => g.mag), main: 1, next: this.gunFor(q.i), toad: 0, nade: NADES, sp: [1, 1], burn: 0, cd: 0, rel: 0, bn: 0, hot: 0, hurt: 9, dead: 0, safe: 0, fuse: 0, lj: 0, from: -1 })); this.chain = m.map(() => ({ n: 0, t: 0 })); this.hist = m.map(() => new Float32Array(HIST * 4)); if (mode === 'bomb') this.setupRound(); else for (const q of m) this.spawn(q)
   }
   bot(m: Man) { return !m.id || this.off.has(m.id) || !!this.ctx.players.find((p) => p.id === m.id)?.bot }
   private gunFor(_: number) { const w = this.arms; return w === 'snipe' ? 3 : w === 'close' ? 2 : w === 'pistol' || w === 'boom' ? PISTOL : MAIN[Math.floor(this.r() * MAIN.length)] }
@@ -45,7 +47,7 @@ export class FpsSim implements GameHost<FpsGame> {
   setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); const m = this.state.m.find((q) => q.id === id); if (m) this.me[m.i].inp = { ...this.me[m.i].last } }
   input(id: string, d: any) {
     const m = this.state.m.find((q) => q.id === id); if (!m || !d || typeof d !== 'object' || this.off.has(id)) return; const n = (v: any) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0), c = (v: any, o: number) => (Number.isSafeInteger(v) && v >= 0 ? v : o), s = this.me[m.i], q = s.inp
-    Object.assign(q, { use: !!d.use && d.sp === m.sp, mx: n(d.mx), my: n(d.my), f: !!d.f, a: !!d.a, c: !!d.c, j: c(d.j, q.j), r: c(d.r, q.r), g: c(d.g, q.g), w: c(d.w, q.w) }); if (this.pickable() && MAIN.includes(d.m)) s.next = d.m
+    Object.assign(q, { use: !!d.use && d.sp === m.sp, mx: n(d.mx), my: n(d.my), f: !!d.f, a: !!d.a, c: !!d.c, ln: Math.round(n(d.ln)), j: c(d.j, q.j), r: c(d.r, q.r), g: c(d.g, q.g), w: c(d.w, q.w), b: c(d.b, q.b), s: c(d.s, q.s) }); if (this.pickable() && MAIN.includes(d.m)) s.next = d.m
     if (this.state.buy && this.state.phase === 'ready' && d.buyRound === this.state.bomb?.round) this.buy(m, d.m)
     if (d.sp === m.sp && m.st === 0 && Number.isFinite(d.y) && Number.isFinite(d.p)) { m.yaw = wrapAngle(d.y % 1000); m.pitch = clamp(d.p, -1.45, 1.45) }
     // Gói đầu tiên chỉ để biết các bộ đếm đang ở đâu
@@ -65,14 +67,14 @@ export class FpsSim implements GameHost<FpsGame> {
     const s = this.state, m = s.m.find((q) => q.id === id)
     if (!m) return null
     const q = this.me[m.i], g = GUNS[m.w], b = s.bomb, site = this.actionSite(m)
-    return { cash: q.cash, buy: s.buy, round: b?.round, bomb: !!b, action: !b || site < 0 ? '' : b.site < 0 ? 'plant' : 'defuse', site, progress: b?.actor === m.i ? round(b.progress, 100) : 0, ph: s.phase, hp: Math.ceil(m.hp), w: m.w, main: q.main, next: q.next, mag: m.w === TOAD ? q.toad : q.mag[m.w], max: m.w === TOAD ? 3 : g.mag, rl: q.rel > 0, toad: q.toad, nade: q.nade, st: m.st, wait: m.st ? Math.ceil(q.dead) : s.phase === 'ready' ? Math.ceil(s.readyTime - s.t) : 0, pick: s.buy || this.pickable() } }
+    return { cash: q.cash, buy: s.buy, round: b?.round, bomb: !!b, action: !b || site < 0 ? '' : b.site < 0 ? 'plant' : 'defuse', site, progress: b?.actor === m.i ? round(b.progress, 100) : 0, ph: s.phase, hp: Math.ceil(m.hp), w: m.w, main: q.main, next: q.next, mag: m.w === TOAD ? q.toad : q.mag[m.w], max: m.w === TOAD ? 3 : g.mag, rl: q.rel > 0, toad: q.toad, nade: q.nade, burn: q.sp[FIRE], fog: q.sp[SMOKE], st: m.st, wait: m.st ? Math.ceil(q.dead) : s.phase === 'ready' ? Math.ceil(s.readyTime - s.t) : 0, pick: s.buy || this.pickable() } }
 
   private spawn(m: Man) {
     const s = this.state, q = this.me[m.i], side = s.bomb ? Number(m.t !== s.bomb.attack) : m.t
     const all = [0, 1].flatMap(t => starts(this.W.map, t).map(([x, z]) => [x, z, t])); let best = -1e9, at = all[0]
     for (const a of all) { if (s.mode !== 'ffa' && s.phase === 'ready' && a[2] !== side) continue; let v = this.r() * 4 + (s.mode !== 'ffa' && a[2] === side ? 9 : 0); for (const o of s.m) { if (o === m || o.st || (!o.sp && s.phase === 'ready')) continue; const l = hypot(o.x - a[0], o.z - a[1]); if (l < 1.2) v -= 60; if (o.t !== m.t) { v += min(l, 22) * 0.9; if (l < 26 && this.W.sees(o.x, o.y + 1.4, o.z, a[0], 1.2, a[1])) v -= 14 } } if (v > best) { best = v; at = a } }
-    Object.assign(q, { x: at[0], y: 0, z: at[1], vx: 0, vy: 0, vz: 0, gr: true, h: 1.7, lj: 0, dead: 0, cd: 0, rel: 0, bn: 0, hot: 0, hurt: 9, nade: NADES, toad: this.arms === 'boom' ? 3 : 0, safe: 2, from: -1 }); q.main = this.arms === 'lucky' ? this.gunFor(m.i) : this.pickable() && !this.bot(m) ? q.next : this.pickable() ? (this.r() < 0.4 ? this.gunFor(m.i) : q.next) : this.gunFor(m.i); q.next = q.main; q.mag = GUNS.map((g) => g.mag)
-    m.gr = 1; m.x = q.x; m.y = 0; m.z = q.z; m.yaw = atan2(-at[0], -at[1] * 0.3); m.pitch = 0; m.hp = MAXHP; m.st = 0; m.cr = m.ads = m.rl = m.mv = 0; m.w = this.arms === 'boom' ? TOAD : q.main; m.gl = 1; m.sp++; this.brains[m.i]?.reset(); this.hist[m.i]?.fill(-99); this.log('spawn', { a: m.i })
+    Object.assign(q, { x: at[0], y: 0, z: at[1], vx: 0, vy: 0, vz: 0, gr: true, h: 1.7, lj: 0, dead: 0, cd: 0, rel: 0, bn: 0, hot: 0, hurt: 9, nade: NADES, sp: [1, 1], toad: this.arms === 'boom' ? 3 : 0, safe: 2, from: -1 }); q.main = this.arms === 'lucky' ? this.gunFor(m.i) : this.pickable() && !this.bot(m) ? q.next : this.pickable() ? (this.r() < 0.4 ? this.gunFor(m.i) : q.next) : this.gunFor(m.i); q.next = q.main; q.mag = GUNS.map((g) => g.mag)
+    m.gr = 1; m.x = q.x; m.y = 0; m.z = q.z; m.yaw = atan2(-at[0], -at[1] * 0.3); m.pitch = 0; m.hp = MAXHP; m.st = 0; m.cr = m.ads = m.ln = m.rl = m.mv = 0; m.w = this.arms === 'boom' ? TOAD : q.main; m.gl = 1; m.sp++; this.brains[m.i]?.reset(); this.hist[m.i]?.fill(-99); this.log('spawn', { a: m.i })
   }
   step(dt: number) {
     const s = this.state; s.t += dt; this.clock += dt; this.tick++; if (this.born.size > 200) for (const [k, v] of this.born) if (this.clock - v > 1) this.born.delete(k)
@@ -82,7 +84,8 @@ export class FpsSim implements GameHost<FpsGame> {
     s.left -= dt; for (const m of s.m) this.drive(m, dt)
     for (const a of s.m) for (const b of s.m) if (a.i < b.i && !a.st && !b.st && abs(a.y - b.y) < 1.2) { const dx = b.x - a.x, dz = b.z - a.z, l = hypot(dx, dz); if (l < 0.62 && l > 1e-3) { const k = ((0.62 - l) / l) * 3; this.me[a.i].vx -= dx * k; this.me[a.i].vz -= dz * k; this.me[b.i].vx += dx * k; this.me[b.i].vz += dz * k } }
     for (const m of s.m) { const h = this.hist[m.i], k = (this.tick % HIST) * 4; h[k] = m.x; h[k + 1] = m.y; h[k + 2] = m.z; h[k + 3] = m.cr }
-    this.shells(dt); this.items(dt); this.hold(dt)
+    this.shells(dt); this.bombs.step(dt, s.t); Object.assign(s, this.bombs.snap()); this.items(dt); this.hold(dt)
+    for (const m of s.m) { const q = this.me[m.i]; q.burn -= dt; if (m.st || q.burn > 0) continue; const f = this.bombs.heat(m.x, m.y, m.z, s.t), by = f && s.m[f.o]; if (by && (by === m || s.mode === 'ffa' || by.t !== m.t)) { q.burn = 0.35; this.damage(m, by, by === m ? 5 : 9, -3, false) } }
     if (s.bomb) { this.bombStep(s.bomb, dt); return }
     const top = s.mode === 'ffa' ? max(...s.m.map((m) => m.k)) : max(...s.score); if (top >= s.goal || s.left <= 0) this.over()
   }
@@ -93,7 +96,7 @@ export class FpsSim implements GameHost<FpsGame> {
     const carrier = team[(played - attack * (WINS - 1)) % team.length].i
     s.bomb = { round: played + 1, attack, carrier, site: -1, actor: -1, progress: 0, x: 0, y: 0, z: 0 }
     s.phase = 'ready'; s.t = 0; s.left = ROUND_TIME; s.note = ''
-    this.fly = []; s.sh = []; this.itT.fill(0); s.it.fill(1)
+    this.fly = []; s.sh = []; this.bombs.clear(); s.lob = []; s.field = []; this.itT.fill(0); s.it.fill(1)
     if (s.buy) this.W.map.item.forEach((item, i) => {
       if (item.k === 'coc') { s.it[i] = 0; this.itT[i] = Infinity }
     })
@@ -114,7 +117,7 @@ export class FpsSim implements GameHost<FpsGame> {
       const q = this.me[m.i]
       q.cash = min(4000, q.cash + (m.t === team ? 1500 : 1800))
     }
-    s.score[team]++; s.phase = 'round'; s.t = 0; s.sh = []; s.left = max(0, s.left)
+    s.score[team]++; s.phase = 'round'; s.t = 0; s.sh = []; this.bombs.clear(); s.lob = []; s.field = []; s.left = max(0, s.left)
     s.note = msg('{0} thắng hiệp', s.name[team])
     this.log(reason, { a: team })
     if (s.score[team] >= s.goal) this.over()
@@ -163,7 +166,7 @@ export class FpsSim implements GameHost<FpsGame> {
     b.x = m.x; b.y = m.y; b.z = m.z; s.left = FUSE
     this.log('plant', { a: m.i, b: b.site })
   }
-  private over() { const s = this.state; s.phase = 'over'; s.t = 0; s.sh = []; const d = Math.floor(s.score[0]) - Math.floor(s.score[1]), top = [...s.m].sort((a, b) => b.k - a.k || a.d - b.d)[0]; s.win = s.mode === 'ffa' ? top.i : d > 0 ? 0 : d < 0 ? 1 : -1; s.note = s.mode === 'ffa' ? msg('{0} vô địch!', top.name) : s.win < 0 ? 'Hoà nhau!' : msg('{0} thắng!', s.name[s.win]); this.log('over', { a: s.win }) }
+  private over() { const s = this.state; s.phase = 'over'; s.t = 0; s.sh = []; this.bombs.clear(); s.lob = []; s.field = []; const d = Math.floor(s.score[0]) - Math.floor(s.score[1]), top = [...s.m].sort((a, b) => b.k - a.k || a.d - b.d)[0]; s.win = s.mode === 'ffa' ? top.i : d > 0 ? 0 : d < 0 ? 1 : -1; s.note = s.mode === 'ffa' ? msg('{0} vô địch!', top.name) : s.win < 0 ? 'Hoà nhau!' : msg('{0} thắng!', s.name[s.win]); this.log('over', { a: s.win }) }
   private finish() {
     const s = this.state, o = this.ctx.options, n = Number(o.cup) || 1, cup = !s.buy && o.mode === 'cup', sort = s.m.filter((m) => m.id).sort((a, b) => (s.mode !== 'ffa' && a.t !== b.t && s.win >= 0 ? (a.t === s.win ? -1 : 1) : 0) || b.k - a.k || a.d - b.d), won = s.win === 0
     const rows = sort.map((m, i) => ({ id: m.id, name: m.name, color: this.ctx.players.find((p) => p.id === m.id)!.color, rank: s.mode === 'ffa' ? 1 + sort.findIndex((q) => q.k === m.k && q.d === m.d) : s.win < 0 || m.t === s.win ? 1 : 2, detail: msg('{0} hạ, {1} lần dính sơn', m.k, m.d), i })).map(({ i: _, ...r }) => r)
@@ -178,37 +181,43 @@ export class FpsSim implements GameHost<FpsGame> {
   private items(dt: number) {
     const s = this.state, L = this.W.map.item; L.forEach((it, i) => {
       if (this.itT[i] > 0) { this.itT[i] -= dt; if (this.itT[i] <= 0) { s.it[i] = 1; if (it.k === 'coc') this.log('toad') } return }
-      for (const m of s.m) if (!m.st && hypot(m.x - it.x, m.z - it.z) < 0.95 && abs(m.y - it.y) < 1) { const q = this.me[m.i]; if (it.k === 'med' ? m.hp >= MAXHP : it.k === 'nade' ? q.nade >= 3 : q.toad >= 3) continue; if (it.k === 'med') m.hp = min(MAXHP, m.hp + 60); if (it.k === 'nade') q.nade = min(3, q.nade + 2); if (it.k === 'coc') { q.toad = 3; m.w = TOAD; q.rel = 0; q.cd = 0.4 } s.it[i] = 0; this.itT[i] = it.k === 'coc' ? 45 : 18; this.log('pick', { a: m.i, b: it.k }); if (!this.bot(m)) this.ctx.vibrate(m.id, 25); break }
+      for (const m of s.m) if (!m.st && hypot(m.x - it.x, m.z - it.z) < 0.95 && abs(m.y - it.y) < 1) { const q = this.me[m.i]; if (it.k === 'med' ? m.hp >= MAXHP : it.k === 'nade' ? q.nade >= 3 && q.sp[0] >= 2 && q.sp[1] >= 2 : q.toad >= 3) continue; if (it.k === 'med') m.hp = min(MAXHP, m.hp + 60); if (it.k === 'nade') { q.nade = min(3, q.nade + 1); q.sp = [min(2, q.sp[0] + 1), min(2, q.sp[1] + 1)] } if (it.k === 'coc') { q.toad = 3; m.w = TOAD; q.rel = 0; q.cd = 0.4 } s.it[i] = 0; this.itT[i] = it.k === 'coc' ? 45 : 18; this.log('pick', { a: m.i, b: it.k }); if (!this.bot(m)) this.ctx.vibrate(m.id, 25); break }
     })
   }
   private drive(m: Man, dt: number) {
     const s = this.state, q = this.me[m.i], c = this.chain[m.i]; c.t -= dt
     if (m.st) { if (s.bomb) return; q.dead -= dt; q.last = { ...q.inp }; if (q.dead <= 0) this.spawn(m); return }
     if (this.bot(m)) this.brains[m.i]!.think(this, m, q, dt)
-    const n = q.inp, o = q.last, g = GUNS[m.w]; q.cd -= dt; q.hurt += dt; q.hot = max(0, q.hot - dt * (g.auto ? 0.09 : 0.14)); if (q.safe > 0) { q.safe -= dt; if (n.f) q.safe = 0 } m.gl = q.safe > 0 ? 1 : 0; if (q.hurt > 4.5 && m.hp < MAXHP) m.hp = min(MAXHP, m.hp + 14 * dt)
+    const n = q.inp, o = q.last, g = GUNS[m.w]; if (this.bot(m)) { const run = this.bombs.flee(m.x, m.y, m.z, m.yaw, s.t); if (run) { [n.mx, n.my] = run; n.c = n.use = false } } q.cd -= dt; q.hurt += dt; q.hot = max(0, q.hot - dt * (g.auto ? 0.09 : 0.14)); if (q.safe > 0) { q.safe -= dt; if (n.f) q.safe = 0 } m.gl = q.safe > 0 ? 1 : 0; if (q.hurt > 4.5 && m.hp < MAXHP) m.hp = min(MAXHP, m.hp + 14 * dt)
     if (q.rel > 0 || q.mag[m.w] <= 0) q.bn = 0; if (n.w !== o.w) { q.bn = 0; const l = [q.main, PISTOL, ...(q.toad ? [TOAD] : [])].filter((v, i, a) => a.indexOf(v) === i), k = l.indexOf(m.w); if (l.length > 1) { m.w = l[(k + 1) % l.length]; q.rel = 0; q.cd = max(0, 0.32); q.hot = 0; this.log('swap', { a: m.i }) } }
-    m.ads = n.a && q.rel <= 0 ? 1 : 0; const spd = SPEED * GUNS[m.w].walk * (n.c ? 0.48 : m.ads ? 0.62 : 1) * (n.f && !n.c ? 0.9 : 1); q.lj -= dt; if (n.j !== o.j) q.lj = 0.14; const jump = q.lj > 0 && q.gr; if (jump) { q.lj = 0; this.log('jump', { a: m.i }) }
+    m.ln = round(m.ln + clamp((n.a ? n.ln : 0) - m.ln, -dt * 7, dt * 7), 100); m.ads = n.a && q.rel <= 0 ? 1 : 0; const spd = SPEED * GUNS[m.w].walk * (n.c ? 0.48 : m.ads ? 0.62 : 1) * (n.f && !n.c ? 0.9 : 1); q.lj -= dt; if (n.j !== o.j) q.lj = 0.14; const jump = q.lj > 0 && q.gr; if (jump) { q.lj = 0; this.log('jump', { a: m.i }) }
     const air = !q.gr, vy = q.vy; walk(this.W, q, n.mx, n.my, m.yaw, spd, jump, n.c, dt); if (air && q.gr && vy < -6) this.log('land', { a: m.i }); m.x = q.x; m.y = q.y; m.z = q.z; m.cr = q.h < 1.5 ? 1 : 0; m.gr = q.gr ? 1 : 0; m.mv = hypot(q.vx, q.vz); if (m.y < -6) this.kill(m, m, -1, false)
     const w = m.w, G = GUNS[w]
     if (q.rel > 0) { q.rel -= dt; m.rl = clamp(1 - q.rel / G.load, 0.01, 1); if (q.rel <= 0) { q.mag[w] = G.mag; m.rl = 0 } } else m.rl = 0
     if (w !== TOAD && q.rel <= 0 && ((n.r !== o.r && q.mag[w] < G.mag) || q.mag[w] <= 0) && q.cd <= 0.05) { q.rel = G.load; this.log('load', { a: m.i, b: w }) }
     if (n.g !== o.g && q.nade > 0 && q.cd <= 0.1) { q.nade--; q.cd = max(q.cd, 0.45); q.rel = 0; this.toss(m, 'nade', 13.5, 0.22); this.log('toss', { a: m.i }) }
+    for (const k of [FIRE, SMOKE]) if ((k ? n.s !== o.s : n.b !== o.b) && q.sp[k] > 0 && q.cd <= 0.1) {
+      q.sp[k]--; q.cd = max(q.cd, 0.45); q.rel = 0; const y = m.yaw, x = m.x - cos(y) * 0.2 + sin(y) * 0.3, z = m.z + sin(y) * 0.2 + cos(y) * 0.3, clear = !this.W.hit(x, m.y + 1.2, z, 0.2, 0.1), f = this.bot(m) && this.brains[m.i]!.far
+      this.bombs.throw(m.i, k, clear ? x : m.x, m.y + eyeOf(m) - 0.05, clear ? z : m.z, y, f ? loft(f) : m.pitch + 0.22, q.vx, q.vz); this.log('toss', { a: m.i })
+    }
     if ((n.f || q.bn > 0) && q.cd <= 0 && q.rel <= 0) { if (w === TOAD) { if (q.toad > 0) { q.toad--; q.cd = 1 / G.rate; this.toss(m, 'coc', 27, 0.04); this.log('shot', { a: w, x: m.i, b: [] }); if (!q.toad) { m.w = q.main; q.cd = 0.5 } } } else if (q.mag[w] > 0) this.shoot(m, q) }
     q.last = { ...n }; void s
   }
+  /** Máy nhìn: tường và màn khói đều chắn. */
+  sees(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { return !veiled(this.bombs.fields, this.state.t, ax, ay, az, bx, by, bz) && this.W.sees(ax, ay, az, bx, by, bz) }
   /** Lệch tâm hiện tại, radian. Điện thoại dùng cùng công thức để vẽ hồng tâm. */
   spread(m: Man, q: Self) { const g = GUNS[m.w]; return (m.ads ? g.ads : g.spr) * (m.gr ? 1 : 2.2) * (m.cr ? 0.7 : 1) * (1 + (m.mv / SPEED) * (m.ads ? 0.35 : 0.5)) + q.hot * (m.ads ? 0.55 : 1) }
   private shoot(m: Man, q: Self) {
-    const g = GUNS[m.w], s = this.state; q.bn = g.burst ? (q.bn + 1) % g.burst : 0; q.cd = g.burst && !q.bn ? g.rest! : 1 / g.rate; q.mag[m.w]--; const sp = this.spread(m, q), ey = m.y + eyeOf(m), out: number[] = [], hurt = new Map<number, [number, boolean]>(), back = this.bot(m) ? 0 : LAG, R = this.bot(m) ? 0.36 : 0.44
+    const g = GUNS[m.w], s = this.state; q.bn = g.burst ? (q.bn + 1) % g.burst : 0; q.cd = g.burst && !q.bn ? g.rest! : 1 / g.rate; q.mag[m.w]--; const sp = this.spread(m, q), ey = m.y + eyeOf(m), le = this.W.lean(m.x, ey, m.z, m.yaw, m.ln), ex = m.x - cos(m.yaw) * le, ez = m.z + sin(m.yaw) * le, out: number[] = [], hurt = new Map<number, [number, boolean]>(), back = this.bot(m) ? 0 : LAG, R = this.bot(m) ? 0.36 : 0.44
     for (let k = 0; k < g.pel; k++) {
-      const a = this.r() * 6.283, e = sqrt(this.r()) * sp, yaw = m.yaw + cos(a) * e, p = m.pitch + sin(a) * e, dx = sin(yaw) * cos(p), dy = sin(p), dz = cos(yaw) * cos(p), hit = this.W.ray(m.x, ey, m.z, dx, dy, dz, 70); let T = hit.t, who: Man | null = null, head = false
+      const a = this.r() * 6.283, e = sqrt(this.r()) * sp, yaw = m.yaw + cos(a) * e, p = m.pitch + sin(a) * e, dx = sin(yaw) * cos(p), dy = sin(p), dz = cos(yaw) * cos(p), hit = this.W.ray(ex, ey, ez, dx, dy, dz, 70); let T = hit.t, who: Man | null = null, head = false
       for (const o of s.m) {
         if (o === m || o.st || (s.mode !== 'ffa' && o.t === m.t)) continue; const h = this.hist[o.i], i = ((this.tick - 1 - back + HIST * 4) % HIST) * 4, old = back && h[i] > -90, ox = old ? h[i] : o.x, oy = old ? h[i + 1] : o.y, oz = old ? h[i + 2] : o.z, cr = old ? h[i + 3] : o.cr
         // Đầu là quả cầu, thân là ống đứng
-        const hy = oy + (cr ? 0.95 : 1.4), rx = ox - m.x, ry = hy - ey, rz = oz - m.z, along = rx * dx + ry * dy + rz * dz; if (along < 0) continue; const d2 = rx * rx + ry * ry + rz * rz - along * along, hr = R * 0.92; if (d2 < hr * hr) { const t = along - sqrt(hr * hr - d2); if (t < T) { T = max(0.05, t); who = o; head = true } }
-        const A = dx * dx + dz * dz, B = rx * dx + rz * dz, C = rx * rx + rz * rz - R * R, D = B * B - A * C; if (A > 1e-6 && D > 0) { const t = max(0, (B - sqrt(D)) / A), y = ey + dy * t - oy; if (t < T && y > 0 && y < (cr ? 0.72 : 1.08)) { T = max(0.05, t); who = o; head = false } }
+        const hy = oy + (cr ? 0.95 : 1.4), lo = o.ln * 0.4, rx = ox - cos(o.yaw) * lo - ex, ry = hy - ey, rz = oz + sin(o.yaw) * lo - ez, along = rx * dx + ry * dy + rz * dz; if (along < 0) continue; const d2 = rx * rx + ry * ry + rz * rz - along * along, hr = R * 0.92; if (d2 < hr * hr) { const t = along - sqrt(hr * hr - d2); if (t < T) { T = max(0.05, t); who = o; head = true } }
+        const A = dx * dx + dz * dz, bx = ox - cos(o.yaw) * lo * 0.4 - ex, bz = oz + sin(o.yaw) * lo * 0.4 - ez, B = bx * dx + bz * dz, C = bx * bx + bz * bz - R * R, D = B * B - A * C; if (A > 1e-6 && D > 0) { const t = max(0, (B - sqrt(D)) / A), y = ey + dy * t - oy; if (t < T && y > 0 && y < (cr ? 0.72 : 1.08)) { T = max(0.05, t); who = o; head = false } }
       }
-      out.push(round(m.x + dx * T, 50), round(ey + dy * T, 50), round(m.z + dz * T, 50), who ? 9 : hit.n, round(hit.nx, 1000), round(hit.ny), round(hit.nz, 1000)); if (who) { const v = hurt.get(who.i) ?? [0, false]; v[0] += g.dmg * (head ? g.head : 1) * (T > g.far ? max(0.45, 1 - ((T - g.far) / g.far) * 0.6) : 1); v[1] ||= head; hurt.set(who.i, v) }
+      out.push(round(ex + dx * T, 50), round(ey + dy * T, 50), round(ez + dz * T, 50), who ? 9 : hit.n, round(hit.nx, 1000), round(hit.ny), round(hit.nz, 1000)); if (who) { const v = hurt.get(who.i) ?? [0, false]; v[0] += g.dmg * (head ? g.head : 1) * (T > g.far ? max(0.45, 1 - ((T - g.far) / g.far) * 0.6) : 1); v[1] ||= head; hurt.set(who.i, v) }
     }
     q.hot = min(0.06, q.hot + g.grow); if (this.bot(m)) { const br = this.brains[m.i]!; br.kick(g.kick) } this.log('shot', { a: m.w, x: m.i, b: out }); for (const [i, [d, h]] of hurt) this.damage(s.m[i], m, d, m.w, h)
   }

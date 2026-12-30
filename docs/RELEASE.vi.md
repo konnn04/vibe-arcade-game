@@ -29,7 +29,13 @@ Thay `arcade-lan.exe` bằng tên tệp vừa tải. Khởi động lại máy c
 
 ## Đánh giá và ủng hộ
 
-Máy chủ đọc hai biến môi trường khi khởi động. Biến môi trường được ưu tiên hơn tệp `--config`. Giá trị rỗng sẽ tắt tính năng tương ứng.
+Cách dễ nhất: tạo tệp `arcade.json` đặt cạnh tệp host rồi mở lại host. Cửa sổ đen của host sẽ ghi "Đánh giá sao: gửi về Discord".
+
+```json
+{ "discordWebhookUrl": "https://discord.com/api/webhooks/..." }
+```
+
+Nếu không, máy chủ đọc hai biến môi trường khi khởi động. Biến môi trường được ưu tiên hơn tệp `--config`. Giá trị rỗng sẽ tắt tính năng tương ứng.
 
 - `DISCORD_WEBHOOK_URL` hoặc `discordWebhookUrl` trong JSON nhận URL webhook HTTPS đầy đủ từ Discord. Chỉ đặt trên máy chủ, không đưa vào bản dựng, kho mã hay tệp chia sẻ.
 - `DONATE_URL` hoặc `donateUrl` trong JSON nhận liên kết HTTPS công khai. Mặc định lấy từ `donate` trong `host/about.json` nếu chưa đặt.

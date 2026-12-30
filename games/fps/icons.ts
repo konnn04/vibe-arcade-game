@@ -1,2 +1,0 @@
-/** Bóng nghiêng của từng khẩu theo thứ tự GUNS, khung 24×18. */
-export const GUNICON = ['M2 7h16v3h-5l-1 5H9l-1-4H2zM10 2h4v5h-4z', 'M0 6h24v2h-7l-1 5h-3l-1-4H6l-4 3H0z', 'M0 6h24v3H12l-3 2-6 3H0z', 'M0 8h24v1.500H14l-1 4h-3l-1-3H5l-3 3H0zM8 4h8v2H8z', 'M0 6h24v3h-6l-1 1a4 4 0 1 1-8 0l-1-1H4l-2 3H0z', 'M5 5h14v4h-8l-1 6H6z', 'M1 5h18l4-2v9l-4-2h-6l-1 4H9l-1-4H1z', 'M0 7h24v2H14l-1 5h-3l-1-4H6v1H1zM9 4h7v2H9z', 'M1 5h18v2h5v2h-5l-2 2h-4l-1 4H9l-1-4H5v4H2z', 'M0 6h24v3H14a4 4 0 1 1-7 1L3 12H0z', 'M2 5h22v3H11l-1 2H7l-2 5H1l2-7z']

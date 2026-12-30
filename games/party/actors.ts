@@ -23,7 +23,7 @@ const carried: Record<string, () => THREE.Object3D> = {
 }
 export interface View { h: Hero; g: THREE.Group; tag: HTMLElement; hat: number; car: string; hatO: THREE.Object3D | null; carO: THREE.Object3D | null; ph: number; px: number; pz: number; html: string; dz: THREE.Sprite }
 export function makeActor(a: Actor, tags: HTMLElement): View {
-  const h = new Hero(a.slot % 8, a.c), g = new THREE.Group(), tag = document.createElement('div'); tag.className = 'hv-tag'; tag.style.setProperty('--c', a.c); tags.append(tag)
+  const h = new Hero(a.slot, a.c), g = new THREE.Group(), tag = document.createElement('div'); tag.className = 'hv-tag'; tag.style.setProperty('--c', a.c); tags.append(tag)
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.68, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: a.c, toneMapped: false, depthWrite: false, transparent: true, opacity: 0.95 })); ring.position.y = 0.07; ring.renderOrder = 3
   const dz = sprite('💫', 0.7); dz.position.y = 2.2; dz.visible = false
   h.root.scale.setScalar(0.9); g.add(h.root, ring, dz)

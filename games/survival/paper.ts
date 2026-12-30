@@ -1,11 +1,12 @@
 import { rng } from '@arcade/sdk'
-import { gap, ground, houses, NGOC, ISLE, roads, SPAN, trees } from './island'
+import { gap, ground, houses, mapId, NGOC, ISLE, sandy, roads, SPAN, trees } from './island'
 
 /** Tấm nền vẽ sẵn của cả đảo: vừa trải lên mặt đất, vừa làm bản đồ trên HUD. */
 export const PX = 2048
-let sheet: HTMLCanvasElement | null = null
+let sheet: HTMLCanvasElement | null = null, drawn = ''
 export function paper() {
-  if (sheet) return sheet
+  if (sheet && drawn === mapId()) return sheet
+  drawn = mapId(); const home = drawn === 'dao'
   const c = (sheet = document.createElement('canvas')), k = PX / SPAN, rand = rng(77)
   c.width = c.height = PX
   const g = c.getContext('2d')!
@@ -13,14 +14,19 @@ export function paper() {
   const n = 900, low = document.createElement('canvas'); low.width = low.height = n
   const l = low.getContext('2d')!, im = l.createImageData(n, n), step = SPAN / n
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)))
-  const grass = [122, 168, 74], lush = [84, 142, 66], dry = [172, 178, 92], sand = [238, 214, 154], bed = [150, 150, 104], rock = [142, 126, 104], rice = [168, 196, 72], gold = [222, 196, 84]
+  const grass = home ? [122, 168, 74] : [146, 170, 72], lush = home ? [84, 142, 66] : [98, 146, 62], dry = home ? [172, 178, 92] : [206, 184, 98], red = [178, 104, 66], sand = [238, 214, 154], bed = [150, 150, 104], rock = [142, 126, 104], rice = [168, 196, 72], gold = [222, 196, 84]
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + .5) * step - SPAN / 2, z = (j + .5) * step - SPAN / 2, h = ground(x, z), slope = Math.hypot(ground(x + 2, z) - h, ground(x, z + 2) - h) / 2
     const noise = .5 + .25 * Math.sin(x / 19 + Math.sin(z / 13)) + .25 * Math.sin(z / 23 + Math.cos(x / 17))
     let q = noise < .5 ? mix(lush, grass, noise * 2) : mix(grass, dry, noise * 2 - 1)
     const hill = Math.hypot(x + 216, z + 92)
-    if (hill < 104 && h > 5) { const b = h / 2.3, k = b % 1; q = slope > 1.25 ? mix(lush, rock, .5) : k < .3 ? mix(lush, [92, 74, 44], .35 + .3 * noise) : mix(Math.floor(b) % 3 ? rice : lush, gold, noise * .8) }
-    else if (slope > .55) q = mix(q, rock, (slope - .55) * 2.2)
+    if (!home) {
+      if (Math.hypot(x + 240, z + 48) < 96) q = mix(q, red, Math.max(0, noise * 1.5 - .55) * Math.min(1, (96 - Math.hypot(x + 240, z + 48)) / 26))
+      // Đồi chè xếp hàng quanh Đà Lạt
+      const tea = Math.max(Math.hypot((x + 262) / 1.2, z - 70), 0), t2 = Math.hypot(x + 118, z - 196); if (Math.min(tea, t2) < 36 && slope < .7) q = Math.sin(h * 3.4 + x * .5) > .1 ? [70, 128, 58] : [120, 150, 76]
+      if (sandy(x, z) && h > 0) q = mix([236, 178, 108], [250, 214, 150], noise * .8 + slope * .5 + .12 * Math.sin(h * 9 + x * .4))
+    } else if (hill < 104 && h > 5) { const b = h / 2.3, k = b % 1; q = slope > 1.25 ? mix(lush, rock, .5) : k < .3 ? mix(lush, [92, 74, 44], .35 + .3 * noise) : mix(Math.floor(b) % 3 ? rice : lush, gold, noise * .8) }
+    if ((!home || hill >= 104 || h <= 5) && slope > .55 && !sandy(x, z)) q = mix(q, rock, (slope - .55) * 2.2)
     if (h < 1.9) q = mix(q, sand, (1.9 - h) * 1.6)
     if (h < .2) q = mix(sand, bed, (.2 - h) * .7)
     const o = (j * n + i) * 4, v = .95 + rand() * .1
@@ -31,7 +37,7 @@ export function paper() {
   g.setTransform(k, 0, 0, k, PX / 2, PX / 2)
   const R = (c: string, x: number, z: number, w: number, d: number) => { g.fillStyle = c; g.fillRect(x - w / 2, z - d / 2, w, d) }
   // Ruộng lúa Miền Tây
-  for (let x = -300; x < -118; x += 15) for (let z = 98; z < 246; z += 11) {
+  if (home) for (let x = -300; x < -118; x += 15) for (let z = 98; z < 246; z += 11) {
     const X = x + 7, Z = z + 5
     if ([[0, 0], [6, 0], [-6, 0], [0, 4], [0, -4]].some(([a, b]) => ground(X + a, Z + b) < 1.7 || roads.some((r) => gap(r, X + a, Z + b) < 1)) || houses.some((h) => Math.abs(h.x - X) < h.w / 2 + 8 && Math.abs(h.z - Z) < h.d / 2 + 6)) continue
     R('#8a7a48', X, Z, 14.6, 10.6); R(['#a9c94c', '#8fbe50', '#c9cf5a', '#e0c65c', '#7fb4a0', '#9cc54e'][Math.floor(rand() * 6)], X, Z, 13.4, 9.4)
@@ -42,10 +48,11 @@ export function paper() {
   const line = (r: (typeof roads)[0], w: number, c: string, dash: number[] = [], cap: CanvasLineCap = 'round') => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = cap; g.setLineDash(dash); g.beginPath(); r.p.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); g.stroke(); g.setLineDash([]) }
   const town = roads.filter((r) => r.town), dirt = roads.filter((r) => !r.town)
   for (const h of houses) if (['ong', 'hoian', 'chungcu'].includes(h.kind)) R('#c6b69c', h.x, h.z, h.w + 7, h.d + 7)
-  R('#d9c7a2', 24, 178, 62, 40); R('#dcc9a6', 100, 184, 58, 34); R('#ccc3b4', 102, 244, 64, 54); R('#c9a57e', 26, -226, 42, 44); R('#cfb48e', 91, -278, 42, 46); R('#d6c39c', -135, -192, 19, 19)
+  if (home) { R('#d9c7a2', 24, 178, 62, 40); R('#dcc9a6', 100, 184, 58, 34); R('#ccc3b4', 102, 244, 64, 54); R('#c9a57e', 26, -226, 42, 44); R('#cfb48e', 91, -278, 42, 46); R('#d6c39c', -135, -192, 19, 19) }
+  else for (const h of houses) if (['cotco', 'khue', 'vanmieu', 'motcot', 'ducba', 'buudien', 'cham', 'rong', 'haidang'].includes(h.kind)) R(h.kind === 'cham' ? '#c79a72' : h.kind === 'rong' ? '#b9825a' : '#d6c39c', h.x, h.z, h.w + 8, h.d + 8)
   g.strokeStyle = '#8b755633'; g.lineWidth = .25; g.beginPath()
-  for (const [x, z, w, d] of [[24, 178, 62, 40], [100, 184, 58, 34], [102, 244, 64, 54]]) { for (let a = -w / 2; a <= w / 2; a += 2) { g.moveTo(x + a, z - d / 2); g.lineTo(x + a, z + d / 2) } for (let a = -d / 2; a <= d / 2; a += 2) { g.moveTo(x - w / 2, z + a); g.lineTo(x + w / 2, z + a) } } g.stroke()
-  for (const r of dirt) { line(r, r.w + 1.6, '#8f7a4c99'); line(r, r.w, '#c09a66'); line(r, r.w * .55, '#cfae7c'); line(r, r.w * .2, '#b3a05c') }
+  for (const [x, z, w, d] of home ? [[24, 178, 62, 40], [100, 184, 58, 34], [102, 244, 64, 54]] : []) { for (let a = -w / 2; a <= w / 2; a += 2) { g.moveTo(x + a, z - d / 2); g.lineTo(x + a, z + d / 2) } for (let a = -d / 2; a <= d / 2; a += 2) { g.moveTo(x - w / 2, z + a); g.lineTo(x + w / 2, z + a) } } g.stroke()
+  for (const r of dirt) { line(r, r.w + 1.6, '#8f7a4c99'); line(r, r.w, home ? '#c09a66' : '#bd7a4e'); line(r, r.w * .55, home ? '#cfae7c' : '#cf9263'); line(r, r.w * .2, '#b3a05c') }
   for (const r of town) line(r, r.w + 5.4, '#a8977c', [], 'square')
   for (const r of town) line(r, r.w + 4.8, '#dccdb2', [], 'square')
   for (const r of town) line(r, r.w + .7, '#efe6d2', [], 'square')

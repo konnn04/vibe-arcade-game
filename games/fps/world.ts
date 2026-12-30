@@ -184,6 +184,8 @@ function crosses(b: Collider, x: number, z: number, X: number, Z: number) {
   const d = (b.z0 - 0.1 - v) / (dv || 1e-9), e = (b.z1 + 0.1 - v) / (dv || 1e-9)
   return Math.max(0, Math.min(a, c), Math.min(d, e)) <= Math.min(1, Math.max(a, c), Math.max(d, e))
 }
+/** Nghiêng hết cỡ thì mắt lệch chừng này mét. */
+export const LEAN = 0.46
 export class World {
   private grid = new Map<number, Collider[]>()
   private straight: Box[] = []
@@ -204,6 +206,11 @@ export class World {
           const k = i * 1000 + j; let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); l.push(q)
         }
     }
+  }
+  /** Nghiêng đầu: mắt lệch sang phải bao nhiêu (âm là trái), không chui vào tường. */
+  lean(x: number, y: number, z: number, yaw: number, ln: number) {
+    if (Math.abs(ln) < 0.02) return 0
+    const s = Math.sign(ln); return s * Math.min(Math.abs(ln) * LEAN, Math.max(0, this.ray(x, y, z, -Math.cos(yaw) * s, 0, Math.sin(yaw) * s, LEAN + 0.2).t - 0.18))
   }
   near(x: number, z: number) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? [] }
   /** Người đứng ở đây có chạm vật nào không; trả về vật chạm có đỉnh cao nhất. */

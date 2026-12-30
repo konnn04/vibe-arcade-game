@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mesh } from './build'
 import type { Hero } from './hero'
-import { pets, type Pet } from './pet'
+import { petNo, pets, type Pet } from './pet'
 import { canvasTex } from './stage'
 
 /** Băng gạc ôm sát thân từng con thú: bắn tia từ ngoài vào để lấy đúng mặt da, rồi trải dải vải lên đó. */
@@ -58,7 +58,7 @@ const S = Math.sin(0.85), C = Math.cos(0.85), arm = (q: number, t: number) => v(
 const memo = new Map<number, { bone: number; g: THREE.BufferGeometry }[]>()
 /** Thứ tự băng: càng mất máu càng thêm từ trên xuống. */
 function wraps(slot: number) {
-  const id = slot % 8; let l = memo.get(id); if (l) return l
+  const id = petNo(slot); let l = memo.get(id); if (l) return l
   const p = pets[id], [ex, , , ry] = p.info.eye, ey = p.info.at[1], head = tris(p, [2]), body = tris(p, [0, 1]), limb = (b: number) => tris(p, [b, b === 7 || b === 10 ? b + 1 : b - 1]), dir = (q: number) => v(q * S, -C, 0)
   l = [
     { bone: 2, g: band(head, v(0, ey + ry + 0.07, 0), v(0.1, 1, -0.12), 0.1, 0.014) },

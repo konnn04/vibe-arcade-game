@@ -1,12 +1,8 @@
 import * as THREE from 'three'
 import { mesh } from './build'
 import { canvasTex } from './stage'
-import u0 from '../assets/pet_0.bin?url'; import u1 from '../assets/pet_1.bin?url'; import u2 from '../assets/pet_2.bin?url'; import u3 from '../assets/pet_3.bin?url'
-import u4 from '../assets/pet_4.bin?url'; import u5 from '../assets/pet_5.bin?url'; import u6 from '../assets/pet_6.bin?url'; import u7 from '../assets/pet_7.bin?url'
-import t0 from '../assets/pet_0.webp?url'; import t1 from '../assets/pet_1.webp?url'; import t2 from '../assets/pet_2.webp?url'; import t3 from '../assets/pet_3.webp?url'
-import t4 from '../assets/pet_4.webp?url'; import t5 from '../assets/pet_5.webp?url'; import t6 from '../assets/pet_6.webp?url'; import t7 from '../assets/pet_7.webp?url'
-
-/** Tám con thú dựng từ assets/pets.py. Tên bản địa hoá nằm ở sdk (PETS). */
+const bins = import.meta.glob('../assets/pet_*.bin', { eager: true, query: '?url', import: 'default' }) as Record<string, string>, skins = import.meta.glob('../assets/pet_*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+/** Các con thú dựng từ assets/pets.py. Tên bản địa hoá nằm ở sdk (PETS). */
 interface Info { eye: [number, number, number, number]; iris: string; at: number[]; nrm: number[]; n: number; f: number; slit?: number; whisk?: number; lash?: number; tilt?: number }
 export interface Pet { info: Info; geo: THREE.BufferGeometry; map: THREE.Texture; head: THREE.BufferGeometry; torso: THREE.BufferGeometry; eyes: THREE.BufferGeometry; eyeM: THREE.MeshStandardMaterial; whisk: THREE.BufferGeometry | null }
 export const TH = 0.85
@@ -49,7 +45,9 @@ async function load(i: number, bin: string, img: string): Promise<Pet> {
   if (info.whisk) { const p: number[] = []; for (const q of [1, -1]) for (const k of [-1, 0, 1]) { const a = [q * 0.13, 1.285 + k * 0.022, 0.4], b = [q * 0.4, 1.3 + k * 0.075, 0.33], w = 0.0045; p.push(a[0], a[1] + w - NECK, a[2], a[0], a[1] - w - NECK, a[2], b[0], b[1] - NECK, b[2]) } whisk = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)) }
   return { info, geo: g, map, head: cut(g, (b) => b >= 2 && b <= 4), torso: cut(g, (b) => b < 2), eyes: eyeGeo(info), eyeM: new THREE.MeshStandardMaterial({ map: eyeTex(info), roughness: 0.12, envMapIntensity: 1.2 }), whisk }
 }
-export const pets = await Promise.all([[u0, t0], [u1, t1], [u2, t2], [u3, t3], [u4, t4], [u5, t5], [u6, t6], [u7, t7]].map(([b, t], i) => load(i, b, t)))
+export const pets = await Promise.all(Object.keys(bins).map((_, i) => load(i, bins[`../assets/pet_${i}.bin`], skins[`../assets/pet_${i}.webp`])))
+/** Con thú ứng với một số bất kỳ. */
+export const petNo = (slot: number) => slot % pets.length
 const whiskM = new THREE.MeshBasicMaterial({ color: '#fff8ee', side: THREE.DoubleSide })
 
 /** Màu lông và màu vải theo màu người chơi: lông dịu hơn, vải đậm hơn để phần áo tách khỏi thân. */
@@ -59,19 +57,19 @@ export function furOf(color: THREE.ColorRepresentation) {
 }
 /** Vật liệu lông: ảnh của con thú, kênh alpha cho biết chỗ nào ăn theo màu nào; viền sáng cho lông mềm. */
 export function petMat(slot: number, color: THREE.ColorRepresentation) {
-  const m = new THREE.MeshStandardMaterial({ map: pets[slot % 8].map, roughness: 0.82 }), { fur, cloth } = furOf(color), U = { uFur: { value: fur }, uCloth: { value: cloth } }; m.userData = U
+  const m = new THREE.MeshStandardMaterial({ map: pets[petNo(slot)].map, roughness: 0.82 }), { fur, cloth } = furOf(color), U = { uFur: { value: fur }, uCloth: { value: cloth } }; m.userData = U
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFur, uCloth; vec3 petC;').replace('#include <map_fragment>', `vec4 px = texture2D(map, vMapUv); float wf = px.a > 0.5 ? 1.0 - (px.a - 0.5) * 2.0 : clamp((px.a - 0.12) / 0.38, 0.0, 1.0), wc = px.a < 0.5 ? 1.0 - wf : 0.0; petC = px.rgb * (uFur * wf + uCloth * wc + vec3(1.0 - wf - wc)); diffuseColor.rgb = petC;`).replace('#include <opaque_fragment>', 'float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0); outgoingLight += (petC * 0.55 + 0.05) * rim;\n#include <opaque_fragment>') }
   m.customProgramCacheKey = () => 'pet'; return m
 }
 const face = (p: Pet) => { const e = mesh(p.eyes, p.eyeM, false), g = new THREE.Group(); e.position.y = p.info.at[1] - NECK; g.add(e); if (p.whisk) g.add(new THREE.Mesh(p.whisk, whiskM)); return { g, e } }
 /** Đầu rời, gốc ở cổ, mặt nhìn +z: cho xe, bàn chơi, quân cờ. */
-export function headMesh(slot: number, color: THREE.ColorRepresentation, m = petMat(slot, color), shadow = true) { const p = pets[slot % 8], h = mesh(p.head, m, shadow); h.add(face(p).g); return h }
+export function headMesh(slot: number, color: THREE.ColorRepresentation, m = petMat(slot, color), shadow = true) { const p = pets[petNo(slot)], h = mesh(p.head, m, shadow); h.name = 'head'; h.add(face(p).g); return h }
 /** Thân rời không tay chân, cổ ở gốc. */
-export const torsoMesh = (slot: number, color: THREE.ColorRepresentation, m = petMat(slot, color), shadow = true) => mesh(pets[slot % 8].torso, m, shadow)
+export const torsoMesh = (slot: number, color: THREE.ColorRepresentation, m = petMat(slot, color), shadow = true) => mesh(pets[petNo(slot)].torso, m, shadow)
 
 /** Thân có xương để Hero điều khiển. */
 export function rig(slot: number, color: THREE.ColorRepresentation, shadow: boolean) {
-  const p = pets[slot % 8], root = new THREE.Group(), bones = BIND.map(([n]) => { const b = new THREE.Bone(); b.name = n; return b }), W = BIND.map(([n, , at]) => new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), /^(arm|fore|hand)/.test(n) ? (n.endsWith('L') ? TH : -TH) : 0), new THREE.Vector3(1, 1, 1)))
+  const p = pets[petNo(slot)], root = new THREE.Group(), bones = BIND.map(([n]) => { const b = new THREE.Bone(); b.name = n; return b }), W = BIND.map(([n, , at]) => new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), /^(arm|fore|hand)/.test(n) ? (n.endsWith('L') ? TH : -TH) : 0), new THREE.Vector3(1, 1, 1)))
   BIND.forEach(([, up], i) => { const l = up < 0 ? W[i].clone() : W[up].clone().invert().multiply(W[i]); l.decompose(bones[i].position, bones[i].quaternion, bones[i].scale); (up < 0 ? root : bones[up]).add(bones[i]) })
   const mat = petMat(slot, color), sk = new THREE.SkinnedMesh(p.geo, mat); sk.boundingSphere = p.geo.boundingSphere!.clone(); sk.castShadow = shadow; sk.receiveShadow = true; sk.bind(new THREE.Skeleton(bones, W.map((w) => w.clone().invert())), new THREE.Matrix4()); root.add(sk)
   const f = face(p); f.g.position.y = NECK - 1.06; bones[2].add(f.g)

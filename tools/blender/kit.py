@@ -65,8 +65,12 @@ def prim(kind, at, size, rot=(0, 0, 0), seg=16, opt=None):
     elif kind == "ico": bmesh.ops.create_icosphere(bm, subdivisions=opt or 1, radius=1)
     elif kind == "lathe": lathe(bm, opt, seg)
     elif kind == "tube": tube(bm, opt[0], opt[1], seg)
+    elif kind == "slab":
+        # Tấm cắt theo dáng nhìn nghiêng: opt là các điểm (y, z), dày theo x
+        a, b = ([bm.verts.new((s, y, z)) for y, z in opt] for s in (-1, 1)); bm.faces.new(a); bm.faces.new(b[::-1])
+        for i in range(len(opt)): j = (i + 1) % len(opt); bm.faces.new([a[i], b[i], b[j], a[j]])
     elif kind == "torus":
-        r = opt or 0.25; lathe(bm, [(1 + r * math.cos(k / 8 * 2 * PI), r * math.sin(k / 8 * 2 * PI)) for k in range(9)], seg)
+        r = opt or 0.25; m = 8 if seg > 10 else 5; lathe(bm, [(1 + r * math.cos(k / m * 2 * PI), r * math.sin(k / m * 2 * PI)) for k in range(m + 1)], seg)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
         # Hàm tiện tự bịt hai đầu; vòng khuyên thì phải để hở lòng
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4], context="FACES_ONLY")
@@ -127,14 +131,17 @@ def flesh(name, parts, voxel=0.035, tris=900, lumps=0.012, mott=0.24, smooth=4):
     for p in o.data.polygons: p.use_smooth = True
     return o
 
-def hard(name, parts, bevel=0.0, seg=0, sharp=0.7):
-    """Chi tiết rời: cạnh có vát, mặt cong thì mịn."""
+def hard(name, parts, bevel=0.0, seg=0, sharp=0.7, lod=0):
+    """Chi tiết rời: cạnh có vát, mặt cong thì mịn. lod: món càng nhỏ so với cả mẫu càng ít cạnh, khỏi vát."""
+    n0 = seg or 14; span = max((max(abs(at[i]) + (max(size) if k not in ("tube", "slab") else 0) for i in range(3)) for k, at, size, *_ in parts), default=1) or 1
     objs = []
     for k, at, size, rot, col, *opt in parts:
-        bm, _ = prim(k, at, size, rot, seg or (10 if k == "ball" else 14), *opt)
-        if bevel and k in ("box", "cyl"):
+        big = (sorted(size)[1] if k not in ("tube", "slab") else max(opt[0][1]) if k == "tube" and isinstance(opt[0][1], (list, tuple)) else opt[0][1] if k == "tube" else 9) / span
+        few = lod and (6 if big < 0.02 else 8 if big < 0.035 else 10 if big < 0.06 else 0)
+        bm, _ = prim(k, at, size, rot, min(few or 99, seg or (10 if k == "ball" else 14)), *opt)
+        if bevel and not (lod and k != "slab" and sorted(size)[0] / span < 0.012) and k in ("box", "cyl", "slab"):
             es = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.9]
-            bmesh.ops.bevel(bm, geom=es, offset=min(bevel, min(size) * 0.45), segments=2, affect="EDGES", profile=0.6)
+            bmesh.ops.bevel(bm, geom=es, offset=min(bevel, min(size) * 0.45), segments=1 if lod and (k == "slab" or few) else 2, affect="EDGES", profile=0.6)
         x = link(name + "_p", bm); c = tuple(lin(col))
         paint(x, lambda *_: c)
         for p in x.data.polygons: p.use_smooth = True

@@ -60,8 +60,15 @@ export function garage(scene: T.Scene, count: number, shadow: boolean) {
     return { bike, root, lean, turn, spin, front, roll: 0, w: 0, pitch: 0, x: 0, z: 0, tilt: 0 }
   })
   const grip = new T.Vector3()
+  const soot = new T.MeshLambertMaterial({ color: '#2a2624' }), bare = new Set<number>()
   return {
     list,
+    /** Cháy rụi: cả xe thành khung đen, xẹp bánh, nghiêng một bên. */
+    char(i: number) {
+      if (bare.has(i)) return
+      bare.add(i); const o = list[i]; o.lean.traverse((m) => { if (m instanceof T.Mesh) { if (m.material === glass) m.visible = false; else m.material = soot } }); for (const q of o.spin) (q as T.Mesh).material = soot
+      o.lean.rotation.z = o.bike ? 1.25 : .1; o.lean.position.y = o.bike ? .12 : -.14
+    },
     /** Đặt xe lên mặt đường, nghiêng khi cua, chúi khi thắng, bánh lăn đúng quãng đường. */
     place(i: number, x: number, y: number, z: number, a: number, w: number, s: number, slope: number, bank: number, dt: number) {
       const o = list[i], e = Math.min(1, dt * 9), far = Math.hypot(x - o.x, z - o.z), go = far > 6 ? 0 : (x - o.x) * Math.sin(a) + (z - o.z) * Math.cos(a)

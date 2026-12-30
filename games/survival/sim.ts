@@ -1,20 +1,27 @@
 import { clamp, lerp, msg, rng, round, wrapAngle, type GameHost, type HostCtx } from '@arcade/sdk'
 import { GUNS, PISTOL } from '../fps/kit'
+import { Bombs, FIRE, loft, SMOKE, veiled, type Field, type Lob } from '../fps/bombs'
 import { walk, TALL, type Body } from '../fps/world'
-import { ARRIVE, AWAY, bench, cars, clear, dist, drops, dropY, FLY, ground, houses, INTRO, land, lift, type Ride, route, SPEED, spots, stations, terrain, type Point } from './island'
-import { AMMO, AMMOS, ARMOR, CARRY, DRINK, FEED, has, KIT, LOAD, mark, nameOf, none, PACK, USE } from './items'
+import { ARRIVE, AWAY, bench, cars, clear, dist, drops, dropY, FENCE, fences, FLY, ground, houses, INTRO, land, lift, loadMap, type Ride, route, SPEED, spots, stations, terrain, type Point } from './island'
+import { AMMO, AMMOS, ARMOR, CARRY, DRINK, FEED, FOG, has, KIT, LOAD, mark, MOLO, nameOf, none, PACK, USE } from './items'
 
 export const ABOARD = 0, DIVE = 1, GLIDE = 2, LIVE = 3, DOWN = 4, OUT = 5
 export interface Actor extends Point {
   y: number; a: number; p: number; team: number; f: number; g: number; hp: number; /** Xe đang lái, -1 đi bộ, -2 ngồi trên trực thăng. */ v: number; k: number
   /** Đang làm gì, cộng các cờ ở dưới. */ m: number
 }
-export const CROUCH = 1, LOADING = 2, AIMING = 4, USING = 8, PLATED = 16, SPRINT = 32, SLIDE = 64, PACKED = 128
+export const CROUCH = 1, LOADING = 2, AIMING = 4, USING = 8, PLATED = 16, SPRINT = 32, SLIDE = 64, PACKED = 128, LEANL = 256, LEANR = 512
 /** Hòm đồ của người bị loại (who >= 0), thùng tiếp tế đã mở (-2) hoặc một món vứt xuống (-1). g là loại của món nằm trên cùng. */
-export interface Pile extends Point { id: number; y: number; who: number; g: number; guns: [number, number][]; ammo: number[]; kits: number; drinks: number; armor: number; pack: boolean }
+export interface Pile extends Point { id: number; y: number; who: number; g: number; guns: [number, number][]; ammo: number[]; kits: number; drinks: number; armor: number; pack: boolean; /** Bom lửa, bom khói. */ bombs: number[] }
 /** Một món ở quanh mình: mã để nhặt, loại, số lượng (đạn trong băng nếu là súng), và nằm trong hòm của ai. */
 export type Near = [id: string, type: number, n: number, who: number]
-interface Vehicle extends Point { y: number; a: number; driver: number; hp: number; s: number; /** Tay lái, -1 tới 1. */ w: number; vy: number }
+interface Vehicle extends Point { y: number; a: number; driver: number; hp: number; s: number; /** Tay lái, -1 tới 1. */ w: number; vy: number
+  /** 0 còn chạy được; số dương là giờ sẽ nổ; -1 đã thành xác xe. */ boom: number }
+/** Máu đầy của xe; dưới MỘT NỬA thì bốc khói, dưới BURN phần thì cháy và tự hao dần. */
+export const TOUGH = (i: number) => i % 2 ? 210 : 300, BURN = .28, FUSE = 5
+/** Đang nghiêng đầu về đâu, đọc từ cờ dáng. */
+export const tilt = (m: number) => m & LEANL ? -1 : m & LEANR ? 1 : 0
+const lean = (u: Actor) => { const k = tilt(u.m) * .36; return k ? { x: u.x - Math.cos(u.a) * k, y: u.y, z: u.z + Math.sin(u.a) * k } : u }
 interface Circle extends Point { r: number }
 interface Strike extends Point { at: number }
 /** Thùng tiếp tế thả dù: ai tới trước lấy trước. */
@@ -24,18 +31,21 @@ export interface Feed { a: number; b: number; t: number }
 interface Shot extends Point { i: number; y: number; t: number }
 export interface Match {
   time: number; actors: Actor[]; cars: Vehicle[]; zone: Circle; next: Circle; wait: number; close: number
-  red: Strike | null; missiles: Strike[]; ruins: number[]; used: number[]; /** Bitmap món đã nhặt, đọc bằng has(). */ taken: string; piles: Pile[]
+  /** Các cú tông xe gần đây, cho hình và tiếng. */ rams: { t: number; x: number; y: number; z: number; v: number }[]
+  red: Strike | null; missiles: Strike[]; ruins: number[]; /** Bitmap tấm rào đã gãy. */ broken: string; used: number[]; /** Bitmap món đã nhặt, đọc bằng has(). */ taken: string; piles: Pile[]
   shots: Shot[]; crates: Crate[]; feed: Feed[]; alive: number; teams: number; winner: number
+  /** Bom lửa, bom khói đang bay và đang toả. */ lob: Lob[]; field: Field[]
   /** Trực thăng rước đội thắng. */
   over: Ride | null
 }
-export interface Controls { x: number; z: number; a: number; p: number; fire: boolean; aim: boolean; jump: number; use: boolean; reload: number; heal: number; swap: number; drink: number; crouch: boolean; /** Tự nhặt đạn đúng súng. */ auto: boolean; /** Lệnh túi đồ, có hiệu lực mỗi khi ask đổi. */ ask: number; cmd: string }
-export const neutral = (): Controls => ({ x: 0, z: 0, a: Math.PI / 2, p: 0, fire: false, aim: false, jump: 0, use: false, reload: 0, heal: 0, swap: 0, drink: 0, crouch: false, auto: false, ask: 0, cmd: '' })
+export interface Controls { x: number; z: number; a: number; p: number; fire: boolean; aim: boolean; jump: number; use: boolean; reload: number; heal: number; swap: number; drink: number; /** Bộ đếm ném bom lửa, bom khói. */ burn: number; fog: number; crouch: boolean; /** Nghiêng đầu khi ngắm: -1 trái, 1 phải. */ lean: number; /** Tự nhặt: 0 tắt, 1 đạn đúng súng, 2 thêm thuốc, nước, giáp tốt hơn và ba lô. */ auto: number; /** Lệnh túi đồ, có hiệu lực mỗi khi ask đổi. */ ask: number; cmd: string }
+export const neutral = (): Controls => ({ x: 0, z: 0, a: Math.PI / 2, p: 0, fire: false, aim: false, jump: 0, use: false, reload: 0, heal: 0, swap: 0, drink: 0, burn: 0, fog: 0, crouch: false, lean: 0, auto: 0, ask: 0, cmd: '' })
 interface Unit extends Actor, Body {
   i: number; bot: boolean; mag: number; alt: number; altMag: number; shotAt: number; armor: number; kits: number; reload: number; cool: number
   input: Controls; prev: Controls; action: string; timer: number; bleed: number; lastHit: number; by: number
   ammo: number[]; drinks: number; boost: number; using: '' | 'kit' | 'drink'; useAt: number; heat: number; slide: number; ready: number; sight: number; burst: number; got: string; gotAt: number
   tap: boolean; interact: boolean; protection: number; goal: Point; think: number; target: number; jumpAt: number; steer: number; side: number; lost: number; px: number; pz: number; rank: number; hit: number; pack: boolean; near: Near[]; rammed: number; asked: number; flee: number; fled: number
+  /** Nhịp chân đang chạy tới, hướng trượt, lúc được trượt lại; các món vừa tự tay vứt. */ stuck: number; spin: number; pace: number; way: number; again: number; left: number[]; /** Bom đang mang, muốn ném xa mấy mét, chờ ném lại, chờ lần bỏng kế. */ bombs: number[]; far: number; lobAt: number; burnt: number
 }
 export interface Hud {
   /** Trận đã xong, chờ trực thăng. */ over: boolean; /** Đã ngồi trên trực thăng. */ aboard: boolean; canJump: boolean; f: number; hp: number; g: number; armor: number; kits: number; mag: number; reload: number
@@ -45,13 +55,21 @@ export interface Hud {
   /** Đạn dự trữ cho súng đang cầm, nước tăng lực, còn bao lâu sức bật; đang dùng món gì; vừa nhặt gì. */
   ammo: number; drinks: number; boost: number; using: string; got: string; m: number
   /** Túi đồ: bốn cỡ đạn, đang nặng bao nhiêu trên sức chứa, đạn trong khẩu đeo lưng, và những món nhặt được quanh mình. */
-  bag: number[]; load: number; room: number; pack: boolean; altMag: number; near: Near[]
+  bag: number[]; bombs: number[]; load: number; room: number; pack: boolean; altMag: number; near: Near[]
+  /** Đang chạy đủ nhanh để trượt. */ fast: boolean
+  /** Xe mình ngồi, hay xe ngay cạnh, còn mấy giây thì nổ; 0 là không. */ blow: number; /** Phần máu xe đang lái. */ car: number
 }
-const tau = Math.PI * 2
+const tau = Math.PI * 2, SHUT = new Set(['ong', 'chungcu', 'ngoi', 'hoian', 'sapa'])
+/** Tốc độ xoay của máy, rad/giây: lúc đi và lúc thấy địch, theo độ khó. */
+const SPIN = [[1.9, 2.1], [2.3, 2.9], [2.6, 3.7]]
 const choose = (n: unknown, cap = 1) => clamp(Number(n) || 0, -cap, cap)
 const bearing = (a: Point, b: Point) => Math.atan2(b.x - a.x, b.z - a.z)
 const blank = () => ({ x: 0, z: 0, r: 435 })
 const radii = [435, 300, 185, 105, 52, 20, 4, 0]
+/** Lực ném bom. */
+const THROW = 19
+/** Một cú trượt kéo dài mấy giây trên đất bằng. */
+const SLIP = .95
 /** Mỗi vòng: chờ bao lâu rồi thu trong bao lâu, tính ở trận vừa (khoảng 12 phút). */
 const WAIT = [120, 90, 75, 62, 50, 38, 26], SHRINK = [70, 60, 52, 44, 36, 28, 22]
 export const PACE: Record<string, number> = { short: .58, mid: 1, long: 1.5 }
@@ -66,6 +84,7 @@ export class Survival implements GameHost<Match> {
   private random: () => number
   private level: number
   private zones: Circle[] = [blank()]
+  private crack = new Map<number, number>()
   private clock = 0
   private pace: number
   private ring = 0
@@ -74,6 +93,7 @@ export class Survival implements GameHost<Match> {
   private nextCrate = 85
   private teams = new Set<number>()
   constructor(private ctx: HostCtx) {
+    loadMap(ctx.options.map)
     this.random = rng(ctx.seed)
     const o = ctx.options, count = o.size === '100' ? 100 : 64
     this.pace = PACE[o.length] ?? 1
@@ -97,13 +117,13 @@ export class Survival implements GameHost<Match> {
         i, team, bot: ctx.players[i]?.bot ?? true, ...route(0), a: Math.PI / 2, p: 0, f: ABOARD, hp: 100, k: 0, v: -1,
         h: TALL, vx: 0, vy: 0, vz: 0, gr: false, g: PISTOL, mag: GUNS[PISTOL].mag, alt: -1, altMag: 0, shotAt: -10, armor: 0, kits: 1,
         input: neutral(), prev: neutral(), m: 0, ammo: [36, 0, 0, 0], drinks: 0, boost: 0, using: '', useAt: 0, heat: 0, slide: 0, ready: 0, sight: 0, burst: 0, got: '', gotAt: -9, action: '', timer: 0, bleed: 0, lastHit: -10, by: -1, reload: 0, cool: 0, hit: -10,
-        tap: false, interact: false, protection: 0, goal, jumpAt: INTRO + (goal.x + 380) / SPEED + this.random() * .8, think: this.random() * .32, target: -1, pack: false, near: [], rammed: -9, asked: 0, flee: 0, fled: -99, steer: 0, side: 0, lost: 0, px: 0, pz: 0, rank: 0,
+        tap: false, interact: false, protection: 0, goal, jumpAt: INTRO + (goal.x + 380) / SPEED + this.random() * .8, think: this.random() * .32, target: -1, pack: false, near: [], stuck: 0, spin: 0, pace: 0, way: 0, again: 0, left: [], bombs: [0, 0], far: 0, lobAt: 0, burnt: 0, rammed: -9, asked: 0, flee: 0, fled: -99, steer: 0, side: 0, lost: 0, px: 0, pz: 0, rank: 0,
       })
     }
     this.state = {
-      time: 0, actors: this.units, cars: cars.map((p,i) => ({ ...p, y: land(p.x, p.z), driver: -1, s: 0, w: 0, vy: 0, hp: 150 + (i % 2 ? -40 : 0) })),
-      zone: blank(), next: this.zones[1], wait: this.ringAt + WAIT[0] * this.pace, close: this.ringAt + (WAIT[0] + SHRINK[0]) * this.pace, red: null, missiles: [], ruins: [], used: [], taken: none(drops.length), piles: [],
-      shots: [], crates: [], feed: [], alive: count, teams: this.teams.size, winner: -1, over: null,
+      time: 0, actors: this.units, cars: cars.map((p,i) => ({ ...p, y: land(p.x, p.z), driver: -1, s: 0, w: 0, vy: 0, hp: TOUGH(i), boom: 0 })),
+      zone: blank(), next: this.zones[1], wait: this.ringAt + WAIT[0] * this.pace, close: this.ringAt + (WAIT[0] + SHRINK[0]) * this.pace, red: null, rams: [], missiles: [], ruins: [], broken: none(fences.length), used: [], taken: none(drops.length), piles: [],
+      shots: [], crates: [], feed: [], alive: count, teams: this.teams.size, winner: -1, lob: [], field: [], over: null,
     }
   }
   private player(id: string) { return this.units[this.ctx.players.findIndex(p => p.id === id)] }
@@ -120,16 +140,17 @@ export class Survival implements GameHost<Match> {
     u.tap ||= !!d.fire && !u.input.fire
     u.interact ||= !!d.use && !u.input.use
     u.input = { x: choose(d.x), z: choose(d.z), a: wrapAngle(choose(d.a, 1000)), p: choose(d.p, 1.35), fire: !!d.fire, aim: !!d.aim,
-      jump: choose(d.jump, 1e6), use: !!d.use, reload: choose(d.reload, 1e6), heal: choose(d.heal, 1e6), swap: choose(d.swap, 1e6), drink: choose(d.drink, 1e6), crouch: !!d.crouch, auto: !!d.auto, ask: choose(d.ask, 1e6), cmd: typeof d.cmd === 'string' ? d.cmd.slice(0, 24) : '' }
+      jump: choose(d.jump, 1e6), use: !!d.use, reload: choose(d.reload, 1e6), heal: choose(d.heal, 1e6), swap: choose(d.swap, 1e6), drink: choose(d.drink, 1e6), burn: choose(d.burn, 1e6), fog: choose(d.fog, 1e6), crouch: !!d.crouch, lean: Math.round(choose(d.lean, 1)), auto: choose(d.auto, 2), ask: choose(d.ask, 1e6), cmd: typeof d.cmd === 'string' ? d.cmd.slice(0, 24) : '' }
     if (u.input.ask !== u.asked) { u.asked = u.input.ask; if (u.input.cmd && u.f === LIVE && u.v === -1 && !this.state.over) this.order(u, u.input.cmd) }
   }
+  private rush(u: Unit) { return u.f === LIVE && u.v === -1 && u.gr && !u.using && u.slide <= 0 && this.state.time > u.again && Math.hypot(u.vx, u.vz) > 4.3 }
   hud(id: string): Hud | null {
     const u = this.player(id)
     if (!u) return null
     const now = this.state.time
     return { over: !!this.state.over, aboard: u.v === -2, canJump: now>=INTRO && u.v !== -2 && (u.f!==GLIDE || u.y-Math.max(land(u.x,u.z),this.world.floor(u.x,u.y,u.z))>17), f: u.f, g: u.g, mag: u.mag, reload: round(u.reload, 10), armor: Math.ceil(u.armor), hp: Math.ceil(u.hp), kits: u.kits,
       action: u.action, progress: round(u.using ? u.useAt / USE[u.using] : u.timer, 20), bleed: Math.ceil(u.bleed), vehicle: u.v >= 0, hurt: now - u.lastHit < .35, hit: now - u.hit < .17, alt: u.alt,
-      ammo: u.ammo[FEED[u.g]], drinks: u.drinks, boost: Math.ceil(u.boost), using: u.using, got: now - u.gotAt < 1.8 ? u.got : '', m: u.m, bag: u.ammo.slice(), load: Math.ceil(this.weight(u)), room: this.room(u), pack: u.pack, altMag: u.altMag, near: u.f === LIVE ? u.near : [],
+      ammo: u.ammo[FEED[u.g]], drinks: u.drinks, boost: Math.ceil(u.boost), using: u.using, got: now - u.gotAt < 1.8 ? u.got : '', m: u.m, bag: u.ammo.slice(), bombs: u.bombs.slice(), load: Math.ceil(this.weight(u)), room: this.room(u), pack: u.pack, altMag: u.altMag, near: u.f === LIVE ? u.near : [], blow: this.fuse(u), car: u.v >= 0 ? round(Math.max(0, this.state.cars[u.v].hp) / TOUGH(u.v)) : 1, fast: this.rush(u),
       from: u.by >= 0 && now - u.shotAt < 1.2 ? round(bearing(u, this.units[u.by]), 100) : null }
   }
   snapshot(): Match {
@@ -137,8 +158,8 @@ export class Survival implements GameHost<Match> {
     return { ...s, time: round(s.time), actors: this.units.map(u => ({
       x: round(u.x), y: round(u.y), z: round(u.z), a: round(u.a, 1000), p: round(u.p, 1000), team: u.team, f: u.f,
       g: u.g, hp: Math.ceil(u.hp), v: u.v, k: u.k, m: u.m,
-    })), cars: s.cars.map(c => ({ ...c, x: round(c.x), y: round(c.y), z: round(c.z), a: round(c.a, 1000), s: round(c.s), w: round(c.w), vy: 0, hp: Math.ceil(c.hp) })),
-      shots: s.shots.slice(), ruins: s.ruins.slice(), used: s.used.slice(), piles: s.piles.map(q => ({ x: q.x, y: q.y, z: q.z, who: q.who, g: q.g }) as Pile), missiles: s.missiles.slice(),
+    })), cars: s.cars.map(c => ({ ...c, x: round(c.x), y: round(c.y), z: round(c.z), a: round(c.a, 1000), s: round(c.s), w: round(c.w), vy: 0, hp: Math.ceil(c.hp), boom: round(c.boom) })),
+      shots: s.shots.slice(), rams: s.rams.slice(), ruins: s.ruins.slice(), used: s.used.slice(), piles: s.piles.map(q => ({ x: q.x, y: q.y, z: q.z, who: q.who, g: q.g }) as Pile), missiles: s.missiles.slice(),
       crates: s.crates.map(c => ({ ...c, y: round(c.y) })), feed: s.feed.slice() }
   }
   private exit(u: Unit) {
@@ -179,18 +200,18 @@ export class Survival implements GameHost<Match> {
     const r = this.random, guns = ([[u.g, u.mag], [u.alt, u.altMag]] as [number, number][]).filter(q => q[0] >= 0 && q[0] !== PISTOL)
     const ammo = u.bot ? [0, 0, 0, 0] : u.ammo.slice()
     if (u.bot) { ammo[0] = 15 + Math.floor(r() * 20); for (const [g] of guns) ammo[FEED[g]] += AMMOS[FEED[g]].pack * (1 + Math.floor(r() * 2)) }
-    this.pile({ x: round(u.x), z: round(u.z), y: round(Math.max(land(u.x, u.z), this.world.floor(u.x, u.y + .1, u.z))), who: u.i, guns, ammo, kits: u.bot ? Math.floor(r() * 2.4) : u.kits, drinks: u.bot ? Math.floor(r() * 2.4) : u.drinks, armor: Math.ceil(u.armor), pack: u.bot ? r() < .3 : u.pack })
-    u.alt = -1; u.g = PISTOL; u.mag = GUNS[PISTOL].mag; u.ammo = [24, 0, 0, 0]; u.kits = u.drinks = u.armor = 0; u.pack = false
+    this.pile({ x: round(u.x), z: round(u.z), y: round(Math.max(land(u.x, u.z), this.world.floor(u.x, u.y + .1, u.z))), who: u.i, guns, ammo, kits: u.bot ? Math.floor(r() * 2.4) : u.kits, drinks: u.bot ? Math.floor(r() * 2.4) : u.drinks, armor: Math.ceil(u.armor), pack: u.bot ? r() < .3 : u.pack, bombs: u.bombs.slice() })
+    u.alt = -1; u.g = PISTOL; u.mag = GUNS[PISTOL].mag; u.ammo = [24, 0, 0, 0]; u.kits = u.drinks = u.armor = 0; u.pack = false; u.bombs = [0, 0]
   }
   private serial = 0
   private pile(q: Partial<Pile> & Point & { y: number; who: number }) {
-    const p: Pile = { guns: [], ammo: [0, 0, 0, 0], kits: 0, drinks: 0, armor: 0, pack: false, ...q, id: ++this.serial, g: -1 }
+    const p: Pile = { guns: [], ammo: [0, 0, 0, 0], kits: 0, drinks: 0, armor: 0, pack: false, bombs: [0, 0], ...q, id: ++this.serial, g: -1 }
     this.settle(p); this.state.piles = [...this.state.piles.slice(-55), p]
   }
   /** Món nằm trên cùng để vẽ; hòm rỗng thì dọn đi. */
   private settle(q: Pile) {
     const k = q.ammo.findIndex(n => n > 0)
-    q.g = q.guns[0]?.[0] ?? (q.pack ? PACK : q.armor > 0 ? ARMOR : q.kits ? KIT : q.drinks ? DRINK : k >= 0 ? AMMO + k : -1)
+    q.g = q.guns[0]?.[0] ?? (q.pack ? PACK : q.armor > 0 ? ARMOR : q.kits ? KIT : q.drinks ? DRINK : q.bombs[0] ? MOLO : q.bombs[1] ? FOG : k >= 0 ? AMMO + k : -1)
     if (q.g < 0) this.state.piles = this.state.piles.filter(o => o !== q)
   }
   /** Vứt xuống trước mặt; món cùng loại rơi gần nhau thì tản ra cho dễ thấy. */
@@ -204,7 +225,7 @@ export class Survival implements GameHost<Match> {
     u.got = text; u.gotAt = this.state.time
     this.ctx.sound(this.ctx.players[u.i].id, 'pickup')
   }
-  private weight(u: Unit) { return u.ammo.reduce((n, a, k) => n + a * LOAD.ammo[k], 0) + u.kits * LOAD.kit + u.drinks * LOAD.drink }
+  private weight(u: Unit) { return u.ammo.reduce((n, a, k) => n + a * LOAD.ammo[k], 0) + u.kits * LOAD.kit + u.drinks * LOAD.drink + (u.bombs[0] + u.bombs[1]) * LOAD.bomb }
   private room(u: Unit) { return LOAD.bag + (u.pack ? LOAD.pack : 0) }
   /** Bỏ n món loại này vào túi, trả về số còn thừa vì túi đầy. */
   private give(u: Unit, type: number, n: number): number {
@@ -213,6 +234,7 @@ export class Survival implements GameHost<Match> {
     if (type === ARMOR) { if (n <= u.armor) return n; if (u.armor >= 1) this.lay(u, { armor: Math.ceil(u.armor) }); u.armor = n; return 0 }
     if (type === KIT) { const k = fit(LOAD.kit); u.kits += k; return n - k }
     if (type === DRINK) { const k = fit(LOAD.drink); u.drinks += k; return n - k }
+    if (type >= MOLO) { const k = fit(LOAD.bomb); u.bombs[type - MOLO] += k; return n - k }
     const k = type - AMMO, q = fit(LOAD.ammo[k]); u.ammo[k] += q; return n - q
   }
   /** Lấy đúng một món trong danh sách quanh mình. */
@@ -229,9 +251,9 @@ export class Survival implements GameHost<Match> {
       if (!q) return
       if (type < ARMOR) { const at = q.guns[Number(slot)]; if (!at || at[0] !== type) return; q.guns.splice(Number(slot), 1); this.take(u, type, at[1]) }
       else {
-        const have = type === ARMOR ? q.armor : type === KIT ? q.kits : type === DRINK ? q.drinks : type === PACK ? +q.pack : q.ammo[type - AMMO], over = this.give(u, type, have)
+        const have = type === ARMOR ? q.armor : type === KIT ? q.kits : type === DRINK ? q.drinks : type === PACK ? +q.pack : type >= MOLO ? q.bombs[type - MOLO] : q.ammo[type - AMMO], over = this.give(u, type, have)
         if (over === have) { if (type !== ARMOR && type !== PACK) full(); return }
-        if (type === ARMOR) q.armor = over; else if (type === KIT) q.kits = over; else if (type === DRINK) q.drinks = over; else if (type === PACK) q.pack = false; else q.ammo[type - AMMO] = over
+        if (type === ARMOR) q.armor = over; else if (type === KIT) q.kits = over; else if (type === DRINK) q.drinks = over; else if (type === PACK) q.pack = false; else if (type >= MOLO) q.bombs[type - MOLO] = over; else q.ammo[type - AMMO] = over
       }
       this.settle(q)
     }
@@ -243,7 +265,7 @@ export class Survival implements GameHost<Match> {
     if (type < ARMOR) return (u.g === PISTOL || u.alt < 0 || u.alt === PISTOL) && type !== u.g && type !== u.alt
     if (type === ARMOR) return n > u.armor
     if (type === PACK) return !u.pack
-    if (type === KIT || type === DRINK) return true
+    if (type === KIT || type === DRINK || type >= MOLO) return true
     return [u.g, u.alt].some(g => g >= 0 && FEED[g] === type - AMMO)
   }
   /** Lệnh từ túi đồ: lấy một món, lấy hết đồ cần, hoặc vứt bớt. */
@@ -261,6 +283,7 @@ export class Survival implements GameHost<Match> {
         if (u.near.length >= before && type !== ARMOR) break
       }
     } else if (verb === 'drop') {
+      const from = this.state.piles.length ? Math.max(...this.state.piles.map(p => p.id)) : -1
       const n = Math.max(1, Math.floor(Number(count) || 1)), k = id.charCodeAt(1) - 48
       if (id === 'g' || id === 'alt') {
         const main = id === 'g', g = main ? u.g : u.alt
@@ -272,7 +295,10 @@ export class Survival implements GameHost<Match> {
       else if (id === 'pack') { if (u.pack) { u.pack = false; this.lay(u, { pack: true }) } }
       else if (id === 'kit' || id === 'drink') {
         const key = id === 'kit' ? 'kits' : 'drinks', m = Math.min(n, u[key]); if (m) { u[key] -= m; if (u.using === id) u.using = ''; this.lay(u, { [key]: m }) }
+      } else if (id === 'burn' || id === 'fog') { const j = +(id === 'fog'); if (u.bombs[j]) { u.bombs[j]--; this.lay(u, { bombs: [1 - j, j] }) }
       } else if (id[0] === 'a' && u.ammo[k] > 0) { const m = Math.min(n, u.ammo[k]); u.ammo[k] -= m; this.lay(u, { ammo: AMMOS.map((_, i) => i === k ? m : 0) }) }
+      // Món vừa vứt thì đừng tự nhặt lại
+      u.left = [...u.left, ...this.state.piles.filter(p => p.id > from).map(p => p.id)].slice(-12)
     }
     this.scan(u)
   }
@@ -287,7 +313,7 @@ export class Survival implements GameHost<Match> {
     for (const p of s.piles) {
       const e = dist(p, u); if (e > 2.4 || Math.abs(p.y - u.y) > 1.7) continue
       const put = (slot: string, type: number, n: number) => { if (n > 0 || type < ARMOR) near.push({ d: e + (p.who === -1 ? 0 : 5), q: ['p' + p.id + ':' + slot, type, n, p.who] }) }
-      p.guns.forEach(([g, mag], k) => put(String(k), g, mag)); put('b', PACK, +p.pack); put('v', ARMOR, p.armor); put('k', KIT, p.kits); put('n', DRINK, p.drinks); p.ammo.forEach((n, k) => put('a' + k, AMMO + k, n))
+      p.guns.forEach(([g, mag], k) => put(String(k), g, mag)); put('b', PACK, +p.pack); put('v', ARMOR, p.armor); put('k', KIT, p.kits); put('n', DRINK, p.drinks); put('m', MOLO, p.bombs[0]); put('s', FOG, p.bombs[1]); p.ammo.forEach((n, k) => put('a' + k, AMMO + k, n))
     }
     // Hộp đạn nằm rải rác thì ít nhảy chỗ: xếp theo loại trong cùng tầm gần
     u.near = near.sort((a, b) => Math.floor(a.d / 5) - Math.floor(b.d / 5) || a.q[3] - b.q[3] || a.q[1] - b.q[1] || (a.q[0] < b.q[0] ? -1 : 1)).slice(0, 16).map(o => o.q)
@@ -298,11 +324,13 @@ export class Survival implements GameHost<Match> {
     else if (type === KIT) { if (u.kits >= CARRY) return false; u.kits++ }
     else if (type === DRINK) { if (u.drinks >= CARRY) return false; u.drinks++ }
     else if (type === PACK) { if (u.pack) return false; u.pack = true }
+    else if (type >= MOLO) { if (u.bombs[type - MOLO] >= 2) return false; u.bombs[type - MOLO]++ }
     return true
   }
   private rob(u: Unit, q: Pile) {
     const kits = Math.min(q.kits, CARRY - u.kits), drinks = Math.min(q.drinks, CARRY - u.drinks)
     u.kits += kits; q.kits -= kits; u.drinks += drinks; q.drinks -= drinks
+    for (const k of [FIRE, SMOKE]) while (q.bombs[k] && u.bombs[k] < 2) { q.bombs[k]--; u.bombs[k]++ }
     if (q.armor > u.armor) { const old = u.armor; u.armor = q.armor; q.armor = old }
     if (u.g === PISTOL && q.guns.length) { const [g, mag] = q.guns.shift()!; this.take(u, g, mag) }
     this.settle(q)
@@ -329,16 +357,17 @@ export class Survival implements GameHost<Match> {
       Object.assign(u, route(t))
       if (t < INTRO || (!jump && t < INTRO + FLY)) return
       // Nhảy ra từ cửa sau
-      u.x -= 11; u.y -= 1.5; u.f = DIVE; u.vy = -3
+      u.x -= 11; u.y -= 1.5; u.f = DIVE; u.vy = -3; u.vx = 9; u.vz = 0
     } else if (jump) u.f = u.f === DIVE ? GLIDE : DIVE
     const floor = Math.max(land(u.x, u.z), this.world.floor(u.x, u.y, u.z))
-    if (u.y - floor < 17) u.f = GLIDE
-    const open = u.f === GLIDE, speed = open ? 14 : 12, q = u.input
-    const forward = clamp(.32 - q.z * .76, -.5, 1), side = q.x * .85
-    const x = u.x + (Math.sin(u.a) * forward - Math.cos(u.a) * side) * speed * dt
-    const z = u.z + (Math.cos(u.a) * forward + Math.sin(u.a) * side) * speed * dt
+    if (u.y - floor < 26) u.f = GLIDE
+    // Trôi theo đà: đẩy cần là lướt đi xa dần, buông cần vẫn còn trôi; chúc đầu xuống thì rơi nhanh hơn
+    const open = u.f === GLIDE, speed = open ? 17 : 23, q = u.input, e = 1 - Math.exp(-dt * (open ? 1.5 : 1.9))
+    const forward = clamp(.22 - q.z * .85, -.45, 1), side = q.x * .9, sin = Math.sin(u.a), cos = Math.cos(u.a)
+    u.vx += ((sin * forward - cos * side) * speed - u.vx) * e; u.vz += ((cos * forward + sin * side) * speed - u.vz) * e
+    const x = u.x + u.vx * dt, z = u.z + u.vz * dt
     if (!this.world.hit(x, u.y, z, TALL) && Math.hypot(x, z) < 440) { u.x = x; u.z = z }
-    u.vy = lerp(u.vy, open ? -5 : -24, Math.min(1, dt * 6))
+    u.vy = lerp(u.vy, open ? -4.4 : -17 + Math.min(0, u.p) * 9, Math.min(1, dt * (open ? 3.4 : 2.5)))
     const y = Math.max(this.world.floor(u.x, u.y, u.z), land(u.x, u.z))
     u.y += u.vy * dt
     if (u.y <= y) { u.y = y; u.gr = true; u.vy = 0; u.f = LIVE; u.think = 0; u.protection = t + 3 }
@@ -346,6 +375,7 @@ export class Survival implements GameHost<Match> {
   /** Xe dài: xét cả đầu và đuôi, để mũi xe không lọt vào tường. */
   private fits(x: number, y: number, z: number, a: number, bike: boolean) {
     const o = bike ? .45 : 1, r = bike ? .38 : .8
+    for (const h of houses) if (SHUT.has(h.kind) && Math.abs(x - h.x) < h.w / 2 - .2 && Math.abs(z - h.z) < h.d / 2 - .2 && y < h.y + 3 && !this.state.ruins.includes(houses.indexOf(h))) return false
     return [o, -o].every(k => !this.world.hit(x + Math.sin(a) * k, y + .55, z + Math.cos(a) * k, 1, r))
   }
   private drive(u: Unit, dt: number) {
@@ -356,6 +386,7 @@ export class Survival implements GameHost<Match> {
     // Tay lái xoay dần, chạy nhanh thì bẻ ít lại
     c.w += (-q.x - c.w) * Math.min(1, dt * 7)
     const a = wrapAngle(c.a + c.w * dt * (bike ? 2.3 : 1.9) * clamp(c.s / 5, -1, 1) / (1 + Math.max(0, Math.abs(c.s) - 9) * .06))
+    for (const k of [-1, 0, 1]) { const way = c.s < 0 ? -1 : 1, i = this.pen(c.x + Math.sin(c.a) * way * (bike ? 1 : 1.9) + Math.cos(c.a) * k * .7, c.y + .4, c.z + Math.cos(c.a) * way * (bike ? 1 : 1.9) - Math.sin(c.a) * k * .7, .5); if (i >= 0 && Math.abs(c.s) > 3) { this.smash(i); c.s *= .9 } }
     const d = c.s * dt, free = (x: number, z: number, a: number) => {
       const y = this.base(x, c.y, z)
       return y > 0 && y - c.y < .75 && this.fits(x, y, z, a, bike) ? y : null
@@ -375,9 +406,17 @@ export class Survival implements GameHost<Match> {
     } else { if (Math.abs(c.s) > 7) c.hp = Math.max(1, c.hp - Math.abs(c.s)); c.s *= -.18 }
     u.x = c.x; u.z = c.z; u.y = c.y + .65; u.m = 0
     // Tông trúng người khác phe
-    if (Math.abs(c.s) > 6) for (const v of this.units) if (v.f === LIVE && v.v === -1 && v.team !== u.team && Math.abs(v.x - c.x) < 2.4 && Math.abs(v.z - c.z) < 2.4 && Math.abs(v.y - c.y) < 1.5) {
+    if (Math.abs(c.s) > 3.5) for (const v of this.units) if ((v.f === LIVE || v.f === DOWN) && v.v === -1 && Math.abs(v.x - c.x) < 3.4 && Math.abs(v.z - c.z) < 3.4 && Math.abs(v.y - c.y) < 1.8) {
       const fx = (v.x - c.x) * Math.sin(c.a) + (v.z - c.z) * Math.cos(c.a), sx = (v.x - c.x) * Math.cos(c.a) - (v.z - c.z) * Math.sin(c.a)
-      if (Math.abs(fx) < (bike ? 1.3 : 2.1) && Math.abs(sx) < (bike ? .7 : 1.2) && this.state.time - v.rammed > .8) { v.rammed = this.state.time; v.vx += Math.sin(c.a) * c.s; v.vz += Math.cos(c.a) * c.s; this.damage(v, Math.abs(c.s) * 3.6, u.i); c.s *= .7 }
+      if (Math.abs(fx) < (bike ? 1.7 : 2.7) && Math.abs(sx) < (bike ? .95 : 1.5) && this.state.time - v.rammed > .7) {
+        // Hất tung lên và văng theo hướng xe; đồng đội chỉ bị đẩy ra chứ không mất máu
+        const foe = v.team !== u.team, hard = Math.abs(c.s), out = Math.sign(sx) || 1
+        v.rammed = this.state.time; v.slide = 0
+        if (v.f === LIVE) { v.vx = Math.sin(c.a) * c.s * .95 + Math.cos(c.a) * out * 3; v.vz = Math.cos(c.a) * c.s * .95 - Math.sin(c.a) * out * 3; v.vy = foe ? 3 + hard * .3 : 2.4; v.gr = false }
+        this.state.rams.push({ t: this.state.time, x: round(v.x), y: round(v.y), z: round(v.z), v: round(hard) }); this.state.rams = this.state.rams.slice(-6)
+        if (foe) this.damage(v, hard * (bike ? 4.4 : 6.2), u.i)
+        c.s *= foe ? .82 : .94
+      }
     }
   }
   /** Đeo được hai khẩu: chỗ trống hoặc súng lục bị thay trước, không thì thay khẩu đang cầm. */
@@ -402,7 +441,7 @@ export class Survival implements GameHost<Match> {
     u.heat = Math.min(1, u.heat + gun.kick * 7)
     // Vừa chạy vừa bắn, bắn liền tay thì tản; ngồi xuống thì chụm hơn
     const move = Math.min(1, Math.hypot(u.vx, u.vz) / 5), spread = ((aim ? gun.ads * (1 + move) : gun.spr * (1 + move * .9)) + u.heat * (aim ? .014 : .03)) * (u.input.crouch ? .7 : 1) + (u.bot ? [.075, .046, .024][this.level] * (1 + move * .6) : 0)
-    const eye = this.eye(u)
+    const eye = this.eye(u), le = this.world.lean(u.x, u.y + eye, u.z, u.a, tilt(u.m)), ex = u.x - Math.cos(u.a) * le, ez = u.z + Math.sin(u.a) * le
     let far = 160
     for (let j = 0; j < gun.pel; j++) {
       const a = u.a + (this.random() - .5) * spread * 2, pitch = u.p + (this.random() - .5) * spread * 2
@@ -410,23 +449,74 @@ export class Survival implements GameHost<Match> {
       let best = 161, target: Unit | undefined, head = false
       for (const v of this.units) {
         if (v.team === u.team || v.f === OUT || v.f === ABOARD) continue
-        const x = v.x - u.x, z = v.z - u.z, d = (x * dx + z * dz) / (dx * dx + dz * dz)
-        if (d < .05 || d >= best || Math.abs(x * dz - z * dx) > (v.v >= 0 ? 1.1 : .46)) continue
-        const h = u.y + eye + d * dy - v.y, top = v.f === DOWN ? .85 : v.m & (CROUCH | SLIDE) ? 1.35 : 1.85
-        if (h < -.05 || h > top) continue
+        const x = v.x - ex, z = v.z - ez, d = (x * dx + z * dz) / (dx * dx + dz * dz)
+        if (d < .05 || d >= best ) continue
+        // Người đang nghiêng thì vai và đầu lệch theo
+        const h = u.y + eye + d * dy - v.y, sway = tilt(v.m) * .4 * Math.min(1, Math.max(0, (h - .5) / .9)), side = (x - Math.cos(v.a) * sway) * dz - (z + Math.sin(v.a) * sway) * dx, top = v.f === DOWN ? .85 : v.m & (CROUCH | SLIDE) ? 1.35 : 1.85
+        if (h < -.05 || h > top || Math.abs(side) > (v.v >= 0 ? 1.1 : .46)) continue
         best = d; target = v; head = h > top - .5 && v.f !== DOWN
       }
-      if (target && clear(this.world, u, target)) {
+      if (target && clear(this.world, { x: ex, y: u.y, z: ez }, lean(target))) {
         if (target.v >= 0) {
-          const car = this.state.cars[target.v]
-          car.hp -= gun.dmg
-          if (car.hp <= 0) { this.exit(target); this.damage(target, 58, u.i) }
+          // Đạn trúng xe trước, người ngồi trong chỉ dính một phần
+          this.dent(target.v, gun.dmg, u.i); if (!(target.v % 2) || this.random() < .5) this.damage(target, gun.dmg * .22, u.i)
         } else this.damage(target, gun.dmg * .82 * (u.bot ? [.6, .75, .9][this.level] * (target.bot ? .45 : 1) : 1) * (head ? gun.head : 1) * Math.max(.5, 1 - Math.max(0, best - gun.far) / 130), u.i)
         far = best
-      } else if (!j) far = this.world.ray(u.x, u.y + eye, u.z, dx, dy, dz, 120).t
-      if (!j) this.state.shots.push({ i: u.i, x: round(u.x + dx * far), z: round(u.z + dz * far), y: round(u.y + eye + dy * far), t: round(this.state.time) })
+      } else {
+        const wall = this.world.ray(ex, u.y + eye, ez, dx, dy, dz, 120).t; let k = -1, near = wall
+        // Xe bỏ trống cũng bắn cháy được
+        for (let i = 0; i < this.state.cars.length; i++) {
+          const c = this.state.cars[i]; if (c.boom < 0 || i === u.v || Math.abs(c.x - u.x) > 120 || Math.abs(c.z - u.z) > 120) continue
+          const x = c.x - ex, y = c.y + .75 - u.y - eye, z = c.z - ez, d = x * dx + y * dy + z * dz
+          if (d > .5 && d < near && x * x + y * y + z * z - d * d < (i % 2 ? .5 : 1.7)) { near = d; k = i }
+        }
+        if (k >= 0) this.dent(k, gun.dmg, u.i)
+        if (!j) far = near
+      }
+      if (!j) this.state.shots.push({ i: u.i, x: round(ex + dx * far), z: round(ez + dz * far), y: round(u.y + eye + dy * far), t: round(this.state.time) })
     }
+    // Đạn găm vào rào thì vài viên là gãy
+    if (far < 119) { const s = this.state.shots.at(-1)!, i = this.pen(s.x, s.y, s.z, .2); if (i >= 0) { const n = (this.crack.get(i) ?? 0) + gun.dmg * gun.pel; if (n > 62) this.smash(i); else this.crack.set(i, n) } }
     if (!u.mag) this.reload(u)
+  }
+  /** Tấm rào gần một điểm, -1 là không có. */
+  private pen(x: number, y: number, z: number, m: number) {
+    for (let i = 0; i < fences.length; i++) { const f = fences[i]; if (Math.abs(x - f.x) < (f.r ? f.w / 2 : .11) + m && Math.abs(z - f.z) < (f.r ? .11 : f.w / 2) + m && y > f.y - .3 && y < f.y + FENCE + .4 && !has(this.state.broken, i)) return i }
+    return -1
+  }
+  private smash(i: number) { this.state.broken = mark(this.state.broken, i); this.world.fell(i); this.crack.delete(i) }
+  private dent(i: number, dmg: number, by: number) { const c = this.state.cars[i]; if (c.boom < 0) return; c.hp = Math.max(0, c.hp - dmg); if (by >= 0) this.blame[i] = by }
+  private blame: number[] = []
+  private fuse(u: Unit) { let o = 0; for (const c of this.state.cars) if (c.boom > 0 && dist(c, u) < 9 && Math.abs(c.y - u.y) < 5) { const t = Math.max(.1, c.boom - this.state.time); if (!o || t < o) o = t } return Math.ceil(o) }
+  /** Xe hỏng nặng thì cháy và hao dần; hết máu thì đếm năm giây rồi nổ. */
+  private wrecks(dt: number) {
+    const s = this.state
+    s.cars.forEach((c, i) => {
+      if (c.boom < 0) return
+      if (c.hp > 0) { if (c.hp < TOUGH(i) * BURN) c.hp = Math.max(0, c.hp - dt * TOUGH(i) * .018) }
+      if (c.hp <= 0 && !c.boom) c.boom = s.time + FUSE
+      if (c.boom <= 0 || s.time < c.boom) return
+      const by = this.blame[i] ?? -1, inside = c.driver
+      if (inside >= 0) { this.exit(this.units[inside]); this.damage(this.units[inside], 400, by) }
+      c.boom = -1; c.hp = 0; c.s = c.w = 0
+      for (const v of this.units) { const d = dist(c, v); if (v.i !== inside && v.f >= LIVE && v.f !== OUT && d < 8.5 && Math.abs(v.y - c.y) < 5) this.damage(v, 115 * (1 - d / 9), by === v.i ? -1 : by) }
+      s.cars.forEach((o, k) => { if (o !== c && o.boom === 0 && dist(o, c) < 8) this.dent(k, 170, by) })
+      fences.forEach((f, k) => { if (dist(f, c) < 5.5 && !has(s.broken, k)) this.smash(k) })
+    })
+  }
+  private bombs = new Bombs(() => this.yard, () => {}, 1.45)
+  private yard = { ray: (...q: [number, number, number, number, number, number, number]) => this.world.ray(...q), floor: (x: number, y: number, z: number) => Math.max(land(x, z), this.world.floor(x, y, z)) }
+  private veil(a: Unit, b: Unit) { return veiled(this.bombs.fields, this.state.time, a.x, a.y + 1.35, a.z, b.x, b.y + 1, b.z, this.bombs.big) }
+  /** Lửa táp người khác phe, chính người ném, và cả xe. */
+  private burn(dt: number) {
+    const s = this.state, B = this.bombs; B.step(dt, s.time); Object.assign(s, B.snap())
+    if (!B.fields.some(f => f.k === FIRE)) return
+    for (const u of this.units) {
+      if (u.f < LIVE || u.f === OUT || u.v !== -1 || s.time < u.burnt) continue
+      const f = B.heat(u.x, u.y, u.z, s.time); if (!f || f.o !== u.i && this.units[f.o].team === u.team) continue
+      u.burnt = s.time + .35; this.damage(u, f.o === u.i ? 5 : 8, f.o === u.i ? -1 : f.o)
+    }
+    s.cars.forEach((c, i) => { const f = c.boom < 0 ? undefined : B.heat(c.x, c.y, c.z, s.time, .9); if (f) this.dent(i, dt * 34, f.o) })
   }
   private eye(u: Unit) { return u.m & (CROUCH | SLIDE) ? .95 : 1.35 }
   private interact(u: Unit, dt: number) {
@@ -467,7 +557,7 @@ export class Survival implements GameHost<Match> {
         if (tap || u.bot) {
           crate.open = true
           if (u.bot) { u.armor = 100; u.kits = Math.min(CARRY, u.kits + 2); u.drinks = Math.min(CARRY, u.drinks + 2); this.take(u, this.random() < .5 ? 3 : 4) }
-          else { this.pile({ x: crate.x, z: crate.z, y: round(crate.y), who: -2, guns: [[3, GUNS[3].mag], [4, GUNS[4].mag]], ammo: [0, 60, 0, 20], kits: 2, drinks: 2, armor: 100, pack: true }); this.say(u, 'Thùng tiếp tế') }
+          else { this.pile({ x: crate.x, z: crate.z, y: round(crate.y), who: -2, guns: [[3, GUNS[3].mag], [4, GUNS[4].mag]], ammo: [0, 60, 0, 20], kits: 2, drinks: 2, armor: 100, pack: true, bombs: [1, 1] }); this.say(u, 'Thùng tiếp tế') }
         }
       } else if (h) {
         action = 'climb'
@@ -478,7 +568,13 @@ export class Survival implements GameHost<Match> {
       }
       if (!u.bot) {
         this.scan(u)
-        if (q.auto && u.near.length) for (const o of u.near) if (o[1] >= AMMO && o[1] < PACK && this.wants(u, o) && this.room(u) - this.weight(u) > LOAD.ammo[o[1] - AMMO] * Math.min(o[2], 10)) { this.pick(u, o); this.scan(u); break }
+        const left = this.room(u) - this.weight(u)
+        if (q.auto > 0) for (const o of u.near) {
+          const t = o[1], ammo = t >= AMMO && t < PACK
+          if (t < ARMOR || !ammo && q.auto < 2 || !this.wants(u, o) || o[0][0] === 'p' && u.left.includes(parseInt(o[0].slice(1)))) continue
+          if (ammo ? left <= LOAD.ammo[t - AMMO] * Math.min(o[2], 10) || u.ammo[t - AMMO] >= AMMOS[t - AMMO].cap : t === KIT ? u.kits > 2 || left < LOAD.kit : t === DRINK ? u.drinks > 2 || left < LOAD.drink : t >= MOLO ? u.bombs[t - MOLO] > 1 || left < LOAD.bomb : false) continue
+          this.pick(u, o); this.scan(u); break
+        }
       }
     }
     if (u.v !== -1) u.near = []
@@ -527,7 +623,7 @@ export class Survival implements GameHost<Match> {
         if (d > 9 && p.i !== u.target && Math.abs(wrapAngle(bearing(u,p) - u.a)) > 1.15) continue
         // Máy ít để ý nhau lúc đầu trận, càng về cuối càng gắt, để trận không tàn sớm
         if (p.bot && d > 7 && d > best * (.24 + .12 * this.ring)) continue
-        if (d < best && clear(this.world,u,p)) { enemy = p.i; best = d }
+        if (d < best && clear(this.world,u,p) && !this.veil(u,p)) { enemy = p.i; best = d }
       }
       if (enemy >= 0 && enemy !== u.target) u.sight = [1.3,.85,.5][this.level] + r() * .5
       u.target = enemy
@@ -596,7 +692,8 @@ export class Survival implements GameHost<Match> {
     }
     if (u.v >= 0) {
       q.x = clamp(wrapAngle(s.cars[u.v].a - bearing(u,u.goal)) * 2,-1,1); q.z = -.8
-      q.use = (dist(u,u.goal) < 12 || !!v || s.zone.r < 90) && !u.prev.use
+      q.a = s.cars[u.v].a; q.p = 0
+      q.use = (dist(u,u.goal) < 12 || !!v || s.zone.r < 90 || s.cars[u.v].boom > 0 || s.cars[u.v].hp < TOUGH(u.v) * .2) && !u.prev.use
       return
     }
     q.x = 0; q.z = -1; q.crouch = false
@@ -607,6 +704,12 @@ export class Survival implements GameHost<Match> {
       // Bắn từng loạt rồi nghỉ, ở xa thì ngồi xuống bắn cho chắc
       u.burst -= dt; if (u.burst < -(.5 + (u.i % 5) * .12 + d * .012)) u.burst = .35 + r() * .6
       q.fire = u.sight <= 0 && u.burst > 0
+      // Khói che mắt thì thôi bắn. Yếu máu thì thả khói, địch nấp lì hoặc đã ngã thì ném lửa
+      if (this.veil(u,v)) q.fire = false
+      else if (s.time > u.lobAt && u.sight <= 0 && Math.abs(v.y - u.y) < 3) {
+        const fog = u.bombs[SMOKE] > 0 && u.hp < 45 && d > 9, burn = !fog && u.bombs[FIRE] > 0 && v.v < 0 && d > 9 && d < 22 && Math.hypot(v.vx,v.vz) < 3
+        if ((fog || burn) && r() < dt * (fog ? 1.2 : .35)) { u.far = fog ? Math.min(7,d * .4) : d; if (fog) q.fog++; else q.burn++ }
+      }
       q.z = d > 34 ? -.7 : d < 7 ? .4 : 0; q.x = Math.sin(s.time * .9 + u.i) * (d > 24 ? .35 : .7)
       q.crouch = d > 18 && u.i % 3 !== 0
     } else {
@@ -624,9 +727,22 @@ export class Survival implements GameHost<Match> {
     const s = this.state
     if (u.f === OUT) return
     if (u.f === DOWN) { u.y = Math.max(land(u.x,u.z),this.world.floor(u.x,u.y,u.z)); u.bleed -= dt; if (u.bleed <= 0) this.eliminate(u); return }
-    if (u.bot) this.bot(u,dt)
+    if (u.bot) {
+      this.bot(u,dt)
+      // Vướng rào thì nhảy qua; nhảy không lọt thì đạp gãy
+      if (u.f === LIVE && u.v === -1 && u.gr && Math.abs(u.input.z) > .3) { const i = this.pen(u.x, u.y + .3, u.z, .62); if (i >= 0) { if (u.stuck++ > 12) { this.smash(i); u.stuck = 0 } else u.input.jump++ } else u.stuck = 0 }
+    }
     const q = u.input, old = u.prev, jump = q.jump !== old.jump
-    u.a = q.a; u.p = q.p
+    if (u.bot) {
+      // Máy xoay đầu có đà như người: rê nhanh khi còn xa, chậm lại khi gần tới, chân vẫn đi đúng hướng định đi
+      const off = wrapAngle(q.a - u.a), top = SPIN[this.level][u.target >= 0 ? 1 : 0]
+      u.spin += (clamp(off * 4.2, -top, top) - u.spin) * Math.min(1, dt * 9); u.a = wrapAngle(u.a + u.spin * dt); u.p += clamp((q.p - u.p) * Math.min(1, dt * 5), -top * dt * .6, top * dt * .6)
+      const left = wrapAngle(q.a - u.a), c = Math.cos(left), n = Math.sin(left), f = -q.z
+      if (u.f === LIVE && u.v < 0) { q.z = -(f * c + q.x * n); q.x = q.x * c - f * n }
+      const v = this.units[u.target]
+      const out = u.f === LIVE && u.v === -1 ? this.bombs.flee(u.x, u.y, u.z, u.a, s.time) : null; if (out) { [q.x, q.z] = out; q.crouch = q.use = false }
+      if (q.fire && (!v || Math.abs(left) > .05 + .9 / Math.max(2, dist(u, v)))) q.fire = false
+    } else { u.a = q.a; u.p = q.p }
     if (u.f < LIVE) this.air(u,dt,jump)
     else {
       if (u.v >= 0) this.drive(u,dt)
@@ -634,14 +750,25 @@ export class Survival implements GameHost<Match> {
       else {
         // Đẩy cần hết cỡ về trước là chạy nhanh; ngồi lúc đang chạy nhanh là trượt
         const busy = q.fire || q.aim && !u.bot || !!u.using || u.reload > 0
-        const sprint = q.z < -.86 && !q.crouch && !busy && u.slide <= 0 && !(u.bot && u.target >= 0)
-        if (q.crouch && !old.crouch && u.m & SPRINT && u.gr) u.slide = .75
-        u.slide = Math.max(0, u.slide - dt)
+        // Cần đẩy tới đâu nhanh tới đó: nhích nhẹ là đi, quá nửa là bước nhanh, gần hết về phía trước là chạy
+        const push = Math.min(1, Math.hypot(q.x, q.z)), was = u.m & SPRINT
+        const sprint = push > (was ? .74 : .86) && -q.z > push * (was ? .5 : .64) && !q.crouch && !busy && u.slide <= 0 && !(u.bot && u.target >= 0)
+        if (q.crouch && !old.crouch && this.rush(u)) { u.slide = SLIP; u.way = Math.atan2(u.vx, u.vz) }
+        if (u.slide > 0) {
+          // Trượt theo đà, xuống dốc thì trượt lâu, bẻ cần thì lái nhẹ, bấm nhảy là bật ra giữ nguyên đà
+          const drop = ground(u.x, u.z) - ground(u.x + Math.sin(u.way) * 1.5, u.z + Math.cos(u.way) * 1.5)
+          u.slide -= dt * clamp(1 - drop * .8, .35, 1.7); u.way -= q.x * dt * 1.3
+          if (u.slide <= 0 || busy && u.using || jump) { u.slide = 0; u.again = s.time + .45 }
+        }
         if (u.m & SPRINT && !sprint) u.ready = .22
         u.ready = Math.max(0, u.ready - dt)
-        const speed = (ground(u.x,u.z) < 0 ? 2.8 : u.slide > 0 ? 4 + u.slide * 7 : u.using ? 2.1 : q.crouch ? 2.3 : q.aim && !u.bot ? 2.9 : sprint ? 6.5 : q.fire ? 3.4 : 4.6) * (u.boost > 0 ? 1.07 : 1) * GUNS[u.g].walk
-        u.m = (q.crouch ? CROUCH : 0) | (u.reload > 0 ? LOADING : 0) | (q.aim && !u.bot || u.bot && u.target >= 0 ? AIMING : 0) | (u.using ? USING : 0) | (u.armor > 0 ? PLATED : 0) | (u.pack ? PACKED : 0) | (sprint ? SPRINT : 0) | (u.slide > 0 ? SLIDE : 0)
-        walk(this.world,u,q.x,q.z,u.a,speed,jump && !q.crouch,q.crouch || u.slide > 0,dt)
+        const top = ground(u.x,u.z) < 0 ? 2.8 : u.using ? 2.1 : q.crouch ? 2.3 : q.aim && !u.bot ? 2.9 : sprint ? 6.5 : q.fire ? 3.4 : 4.9
+        const want0 = push < .02 ? 0 : sprint ? top : top * (push < .6 ? .3 + push * .75 : .75 + (push - .6) * .625)
+        u.pace += (want0 - u.pace) * Math.min(1, dt * (want0 > u.pace ? 7 : 12))
+        const speed = (u.slide > 0 ? 4.6 + 4.8 * Math.min(1, u.slide / SLIP) : u.pace) * (u.boost > 0 ? 1.07 : 1) * GUNS[u.g].walk
+        u.m = (q.crouch ? CROUCH : 0) | (u.reload > 0 ? LOADING : 0) | (q.aim && !u.bot || u.bot && u.target >= 0 ? AIMING : 0) | (u.using ? USING : 0) | (u.armor > 0 ? PLATED : 0) | (u.pack ? PACKED : 0) | (sprint ? SPRINT : 0) | (u.slide > 0 ? SLIDE : 0) | (q.aim && !u.bot && u.slide <= 0 ? q.lean < 0 ? LEANL : q.lean > 0 ? LEANR : 0 : 0)
+        if (u.slide > 0) walk(this.world,u,0,-1,u.way,speed,false,true,dt)
+        else walk(this.world,u,q.x / (push || 1),q.z / (push || 1),u.a,speed,jump && (!q.crouch || !!(u.m & SLIDE) || u.again > s.time),q.crouch,dt)
         const d = Math.hypot(u.x,u.z)
         if (d > 440) { u.x *= 440 / d; u.z *= 440 / d }
         const base = Math.max(land(u.x,u.z), this.world.floor(u.x,u.y + .01,u.z))
@@ -657,6 +784,11 @@ export class Survival implements GameHost<Match> {
         if (u.boost > 0) { u.boost -= dt; u.hp = Math.min(100, u.hp + dt * 1.1) }
         if (q.reload !== old.reload) this.reload(u)
         if (q.swap !== old.swap && u.alt >= 0) { [u.g, u.alt] = [u.alt, u.g]; [u.mag, u.altMag] = [u.altMag, u.mag]; u.reload = 0; u.cool = .55; u.using = '' }
+        for (const k of [FIRE, SMOKE]) if ((k ? q.fog !== old.fog : q.burn !== old.burn) && u.bombs[k] > 0 && u.lobAt < s.time) {
+          u.bombs[k]--; u.lobAt = s.time + (u.bot ? 9 : .6); u.cool = Math.max(u.cool, .45); u.using = ''; u.protection = 0
+          const x = u.x - Math.cos(u.a) * .25 + Math.sin(u.a) * .35, z = u.z + Math.sin(u.a) * .25 + Math.cos(u.a) * .35, ok = !this.world.hit(x, u.y + 1.1, z, .2, .1)
+          this.bombs.throw(u.i, k, ok ? x : u.x, u.y + this.eye(u) - .05, ok ? z : u.z, u.a, u.bot ? loft(u.far, THROW) : u.p + .2, u.vx, u.vz, THROW)
+        }
         if ((q.fire || u.tap) && !q.use && u.f === LIVE) { u.protection=0; this.fire(u) }
       }
       if (!u.bot || u.action || u.think > .22) this.interact(u,dt)
@@ -696,10 +828,11 @@ export class Survival implements GameHost<Match> {
     s.missiles = s.missiles.filter(m => m.at > t)
     for (const m of hit) {
       for (const v of this.units) if (v.f >= LIVE && v.f !== OUT && dist(m,v) < 13) this.damage(v, 132 * (1 - dist(m,v) / 13))
-      s.cars.forEach(c => { if (dist(c,m) < 10) { c.hp = 0; if (c.driver >= 0) this.exit(this.units[c.driver]) } })
+      s.cars.forEach((c, i) => { const d = dist(c,m); if (d < 11 && c.boom >= 0) { c.hp = d < 5 ? 0 : Math.max(0, c.hp - 190); if (d < 5) c.boom = t; delete this.blame[i] } })
       houses.forEach((h,i) => {
-        if (!h.solid && dist(m,h) < 10 && !s.ruins.includes(i)) { s.ruins.push(i); this.world = terrain(s.ruins) }
+        if (!h.solid && dist(m,h) < 10 && !s.ruins.includes(i)) { s.ruins.push(i); this.world = terrain(s.ruins, s.broken) }
       })
+      fences.forEach((f, i) => { if (dist(f, m) < 11 && !has(s.broken, i)) this.smash(i) })
     }
   }
   step(dt: number) {
@@ -711,6 +844,7 @@ export class Survival implements GameHost<Match> {
     this.clock = 0; s.time += delta
     if (s.over) { this.leave(delta); return }
     this.hazards()
+    this.wrecks(dt); this.burn(delta)
     for (const c of s.crates) c.y = Math.max(this.base(c.x, c.y, c.z), c.y - 11 * delta)
     s.shots = s.shots.filter(q => q.t > s.time - .12).slice(-24)
     for (const u of this.units) {
@@ -722,7 +856,7 @@ export class Survival implements GameHost<Match> {
     }
     s.alive = this.units.filter(u => u.f < OUT).length; s.teams = this.teams.size
     if (s.teams === 1) {
-      s.winner = [...this.teams][0]; s.red = null; s.shots = []; s.missiles = []
+      s.winner = [...this.teams][0]; s.red = null; s.shots = []; s.missiles = []; this.bombs.clear(); s.lob = []; s.field = []
       const last = this.units.find(u => u.team === s.winner && u.f < OUT) ?? this.units[0]
       s.over = { t: s.time, ...this.pad(last), a: this.random() * 6.28, go: -1 }
       for (const u of this.units) if (u.team === s.winner && u.f === DOWN) { u.f = LIVE; u.hp = 40; u.bleed = 0 }

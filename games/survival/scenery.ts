@@ -1,14 +1,15 @@
-import { AMMO, AMMOS, ARMOR, DRINK, has, KIT, PACK } from './items'
+import { AMMO, AMMOS, ARMOR, DRINK, FOG, has, KIT, MOLO, PACK } from './items'
 import type { Pile } from './sim'
 import { GUNS } from '../fps/kit'
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Builder, canvasTex, scatter, tint } from '@arcade/kit3d'
 import { rng } from '@arcade/sdk'
-import { boats, drops, STALLS, dropY, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
+import { boats, mapId, sandy, drops, STALLS, dropY, fences, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
 import { BAMBOO, FL, MODELS, type Kind } from './plans'
-import { gear, stuff } from './models'
+import { gear, green, stuff } from './models'
 import { paper } from './paper'
-import { ammoShape, boxShape, canShape, gunMesh, gunShape, packShape, shipModel } from './craft'
+import { ammoShape, boxShape, canShape, gunMesh, gunShape, packShape, shipModel, stationShape, vestShape } from './craft'
 
 const pi = Math.PI, ink = '#202941', white = '#fff7dd', gold = '#ffc344', tileC = '#b9543c'
 type V3 = [number, number, number]
@@ -18,10 +19,18 @@ const object = (b: Builder) => { const m = new T.Mesh(b.build(), solid); m.castS
 
 /** Khối chóp cụt bốn mặt, dùng cho mái. */
 function frustum(w0: number, d0: number, w1: number, d1: number, h: number) {
-  const a = [[-w0 / 2, 0, d0 / 2], [w0 / 2, 0, d0 / 2], [w0 / 2, 0, -d0 / 2], [-w0 / 2, 0, -d0 / 2]], b = [[-w1 / 2, h, d1 / 2], [w1 / 2, h, d1 / 2], [w1 / 2, h, -d1 / 2], [-w1 / 2, h, -d1 / 2]], p: number[] = []
-  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; p.push(...a[i], ...a[j], ...b[j], ...a[i], ...b[j], ...b[i]) }
-  p.push(...b[0], ...b[1], ...b[2], ...b[0], ...b[2], ...b[3], ...a[0], ...a[2], ...a[1], ...a[0], ...a[3], ...a[2])
+  // Bốn góc bo tròn để mái nhìn mềm
+  const N = 4, ring = (w: number, d: number, y: number) => { const r = Math.min(.55, w * .3, d * .3), o: number[][] = []; for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k < N; k++) { const a = (a0 + k / (N - 1)) * pi / 2; o.push([sx * (w / 2 - r) + Math.cos(a) * r, y, sz * (d / 2 - r) + Math.sin(a) * r]) } return o }
+  const a = ring(w0, d0, 0), b = ring(w1, d1, h), p: number[] = [], n = a.length
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; p.push(...a[j], ...a[i], ...b[i], ...a[j], ...b[i], ...b[j]); if (i > 1) p.push(...b[0], ...b[i], ...b[i - 1], ...a[0], ...a[i - 1], ...a[i]) }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g
+}
+/** Hộp bo tròn mọi cạnh, cho tường, cột, mái hiên. */
+class Soft extends Builder {
+  override box(w: number, h: number, d: number, c: T.ColorRepresentation, at: V3 = [0, 0, 0], rot?: V3) {
+    const m = Math.min(w, h, d); if (m < .17 || w * h * d < .1) return super.box(w, h, d, c, at, rot)
+    return this.add(new RoundedBoxGeometry(w, h, d, 1, m < .6 ? .045 : Math.min(.26, m * .42)), c, { at, rot })
+  }
 }
 const dim = (c: string, k: number) => '#' + new T.Color(c).multiplyScalar(k).getHexString()
 /** Mái ngói xếp lớp. curl > 0 thì đầu đao cong lên như đình chùa. */
@@ -88,6 +97,28 @@ const DECOR: Partial<Record<Kind, (b: Builder, h: House, v: number) => void>> = 
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const a = i * pi / 2; b.cyl(.4, .4, .3, '#3c2620', [Math.sin(a) * (2.85 - j * .2), y + 2.6 + j * 3.6, Math.cos(a) * (2.85 - j * .2)], [pi / 2, 0, -a], 6) }
     tiles(b, 7.4, 7.4, y + 20.5, .9, 'hip', '#9a4a34'); b.cyl(.09, .13, 9, '#e9e4d8', [0, y + 25.5, 0], undefined, 7)
     for (const [w, h0, h1] of [[36, -.3, 2.8], [24, 2.8, 6.4], [13, 6.4, 11.2]]) { b.box(w + .5, .35, w + .5, '#d2a182', [0, h1 - .15, 0]); for (let i = 1; i < (h1 - h0) / .9; i++) b.box(w + .06, .06, w + .06, '#8a4a34', [0, h0 + i * .9, 0]) }
+  },
+  cham(b, h) {
+    const l = h.levels, s = 3 + l * .55, H = 4.2 + l * 1.3, c = '#9c4f33', hi = '#cf8a62'
+    // Trụ áp tường, cửa giả và chóp nhọn ở bốn góc mỗi tầng mái
+    for (const a of [0, 1, 2, 3]) for (const q of [-1, 0, 1]) { if (!a && !q) continue; const [x, z] = turn(a, q * (s - .3), s + .5); b.box(a % 2 ? .22 : .7, H, a % 2 ? .7 : .22, q ? c : hi, [x, .5 + H / 2, z]) }
+    let y = .5 + H, w = s * 2 + 1.5
+    for (let i = 0; i < 2 + l; i++) { for (const q of [-1, 1]) for (const t of [-1, 1]) b.cone(.42, 1.7, hi, [q * w * .44, y + 1.3, t * w * .44], undefined, 5); for (const a of [0, 1, 2, 3]) { const [x, z] = turn(a, 0, w * .4 + .12); b.box(a % 2 ? .3 : w * .3, 1.1, a % 2 ? w * .3 : .3, hi, [x, y + 1.05, z]) } y += 1.8 + l * .16; w *= .8 }
+    b.cone(w * .55, 2.4, c, [0, y + 1.1, 0], undefined, 8).ball(.3, hi, [0, y + 2.3, 0], undefined, 7)
+    b.cone(1.5, 1.6, hi, [0, 5.3, s + .7], [0, pi / 4, 0], 4)
+    for (let i = 0; i < 9; i++) b.ball(.35 + (i % 3) * .15, ['#5f9a48', '#78b255'][i % 2], [Math.sin(i * 2.4) * (s + 1), .55, Math.cos(i * 2.4 + 2) * (s + 1) * (Math.cos(i * 2.4 + 2) > 0 ? -1 : 1)], [1, .7, 1], 7)
+  },
+  rong(b) {
+    tiles(b, 17.4, 10.4, 4.7, 11.2, 'x', '#b08a4c'); for (const s of [-1, 1]) { b.box(.3, 1.5, .3, '#7a4a2c', [s * 8.2, 16.4, 0], [0, 0, -s * .5]).box(.3, 1.5, .3, '#7a4a2c', [s * 7.4, 16.4, 0], [0, 0, s * .5]); for (let i = 0; i < 5; i++) b.box(.1, .5, 2.2 - i * .4, ['#c23a2c', '#f2e6c8'][i % 2], [s * 8.75, 6.5 + i * 1.9, 0]) }
+    for (let i = 0; i < 9; i++) b.box(1, .5, .12, ['#c23a2c', '#2b2b33', '#f2e6c8'][i % 3], [-4 + i, 15.4, .25]); rail(b, 5.6, -4.9, 2.4, 4.2, '#6a4428'); rail(b, 5.6, 4.9, 2.4, 4.2, '#6a4428')
+    // Cây nêu và cồng chiêng trước sân
+    b.cyl(.1, .16, 9, '#8a5a34', [-7.4, 4.4, 5.6], undefined, 7); for (let i = 0; i < 4; i++) b.torus(.35 - i * .05, .07, ['#c23a2c', '#ffc344'][i % 2], [-7.4, 5 + i * 1.1, 5.6], [pi / 2, 0, 0]); for (let i = 0; i < 4; i++) b.cyl(.34 + i * .06, .34 + i * .06, .1, '#c99a3a', [2.4 + i * 1.1, 3.6, 3.62], [pi / 2, 0, 0], 12)
+  },
+  haidang(b) {
+    for (let i = 0; i < 7; i++) b.cyl(2.5 - (i + 1) * .13, 2.5 - i * .13, 22 / 7, i % 2 ? '#d8402f' : '#f7f1e2', [0, .3 + (i + .5) * 22 / 7, -1.6], undefined, 18)
+    b.cyl(3.9, 2, 1, '#e8dfca', [0, 21.8, -1.6], undefined, 18); for (const a of [0, 1, 2, 3]) { const [x, z] = turn(a, 0, 3.6); if (a % 2) for (let i = 0; i < 12; i++) b.box(.06, .9, .06, '#c23a2c', [x, 23.15, z - 1.6 - 3.5 + i * .64]); else rail(b, 7.2, x, 22.7, z - 1.6, '#c23a2c') }
+    b.cyl(1.25, 1.25, 2.6, '#ffe48a', [0, 24, -1.6], undefined, 14).cyl(.12, .12, 2.6, '#33404a', [1.25, 24, -1.6]).cyl(.12, .12, 2.6, '#33404a', [-1.25, 24, -1.6]).ball(1.55, '#d8402f', [0, 25.3, -1.6], [1, .75, 1], 14).cone(.2, 1.1, '#33404a', [0, 26.9, -1.6], undefined, 6)
+    b.box(14.8, .5, .3, '#d8402f', [0, 4, 5.3]).box(14.8, .5, .3, '#d8402f', [0, 4, -5.3]); plant(b, 5.6, .3, 6, 1.5); plant(b, -5.6, .3, 6, 1.5)
   },
   khue(b) { const c = '#a8452e'; tiles(b, 8.8, 8.8, 7.7, 1.3, 'hip', c, 1.3); b.box(4.6, .9, 4.6, '#b8402c', [0, 9.3, 0]); tiles(b, 6.2, 6.2, 9.7, 1.9, 'hip', c, 1.3); b.ball(.35, gold, [0, 11.9, 0], undefined, 8); for (const s of [-1, 1]) for (const t of [0, 1]) { const at = (r: number): V3 => (t ? [s * r, 6.4, 0] : [0, 6.4, s * r]), rot: V3 = t ? [0, pi / 2, 0] : [0, 0, 0]; b.torus(.95, .14, gold, at(2.78), rot); for (let k = 0; k < 8; k++) { const a = k * pi / 4, p = at(2.76); b.box(.09, .9, .05, '#e8a03a', t ? [p[0], p[1] + Math.cos(a) * .5, Math.sin(a) * .5] : [Math.sin(a) * .5, p[1] + Math.cos(a) * .5, p[2]], t ? [a, 0, 0] : [0, 0, -a]) } } for (const s of [-1, 1]) for (const t of [-1, 1]) { rail(b, 1.9, s * 2.1, 5.1, t * 3.5, '#8a2f20') } },
   vanmieu(b) { for (const z of [-9, 9]) for (const s of [-1, 1]) b.box(1.1, 3.4, 1.1, '#e3cfa2', [s * 3, 1.3, z]).ball(.5, '#b86a48', [s * 3, 3.3, z], [1, .8, 1], 7); for (const z of [-9, 9]) b.box(36, .2, .9, '#a8583c', [0, 2.25, z]); for (const x of [-18, 18]) b.box(.9, .2, 18, '#a8583c', [x, 2.25, 0]); for (const s of [-1, 1]) { b.box(3.4, .2, 16.4, '#8a4a34', [s * 11.5, 3.2, 0]); tiles(b, 4.4, 17.4, 3.3, 1.2, 'z', '#a8583c', 0, s * 11.5, 0); for (const z of [-7.8, 0, 7.8]) for (const q of [-1.5, 1.5]) b.box(.22, 3.6, .22, '#9a3a28', [s * 11.5 + q, 1.4, z]) } for (let i = 0; i < 9; i++) b.cyl(.55, .55, .05, '#5fae5a', [(i * 37 % 10) - 5, .6, (i * 23 % 7) - 3], undefined, 8); for (let i = 0; i < 4; i++) b.ball(.24, '#f59ac0', [(i * 29 % 9) - 4, .75, (i * 13 % 6) - 3], undefined, 6) },
@@ -226,26 +257,20 @@ function karst(k: number) {
   for (let i = 0; i < p.count; i += 3) { const up = (N.getY(i) + N.getY(i + 1) + N.getY(i + 2)) / 3, y = p.getY(i); a.set(up > .5 || (up > .2 && y > .5) ? ['#3f7f45', '#57964a', '#2f6e40'][Math.floor(rand() * 3)] : ['#a7a899', '#8f9186', '#bdb9a6', '#7f8a72'][Math.floor(rand() * 4)]); if (y < .06) a.set('#5d5a4c'); for (let j = 0; j < 3; j++) a.toArray(c, (i + j) * 3) }
   g.setAttribute('color', new T.BufferAttribute(c, 3)); return g
 }
-const TREE: Record<string, () => T.BufferGeometry> = {
-  dua() { const b = new Builder(); for (let i = 0; i < 6; i++) b.cyl(.17 - i * .012, .2 - i * .012, 1.05, i % 2 ? '#a08562' : '#8f7552', [.05 * i * i, .5 + i, 0], [0, 0, -.1 * i * .5], 6); for (let i = 0; i < 9; i++) { const a = i / 9 * pi * 2, v = i % 2; for (let j = 0; j < 3; j++) b.box(.5 - j * .1, .05, 1.05, ['#4f9a3c', '#6db648', '#8fcb58'][(j + v) % 3], [1.25 + Math.sin(a) * (.5 + j * .92), 6.25 + [.18, .12, -.42][j] + v * .15, Math.cos(a) * (.5 + j * .92)], [[-.25, .28, .85][j] * 1, a, 0]) } for (let i = 0; i < 4; i++) b.ball(.2, '#7a9a3a', [1.25 + Math.sin(i * 1.6) * .26, 5.95, Math.cos(i * 1.6) * .26], undefined, 6); return b.build() },
-  bang() { const b = new Builder().cyl(.2, .36, 3.2, '#7a5f48', [0, 1.6, 0], undefined, 7).cyl(.09, .15, 1.6, '#7a5f48', [.6, 3, .2], [0, 0, -.8], 5).cyl(.09, .15, 1.6, '#7a5f48', [-.6, 3.1, -.2], [0, 0, .8], 5); for (const [x, y, z, r, c] of [[0, 4.9, 0, 1.55, '#5c9a42'], [1.3, 4.1, .5, 1.2, '#4b8a3c'], [-1.35, 4.2, -.4, 1.25, '#528f3e'], [.2, 4.1, -1.3, 1.15, '#477f38'], [-.3, 4.3, 1.3, 1.2, '#6aa848'], [.5, 5.7, .3, .95, '#7cba52']] as const) b.add(new T.IcosahedronGeometry(r, 1), c, { at: [x, y, z], scale: [1, .74, 1], rot: [x, z, y] }); return b.build() },
-  phuong() { const b = new Builder().cyl(.16, .32, 2.8, '#8a7158', [0, 1.4, 0], undefined, 7); for (let i = 0; i < 4; i++) b.cyl(.07, .13, 2.3, '#8a7158', [Math.sin(i * 1.6) * .8, 3.2, Math.cos(i * 1.6) * .8], [Math.cos(i * 1.6) * .8, 0, -Math.sin(i * 1.6) * .8], 5); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .5 + (i % 3) * .8; b.add(new T.IcosahedronGeometry(1.05, 1), ['#ee4a2c', '#5f9f45', '#ff6a3a', '#d93a24'][i % 4], { at: [Math.sin(a) * r, 4.2 + (i % 4) * .18, Math.cos(a) * r], scale: [1.2, .45, 1.2], rot: [0, a, 0] }) } return b.build() },
-  thong() { const b = new Builder().cyl(.14, .26, 2, '#6a4c36', [0, 1, 0], undefined, 6); for (let i = 0; i < 5; i++) b.add(new T.ConeGeometry(1.75 - i * .3, 1.75, 7), ['#2f6e4a', '#387c50'][i % 2], { at: [0, 2.2 + i * .95, 0], rot: [0, i, 0] }); return b.build() },
-}
 
 const WHITE = new T.Color('#fff')
 export function scenery(scene: T.Scene, phone: boolean) {
-  const rand = rng(620), dummy = new T.Object3D()
+  const rand = rng(620), dummy = new T.Object3D(), low = mapId() === 'dao' ? 'vec3(.80,.90,.93)' : 'vec3(1.,.85,.66)'
   const dome = new T.Mesh(new T.SphereGeometry(1300, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { nz: { value: grain() } }, vertexShader: 'varying vec3 v; void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec3 v; ${NOISE}
-    void main(){ vec3 d=normalize(v); float y=max(d.y,0.); vec3 c=mix(vec3(.80,.90,.93),vec3(.36,.66,.92),smoothstep(0.,.32,y)); c=mix(c,vec3(.12,.36,.76),smoothstep(.25,.95,y));
+    void main(){ vec3 d=normalize(v); float y=max(d.y,0.); vec3 c=mix(${low},vec3(.36,.66,.92),smoothstep(0.,.32,y)); c=mix(c,vec3(.12,.36,.76),smoothstep(.25,.95,y));
       vec3 s=normalize(vec3(-.58,.62,.5)); float g=max(dot(d,s),0.); c+=vec3(1.,.82,.52)*(pow(g,9.)*.22+pow(g,420.)*3.);
       if(d.y>.03){ vec2 p=d.xz/(d.y+.16)*1.6; float f=n(p*1.5)*.5+n(p*3.3)*.28+n(p*7.)*.14+n(p*15.)*.08; float k=smoothstep(.5,.74,f)*smoothstep(.03,.2,d.y); c=mix(c,mix(vec3(.80,.86,.92),vec3(1.,.99,.95),smoothstep(.52,.72,f)),k*.88); }
       gl_FragColor=vec4(c,1.); #include <colorspace_fragment>
     }`.replace('1.); #include', '1.);\n#include') }))
   dome.renderOrder = -10; dome.frustumCulled = false
   const sea = ocean(); scene.add(dome, hill(), sea, new T.HemisphereLight(0xdcefff, 0xb09a70, 1.75))
-  const sun = new T.DirectionalLight(0xffe9c4, 3), aim = new T.Object3D(), RAY = new T.Vector3(-58, 62, 50); sun.target = aim; sun.castShadow = true; const M = phone ? 1024 : 2048; sun.shadow.mapSize.set(M, M); Object.assign(sun.shadow.camera, { left: -58, right: 58, top: 58, bottom: -58, near: 1, far: 260 }); sun.shadow.normalBias = .08; sun.shadow.bias = -.0006; scene.add(sun, aim)
+  const sun = new T.DirectionalLight(mapId() === 'dao' ? 0xffe9c4 : 0xffd9a0, 3), aim = new T.Object3D(), RAY = new T.Vector3(-58, 62, 50); sun.target = aim; sun.castShadow = true; const M = phone ? 1024 : 2048; sun.shadow.mapSize.set(M, M); Object.assign(sun.shadow.camera, { left: -58, right: 58, top: 58, bottom: -58, near: 1, far: 260 }); sun.shadow.normalBias = .08; sun.shadow.bias = -.0006; scene.add(sun, aim)
 
   // Nhà: mẫu chi tiết cho nhà gần, khối đơn giản cho nhà xa
   const templates = new Map<string, T.BufferGeometry>()
@@ -253,7 +278,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
     const v = seed(h), key = [h.kind, h.levels, h.color, v].join()
     let o: T.Object3D
     if (h.kind === 'bitexco' || h.kind === 'landmark') { const b = new Builder(); for (const q of MODELS[h.kind](1, h.color).boxes) if (!q.m) b.box(q.x1 - q.x0, q.y1 - q.y0, q.z1 - q.z0, q.c, [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, (q.z0 + q.z1) / 2]); o = tower(h.kind); o.add(object(b)) } else {
-      if (!templates.has(key)) { const b = new Builder(); for (const q of MODELS[h.kind](h.levels, h.color).boxes) if (!q.m) b.box(q.x1 - q.x0, q.y1 - q.y0, q.z1 - q.z0, q.c, [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, (q.z0 + q.z1) / 2]); DECOR[h.kind]?.(b, h, v); templates.set(key, shade(b.build())) }
+      if (!templates.has(key)) { const b = new Soft(); for (const q of MODELS[h.kind](h.levels, h.color).boxes) if (!q.m) b.box(q.x1 - q.x0, q.y1 - q.y0, q.z1 - q.z0, q.c, [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, (q.z0 + q.z1) / 2]); DECOR[h.kind]?.(b, h, v); templates.set(key, shade(b.build())) }
       o = new T.Mesh(templates.get(key)!, solid); o.castShadow = o.receiveShadow = true
     }
     o.position.set(h.x, h.y, h.z); o.rotation.y = h.r * pi / 2; scene.add(o); return o
@@ -267,36 +292,49 @@ export function scenery(scene: T.Scene, phone: boolean) {
   flag.position.set(pole.x, pole.y + 39, pole.z); scene.add(flag); const flagP = flag.geometry.getAttribute('position') as T.BufferAttribute
 
   // Cây cối, chỉ vẽ quanh người xem
-  const pools: { list: { m: T.Matrix4; x: number; z: number }[]; o: T.InstancedMesh; far: number }[] = []
-  const pool = (g: T.BufferGeometry, list: { x: number; y: number; z: number; s?: number; r?: number; c?: string }[], far: number, mat: T.Material = solid, shadow = true) => { if (!list.length) return; const o = scatter(g, mat, list, shadow); o.frustumCulled = false; scene.add(o); pools.push({ o, far, list: list.map((p) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, p.r ?? 0, 0); dummy.scale.setScalar(p.s ?? 1); dummy.updateMatrix(); return { m: dummy.matrix.clone(), x: p.x, z: p.z } }) }) }
-  for (const k of ['dua', 'bang', 'phuong', 'thong', 'chuoi'] as const) pool(k === 'chuoi' ? tint(gear.chuoi) : TREE[k](), trees.filter((t) => t.k === k).map((t, i) => ({ x: t.x, y: ground(t.x, t.z) - .05, z: t.z, s: t.s * (k === 'chuoi' ? 1.4 : 1.1), r: i * 1.7 })), 190)
+  const pools: { list: { m: T.Matrix4; x: number; z: number; i?: number }[]; o: T.InstancedMesh; far: number; from: number }[] = []
+  const pool = (g: T.BufferGeometry, list: { x: number; y: number; z: number; s?: number; r?: number; h?: number }[], far: number, mat: T.Material = solid, shadow = true, from = 0) => { if (!list.length) return; const o = scatter(g, mat, list, shadow); o.frustumCulled = false; scene.add(o); pools.push({ o, far, from, list: list.map((p) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, p.r ?? 0, 0); dummy.scale.setScalar(p.s ?? 1); dummy.scale.y *= p.h ?? 1; dummy.updateMatrix(); return { m: dummy.matrix.clone(), x: p.x, z: p.z } }) }) }
+  // Gần thì tán lá đầy đủ, xa đổi sang bản nhẹ cùng dáng
+  const KINDS: Record<string, number> = { dua: 3, bang: 3, phuong: 2, thong: 3, chuoi: 2, tre: 2, dao: 2 }, CLOSE = phone ? 34 : 60
+  for (const k in KINDS) for (let v = 0; v < KINDS[k]; v++) {
+    const list = trees.filter((t, i) => t.k === k && (i * 7 + Math.floor(i / 3)) % KINDS[k] === v).map((t, i) => ({ x: t.x, y: ground(t.x, t.z) - .06, z: t.z, s: t.s * 1.12, h: .88 + (i * 37 % 10) * .03, r: i * 1.7 }))
+    pool(tint(green[k + v]), list, CLOSE); pool(tint(green[k + v + '_x']), list, 200, solid, true, CLOSE)
+  }
   // Đồ đạc vỉa hè: bàn ghế nhựa, sạp, xích lô, chậu cây, đống rơm
   const spot: Record<string, { x: number; y: number; z: number; r: number; s?: number }[]> = {}
   const free = (x: number, z: number, m = .6) => !houses.some((h) => Math.abs(h.x - x) < h.w / 2 + m && Math.abs(h.z - z) < h.d / 2 + m) && !trees.some((t) => Math.hypot(t.x - x, t.z - z) < .9)
   const lay = (k: string, x: number, z: number, r: number, s = 1) => { if (ground(x, z) > .6) (spot[k] ??= []).push({ x, y: ground(x, z), z, r, s }) }
   for (const h of houses) if (h.kind === 'ong' || h.kind === 'hoian') { const n = h.kind === 'ong' ? 7.9 : 6.2; for (const s of [-1, 1]) { const [dx, dz] = turn(h.r, s * 1.5, n), x = h.x + dx, z = h.z + dz, k = rand(); if (roads.every((r) => gap(r, x, z) > .5)) lay(k < .3 ? 'ban' : k < .5 ? 'chau' : k < .6 ? 'ghe' : k < .72 ? 'den' : 'none', x, z, h.r * pi / 2) } }
   for (const [x, z, r] of STALLS) if (free(x, z)) lay('sap', x, z, r)
-  for (let i = 0; i < 26; i++) { const x = -298 + rand() * 180, z = 96 + rand() * 146; if (free(x, z, 3) && ground(x, z) > 1.8 && roads.every((r) => gap(r, x, z) > 2)) lay('rom', x, z, rand() * 6, 2) }
+  if (mapId() === 'dao') for (let i = 0; i < 26; i++) { const x = -298 + rand() * 180, z = 96 + rand() * 146; if (free(x, z, 3) && ground(x, z) > 1.8 && roads.every((r) => gap(r, x, z) > 2)) lay('rom', x, z, rand() * 6, 2) }
   const table = new Builder().cyl(.42, .42, .05, '#2f7fd0', [0, .55, 0], undefined, 10).cyl(.05, .28, .54, '#2468b0', [0, .27, 0], undefined, 6); for (let i = 0; i < 4; i++) { const a = i * pi / 2 + .5, x = Math.sin(a) * .85, z = Math.cos(a) * .85; table.box(.34, .06, .34, '#e0342a', [x, .34, z]); for (const p of [-1, 1]) table.box(.05, .34, .3, '#c02a22', [x + p * .13, .17, z]) } table.cyl(.13, .1, .1, white, [.1, .63, .1], undefined, 8).cyl(.1, .08, .16, '#c98a3a', [-.15, .66, -.1], undefined, 7)
   pool(table.build(), spot.ban ?? [], 90); pool(tint(gear.chau), spot.chau ?? [], 90); pool(tint(gear.ghe), spot.ghe ?? [], 90); pool(tint(gear.sap, '#ff6a4a'), spot.sap ?? [], 170); pool(tint(stuff.rom), spot.rom ?? [], 150); pool(tint(stuff.denlong, '#ff5a3a'), (spot.den ?? []).map((p) => ({ ...p, y: p.y + .02, s: 1.4 })), 90)
+  // Hàng rào: gỗ sơn trắng, tre đan, giậu cây có hoa; mỗi tấm là một món riêng để gãy được
+  const pens = [0, 1, 2].map((k) => {
+    const b = new Builder()
+    if (k === 0) { for (let i = 0; i < 6; i++) { const z = -1 + i * .4; b.bevel(.07, .82, .2, .03, '#fbf4e4', [0, .5, z]).cone(.13, .16, '#fbf4e4', [0, .98, z], undefined, 4) } for (const y of [.32, .72]) b.bevel(.06, .1, 2.3, .02, '#e8dcc2', [-.06, y, 0]) }
+    else if (k === 1) { for (let i = 0; i < 9; i++) { const z = -1.06 + i * .265; b.cyl(.055, .06, 1 + (i * 37 % 5) * .035, ['#d2b264', '#c2a052', '#dcc07a'][i % 3], [0, .5, z], undefined, 7).cyl(.066, .066, .05, '#9c7c3a', [0, .4 + (i % 3) * .16, z], undefined, 7) } for (const y of [.3, .78]) b.cyl(.045, .045, 2.3, '#b08c46', [.07, y, 0], [pi / 2, 0, 0], 6) }
+    else { for (let i = 0; i < 7; i++) { const z = -1 + i * .335; b.ball(.36, ['#5fa24a', '#6fb254', '#558f42'][i % 3], [Math.sin(i * 4) * .05, .42, z], [.85, 1.15, .8], 8).ball(.26, ['#7cc05e', '#6aae50'][i % 2], [Math.cos(i * 3) * .06, .76, z + .1], [.9, 1, 1], 7) } for (let i = 0; i < 8; i++) b.ball(.06, ['#ff7fa0', '#ffd45a', '#fff4f0'][i % 3], [(i % 2 ? 1 : -1) * .3, .4 + (i * 29 % 7) * .08, -1 + i * .28], undefined, 5) }
+    const list = fences.flatMap((f, i) => f.k === k ? [{ x: f.x, y: f.y + .1, z: f.z, r: f.r ? pi / 2 : 0, i }] : []); pool(b.build(), list, 130)
+    const q = pools.at(-1)!; q.list.forEach((e, n) => (e.i = list[n].i)); return Object.assign(q, { all: q.list })
+  })
   // Cột điện và mớ dây quen thuộc
   const post = new Builder().cyl(.13, .19, 7.4, '#a8a49a', [0, 3.7, 0], undefined, 7).box(1.7, .12, .12, '#7a6a58', [0, 6.7, 0]).box(1.3, .1, .1, '#7a6a58', [0, 6.1, 0]).box(.5, .7, .3, '#8d949a', [0, 4.6, .25]).box(.07, .07, 1.5, '#7f868c', [0, 7.1, .8]).box(.24, .12, .6, '#fff3c0', [0, 7.05, 1.6]), W: number[] = []
   pool(post.build(), poles.flatMap((l) => l.map((p, i) => { const q = l[i + 1] ?? l[i - 1] ?? p; return { ...p, r: Math.atan2(q.x - p.x, q.z - p.z) } })), 170)
   for (const l of poles) for (let i = 1; i < l.length; i++) { const a = l[i - 1], c = l[i], dx = c.x - a.x, dz = c.z - a.z, d = Math.hypot(dx, dz); for (let k = 0; k < 6; k++) { const o = ((k % 3) - 1) * .7, h0 = k < 3 ? 6.75 : 6.15, sag = .5 + (k * 7 % 5) * .16, at = (u: number) => [a.x + dx * u - dz / d * o, a.y + (c.y - a.y) * u + h0 - sag * 4 * u * (1 - u), a.z + dz * u + dx / d * o]; for (let s = 0; s < 7; s++) W.push(...at(s / 7), ...at((s + 1) / 7)) } }
   const wire = new T.BufferGeometry(); wire.setAttribute('position', new T.Float32BufferAttribute(W, 3)); scene.add(new T.LineSegments(wire, new T.LineBasicMaterial({ color: '#23262c' })))
   // Núi đá Hạ Long quanh bờ đông bắc, thuyền, du thuyền
-  const isles = Array.from({ length: 30 }, (_, i) => { const a = -1.5 + i / 30 * 1.75 + rand() * .06, d = 452 + (i * 37 % 5) * 42 + rand() * 20; return { x: Math.cos(a) * d, z: Math.sin(a) * d, r: 15 + rand() * 20, h: 34 + rand() * 60 } }).filter((p) => Math.hypot(p.x - yacht.x, p.z - yacht.z) > 90)
+  const home = mapId() === 'dao', isles = Array.from({ length: home ? 30 : 0 }, (_, i) => { const a = -1.5 + i / 30 * 1.75 + rand() * .06, d = 452 + (i * 37 % 5) * 42 + rand() * 20; return { x: Math.cos(a) * d, z: Math.sin(a) * d, r: 15 + rand() * 20, h: 34 + rand() * 60 } }).filter((p) => Math.hypot(p.x - yacht.x, p.z - yacht.z) > 90)
   for (let k = 0; k < 3; k++) { const l = [...isles, ...rocks].filter((_, i) => i % 3 === k), o = new T.InstancedMesh(karst(k * 3 + 1), new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), l.length); l.forEach((p, i) => { dummy.position.set(p.x, Math.max(-1, ground(p.x, p.z) - .5), p.z); dummy.rotation.set(0, i * 2.1, 0); dummy.scale.set(p.r, p.h, p.r * .85); dummy.updateMatrix(); o.setMatrixAt(i, dummy.matrix) }); o.frustumCulled = false; scene.add(o) }
   const sail = new Builder().ball(1, '#6a4028', [0, .3, 0], [1.6, 1, 6], 12).box(2.4, 1.1, 5, '#8a5a36', [0, 1.6, -.6]).box(2.8, .16, 5.6, '#a8462f', [0, 2.3, -.6]); for (const [z, h] of [[2.4, 6.4], [-1.4, 8], [-4, 5]]) { sail.cyl(.07, .1, h + 1.6, '#5a3a26', [0, h / 2 + 1.4, z], undefined, 5); for (let i = 0; i < 6; i++) { const u = i / 6; sail.box(.07, h / 6 - .05, 3 * Math.sin(.6 + u * 1.9) + .3, dim('#e07a30', .88 + (i % 2) * .16), [0, 2.4 + (i + .5) * h / 6, z - .5]) } }
-  const junks: { x: number; y: number; z: number; r: number; s: number }[] = [[395, -200], [372, -262], [430, -150], [330, -330], [446, -40], [250, -420], [415, 40]].map(([x, z], i) => ({ x, y: 0, z, r: i * 1.3, s: 1.35 })); pool(sail.build(), junks, 700)
+  const junks: { x: number; y: number; z: number; r: number; s: number }[] = [[395, -200], [372, -262], [430, -150], [330, -330], [446, -40], [250, -420], [415, 40]].map(([x, z], i) => ({ x, y: 0, z, r: i * 1.3, s: 1.35 })); if (home) pool(sail.build(), junks, 700)
   pool(tint(stuff.xuong), boats.filter((b) => b.k === 0).map((b) => ({ ...b, y: .15, r: b.a, s: 1.6 })), 200); pool(tint(stuff.ghe_lon), boats.filter((b) => b.k === 1).map((b) => ({ ...b, y: .6, r: b.a, s: 1.2 })), 240); pool(tint(gear.thuyen), boats.filter((b) => b.k === 2).map((b) => ({ ...b, y: .05, r: b.a, s: 1.3 })), 200)
   pool(new Builder().add(new T.CylinderGeometry(1.1, 1.1, .06, 9), '#5fae5a').ball(.3, '#f59ac0', [.3, .2, 0], undefined, 6).build(), Array.from({ length: 34 }, () => { const a = rand() * 7, d = .62 + rand() * .22; return { x: LAKE.x + Math.sin(a) * LAKE.a * d, y: .03, z: LAKE.z + Math.cos(a) * LAKE.b * d, s: .6 + rand() * .6 } }).filter((p) => ground(p.x, p.z) < -.4), 150)
   const ship = shipModel(); scene.add(ship)
 
-  const signsUp = stations.map((p) => { const b = new Builder(), y = ground(p.x, p.z); b.cyl(1.8, 2, .26, ink, [p.x, y + .1, p.z]).box(.6, 3, .6, '#1a8d73', [p.x, y + 1.6, p.z]); for (const a of [0, pi / 2]) b.box(2, 2, .3, '#10c986', [p.x, y + 3.3, p.z], [0, a, 0]).box(1.44, .44, .38, white, [p.x, y + 3.3, p.z], [0, a, 0]).box(.44, 1.44, .38, white, [p.x, y + 3.3, p.z], [0, a, 0]); const m = object(b); scene.add(m); return m })
+  const booth = stationShape(), signsUp = stations.map((p, i) => { const m = new T.Mesh(booth, solid); m.position.set(p.x, ground(p.x, p.z) - .12, p.z); m.rotation.y = i * 1.9; m.castShadow = !phone; scene.add(m); return m })
   // Đồ nhặt: súng thật nằm nghiêng, túi thuốc, áo giáp, có vòng sáng dưới chân
-  const vest = new Builder().bevel(.62, .7, .3, .09, '#2f8fe0', [0, .36, 0]).box(.4, .3, .1, '#bfe4ff', [0, .42, .17]).box(.14, .3, .32, '#1d5f9c', [-.22, .78, 0]).box(.14, .3, .32, '#1d5f9c', [.22, .78, 0]).build()
-  const kinds = [...new Set(drops.map((d) => d.type))], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k === ARMOR ? vest : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k >= AMMO ? ammoShape(k - AMMO, AMMOS[k - AMMO].color) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
+  const kinds = [...new Set(drops.map((d) => d.type))], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k === ARMOR ? vestShape() : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k === MOLO ? tint(gear.molo, '#d8452e') : k === FOG ? tint(gear.fog, '#5a8f6a') : k >= AMMO ? ammoShape(k - AMMO) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
   // Hòm đồ người bị loại và súng vứt xuống đất
   const box = new T.InstancedMesh(boxShape(), lootMat, 60), lamp = new T.InstancedMesh(new T.CylinderGeometry(.05, .3, 2.6, 8, 1, true).translate(0, 1.9, 0), new T.MeshBasicMaterial({ color: '#7dffc8', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }), 60), cast = Array.from({ length: 22 }, () => { const o = gunMesh(0); o.visible = false; o.scale.setScalar(1.35); scene.add(o); return o })
   for (const o of [box, lamp]) { o.frustumCulled = false; o.count = 0; scene.add(o) }
@@ -312,26 +350,32 @@ export function scenery(scene: T.Scene, phone: boolean) {
     box.count = lamp.count = n; box.instanceMatrix.needsUpdate = lamp.instanceMatrix.needsUpdate = true; if (box.instanceColor) box.instanceColor.needsUpdate = true
   }
   const halo = new T.InstancedMesh(new T.RingGeometry(.52, .74, 22).rotateX(-pi / 2), new T.MeshBasicMaterial({ transparent: true, opacity: .75, depthWrite: false }), drops.length); halo.frustumCulled = false; scene.add(halo)
-  // Cỏ quanh chân
-  const blade = new Builder(); for (let i = 0; i < 5; i++) blade.add(new T.ConeGeometry(.05, .55, 3), i % 2 ? '#6fae48' : '#9acb5a', { at: [Math.sin(i * 2.4) * .16, .22, Math.cos(i * 2.4) * .16], rot: [Math.cos(i * 2.4) * .35, 0, -Math.sin(i * 2.4) * .35] })
-  const tufts = new T.InstancedMesh(blade.build(), solid, phone ? 420 : 800); tufts.frustumCulled = false; tufts.receiveShadow = true; scene.add(tufts)
+  // Thảm cỏ quanh chân: cỏ dày theo mảng, xen hoa, bụi cây, đá và nấm
+  const herb = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); herb.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;') }
   const lush = new Map<number, number>()
+  const layer = (names: string[], cap: number, R: number, step: number, bare: number, size: number, shadow = false) => ({ R, step, bare, size, key: step * 1e7, list: names.map((n) => { const g = tint(green[n]); if (n.startsWith('co')) { const N = g.getAttribute('normal'); for (let i = 0; i < N.count; i++) N.setXYZ(i, N.getX(i) * .25, 1, N.getZ(i) * .25) } const o = new T.InstancedMesh(g, n.startsWith('co') ? herb : solid, cap); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = shadow; o.count = 0; scene.add(o); return o }) })
+  const layers = [layer(['co0', 'co1'], phone ? 700 : 1700, phone ? 22 : 36, phone ? 1.12 : 1.02, .16, 1.15), layer(['co2', 'co3'], phone ? 70 : 170, phone ? 26 : 42, 3.3, .45, 1.1), layer(['bui0', 'da0', 'bui1', 'nam0', 'bui2'], phone ? 26 : 60, phone ? 48 : 80, 7.2, .42, 1, !phone)]
+  const rough = (x: number, z: number) => .5 + .25 * Math.sin(x * .11 + Math.sin(z * .07) * 2) + .25 * Math.sin(z * .13 + Math.cos(x * .05) * 2)
   function meadow(p: Point) {
-    const R = phone ? 21 : 27, step = 1.9; let n = 0
-    for (let i = Math.floor((p.x - R) / step); i <= (p.x + R) / step; i++) for (let j = Math.floor((p.z - R) / step); j <= (p.z + R) / step; j++) {
-      if (n >= tufts.instanceMatrix.count) break
-      const k = (i + 400) * 1000 + j + 400, q = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5) % 1, x = (i + q) * step, z = (j + (q * 7) % 1) * step
-      if (Math.hypot(x - p.x, z - p.z) > R) continue
-      let y = lush.get(k); if (y === undefined) { y = ground(x, z); if (y < 2.05 || q < .25 || roads.some((r) => gap(r, x, z) < (r.town ? 3.2 : .6)) || !free(x, z, 3.2)) y = -99; lush.set(k, y) }
-      if (y < 0) continue
-      dummy.position.set(x, y, z); dummy.rotation.set(0, q * 7, 0); dummy.scale.setScalar(.7 + q * .8); dummy.updateMatrix(); tufts.setMatrixAt(n++, dummy.matrix)
+    for (const l of layers) {
+      const { R, step } = l, count = l.list.map(() => 0)
+      for (let i = Math.floor((p.x - R) / step); i <= (p.x + R) / step; i++) for (let j = Math.floor((p.z - R) / step); j <= (p.z + R) / step; j++) {
+        const q = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5) % 1, x = (i + q) * step, z = (j + (q * 7) % 1) * step, d = Math.hypot(x - p.x, z - p.z)
+        if (d > R) continue
+        const k = l.key + (i + 1000) * 2100 + j + 1000; let y = lush.get(k)
+        if (y === undefined) { const m = l.step > 5 ? 2.4 : .9; y = ground(x, z); if (y < 1.95 || sandy(x, z) && q < .985 || q < l.bare * (1.7 - rough(x, z) * 1.4) || roads.some((r) => gap(r, x, z) < (r.town ? 3.2 : .5) + (l.step > 5 ? 1 : 0)) || !free(x, z, m) || l.step > 5 && (Math.abs(ground(x + 1, z) - y) > .5 || fences.some((f) => Math.hypot(f.x - x, f.z - z) < 1.6) || drops.some((f) => Math.hypot(f.x - x, f.z - z) < 1.2))) y = -99; lush.set(k, y) }
+        if (y < 0) continue
+        const v = Math.floor(q * 997) % l.list.length, o = l.list[v]; if (count[v] >= o.instanceMatrix.count) continue
+        dummy.position.set(x, y - .02, z); dummy.rotation.set(0, q * 40, 0); dummy.scale.setScalar(l.size * (.7 + (q * 13 % 1) * .55 + rough(x, z) * .25) * Math.min(1, (R - d) / 5 + .05)); dummy.updateMatrix(); o.setMatrixAt(count[v]++, dummy.matrix)
+      }
+      l.list.forEach((o, v) => { o.count = count[v]; o.instanceMatrix.needsUpdate = true })
     }
-    tufts.count = n; tufts.instanceMatrix.needsUpdate = true
   }
-  const zero = new T.Matrix4().makeScale(0, 0, 0), near = houses.map(() => 2), col = new T.Color(); let clock = -1, lastWide = false, fallen = 0
+  const zero = new T.Matrix4().makeScale(0, 0, 0), near = houses.map(() => 2), col = new T.Color(); let clock = -1, lastWide = false, fallen = 0, cracked = ''
   /** Chọn những gì cần vẽ quanh người xem; vài lần mỗi giây là đủ. */
-  function refresh(p: Point & { y: number }, wide: boolean, taken: string, ruins: number[], time: number) {
-    if (wide === lastWide && Math.abs(time - clock) < .3) return
+  function refresh(p: Point & { y: number }, wide: boolean, taken: string, ruins: number[], time: number, broken: string) {
+    if (wide === lastWide && Math.abs(time - clock) < .3 && ruins.length === fallen && broken === cracked) return
+    if (broken !== cracked) { cracked = broken; for (const q of pens) q.list = q.all.filter((e) => !has(broken, e.i!)) }
     clock = time; lastWide = wide
     const down = new Set(ruins)
     if (ruins.length !== fallen) { fallen = ruins.length; ruins.forEach((i) => board.drop(i)) }
@@ -341,37 +385,40 @@ export function scenery(scene: T.Scene, phone: boolean) {
       near[i] = show; if (show === 2) { const H = tall(h); dummy.rotation.set(0, 0, 0); dummy.position.set(h.x, h.y, h.z); dummy.scale.set(h.w - .4, H, h.d - 1.6); dummy.updateMatrix(); far.setMatrixAt(i, dummy.matrix); dummy.position.y += H; dummy.scale.set(h.w + .3, roofed(h) ? 2.5 : .3, h.d - .8); dummy.updateMatrix(); cap.setMatrixAt(i, dummy.matrix) } else { far.setMatrixAt(i, zero); cap.setMatrixAt(i, zero) }
     })
     far.instanceMatrix.needsUpdate = cap.instanceMatrix.needsUpdate = true
-    for (const q of pools) { let n = 0; const r = wide ? 900 : q.far * (phone ? .75 : 1); for (const e of q.list) if (Math.abs(e.x - p.x) < r && Math.abs(e.z - p.z) < r) q.o.setMatrixAt(n++, e.m); q.o.count = n; q.o.instanceMatrix.needsUpdate = true }
+    for (const q of pools) { let n = 0; const r = q.far === CLOSE ? wide ? 0 : CLOSE : wide ? 900 : q.far * (phone ? .75 : 1), least = wide ? 0 : q.from; for (const e of q.list) { const d = Math.max(Math.abs(e.x - p.x), Math.abs(e.z - p.z)); if (d < r && d >= least) q.o.setMatrixAt(n++, e.m) } q.o.count = n; q.o.instanceMatrix.needsUpdate = true }
     const count = new Map(kinds.map((k) => [k, 0])); let n = 0
     const R = phone ? 30 : 38
     if (!wide) drops.forEach((d, i) => {
       if (has(taken, i) || Math.abs(d.x - p.x) > 62 || Math.abs(d.z - p.z) > 62) return
       const y = dropY(d, ruins), gun = d.type < ARMOR, far = Math.hypot(d.x - p.x, d.z - p.z) > R || Math.abs(y - p.y) > 9, o = loot.get(d.type)!, k = count.get(d.type)!
-      dummy.position.set(d.x, y + (gun ? .3 : .06), d.z); dummy.rotation.set(gun ? -.12 : 0, i * 1.3, gun ? .5 : 0); dummy.scale.setScalar(gun ? 1.35 : 1.15); dummy.updateMatrix(); if (!far) { o.setMatrixAt(k, dummy.matrix); count.set(d.type, k + 1) }
-      dummy.position.y = y + .07; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); halo.setMatrixAt(n, dummy.matrix); halo.setColorAt(n++, col.set(d.type === ARMOR ? '#4fb4ff' : d.type === KIT ? '#5dff9a' : d.type === DRINK ? '#3fe6f5' : d.type === PACK ? '#b7d86a' : d.type >= AMMO ? AMMOS[d.type - AMMO].color : [3, 4, 7].includes(d.type) ? '#d98aff' : '#ffd23e'))
+      dummy.position.set(d.x, y + (gun ? .3 : d.type >= MOLO ? .27 : .06), d.z); dummy.rotation.set(gun ? -.12 : 0, i * 1.3, gun ? .5 : 0); dummy.scale.setScalar(gun ? 1.35 : d.type >= MOLO ? 2.1 : 1.15); dummy.updateMatrix(); if (!far) { o.setMatrixAt(k, dummy.matrix); count.set(d.type, k + 1) }
+      dummy.position.y = y + .07; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); halo.setMatrixAt(n, dummy.matrix); halo.setColorAt(n++, col.set(d.type === ARMOR ? '#4fb4ff' : d.type === KIT ? '#5dff9a' : d.type === DRINK ? '#3fe6f5' : d.type === PACK ? '#b7d86a' : d.type === MOLO ? '#ff8a3c' : d.type === FOG ? '#cfd8df' : d.type >= AMMO ? AMMOS[d.type - AMMO].color : [3, 4, 7].includes(d.type) ? '#d98aff' : '#ffd23e'))
     })
     loot.forEach((o, k) => { o.count = count.get(k)!; o.instanceMatrix.needsUpdate = true }); halo.count = n; halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true
-    if (!wide) meadow(p); tufts.visible = !wide
+    if (!wide) meadow(p); for (const l of layers) for (const o of l.list) o.visible = !wide
   }
   const gas = new T.Mesh(new T.CylinderGeometry(1, 1, 130, 112, 1, true), new T.ShaderMaterial({
     side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { t: { value: 0 } },
-    vertexShader: `varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec2 v; uniform float t;
-    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43358.4);}
-    float noise2d(vec2 q){ vec2 i=floor(q),a=fract(q); a=a*a*(3.-2.*a); return mix(mix(hash(i),hash(i+vec2(1.,0.)),a.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),a.x),a.y); }
-    void main(){ vec2 q=v*vec2(92.,5.)+vec2(t*.42,-t*.3); float f=2.2*noise2d(q)+1.3*noise2d(q*2.4+vec2(.2*t,.6*t))+.5*noise2d(q*6.)-2.; float a=1.-smoothstep(.14,.87,v.y+f*.096); gl_FragColor=vec4(mix(vec3(.22,.41,.08),vec3(.83,.96,.23),.45+.23*f),a*.77); }`,
+    vertexShader: `varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
+    // Khói tính theo mét ngoài đời nên bo to hay nhỏ đều cuộn như nhau, và chỉ cao hơn mái nhà
+    fragmentShader: `varying vec3 w; uniform float t;
+    float hash(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+    float puff(vec3 q){ vec3 i=floor(q),a=fract(q); a=a*a*(3.-2.*a); vec2 e=vec2(0.,1.);
+      return mix(mix(mix(hash(i),hash(i+e.yxx),a.x),mix(hash(i+e.xyx),hash(i+e.yyx),a.x),a.y),mix(mix(hash(i+e.xxy),hash(i+e.yxy),a.x),mix(hash(i+e.xyy),hash(i+1.),a.x),a.y),a.z); }
+    void main(){ vec3 q=w*vec3(.075,.1,.075)+vec3(t*.05,-t*.16,0.); float f=puff(q)*.65+puff(q*2.7+t*.08)*.35;
+      float a=1.-smoothstep(4.,40.,w.y+(f-.5)*44.); gl_FragColor=vec4(mix(vec3(.36,.55,.12),vec3(.84,.94,.34),f),a*(.34+.4*f)); }`,
   }))
   gas.renderOrder = 4; scene.add(gas)
-  const fumes = new T.InstancedMesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ color: '#b9d345', transparent: true, opacity: .5, depthWrite: false, map: canvasTex(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#fff8'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) }) }), 36); fumes.frustumCulled = false; scene.add(fumes)
+  const fumes = new T.InstancedMesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ color: '#b9d345', transparent: true, opacity: .3, depthWrite: false, map: canvasTex(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#fff8'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) }) }), 36); fumes.frustumCulled = false; scene.add(fumes)
   function frame(p: Point & { y: number }, cam: T.Vector3, time: number, wide: boolean) {
     dome.position.copy(cam); sea.material.uniforms.t.value = time; aim.position.set(p.x, p.y, p.z); const g = 116 / M * 4; aim.position.x = Math.round(aim.position.x / g) * g; aim.position.z = Math.round(aim.position.z / g) * g; sun.position.copy(aim.position).addScaledVector(RAY, 1.2); sun.shadow.autoUpdate = !wide
     for (let i = 0; i < flagP.count; i++) { const x = flagP.getX(i); flagP.setZ(i, Math.sin(x * 1.3 - time * 5) * .09 * x) } flagP.needsUpdate = true
   }
   return { gas, fumes, signs: signsUp, refresh, frame, boxes }
 }
-/** Tối dần xuống chân tường và mặt dưới, cho nhà bám đất. */
+/** Tối dần xuống chân tường, màu dịu lại và ngả ấm cho đỡ chói. */
 function shade(g: T.BufferGeometry) {
   const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = g.getAttribute('color')
-  for (let i = 0; i < p.count; i++) { const k = (.74 + .26 * Math.min(1, Math.max(0, (p.getY(i) + .3) / 2.6))) * (n.getY(i) < -.5 ? .72 : 1); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k) }
+  for (let i = 0; i < p.count; i++) { const k = (.74 + .26 * Math.min(1, Math.max(0, (p.getY(i) + .3) / 2.6))) * (n.getY(i) < -.5 ? .72 : 1); const R = c.getX(i), G = c.getY(i), B = c.getZ(i), L = R * .3 + G * .59 + B * .11, mild = (v: number, warm: number) => (v + (L * warm - v) * .17) * k * 1.03; c.setXYZ(i, mild(R, 1.3), mild(G, 1.12), mild(B, .9)) }
   return g
 }

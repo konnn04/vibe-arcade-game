@@ -10,7 +10,7 @@ Create `games/<id>/`. The lobby and the [public catalogue](SITE.md) discover the
 | `manifest.ts` | Name, contributors, player limits, options and phone orientation. Keep this lightweight and avoid importing three.js. |
 | `en.ts` | Register translations with `addEnglish({...})`. Import it from the manifest. |
 | `help.ts` | Bilingual option descriptions and instructions |
-| `cover.svg` | A 320 × 200 cover |
+| `cover.webp` | A 640 × 400 cover, shot in the game by `node scripts/covers.mjs <id>` with the camera set in `scripts/covers.json` |
 | `sim.ts` | Implement `GameHost` without DOM or three.js dependencies so Node can test the rules. |
 | `view.ts` | Render the scene and return a `GameView`. |
 | `screen.ts` | Export `createHost`, `createView` and `interpolate`. |

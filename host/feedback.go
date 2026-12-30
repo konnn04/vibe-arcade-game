@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -18,12 +19,31 @@ type FeedbackConfig struct {
 	Donate  string `json:"donateUrl"`
 }
 
+var hookHost = map[string]bool{"discord.com": true, "discordapp.com": true, "ptb.discord.com": true, "canary.discord.com": true}
+
 var hookPath = regexp.MustCompile(`^/api(/v[0-9]+)?/webhooks/[0-9]+/[A-Za-z0-9_-]+$`)
+
+// Người bấm đúp để mở host không cần đặt biến môi trường: để tệp arcade.json cạnh host hoặc trong thư mục dữ liệu là được.
+func localConfig(dirs ...string) string {
+	for _, d := range dirs {
+		p := filepath.Join(d, "arcade.json")
+		if s, err := os.Stat(p); err == nil && !s.IsDir() {
+			return p
+		}
+	}
+	return ""
+}
+
+// Notepad hay chèn BOM ở đầu tệp, JSON của Go không nhận.
+func readConfig(path string) ([]byte, error) {
+	b, err := os.ReadFile(path)
+	return bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), err
+}
 
 func feedbackConfig(path string) (FeedbackConfig, error) {
 	c := FeedbackConfig{Donate: about().Donate}
 	if path != "" {
-		b, err := os.ReadFile(path)
+		b, err := readConfig(path)
 		if err != nil || json.Unmarshal(b, &c) != nil {
 			return FeedbackConfig{}, errors.New("invalid feedback config")
 		}
@@ -34,9 +54,9 @@ func feedbackConfig(path string) (FeedbackConfig, error) {
 	if v, ok := os.LookupEnv("DONATE_URL"); ok {
 		c.Donate = strings.TrimSpace(v)
 	}
-	if c.Webhook != "" {
+	if c.Webhook = strings.Trim(strings.TrimSpace(c.Webhook), `"'`); c.Webhook != "" {
 		u, err := url.Parse(c.Webhook)
-		if err != nil || u.Scheme != "https" || u.Host != "discord.com" || u.User != nil || !hookPath.MatchString(u.EscapedPath()) {
+		if err != nil || u.Scheme != "https" || !hookHost[u.Host] || u.User != nil || !hookPath.MatchString(u.EscapedPath()) {
 			return FeedbackConfig{}, errors.New("invalid DISCORD_WEBHOOK_URL")
 		}
 		c.Webhook = "https://discord.com" + u.Path + "?wait=true"

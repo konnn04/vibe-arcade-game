@@ -46,7 +46,7 @@ The interface supports English and Vietnamese. Each device follows its own langu
 | Cờ Tướng Sân Đình (Chinese chess) | 1 to 8 players in two camps: open chess, hidden chess, puzzles, a ladder of computer rivals | phone or TV |
 | Trống Đồng Đại Chiến (MOBA) | 1 to 8: up to 4v4, 8 heroes, two-lane or one-lane map | phone, the TV is a live broadcast |
 | [Duck Boss](https://konnn04.is-a.dev/vibe-arcade-game/games/duck/) | 1 to 8, aim the phone at the TV or swipe to shoot through 12 stages and three bosses | TV |
-| Paintball Arena: Survival | 1 to 8 phones, 64 or 100 contestants with bots. Drop onto an island built from Vietnamese landmarks, solo or in squads. Loot guns and matching ammo, drive, outrun toxic gas and leave by helicopter if you win. | phone, with auto and free spectator cameras on TV |
+| Paintball Arena: Survival | 1 to 8 phones, 64 or 100 contestants with bots. Drop onto one of two islands built from Vietnamese landmarks, solo or in squads. Loot guns, matching ammo, fire and smoke bombs, drive, outrun toxic gas and leave by helicopter if you win. | phone, with auto and free spectator cameras on TV |
 | [Paint Arena](https://konnn04.is-a.dev/vibe-arcade-game/games/fps/) | 1 to 8: first-person paint shooter, 4 maps, team matches, zone control, paint bombs, best-of-five weapon purchases and an eight-round cup | phone, the TV is the grandstand |
 | Bóng Phủi Xóm Mình (mini football) | 1 to 8: 3 to 5 a side, an 8-match cup, penalty shoot-outs | TV |
 | Bếp Xóm Đỏ Lửa (co-op cooking) | 1 to 8: 20 co-op levels, two-team cook-off, endless shift | TV |

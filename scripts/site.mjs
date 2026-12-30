@@ -53,7 +53,7 @@ try {
     return {
       id, shareImage: dir + 'share.jpg', contributors: g.contributors, kind, accent, tags, minPlayers, maxPlayers, defaultPlayers: g.maxPlayers(opts), maxSeats: g.maxSeats(opts),
       orientation: g.way?.(opts) ?? g.orientation, usesTilt, phoneView: g.phoneView(opts),
-      cover: copy(dir + 'cover.svg'), video: existsSync(join(root, dir + 'clip.mp4')) ? copy(dir + 'clip.mp4') : null, images,
+      cover: copy(dir + 'cover.webp'), video: existsSync(join(root, dir + 'clip.mp4')) ? copy(dir + 'clip.mp4') : null, images,
       en: localized('en'), vi: localized('vi'),
     }
   })

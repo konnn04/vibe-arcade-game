@@ -64,6 +64,17 @@ func main() {
 		return
 	}
 
+	if *config == "" {
+		exe, _ := os.Executable()
+		if p := localConfig(filepath.Dir(exe), *data); p != "" {
+			_, e1 := loadAbout(p)
+			if _, e2 := feedbackConfig(p); e1 != nil || e2 != nil {
+				log.Printf("Bỏ qua %s vì sai định dạng hoặc sai link webhook / Ignored, invalid JSON or webhook link", p)
+			} else {
+				*config = p
+			}
+		}
+	}
 	app, err := loadAbout(*config)
 	if err != nil {
 		log.Fatalf("Không đọc được cấu hình / Invalid config %q: %v", *config, err)
@@ -75,6 +86,11 @@ func main() {
 		log.Fatal(err)
 	}
 	app.Donate = feedback.Donate
+	if feedback.Webhook != "" {
+		log.Print("Đánh giá sao: gửi về Discord / Ratings: sent to Discord")
+	} else {
+		log.Print("Đánh giá sao: chỉ lưu trên điện thoại, chưa có webhook / Ratings: kept on phones, no webhook set")
+	}
 	sv := &Server{feedback: feedback, branding: app.Branding, hub: newHub(), static: static, ip: *ip, songs: filepath.Join(*data, "songs"), sse: map[string]*sseSession{}}
 	var gate *Gate
 	if *internet {

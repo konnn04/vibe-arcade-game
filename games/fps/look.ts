@@ -10,7 +10,7 @@ const str = (k: string, d: string, ok: string[]) => { try { const v = localStora
 export const XHAIR = ['#fff', '#5dff8f', '#4fe3ff', '#ffe34d', '#ff6ad5'], XKIND = ['plus', 'dot', 'ring'], XSIZE = [0.7, 1, 1.6]
 export const pad = {
   xs: str('fps-xs', 'plus', XKIND), xk: clamp(num('fps-xk', 1), 0.7, 1.6), xc: clamp(Math.round(num('fps-xc', 0)), 0, 4),
-  yaw: 0, pitch: 0, /** Lần vào sân mà góc nhìn này thuộc về. */ sp: -1, mx: 0, my: 0, f: false, a: false, c: false, j: 0, /** Tay cầm đang mở. */ on: false, /** Còn đạn và không bận nạp. */ can: true,
+  yaw: 0, pitch: 0, /** Lần vào sân mà góc nhìn này thuộc về. */ sp: -1, mx: 0, my: 0, f: false, a: false, c: false, ln: 0, j: 0, /** Tay cầm đang mở. */ on: false, /** Còn đạn và không bận nạp. */ can: true,
   /** Tâm lướt qua địch thì vuốt chậm lại cho dễ dừng. */ slow: 1, /** Hồng tâm đang nằm trên địch. */ hot: false, zoom: 1, /** Đếm phát đã bắn trên máy này. */ n: 0,
   /** Giữ nút Bắn thì mở ngắm, thả ra mới bắn: 0 tắt, 1 súng có ống ngắm, 2 mọi súng. */ hold: clamp(Math.round(num('fps-hold', 1)), 0, 2),
   sens: clamp(num('fps-sens', 5), 1, 10), auto: num('fps-auto', 0) > 0,

@@ -10,7 +10,7 @@ Tạo `games/<id>/`. Không cần đăng ký ở đâu, web tự tìm thư mục
 | `manifest.ts` | Tên, người đóng góp, số người, tuỳ chọn, chiều cầm máy. Luôn được nạp, nên không import three ở đây. |
 | `en.ts` | Bản tiếng Anh, gọi `addEnglish({...})`. `manifest.ts` import file này. |
 | `help.ts` | Lời giải thích từng lựa chọn và phần Cách chơi, viết sẵn hai thứ tiếng. |
-| `cover.svg` | Ảnh bìa 320×200. |
+| `cover.webp` | Ảnh bìa 640×400, chụp trong game bằng `node scripts/covers.mjs <id>`, góc máy đặt trong `scripts/covers.json`. |
 | `sim.ts` | Luật chơi, `implements GameHost`. Không đụng DOM hay three để test bằng Node. |
 | `view.ts` | Hình 3D, trả về `GameView`. |
 | `screen.ts` | Xuất `createHost`, `createView`, `interpolate`. |

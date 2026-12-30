@@ -33,6 +33,8 @@ export class Stage {
     this.hud.className = 'g-hud'
     Object.assign(this.hud.style, { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden' })
     el.append(this.renderer.domElement, this.hud)
+    // scripts/covers.mjs mượn cảnh để chụp ảnh bìa với góc máy riêng
+    if (new URLSearchParams(location.search).has('dev')) (window as any).__stage = this
     this.resize()
   }
   resize() {

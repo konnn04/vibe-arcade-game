@@ -10,7 +10,7 @@ export default {
     'Du thuyền Mắt Bão tổ chức cuộc săn, phun khí độc và bắn tên lửa vào đảo.',
     'Chọn lúc nhảy, kéo cần để lượn. Bung và cắt dù nhiều lần, đáp xuống mái nhà để lấy lợi thế.',
     'Cần trái di chuyển, kéo bên phải để nhìn. Giữ Bắn và kéo để ngắm.',
-    'Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.',
+    'Có hai đảo: Mắt Bão với Hà Nội, Sài Gòn, Hội An, Hạ Long, và Nắng Gió với Huế, Đà Nẵng, Đà Lạt, Mũi Né. Nhà nào cũng vào được để nhặt đồ.',
     'Mang được hai súng, chạm ô súng để đổi. Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó.',
     'Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.',
     'Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.',
@@ -19,6 +19,7 @@ export default {
     'Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng.',
   ],
   options: [
+    { id: 'map', label: 'Bản đồ', default: 'dao', choices: [{ value: 'dao', label: 'Đảo Mắt Bão' }, { value: 'gio', label: 'Đảo Nắng Gió' }] },
     { id: 'mode', label: 'Kiểu chơi', default: 'solo', choices: [
       { value: 'solo', label: 'Đơn đấu' }, { value: 'squad', label: 'Đội bốn người' }, { value: 'lone', label: 'Một mình đấu đội' },
     ] },

@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md)
 
+## 0.17.0
+
+- **Bom lửa và bom khói cho cả hai game bắn súng.** Chai lửa vỡ ra cháy 7 giây, bỏng cả người ném. Khói che 15 giây, máy cũng không thấy bạn, và dập được lửa.
+- **Sinh Tồn có bản đồ thứ hai: Đảo Nắng Gió**, với kinh thành Huế, Đà Nẵng, Đà Lạt, tháp Chăm, Tây Nguyên và đồi cát Mũi Né. Cây, cỏ, nhà cửa trên cả hai đảo được làm lại.
+- Sinh Tồn thêm hàng rào phá được. Nhà trúng tên lửa văng thành từng khối. Xe hỏng nặng thì bốc cháy, hết máu đếm ngược 5 giây rồi nổ, và tông trúng là hất văng đối thủ.
+- Nhảy dù rơi chậm hơn, trôi theo đà, có hoạt ảnh bung dù. Đẩy cần nhẹ để đi bộ, đẩy hết để chạy, ngồi lúc đang chạy để trượt. Thêm tiếng bước chân, gió, dù, xe và nhà sập.
+- Giữ nút Ngắm rồi kéo ngang để nghiêng đầu nhìn qua góc tường, trong cả hai game bắn súng. Súng và vật phẩm có mẫu 3D chi tiết hơn.
+- Máy chơi xoay đầu có đà như người, không còn giật phắt sang mục tiêu.
+- Thêm bốn nhân vật: Chuột, Heo, Khỉ và Gà.
+- Ảnh bìa của cả 41 game giờ dùng hình trong game thay cho tranh vẽ.
+- Sửa đánh giá sao gửi về Discord: đặt webhook trong `arcade.json` cạnh tệp host, cửa sổ host báo rõ đã nhận hay chưa. Xem [hướng dẫn](docs/RELEASE.vi.md).
+
 ## 0.16.0
 
 - Sinh Tồn có túi đồ. Lại gần đồ hay hòm đồ thì hiện danh sách, chạm món nào lấy món đó. Trong túi có thể dùng, đổi súng hoặc vứt bớt. Túi có sức chứa, nhặt ba lô được thêm chỗ.

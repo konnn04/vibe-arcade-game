@@ -6,7 +6,8 @@
 .sr-pad .pad-btn.sr-gold { --btn: #ffc451; --btn-ink: #14223a; }
 .sr-pad .pad-btn.sr-gold .pad-ico { filter: none; }
 .sr-pad .pad-btn.sr-med { --btn-ink: #7dffd2; }
-.sr-med em, .sr-can em { position: absolute; right: -3px; top: -3px; min-width: 1.5em; padding: 0 .3em; border-radius: 9px; background: #18b887; color: #fff; font: 800 11px/1.5em 'Baloo 2', sans-serif; }
+.sr-pad .pad-btn.sr-burn { --btn-ink: #ffa45c; } .sr-pad .pad-btn.sr-fog { --btn-ink: #e3eaf0; }
+.sr-med em, .sr-can em, .sr-burn em, .sr-fog em { position: absolute; right: -3px; top: -3px; min-width: 1.5em; padding: 0 .3em; border-radius: 9px; background: #18b887; color: #fff; font: 800 11px/1.5em 'Baloo 2', sans-serif; }
 .sr-pad .pad-btn.sr-use { --btn: rgba(18,142,112,.88); border-color: #bffff0; overflow: visible; }
 .sr-use span { position: absolute; top: calc(100% + 3px); left: 50%; translate: -50%; white-space: nowrap; font: 800 12px/1.2 'Baloo 2', sans-serif; text-shadow: 0 0 3px #0b1826, 0 1px 2px #0b1826; }
 .sr-gun-ico { display: block; width: calc(var(--d) * .7); height: calc(var(--d) * .5); }
@@ -31,7 +32,7 @@ button.sr-map-btn { position: absolute; background: none; border: 0; border-radi
 .sr-guns b { min-width: 1.2em; text-align: right; font-size: 27px; } .sr-guns b.dry { color: #ff6a55; }
 .sr-guns i { min-width: 1.6em; font-style: normal; font-size: 16px; text-align: left; }
 .sr-boost { font: 800 12px/1 'Baloo 2', sans-serif; color: #5cf0ff; }
-.sr-pad .pad-btn.sr-can { --btn-ink: #6ff1ff; } .sr-can em { background: #1494a8; }
+.sr-pad .pad-btn.sr-can { --btn-ink: #6ff1ff; } .sr-can em { background: #1494a8; } .sr-burn em { background: #c8451c; } .sr-fog em { background: #5a6b78; }
 .sr-got { position: absolute; left: 50%; bottom: 27%; translate: -50%; white-space: nowrap; pointer-events: none; font: 800 14px/1 'Baloo 2', sans-serif; color: #ffe9a8; text-shadow: 0 0 3px #0b1826, 0 1px 3px #0b1826; }
 .sr-got.warn { bottom: 34%; color: #ff9a86; }
 .sr-watch { position: absolute; left: 50%; bottom: 5%; translate: -50%; display: flex; align-items: center; gap: 12px; }
@@ -83,3 +84,6 @@ button.sr-map-btn { position: absolute; background: none; border: 0; border-radi
 .ss-body { overflow-y: auto; display: grid; gap: 9px; align-content: start; } .ss-row { display: grid; grid-template-columns: minmax(110px, .55fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; } .ss-row > div { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; } .ss-row > b { min-width: 1.6em; text-align: right; font-size: 18px; } .ss-row input { width: 100%; min-height: 40px; margin: 0; accent-color: #ffc343; }
 .ss button.ss-dot { width: 40px; min-width: 0; padding: 0; border-radius: 50%; } .ss button.ss-dot[aria-pressed=true] { outline: 3px solid #ffc343; outline-offset: 2px; }
 .ss-view { position: relative; height: 74px; border-radius: 10px; background: linear-gradient(#8fc6e4 45%, #d9c79c 45% 60%, #6f9a55 60%); }
+.sr-blow { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 8px; border-radius: 999px; background: #a51f12e0; color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; pointer-events: none; animation: sr-blow .45s ease-out; }
+.sr-blow b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #ffd23f; color: #5a1408; font-size: 24px; }
+@keyframes sr-blow { from { scale: 1.25; } }

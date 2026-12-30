@@ -1,4 +1,4 @@
-"""Tám con thú chibi: thân liền một khối dựng từ trường khoảng cách, vải và vân lông vẽ thẳng lên ảnh, gắn xương mềm.
+"""Mười hai con thú chibi: thân liền một khối dựng từ trường khoảng cách, vải và vân lông vẽ thẳng lên ảnh, gắn xương mềm.
 Toạ độ như three.js: x sang trái con vật, y lên, z ra trước. Ra pets.bin (lưới, xương) và pet_<i>.webp (ảnh; kênh alpha: 1 màu cố định, 0.5 lông ăn theo màu, 0.12 vải ăn theo màu).
 Xương và góc dang tay phải khớp với BIND trong src/pet.ts."""
 import bpy, json, struct, sys, os
@@ -192,7 +192,66 @@ def buffalo():
         k = soft(sc(p), 0.005) * (p[..., 1] > 0.94) * (p[..., 1] < 1.07); ck = (np.sin(np.arctan2(p[..., 0], p[..., 2]) * 22) > 0) != (np.sin(p[..., 1] * 110) > 0); I.on(k, "#fff6e6"); I.on(k * ck, "#2a2430"); I.on(line2(p, [(-0.075, 1.2), (-0.03, 1.182), (0.03, 1.182), (0.075, 1.2)], 0.006), "#4a2a30")
     return P, col, dict(eye=(0.195, 1.445, 0.068, 0.084), iris="#5a3018", skin=1)
 
-PETS = [cat, panda, fox, rabbit, shiba, buffalo, elephant, tiger]
+def mouse():
+    P = Pet(); body(P, 0.98, 0.92, 0.94, (0.41, 0.37, 0.37))
+    for q, n in ((1, "L"), (-1, "R")): P.e("ear" + n, (q * 0.37, 1.74, -0.05), (0.235, 0.235, 0.05), 0.05, R(0, q * 0.3, 0))
+    P.c("head", (0, 1.29, 0.25), (0, 1.255, 0.44), 0.15, 0.06, 0.09); nose = P.e("head", (0, 1.275, 0.505), (0.045, 0.04, 0.038), 0.008); teeth = P.e("head", (0, 1.165, 0.4), (0.03, 0.045, 0.016), 0.006)
+    chain(P, ["tail1", "tail1", "tail2", "tail2"], [(0, 0.55, -0.2), (0.05, 0.42, -0.42), (0.2, 0.46, -0.6), (0.3, 0.68, -0.64), (0.24, 0.92, -0.6), (0.3, 1.06, -0.54)], [0.045, 0.038, 0.034, 0.03, 0.026, 0.018], 0.04)
+    sh = shirt(0.53, 0.33, 1.02); hood = lambda p: np.maximum(np.hypot(np.hypot(p[..., 0], p[..., 2] + 0.03) - 0.2, p[..., 1] - 1.0) - 0.062, -9); P.add("chest", 0.02, lambda p: np.hypot(np.hypot(p[..., 0], p[..., 2] + 0.03) - 0.2, p[..., 1] - 1.0) - 0.055); P.sharp.append((0.024, sh))
+    def col(I):
+        p = I.p; x = np.abs(p[..., 0]); I.on(soft(ell(p, (0, 1.2, 0.36), (0.2, 0.11, 0.24)), 0.04), CREAM); I.on(soft(p[..., 1] - 0.11, 0.02), PINK); I.on((p[..., 2] < -0.25) * (sh(p) > 0.01) * (p[..., 1] < 1.12), "#f2a49c")
+        for q in (1, -1): I.on(soft(ell(p, (q * 0.375, 1.735, 0.0), (0.17, 0.175, 0.055), R(0, q * 0.3, 0)), 0.02) * (I.n[..., 2] > 0), PINK); I.on(soft(0.41 - armT(p, q), 0.012) * (p[..., 0] * q > 0.24) * (p[..., 1] > 0.5), CREAM)
+        k = np.maximum(soft(sh(p), 0.005), soft(hood(p), 0.006) * (p[..., 1] < 1.08)); I.on(k, V(1, 1, 1), 0.12); I.on(soft(np.abs(p[..., 1] - 0.56) - 0.014, 0.004) * (sh(p) < 0), "#fff6e6"); I.dim(soft(np.abs(np.maximum(x - 0.12, np.abs(p[..., 1] - 0.68) - 0.065)) - 0.005, 0.003) * (p[..., 2] > 0.1) * (sh(p) < 0), 0.6)
+        ch = np.minimum(ell(p, (0, 0.85, 0.22), (0.075, 0.055, 0.1)), ell(p, (0.02, 0.86, 0.22), (0.05, 0.065, 0.1))); I.on(soft(ch, 0.005) * (sh(p) < 0), "#ffd24a"); I.dim(np.maximum(soft(ell(p, (0.03, 0.865, 0.25), (0.014, 0.014, 0.1)), 0.003), soft(ell(p, (-0.03, 0.845, 0.25), (0.018, 0.016, 0.1)), 0.003)) * (sh(p) < 0), 0.75)
+        for q in (1, -1): I.on(soft(cone(p, (q * 0.055, 0.99, 0.2), (q * 0.06, 0.86, 0.25), 0.012, 0.012), 0.003) * (p[..., 2] > 0.12), "#fff6e6")
+        mouth(I, 1.235, 0.05, 0.022, 0.03); I.on(soft(teeth(p) - 0.003, 0.003), "#ffffff"); I.on(soft(nose(p) - 0.004, 0.005), "#ef6f82")
+    return P, col, dict(eye=(0.165, 1.42, 0.074, 0.096), iris="#3a2430", whisk=1)
+
+def pig():
+    P = Pet(); body(P, 1.16, 1.06, 1.08, (0.445, 0.385, 0.385)); P.both("head", (0.24, 1.25, 0.08), (0.21, 0.18, 0.22), 0.08)
+    for q, n in ((1, "L"), (-1, "R")): P.e("ear" + n, (q * 0.27, 1.73, 0.01), (0.115, 0.145, 0.05), 0.045, R(0.25, q * 0.25, -q * 0.45)); P.e("ear" + n, (q * 0.325, 1.77, 0.085), (0.075, 0.09, 0.04), 0.035, R(1.0, q * 0.2, -q * 0.6))
+    sn = lambda p: np.maximum(ell(p, (0, 1.29, 0.42), (0.145, 0.108, 0.13)), p[..., 2] - 0.485); P.add("head", 0.03, sn)
+    for q in (1, -1): P.cut.append((0.012, lambda p, q=q: ell(p, (q * 0.05, 1.292, 0.49), (0.022, 0.036, 0.035))))
+    chain(P, ["tail1", "tail1", "tail2"], [(0, 0.62, -0.24), (0.05, 0.64, -0.34), (0.08, 0.73, -0.36), (0.02, 0.77, -0.38), (-0.03, 0.7, -0.41), (0.03, 0.65, -0.45), (0.09, 0.71, -0.47)], [0.034, 0.031, 0.029, 0.027, 0.025, 0.022, 0.014], 0.012)
+    ov = lambda p: np.maximum(p[..., 1] - 0.74, np.maximum(0.25 - p[..., 1], np.where(np.abs(p[..., 0]) > 0.35, 1, -1))); bib = lambda p: np.maximum(np.maximum(p[..., 1] - 0.93, 0.7 - p[..., 1]), np.maximum(np.abs(p[..., 0]) - 0.15, -p[..., 2])); st = lambda p: np.maximum(np.maximum(p[..., 1] - 1.0, 0.7 - p[..., 1]), np.abs(np.abs(p[..., 0]) - 0.14) - 0.03); cl = lambda p: np.minimum(np.minimum(ov(p), bib(p)), st(p)); P.sharp.append((0.024, cl))
+    def col(I):
+        p = I.p; I.on(np.ones(p.shape[:-1]) * 0.34, "#ffc4c0", 0.62); I.on(soft(ell(p, (0, 1.29, 0.45), (0.155, 0.118, 0.12)), 0.012), "#ff9aa0"); I.dim(soft(ell(p, (0.05, 1.292, 0.49), (0.026, 0.04, 0.05)), 0.005) + soft(ell(p, (-0.05, 1.292, 0.49), (0.026, 0.04, 0.05)), 0.005), 0.42)
+        for q in (1, -1): I.on(soft(ell(p, (q * 0.275, 1.715, 0.06), (0.06, 0.09, 0.045), R(0.25, q * 0.25, -q * 0.45)), 0.018), "#ff9aa0"); I.dim(soft(0.46 - armT(p, q), 0.01) * (p[..., 0] * q > 0.24) * (p[..., 1] > 0.5), 0.62)
+        I.dim(soft(p[..., 1] - 0.085, 0.01), 0.5); I.on(soft(cl(p), 0.005), V(1, 1, 1), 0.12); I.dim(soft(np.abs(cl(p) + 0.016) - 0.0035, 0.002), 0.62)
+        for q in (1, -1): I.on(soft(ell(p, (q * 0.125, 0.895, 0.2), (0.026, 0.026, 0.14)), 0.004), "#ffd24a")
+        s5 = np.hypot(p[..., 0], p[..., 1] - 0.8); an = np.arctan2(p[..., 0], p[..., 1] - 0.8); I.on(soft(s5 - 0.05 * (0.75 + 0.25 * np.cos(an * 5)), 0.004) * (p[..., 2] > 0.1), "#fff6e6"); pt = np.maximum(np.abs(p[..., 0] - 0.2) - 0.05, np.abs(p[..., 1] - 0.4) - 0.05); I.on(soft(pt, 0.004) * (p[..., 2] > 0.02), "#fff0c8"); I.dim(soft(np.abs(pt + 0.012) - 0.003, 0.002) * (p[..., 2] > 0.02), 0.55)
+        I.on(line2(p, [(-0.085, 1.17), (-0.04, 1.145), (0.04, 1.145), (0.085, 1.17)], 0.0065), "#7a3038")
+    return P, col, dict(eye=(0.185, 1.43, 0.07, 0.09), iris="#5a2a30", skin=1, lash=1)
+
+def monkey():
+    P = Pet(); body(P, 0.94, 0.96, 0.95, (0.41, 0.385, 0.37))
+    for q, n in ((1, "L"), (-1, "R")): P.e("ear" + n, (q * 0.45, 1.4, -0.02), (0.135, 0.15, 0.05), 0.04, R(0, q * 0.35, 0))
+    P.e("head", (0, 1.265, 0.27), (0.215, 0.14, 0.17), 0.07); nose = P.e("head", (0, 1.335, 0.42), (0.045, 0.026, 0.03), 0.012)
+    P.c("head", (0, 1.72, 0.06), (0.03, 1.86, 0.1), 0.075, 0.02, 0.05); P.c("head", (-0.07, 1.71, 0.04), (-0.11, 1.82, 0.05), 0.06, 0.018, 0.04); P.c("head", (0.08, 1.71, 0.03), (0.14, 1.8, 0.03), 0.06, 0.018, 0.04)
+    chain(P, ["tail1", "tail1", "tail2", "tail2"], [(0, 0.58, -0.2), (0.04, 0.5, -0.42), (0.14, 0.6, -0.6), (0.2, 0.84, -0.66), (0.17, 1.06, -0.6), (0.08, 1.14, -0.5), (0.03, 1.05, -0.43), (0.08, 0.97, -0.45)], [0.052, 0.048, 0.046, 0.044, 0.042, 0.04, 0.038, 0.03], 0.03)
+    vest = lambda p: np.maximum(shirt(0.53, -0.02, 1.0)(p), np.where(p[..., 2] > 0, 0.05 + (p[..., 1] - 0.7) * 0.1 - np.abs(p[..., 0]), -1)); sho = lambda p: np.maximum(np.maximum(p[..., 1] - 0.55, 0.3 - p[..., 1]), np.where(np.abs(p[..., 0]) > 0.32, 1, -1)); P.sharp += [(0.022, vest), (0.024, sho)]
+    def col(I):
+        p = I.p; I.dim(np.ones(p.shape[:-1]) * 0.5, 0.7); fc = np.minimum(np.minimum(ell(p, (0.115, 1.43, 0.36), (0.135, 0.14, 0.2)), ell(p, (-0.115, 1.43, 0.36), (0.135, 0.14, 0.2))), ell(p, (0, 1.265, 0.36), (0.225, 0.145, 0.24))); I.on(soft(fc, 0.014), "#ffdcb4"); I.on(soft(ell(p, (0, 0.72, 0.22), (0.12, 0.24, 0.14)), 0.04), "#ffdcb4")
+        for q in (1, -1): I.on(soft(ell(p, (q * 0.455, 1.395, 0.03), (0.085, 0.1, 0.05), R(0, q * 0.35, 0)), 0.016) * (I.n[..., 2] > 0), "#ffc4a0"); I.on(soft(0.43 - armT(p, q), 0.012) * (p[..., 0] * q > 0.24) * (p[..., 1] > 0.5), "#ffdcb4")
+        I.on(soft(p[..., 1] - 0.12, 0.015), "#ffdcb4"); I.on(soft(sho(p), 0.005), "#fff0c8"); lf = (np.sin(p[..., 0] * 46 + np.sin(p[..., 1] * 40)) * np.sin(p[..., 1] * 52) > 0.45); I.on(soft(sho(p), 0.005) * lf, V(1, 1, 1), 0.12)
+        I.on(soft(vest(p), 0.005), V(1, 1, 1), 0.12); I.on(soft(np.abs(vest(p) + 0.014) - 0.006, 0.002), "#ffe08a"); I.dim(line2(p, [(-0.016, 1.332), (-0.012, 1.326)], 0.007) + line2(p, [(0.016, 1.332), (0.012, 1.326)], 0.007), 0.35)
+        I.on(line2(p, [(-0.11, 1.255), (-0.06, 1.215), (0, 1.2), (0.06, 1.215), (0.11, 1.255)], 0.007), "#5a2a26")
+    return P, col, dict(eye=(0.125, 1.435, 0.066, 0.086), iris="#5a3018")
+
+def chick():
+    P = Pet(); body(P, 1.12, 0.98, 0.9, (0.415, 0.39, 0.385)); beak = P.c("head", (0, 1.335, 0.33), (0, 1.3, 0.52), 0.085, 0.014, 0.018); low = P.c("head", (0, 1.27, 0.33), (0, 1.245, 0.44), 0.055, 0.014, 0.012)
+    cmb = [P.e("head", (0, 1.8, 0.13), (0.04, 0.1, 0.085), 0.03), P.e("head", (0, 1.86, 0.0), (0.042, 0.125, 0.09), 0.03), P.e("head", (0, 1.79, -0.13), (0.038, 0.1, 0.08), 0.03)]; wat = [P.e("head", (q * 0.045, 1.145, 0.38), (0.036, 0.065, 0.03), 0.012) for q in (1, -1)]
+    for q, y, z, b in ((0, 0.95, -0.56, "tail2"), (0.13, 0.86, -0.52, "tail2"), (-0.13, 0.86, -0.52, "tail2")): P.c("tail1", (0, 0.62, -0.18), (q * 0.6, 0.72, -0.36), 0.1, 0.085, 0.05); P.c(b, (q * 0.6, 0.72, -0.36), (q, y, z), 0.085, 0.03, 0.04)
+    sc = scarf(P, 1.0, 0.19)
+    def col(I):
+        p = I.p; x = np.abs(p[..., 0]); I.on(soft(ell(p, (0, 0.68, 0.2), (0.21, 0.32, 0.2)), 0.05), "#fff6e0"); I.on(soft(ell(p, (0, 1.28, 0.3), (0.26, 0.17, 0.22)), 0.06) * 0.75, "#fff6e0"); f = ss(0.5, 0.9, np.sin(p[..., 1] * 70) * np.sin(x * 60 + np.floor(p[..., 1] * 70 / 3.1416) * 1.57)); I.dim(f * (p[..., 1] < 0.98) * (p[..., 1] > 0.42), 0.86)
+        for q in (1, -1): I.dim(ss(0.2, 0.9, np.sin(armT(p, q) * 48)) * (p[..., 0] * q > 0.24) * (p[..., 1] > 0.5) * (armT(p, q) > 0.12), 0.78); I.on(soft(0.5 - armT(p, q), 0.02) * (p[..., 0] * q > 0.24) * (p[..., 1] > 0.5), "#fff6e0")
+        I.dim(ss(-0.44, -0.52, p[..., 2]) * (p[..., 1] > 0.6) * (p[..., 1] < 1.15), 0.35); I.on(soft(p[..., 1] - 0.28, 0.012), "#ffa62e"); I.dim(ss(0.6, 0.95, np.sin(p[..., 1] * 110)) * (p[..., 1] < 0.27) * (p[..., 1] > 0.1), 0.86)
+        r = np.minimum.reduce([c(p) for c in cmb + wat]); I.on(soft(r - 0.012, 0.008), "#e8362e"); I.on(soft(np.minimum(beak(p), low(p)) - 0.006, 0.005) * (p[..., 2] > 0.36), "#ffa62e"); I.dim(line2(p, [(-0.07, 1.292), (0, 1.284), (0.07, 1.292)], 0.005) * (p[..., 2] > 0.36), 0.5)
+        I.on(soft(sc(p), 0.005) * (p[..., 1] < 1.09), V(1, 1, 1), 0.12); I.on(soft(sc(p), 0.004) * (np.sin(p[..., 0] * 70 + p[..., 1] * 40) > 0.55), "#fff6e6")
+    return P, col, dict(eye=(0.185, 1.42, 0.07, 0.092), iris="#4a2a1a", lash=1)
+
+PETS = [cat, panda, fox, rabbit, shiba, buffalo, elephant, tiger, mouse, pig, monkey, chick]
 
 def nets(P):
     """Lưới bề mặt từ trường khoảng cách (surface nets), rồi kéo đỉnh sát mặt."""
@@ -256,6 +315,6 @@ def build(i):
     return info, [np.round(V3[vi] * 10000).astype("<i2").tobytes(), np.round(N3[vi] * 127).astype("i1").tobytes(), uq[:, 1:].astype("<u2").tobytes(), od.astype("u1").tobytes(), np.round(wt * 255).astype("u1").tobytes(), inv.reshape(-1, 3).astype("<u2").tobytes()]
 
 if __name__ != "pets_lib":
-    todo = [int(ONLY)] if ONLY else range(8)
+    todo = [int(ONLY)] if ONLY else range(len(PETS))
     for i in todo:
         info, blobs = build(i); head = json.dumps(info).encode(); open(OUT + f"pet_{i}.bin", "wb").write(struct.pack("<I", len(head)) + head + b"".join(blobs))

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { rig } from './pet'
+import { petNo, rig } from './pet'
 
 /** Góc khớp, radian. Tay chân: x âm là đưa ra trước; z dương là dang ra ngoài (hai bên tự đối xứng). */
 export interface Pose {
@@ -65,7 +65,7 @@ export class Hero {
   /** Lò xo cho tai, đuôi: [góc, vận tốc] theo chiều trước sau và hai bên. */
   private sx = 0; private vx = 0; private sz = 0; private vz = 0; private last = new THREE.Vector3(); private lv = new THREE.Vector3(); private ly = 0
   constructor(public slot: number, public color: string, o: { shadow?: boolean } = {}) {
-    const r = rig(slot, color, o.shadow ?? true), b = (this.b = r.bones); this.root = r.root; this.mat = r.mat; this.inv = r.inv; this.eyes = r.eyes; this.body = b[0]; this.head = b[2]; this.tail = b[5]
+    const r = rig(slot, color, o.shadow ?? true), b = (this.b = r.bones); this.root = r.root; this.root.name = 'hero'; this.mat = r.mat; this.inv = r.inv; this.eyes = r.eyes; this.body = b[0]; this.head = b[2]; this.tail = b[5]
     for (const s of [0, 1]) { this.hand[s].position.y = -0.26; b[s ? 11 : 8].add(this.hand[s]) }
   }
   /** Chuyển dần sang dáng mới. fast càng lớn càng dứt khoát. */
@@ -109,7 +109,7 @@ export class Hero {
     const s = Math.hypot(e[8], e[9], e[10]) || 1, fw = (this.lv.x * e[8] + this.lv.z * e[10]) / s, side = (this.lv.x * e[0] + this.lv.z * e[2]) / s, y = b[0].position.y, up = (y - this.ly) / dt; this.ly = y
     const tx = max(-0.75, min(0.75, -fw * 0.055 + (this.lv.y + (jump ? 0 : up * 0.6)) * 0.07 - this.c[4] * 0.3)), tz = max(-0.5, min(0.5, side * 0.05 - this.c[6] * 0.4))
     this.vx += ((tx - this.sx) * 150 - this.vx * 9) * d; this.sx += this.vx * d; this.vz += ((tz - this.sz) * 150 - this.vz * 9) * d; this.sz += this.vz * d
-    const t = (this.t0 += dt), i = this.slot % 8, twitch = sin(t * 1.3 + i) > 0.985 ? sin(t * 40) * 0.2 : 0, wag = i === 4 ? sin(t * 9) * 0.32 : sin(t * 2.2 + i) * 0.24, flap = i === 6 ? sin(t * 1.7) * 0.16 : 0
+    const t = (this.t0 += dt), i = petNo(this.slot), twitch = sin(t * 1.3 + i) > 0.985 ? sin(t * 40) * 0.2 : 0, wag = i === 4 ? sin(t * 9) * 0.32 : sin(t * 2.2 + i) * 0.24, flap = i === 6 ? sin(t * 1.7) * 0.16 : 0
     b[3].rotation.set(this.sx, flap, this.sz + twitch); b[4].rotation.set(this.sx, -flap, this.sz); b[5].rotation.set(-this.sx * 0.5 + sin(t * 1.4) * 0.05, wag * 0.6, 0); b[6].rotation.set(-this.sx * 0.7, wag, 0)
   }
   pose(n: PoseName, t: number, dt: number, k?: number, fast?: number) { this.set(POSES[n](t, k as number), dt, fast); if (n === 'hurt' || n === 'flop' || n === 'sad') this.eye(true) }

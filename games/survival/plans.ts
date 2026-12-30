@@ -4,7 +4,7 @@ import type { Box } from '../fps/world'
  * Khung của từng kiểu nhà, theo ảnh thật ở Hà Nội, Sài Gòn, Hội An. Mặt tiền quay về +z, gốc nằm giữa nền.
  * Hộp m='go' chỉ chắn người, scenery.ts vẽ phần đó đẹp hơn (mái ngói, trụ tròn…).
  */
-export type Kind = 'ong' | 'chungcu' | 'ngoi' | 'hoian' | 'sapa' | 'be' | 'go' | 'rua' | 'ngocson' | 'thehuc' | 'cotco' | 'khue' | 'vanmieu' | 'motcot' | 'benthanh' | 'ducba' | 'buudien' | 'bitexco' | 'landmark' | 'longbien' | 'bason' | 'chuacau'
+export type Kind = 'ong' | 'chungcu' | 'ngoi' | 'hoian' | 'sapa' | 'be' | 'go' | 'rua' | 'ngocson' | 'thehuc' | 'cotco' | 'khue' | 'vanmieu' | 'motcot' | 'benthanh' | 'ducba' | 'buudien' | 'bitexco' | 'landmark' | 'longbien' | 'bason' | 'chuacau' | 'cham' | 'rong' | 'haidang'
 type P3 = [number, number, number]
 export interface Plan { w: number; d: number; boxes: Box[]; stops: P3[]; loot: P3[]; solid?: boolean }
 export const FL = 3.6
@@ -49,7 +49,7 @@ function tube(levels: number, c: string): Plan {
       for (const i of [-1, 1]) k.b(i * (s - .1), y, 6.55, .1, .92, 1.2, dark, true)
       loot.push([-.9, y, -.5])
     } else k.wallX(5.86, -s, s, y, FL, c, [[0, w - 1.1, 0, 2.9]])
-    k.b(0, y + FL - .22, 0, w - .02, .22, d - .02, '#8f8a80')
+    k.b(0, y + FL - .22, 0, w - .3, .22, d - .3, '#8f8a80')
     stops.push([1.5, y + FL, -3.9])
   }
   loot.unshift([-.9, .12, 1.5])
@@ -67,7 +67,7 @@ function flats(levels: number, c: string): Plan {
       k.wallX(s * 5.35, -6.85, 6.85, y, FL, c, [[-4, 2.2, .9, 2.5], [0, 2.6, l ? .95 : 0, 2.6], [4, 2.2, .9, 2.5]])
       if (l) k.b(0, y - .2, s * 6, 12.6, .2, 1.1, cream)
     }
-    k.b(0, y + FL - .22, 0, 14, .22, 11, '#8f8a80'); stops.push([-5.6, y + FL, -3]); loot.push([3, y, 0])
+    k.b(0, y + FL - .22, 0, 13.7, .22, 10.7, '#8f8a80'); stops.push([-5.6, y + FL, -3]); loot.push([3, y, 0])
   }
   const top = .15 + levels * FL
   for (const s of [-1, 1]) k.b(0, top, s * 5.4, 14, .75, .25, cream).b(s * 6.9, top, 0, .25, .75, 11, cream)
@@ -135,6 +135,36 @@ function thehuc(): Plan {
   const k = new Make(), n = 19
   for (let i = 0; i < n; i++) { const z = (i + .5) / n * 20 - 10, y = 1.7 * (1 - (z / 10) ** 2); k.b(0, y - .25, z, 3, .45, 20 / n, '#c8321f'); for (const s of [-1, 1]) k.b(s * 1.4, y + .2, z, .14, .8, 20 / n, '#e23a22', true) }
   return { w: 3, d: 20, boxes: k.boxes, stops: [], loot: [], solid: true }
+}
+/** Tháp Chăm Mỹ Sơn: lòng tháp rỗng, cửa vòm nhô ra, mái giật cấp nhỏ dần. */
+function cham(levels: number, c: string): Plan {
+  const k = new Make(), s = 3 + levels * .55, H = 4.2 + levels * 1.3
+  k.b(0, -2, 0, s * 2 + 3, 2.5, s * 2 + 3, '#a0866c').steps(0, s + 1.5, 3, 1, 0, '#a0866c', .26)
+  k.wallX(s, -s, s, .5, H, c, [[0, 1.8, 0, 2.8]], .9).wallX(-s, -s, s, .5, H, c, [], .9).wallZ(-s, -s, s, .5, H, c, [[0, 1.2, 1.1, 2.6]], .9).wallZ(s, -s, s, .5, H, c, [[0, 1.2, 1.1, 2.6]], .9)
+  for (const q of [-1, 1]) k.b(q * 1.35, .5, s + .7, .8, 3.4, 1.1, c)
+  k.b(0, 3.9, s + .7, 3.6, .7, 1.2, c)
+  let y = .5 + H, w = s * 2 + 1.5
+  for (let i = 0; i < 2 + levels; i++) { k.b(0, y, 0, w, .5, w, '#c98058'); y += .5; w *= .8; k.b(0, y, 0, w, 1.3 + levels * .16, w, c); y += 1.3 + levels * .16 }
+  return { w: s * 2 + 3, d: s * 2 + 3, boxes: k.boxes, stops: [], loot: [[-1.4, .5, -1], [1.4, .5, -1.4]], solid: true }
+}
+/** Nhà rông: sàn cao, mái tranh vút như lưỡi rìu. */
+function rong(_: number, c: string): Plan {
+  const k = new Make()
+  for (const x of [-6.4, -2.2, 2.2, 6.4]) for (const z of [-3.2, 3.2]) k.b(x, -2.5, z, .45, 4.8, .45, '#5c3f2a')
+  k.b(0, 2.1, 0, 16, .3, 9, c).steps(0, 4.5, 3, 5, -.1, c, .48)
+  k.wallX(-3.4, -7, 7, 2.4, 2.4, '#b98a52', [[-4, 1.4, .9, 1.9], [4, 1.4, .9, 1.9]]).wallX(3.4, -7, 7, 2.4, 2.4, '#b98a52', [[-4.4, 1.6, .9, 1.9], [0, 2.4, 0, 2.2], [4.4, 1.6, .9, 1.9]]).wallZ(-7, -3.4, 3.4, 2.4, 2.4, '#b98a52', [[0, 1.4, .9, 1.9]]).wallZ(7, -3.4, 3.4, 2.4, 2.4, '#b98a52', [[0, 1.4, .9, 1.9]])
+  roof(k, 17, 10, 4.8, 11, 'x')
+  return { w: 17, d: 13, boxes: k.boxes, stops: [], loot: [[-5, 2.4, 0], [0, 2.4, -1.5], [5, 2.4, .5], [0, 0, -1]], solid: true }
+}
+/** Hải đăng Kê Gà: leo thang trong lòng tháp lên ban công ngắm cả vùng cát. */
+function haidang(_: number, c: string): Plan {
+  const k = new Make()
+  k.b(0, -2, 0, 17, 2.3, 15, stone).steps(0, 7.5, 4, 1, -.05, stone, .3)
+  k.wallX(5, -7, 7, .3, 3.2, c, [[-4.4, 1.6, .9, 2.3], [0, 2.2, 0, 2.6], [4.4, 1.6, .9, 2.3]]).wallX(-5, -7, 7, .3, 3.2, c, [[4.4, 1.6, .9, 2.3], [-4.4, 1.6, .9, 2.3]]).wallZ(-7, -5, 5, .3, 3.2, c, [[2.4, 1.6, 0, 2.4]]).wallZ(7, -5, 5, .3, 3.2, c, [[2.4, 1.6, .9, 2.3]])
+  k.b(0, 3.5, 0, 14.6, .3, 10.6, '#b9b2a2').b(0, .3, -1.6, 4.4, 22, 4.4, c, true).b(0, 22.3, -1.6, 7.4, .4, 7.4, '#d8d2c2')
+  for (const s of [-1, 1]) k.b(s * 3.6, 22.7, -1.6, .15, .9, 7.3, '#c23a2c', true).b(0, 22.7, -1.6 + s * 3.6, 7.3, .9, .15, '#c23a2c', true)
+  k.b(0, 22.7, -1.6, 2.6, 3.6, 2.6, '#ffe9a8', true)
+  return { w: 17, d: 15, boxes: k.boxes, stops: [[-4.4, .3, -2.6], [-4.4, 3.8, -2.6], [-2.6, 22.7, 1]], loot: [[4.6, .3, 2.6], [-4.6, .3, 2.8], [5, 3.8, 2], [2.6, 22.7, 1], [2.6, 22.7, -4]], solid: true }
 }
 function chuacau(): Plan {
   const k = new Make()
@@ -260,5 +290,5 @@ function landmark(): Plan {
   return { w: 26, d: 26, boxes: k.boxes, stops: [[7, .15, 6], [-6, 44, 6], [0, 88, 6]], loot: [[-6, .15, 5], [5, .15, -6], [-5, 44, 5], [-6, 52, -6], [1, 88, 7]], solid: true }
 }
 export const MODELS: Record<Kind, (levels: number, color: string) => Plan> = {
-  ong: tube, chungcu: flats, ngoi: rural, hoian: oldTown, sapa: stilt, be: raft, go: (l, c) => bridge(16 + l * 17, 5.4, c, c), rua, ngocson: () => temple(9, 7, '#c8452f'), thehuc, cotco, khue, vanmieu, motcot, benthanh, ducba, buudien, bitexco, landmark, longbien, bason, chuacau,
+  ong: tube, chungcu: flats, ngoi: rural, hoian: oldTown, sapa: stilt, be: raft, go: (l, c) => bridge(16 + l * 17, 5.4, c, c), rua, ngocson: () => temple(9, 7, '#c8452f'), thehuc, cotco, khue, vanmieu, motcot, benthanh, ducba, buudien, bitexco, landmark, longbien, bason, chuacau, cham, rong, haidang,
 }

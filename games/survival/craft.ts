@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Builder, furOf, tint } from '@arcade/kit3d'
 import { GUNS } from '../fps/kit'
-import { gear } from './models'
+import { gear, kit } from './models'
 import { yacht } from './island'
 
 /** Máy bay, khoang, du thuyền, dù và súng. */
@@ -9,21 +9,9 @@ const pi = Math.PI, ink = '#202941', white = '#fff7dd', red = '#ff5536', gold = 
 export const material = () => new T.MeshLambertMaterial({ vertexColors: true })
 const paint = material(), object = (b: Builder) => new T.Mesh(b.build(), paint)
 export function planeModel() {
-  const b = new Builder()
-  b.cyl(2.9,2.9,23,white,[0,0,0],[0,0,-pi/2],16)
-  b.ball(2.88,white,[11.4,0,0],[1.55,1,1]).ball(2.54,ink,[12.3,.65,0],[1.42,.8,1.09])
-  b.cyl(2.9,1.1,9,'#194c65',[-16,.7,0],[0,0,-pi/2+.13])
-  b.box(3,6,.64,red,[-18,4,0],[0,0,.45]).box(3,.45,13,'#264565',[-18,4.5,0])
-  for(const side of [-1,1]){
-    b.box(5,.62,18,'#179a99',[0,.7,10*side],[0,-side*.21,0])
-    b.box(5,.74,2,gold,[-1.7,.7,18*side],[0,-side*.21,0])
-    for (const z of [6,12]) {
-      b.cyl(1.2,1.2,5,ink,[1,-.42,z*side],[0,0,pi/2])
-      b.cyl(1.24,1.24,.72,red,[3.1,-.42,z*side],[0,0,pi/2])
-    }
-    for(let i=-9;i<=9;i+=2) b.box(.82,.74,.14,ink,[i,.62,2.84*side])
-  }
-  return object(b)
+  const o = new T.Mesh(tint(kit.maybay), paint), g = tint(kit.quat)
+  for (const side of [-1, 1]) for (const y of [6.2, 12.2]) { const p = new T.Mesh(g, paint); p.position.set(4.65, 1.75 + y * .05, side * y); p.onBeforeRender = () => { p.rotation.x = performance.now() * .021 * side + y }; o.add(p) }
+  return o
 }
 export function cabinModel() {
   const b = new Builder()
@@ -71,8 +59,7 @@ export function gunShape(g: number, color = '#ff8a3a') { const k = g + color; le
 export const gunMesh = (g: number, color?: string) => new T.Mesh(gunShape(g, color), gunMat)
 /** Thùng tiếp tế, sơn cờ, có dây chằng. */
 export function crateModel() {
-  const b = new Builder().bevel(1.9, 1.5, 1.9, .12, '#d8342a', [0, .8, 0]).box(.3, 1.56, 1.98, gold, [0, .8, 0]).box(1.98, 1.56, .3, gold, [0, .8, 0]).box(2.02, .2, 2.02, '#5a3a26', [0, .1, 0]).cyl(.42, .42, .08, white, [0, 1.6, 0], undefined, 16)
-  const m = object(b); m.castShadow = true; return m
+  const m = new T.Mesh(tint(kit.thung), paint); m.castShadow = true; return m
 }
 
 /** Tay trái đỡ ở đâu, đầu nòng ở đâu trên từng khẩu (mét, dọc theo nòng). */
@@ -102,19 +89,17 @@ export function figure(armed: boolean) {
 export const plate = (c: string) => new Builder().cyl(.225, .262, .3, '#39414f', [0, .17, 0], [0, 0, 0], 16).box(.26, .17, .06, '#4d586a', [0, .2, .235]).box(.1, .05, .03, c, [0, .23, .27]).box(.24, .24, .1, '#2b313c', [0, .18, -.26]).build()
 /** Hòm đồ của người bị loại: thùng thép có nắp, đai màu người đó, đèn xanh. */
 export function boxShape() {
-  return new Builder().bevel(1.15, .5, .66, .06, '#8d95a3', [0, .27, 0]).box(1.2, .1, .72, '#c9ced8', [0, .55, 0]).box(.16, .56, .74, '#ffffff', [-.34, .3, 0]).box(.16, .56, .74, '#ffffff', [.34, .3, 0]).box(.24, .12, .05, '#2b313c', [0, .42, .35]).box(.1, .05, .06, '#9dffd0', [0, .42, .36]).cyl(.03, .03, .34, '#2b313c', [0, .64, 0], [0, 0, pi / 2], 6).build()
+  return tint(kit.hom)
 }
 /** Ba lô, nằm dưới đất hay đeo trên lưng. */
-export const packShape = (c = '#6d7f4a') => new Builder().bevel(.5, .62, .26, .08, c, [0, .33, 0]).bevel(.38, .26, .12, .05, '#8b9c62', [0, .2, .17]).box(.52, .07, .28, '#3a4230', [0, .5, 0]).box(.07, .5, .04, '#3a4230', [-.15, .34, -.15]).box(.07, .5, .04, '#3a4230', [.15, .34, -.15]).cyl(.08, .08, .5, '#c9b98a', [0, .68, 0], [0, 0, pi / 2], 10).build()
+export const packShape = () => tint(kit.balo)
 /** Hộp đạn, màu theo cỡ. */
-export function ammoShape(k: number, c: string) {
-  const b = new Builder().bevel(.56, .32, .32, .04, dimmed(c, .75), [0, .17, 0]).box(.6, .06, .36, c, [0, .35, 0]).box(.5, .12, .34, '#fff3d0', [0, .19, 0])
-  for (let i = 0; i < 4; i++) { const x = -.18 + i * .12, r = k === 2 ? .045 : k === 3 ? .035 : .028, h = k === 3 ? .24 : .16; b.cyl(r, r, h, k === 2 ? '#d8402e' : '#d9a441', [x, .38 + h / 2, 0], undefined, 7).cone(r, .07, k === 2 ? '#d9a441' : '#b86a3a', [x, .41 + h, 0], undefined, 7) }
-  return b.build()
-}
-const dimmed = (c: string, k: number) => '#' + new T.Color(c).multiplyScalar(k).getHexString()
+export const ammoShape = (k: number) => tint(kit['dan' + k])
+export const vestShape = () => tint(kit.giap)
+/** Trạm hồi sinh. */
+export const stationShape = () => tint(kit.tram)
 /** Lon nước tăng lực. */
-export const canShape = () => new Builder().cyl(.13, .13, .4, '#22c7d6', [0, .24, 0], undefined, 14).cyl(.1, .13, .05, '#dfe6ee', [0, .465, 0], undefined, 14).cyl(.13, .1, .04, '#dfe6ee', [0, .03, 0], undefined, 14).cyl(.133, .133, .12, '#ffd23e', [0, .24, 0], undefined, 14).box(.06, .2, .02, '#ff5536', [0, .25, .13], [0, 0, .5]).build()
+export const canShape = () => tint(kit.lon)
 /** Bàn tay đưa lon nước hay túi thuốc lên trước mặt. */
 export function offer(color: string) {
   const { fur, cloth } = furOf(color), b = new Builder().ball(.065, fur, [.05, -.07, -.05], [1.1, 1.15, .8])

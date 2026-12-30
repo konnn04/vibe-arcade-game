@@ -2,6 +2,7 @@
 .fc-look { position: absolute; right: 0; top: 0; bottom: 0; width: 53%; z-index: 0; }
 .fc .pad-btn { --btn: rgba(27,21,48,.5); --btn-ink: #fff4dc; border: 2px solid rgba(255,244,220,.6); box-shadow: none; } .fc .pad-btn.is-down { transform: scale(.94); box-shadow: none; } .pad-glass .fc .pad-btn { opacity: .85; }
 .fc .fc-fire.big { --btn: color-mix(in srgb, var(--c) 50%, transparent); border-width: 3px; } .fc .fc-fire .pad-ico { rotate: 45deg; width: calc(var(--d) * .56); height: calc(var(--d) * .56); }
+.fc .fc-burn { --btn-ink: #ff9a4a; } .fc .fc-fog { --btn-ink: #dfe7ee; }
 .fc .fc-on { --btn: #ffb61e; --btn-ink: #1b1530; } .fc .fc-low { --btn: #ff4b3e; animation: fc-blink .7s infinite alternate; } @keyframes fc-blink { to { filter: brightness(1.4); } }
 .fc .pad-stick-base { border-width: 2px; background: rgba(27,21,48,.28); } .fc .pad-stick-knob { opacity: .5; box-shadow: none; }
 .fc-gun { position: absolute; z-index: 3; left: 50%; bottom: max(4px, env(safe-area-inset-bottom)); translate: -50%; display: flex; align-items: center; gap: 7px; padding: 0 13px; min-height: 40px; height: 40px; border: none; background: #11172be0; color: white; box-shadow: none; font-size: 16px; font-variant-numeric: tabular-nums; clip-path: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); border-radius: 0; }

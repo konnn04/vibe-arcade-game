@@ -12,6 +12,20 @@ import (
 	"testing"
 )
 
+func TestLocalConfig(t *testing.T) {
+	a, b := t.TempDir(), t.TempDir()
+	if localConfig(a, b) != "" {
+		t.Fatal("found a missing file")
+	}
+	p := filepath.Join(b, "arcade.json")
+	if err := os.WriteFile(p, []byte("\xef\xbb\xbf{\"discordWebhookUrl\":\"https://discordapp.com/api/webhooks/1/test-only\"}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if c, err := feedbackConfig(localConfig(a, b)); err != nil || c.Webhook != "https://discord.com/api/webhooks/1/test-only?wait=true" {
+		t.Fatal("arcade.json was not read", err)
+	}
+}
+
 func TestFeedbackConfig(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	if err := os.WriteFile(path, []byte(`{"donateUrl":"https://example.org/file"}`), 0600); err != nil {

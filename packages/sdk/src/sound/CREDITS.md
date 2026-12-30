@@ -32,6 +32,8 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 |---|---|---|
 | [85568](https://freesound.org/s/85568/) | DRAGON_ROAR.wav | JoelAudio |
 | [108793](https://freesound.org/s/108793/) | shell load.ogg | CeebFrack |
+| [109359](https://freesound.org/s/109359/) | wood breaking.aiff | SoundCollectah |
+| [119455](https://freesound.org/s/119455/) | Motorbike Idling.wav | lmbubec |
 | [133974](https://freesound.org/s/133974/) | Horrific Zombie Growl | MrPokephile |
 | [136542](https://freesound.org/s/136542/) | ELECTRIC_ZAP_001.wav | JoelAudio |
 | [136765](https://freesound.org/s/136765/) | Explode001 | mitchelk |
@@ -45,20 +47,24 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 | [195439](https://freesound.org/s/195439/) | strike 3 sec.wav | Littlebrojay |
 | [207779](https://freesound.org/s/207779/) | Gasp.wav | Dvideoguy |
 | [217805](https://freesound.org/s/217805/) | 9mm pistol shoot short reverb.wav | gattoangus |
+| [232818](https://freesound.org/s/232818/) | helicopter.wav | lezaarth |
 | [241809](https://freesound.org/s/241809/) | Magic SFX for Games  | suntemple |
 | [244345](https://freesound.org/s/244345/) | Musket Explosion | Willlewis |
 | [267887](https://freesound.org/s/267887/) | Short-Fireball-Woosh.flac | wjl |
+| [270271](https://freesound.org/s/270271/) | Air Plane Interior Ambience Loop | IanStarGem |
 | [315836](https://freesound.org/s/315836/) | Pill Shake | gneube |
 | [323526](https://freesound.org/s/323526/) | Bloody Blade 2.wav | Kreastricon62 |
 | [323819](https://freesound.org/s/323819/) | zombie growl | adharca |
 | [330634](https://freesound.org/s/330634/) | Desert Eagle Gunshot | elliotlp |
 | [331646](https://freesound.org/s/331646/) | Bottle hitting a table | TheMikirog |
+| [332058](https://freesound.org/s/332058/) | Collision | qubodup |
 | [361346](https://freesound.org/s/361346/) | slot machine payout.wav | jack126guy |
 | [384906](https://freesound.org/s/384906/) | Crossbow Fire 1 | Ali_6868 |
 | [392624](https://freesound.org/s/392624/) | Champagne Cork | KenRT |
 | [392975](https://freesound.org/s/392975/) | Ricochet 2.wav | morganpurkis |
 | [394185](https://freesound.org/s/394185/) | Arrow  Loose.wav | saturdaysoundguy |
 | [398283](https://freesound.org/s/398283/) | Explosion | FlashTrauma |
+| [406380](https://freesound.org/s/406380/) | material flapping quickly in heavy wind like flag EQd.wav | kyles |
 | [411696](https://freesound.org/s/411696/) | Cuffing.wav | deoking |
 | [418988](https://freesound.org/s/418988/) | Open Soda can | Robotter112 |
 | [420674](https://freesound.org/s/420674/) | Deep Cut / Slash / Gash | SypherZent |
@@ -73,17 +79,30 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 | [445970](https://freesound.org/s/445970/) | Drink / Drinking liquid | Breviceps |
 | [447941](https://freesound.org/s/447941/) | Blast + Flamethrower cooldown | Breviceps |
 | [449614](https://freesound.org/s/449614/) | SXP_SHOTGUN_RACK_01 | dasBUTCHER84 |
+| [459981](https://freesound.org/s/459981/) | Strong Wind | florianreichelt |
 | [473846](https://freesound.org/s/473846/) | Shotgun Shot 03.wav | LilMati |
 | [475094](https://freesound.org/s/475094/) | thunder3.ogg | Josh74000MC |
 | [482663](https://freesound.org/s/482663/) | Roulette Wheel Spin Loop 1_1 | Joao_Janz |
 | [484036](https://freesound.org/s/484036/) | Rifle Gun Shot 02.wav | LilMati |
+| [487142](https://freesound.org/s/487142/) | R29-04-Crashing Collapse of Wood Building.wav | craigsmith |
+| [487862](https://freesound.org/s/487862/) | Footsteps_Dirt_Single_05.wav | BenDrain |
+| [487863](https://freesound.org/s/487863/) | Footsteps_Dirt_Single_06.wav | BenDrain |
+| [487864](https://freesound.org/s/487864/) | Footsteps_Dirt_Single_07.wav | BenDrain |
+| [487866](https://freesound.org/s/487866/) | Footsteps_Dirt_Single_01.wav | BenDrain |
+| [487868](https://freesound.org/s/487868/) | Footsteps_Dirt_Single_03.wav | BenDrain |
+| [487869](https://freesound.org/s/487869/) | Footsteps_Dirt_Single_04.wav | BenDrain |
 | [489901](https://freesound.org/s/489901/) | Scary Monster Roar #2 | NicknameLarry |
+| [504383](https://freesound.org/s/504383/) | Boots Gravel Feet Slide  1_5 | Joao_Janz |
+| [504626](https://freesound.org/s/504626/) | BODY FALL - V HVY - DIRT | leonelmail |
 | [505197](https://freesound.org/s/505197/) | Double Action Revolver Being Cocked Manually2.wav | shelbyshark |
 | [512471](https://freesound.org/s/512471/) | Electric zap.wav | michael_grinnell |
 | [514228](https://freesound.org/s/514228/) | Sniper Rifle | SuperPhat |
+| [523374](https://freesound.org/s/523374/) | Open_field_winds_summer_ambience.wav | nickmaysoundmusic |
 | [531755](https://freesound.org/s/531755/) | Gulp - Hard Swallow | magnuswaker |
 | [536419](https://freesound.org/s/536419/) | Pill Bottle Quick Shaking out Pills | Rudmer_Rotteveel |
 | [536741](https://freesound.org/s/536741/) | Zap.ogg | egomassive |
+| [536777](https://freesound.org/s/536777/) | Smash.ogg | egomassive |
+| [540272](https://freesound.org/s/540272/) | land a jump.wav | zepurple |
 | [562292](https://freesound.org/s/562292/) | Heal - Rpg | colorsCrimsonTears |
 | [563542](https://freesound.org/s/563542/) | Teleport - Rpg | colorsCrimsonTears |
 | [571145](https://freesound.org/s/571145/) | Metallsäge.WAV | ost-soundwerkstatt |
@@ -92,8 +111,12 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 | [579531](https://freesound.org/s/579531/) | PPSh Shooting.wav | coolabc |
 | [584173](https://freesound.org/s/584173/) | Landing Forcefield | unfa |
 | [591195](https://freesound.org/s/591195/) | Cloth Rip Fast | Rudmer_Rotteveel |
+| [592388](https://freesound.org/s/592388/) | Car Crash (with Glass) | magnuswaker |
 | [613801](https://freesound.org/s/613801/) | Shotgun Rack Sample.wav | Krovi |
+| [620310](https://freesound.org/s/620310/) | Parachute Opening 2 Options | 2create |
+| [630008](https://freesound.org/s/630008/) | SLIDING ON GRAVEL.wav | trexlasso |
 | [635110](https://freesound.org/s/635110/) | Crowd gasp.wav | RadioCounseling |
+| [637161](https://freesound.org/s/637161/) | auto car or van stop brake skid gravel short.flac | kyles |
 | [660299](https://freesound.org/s/660299/) | Shotgun Fire | hyperix6 |
 | [666604](https://freesound.org/s/666604/) | cuffs locking.mp3 | Mbytemama93 |
 | [683179](https://freesound.org/s/683179/) | Fireball | NearTheAtmoshphere |
@@ -102,10 +125,12 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 | [709623](https://freesound.org/s/709623/) | Casino_RouletteSound_ball-damping | poenia |
 | [709888](https://freesound.org/s/709888/) | Ice Magic Arrow_type 01 | lotteria001 |
 | [718668](https://freesound.org/s/718668/) | Wrapping cloth | ChuckleNutsDev |
+| [723850](https://freesound.org/s/723850/) | parachute_woosh1 | malatestinic.com |
 | [728613](https://freesound.org/s/728613/) | shotgun reload | Siirxe |
 | [795313](https://freesound.org/s/795313/) | Revolver Cylinder Spin - Remington 1875 | Guy_Personface |
 | [800275](https://freesound.org/s/800275/) | Tape Bandages Rip | SecureSubset |
 | [816114](https://freesound.org/s/816114/) | FPS Sniper Shot | qubodup |
+| [819656](https://freesound.org/s/819656/) | Human jumping down to gravel w/ impact | DeqstersLab |
 | [831929](https://freesound.org/s/831929/) | Flamethrower | 1bob |
 | [855841](https://freesound.org/s/855841/) | An AK-47 being shot // has distinctive metallic kalashnikov-esque report | serøutōnin--deprivəd |
 | [855842](https://freesound.org/s/855842/) | An AK-47 being shot // has distinctive metallic kalashnikov-esque report // punchy sounding | serøutōnin--deprivəd |

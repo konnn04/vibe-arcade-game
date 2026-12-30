@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 )
 
@@ -39,7 +38,7 @@ func about() (a About) {
 func loadAbout(path string) (About, error) {
 	a := about()
 	if path != "" {
-		data, err := os.ReadFile(path)
+		data, err := readConfig(path)
 		if err != nil {
 			return a, err
 		}

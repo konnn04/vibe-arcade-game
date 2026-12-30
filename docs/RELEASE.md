@@ -30,7 +30,13 @@ Only include the fields you want to override. Display settings are public to bro
 
 ## Ratings and donations
 
-The host reads environment variables at startup. An environment value overrides the private JSON setting. An empty value disables that feature.
+The easiest way: create `arcade.json` next to the host file and restart it. The host window then prints "Ratings: sent to Discord".
+
+```json
+{ "discordWebhookUrl": "https://discord.com/api/webhooks/..." }
+```
+
+The host also reads environment variables at startup. An environment value overrides the private JSON setting. An empty value disables that feature.
 
 | Environment | Private JSON | Purpose |
 |---|---|---|

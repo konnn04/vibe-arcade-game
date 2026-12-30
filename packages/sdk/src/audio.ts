@@ -177,6 +177,49 @@ export class EngineSound {
   stop() { try { this.s?.stop() } catch { /* đã dừng */ } this.s = undefined; this.g?.disconnect() }
 }
 
+export interface PackMap { one: Record<string, [number, ...Clip[]]>; loop: Record<string, [gain: number, at: number, len: number]> }
+/** Bộ âm riêng của một game trong một tệp: tiếng ngắn chọn ngẫu nhiên, và vòng lặp chỉnh được to nhỏ, nhanh chậm khi đang chạy. */
+export class SoundPack {
+  private buf?: AudioBuffer
+  private late = 0
+  private asked = false
+  private runs = new Map<string, { s: AudioBufferSourceNode; g: GainNode; v: number }>()
+  constructor(private url: string, private map: PackMap) {}
+  private ready() {
+    if (!ac || ac.state !== 'running') return false
+    if (!this.asked) {
+      this.asked = true
+      decode(this.url).then((b) => {
+        const d = b.getChannelData(0); let top = 0, at = 0
+        for (let i = 0; i < b.sampleRate * 0.25; i++) if (Math.abs(d[i]) > top) { top = Math.abs(d[i]); at = i }
+        this.late = at / b.sampleRate - 0.1; if (Math.abs(this.late) > 0.12) this.late = 0
+        this.buf = b
+      }).catch(() => { this.asked = false })
+    }
+    return !!this.buf && sfxOn
+  }
+  play(name: string, vol = 1, rate = 1) {
+    if (!this.ready() || vol < 0.02 || live > 28 && vol < 0.4) return
+    const [gain, ...l] = this.map.one[name], [at, len] = l[Math.floor(Math.random() * l.length)], s = ac!.createBufferSource(), g = ac!.createGain()
+    s.buffer = this.buf!; s.playbackRate.value = rate * (0.92 + Math.random() * 0.16); g.gain.value = gain * Math.min(vol, 1.4) * 1.25
+    s.connect(g).connect(outputs.effects); s.onended = () => { live--; g.disconnect() }; live++; s.start(ac!.currentTime, Math.max(0, at + this.late), len)
+  }
+  /** Âm lượng 0 thì vòng lặp tự tắt sau một nhịp. */
+  loop(name: string, vol: number, rate = 1) {
+    const on = this.ready(), r = this.runs.get(name)
+    if (!on || vol < 0.01) { if (r) { this.runs.delete(name); r.g.gain.setTargetAtTime(0, ac!.currentTime, 0.12); r.s.stop(ac!.currentTime + 0.7); r.s.onended = () => r.g.disconnect() } return }
+    const [gain, at, len] = this.map.loop[name]
+    let q = r
+    if (!q) {
+      const s = ac!.createBufferSource(), g = ac!.createGain(); s.buffer = this.buf!; s.loop = true; s.loopStart = at + this.late; s.loopEnd = at + this.late + len
+      g.gain.value = 0; s.connect(g).connect(outputs.effects); s.start(0, s.loopStart + Math.random() * len); this.runs.set(name, (q = { s, g, v: -1 }))
+    }
+    if (Math.abs(q.v - vol) > 0.004) { q.v = vol; q.g.gain.setTargetAtTime(vol * gain * 1.25, ac!.currentTime, 0.09) }
+    q.s.playbackRate.setTargetAtTime(rate, ac!.currentTime, 0.09)
+  }
+  stop() { for (const [, r] of this.runs) { try { r.s.stop() } catch { /* đã dừng */ } r.g.disconnect() } this.runs.clear() }
+}
+
 /** Tên bài → [mốc quay về, mốc hết vòng], giây. Một không khí có thể có vài bài: action, action1… */
 const loops = songs as unknown as Record<string, [from: number, to: number]>
 const files = import.meta.glob('./sound/m_*.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>

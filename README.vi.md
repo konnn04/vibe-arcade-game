@@ -43,7 +43,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
 | Cờ Tướng Sân Đình | 1 đến 8 người, chia hai bên: cờ mở, cờ úp, thế cờ đố, leo bậc với máy | điện thoại hoặc TV |
 | Trống Đồng Đại Chiến | 1 đến 8: đấu tướng hai làng tới 4 đấu 4, 8 tướng, bản đồ hai đường hoặc một đường | điện thoại, TV tường thuật |
-| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống hòn đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây, nhặt súng và đúng loại đạn, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
+| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống một trong hai hòn đảo ghép từ cảnh đẹp Việt Nam, nhặt súng, đúng loại đạn, bom lửa và bom khói, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
 | Đấu Trường Sơn Màu | 1 đến 8: bắn súng sơn góc nhìn thứ nhất, 4 sân, đấu đội, giữ vòng, đặt bom sơn, mua súng BO5, cúp 8 trận | điện thoại, TV là khán đài |
 | Bóng Phủi Xóm Mình | 1 đến 8: đá banh mini 3 đến 5 người mỗi đội, Cúp Xóm 8 trận, luân lưu | TV |
 | Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |

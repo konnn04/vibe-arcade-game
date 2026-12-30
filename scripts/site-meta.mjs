@@ -40,7 +40,7 @@ export async function publishMetadata(dir, games, version, contributors) {
     const page = await browser.newPage()
     await page.setViewport({width:1200,height:630})
     const font=readFileSync(join(dir,'font.css'),'utf8')
-    const image = g => 'data:image/svg+xml;base64,' + readFileSync(join(dir,g.cover)).toString('base64')
+    const image = g => 'data:image/webp;base64,' + readFileSync(join(dir,g.cover)).toString('base64')
     const covers = games.map(g=>'<a href="'+canonical(g)+'">'+esc(g.en.title)+'</a>').join(' · ')
     for(const g of [null,...games]) {
       const title = g ? g.en.title+' · '+brand : brand+' · Local multiplayer games'
