@@ -9,6 +9,10 @@
 - **A short death scene** shows who took you out, with which gun and how much health they had left, before you start spectating.
 - **Your own eliminations get a separate notice** with the player's name and a sound.
 - **Spectators look through the scope** when the player they follow aims, on the TV and on phones.
+- **Arrange teams before a match**: join a team on your phone or ask someone to swap, and move anyone from the main screen. Works in Survival, Paint Arena, Over the Net and the team modes of the MOBA, football, tank, bomb, brawl and fighting games.
+- **Survival adds 32-contestant and players-only matches**, plus a switch to keep bots out of your squad.
+- **Survival shows teammates' health, distance and status** beside the minimap and above their heads.
+- Fixed walking through buildings on Sunwind Island: the first match used Storm Eye Island's collisions.
 - **Over the Net can show on phones**: set Where the game shows to On phones too. Each player sees from behind their own team while the TV shows the whole court.
 
 ## 0.18.0

@@ -106,7 +106,7 @@ export class TankSim implements GameHost<TankGame> {
     // Đấu đơn và đội: hai bên xen kẽ; hợp sức: tất cả ở bên trái.
     const ffa = 'aDcBbCdA', L4 = 'abcd', R4 = 'DCBA', cnt = [0, 0]
     this.ctx.players.forEach((p, i) => {
-      const team = s.mode === 'ffa' ? i : s.mode === 'team' ? i % 2 : 0
+      const team = s.mode === 'ffa' ? i : s.mode === 'team' ? p.team ?? i % 2 : 0
       let [x, z] = s.mode === 'ffa' ? at(ffa[i]) : at((team ? R4 : L4)[cnt[team] % 4])
       if (s.mode !== 'ffa' && cnt[team] >= 4) x += team ? -T : T
       if (s.mode !== 'ffa') cnt[team]++
@@ -395,7 +395,7 @@ export class TankSim implements GameHost<TankGame> {
     if (teams.length > 1) return
     if (!teams.length) return this.close(msg('Hoà ván này'), false)
     s.wins[teams[0]]++
-    const n = this.ctx.players.filter((_, i) => (s.mode === 'ffa' ? i : i % 2) === teams[0]).map((p) => p.name)
+    const n = this.ctx.players.filter((p, i) => (s.mode === 'ffa' ? i : p.team ?? i % 2) === teams[0]).map((p) => p.name)
     this.close(msg('{0} thắng ván này', s.mode === 'team' ? msg(teams[0] ? 'Đội Xanh' : 'Đội Đỏ') : n[0]), true)
   }
   private close(note: Text, ok: boolean) { const s = this.state; s.phase = 'end'; s.t = 0; s.note = note; this.ev.push(ok ? 'win' : 'fail') }
@@ -413,7 +413,7 @@ export class TankSim implements GameHost<TankGame> {
   }
   private finish() {
     const s = this.state, P = this.ctx.players
-    const team = (i: number) => (s.mode === 'ffa' ? i : s.mode === 'team' ? i % 2 : 0)
+    const team = (i: number) => (s.mode === 'ffa' ? i : s.mode === 'team' ? P[i].team ?? i % 2 : 0)
     const best = Math.max(...s.wins), key = (i: number) => s.wins[team(i)] * 1000 + s.kills[P[i].id]
     const ids = P.map((_, i) => i).sort((a, b) => key(b) - key(a))
     const w = P[ids[0]]

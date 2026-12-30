@@ -18,14 +18,16 @@ export default {
     'Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.',
     'Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng.',
   ],
+  teams: (o) => (o.mode === 'squad' ? { n: 4, size: 4 } : null),
   options: [
-    { id: 'map', label: 'Bản đồ', default: 'dao', choices: [{ value: 'dao', label: 'Đảo Mắt Bão' }, { value: 'gio', label: 'Đảo Nắng Gió' }] },
+    { id: 'map', label: 'Bản đồ', scene: true, default: 'dao', choices: [{ value: 'dao', label: 'Đảo Mắt Bão' }, { value: 'gio', label: 'Đảo Nắng Gió' }] },
     { id: 'mode', label: 'Kiểu chơi', default: 'solo', choices: [
       { value: 'solo', label: 'Đơn đấu' }, { value: 'squad', label: 'Đội bốn người' }, { value: 'lone', label: 'Một mình đấu đội' },
     ] },
-    { id: 'size', label: 'Quy mô trận', default: '64', choices: [{ value: '64', label: '64 đấu thủ' }, { value: '100', label: '100 đấu thủ' }] },
+    { id: 'size', label: 'Quy mô trận', default: '64', choices: [{ value: 'none', label: 'Chỉ người thật' }, { value: '32', label: '32 đấu thủ' }, { value: '64', label: '64 đấu thủ' }, { value: '100', label: '100 đấu thủ' }] },
+    { id: 'fill', label: 'Máy vào đội mình', default: 'on', when: (o) => o.mode === 'squad' && o.size !== 'none', choices: [{ value: 'on', label: 'Bật' }, { value: 'off', label: 'Tắt' }] },
     { id: 'length', label: 'Độ dài trận', default: 'mid', choices: [{ value: 'short', label: 'Ngắn' }, { value: 'mid', label: 'Vừa' }, { value: 'long', label: 'Dài' }] },
-    { id: 'level', label: 'Máy chơi', default: 'mid', choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }] },
+    { id: 'level', label: 'Máy chơi', default: 'mid', when: (o) => o.size !== 'none', choices: [{ value: 'easy', label: 'Dễ' }, { value: 'mid', label: 'Vừa' }, { value: 'hard', label: 'Khó' }] },
   ],
 } satisfies GameManifest as GameManifest
 

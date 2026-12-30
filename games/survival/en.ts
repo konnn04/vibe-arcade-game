@@ -28,6 +28,7 @@ addEnglish({
 
   'Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.': 'Avoid red zones and reach the white circle before the gas arrives. Last team standing wins.',
   'Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng.': 'Hold to revive a downed teammate or bring them back at a station marked with a cross.',
+  'Chỉ người thật': 'Players only', '32 đấu thủ': '32 contestants', 'Máy vào đội mình': 'Bots join your squad', 'Hết chuyến dạo đảo': 'Island tour over', 'Loại': 'Out', 'Ngã': 'Down',
   'Đơn đấu': 'Solo', 'Đội bốn người': 'Squads of four', 'Một mình đấu đội': 'Solo vs squads',
   'Quy mô trận': 'Match size', '64 đấu thủ': '64 contestants', '100 đấu thủ': '100 contestants',
   'Mở thùng tiếp tế': 'Open supply crate', 'Bão': 'Storm', 'Đổi súng': 'Swap weapon',

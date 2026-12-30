@@ -31,6 +31,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const cam=new T.PerspectiveCamera(72,1,.15,1750)
   sc.add(cam)
   if(new URLSearchParams(location.search).has('dev'))(window as any).__gl={r:stage.renderer,sc}
+  const spot3=new T.Vector3()
   let cover=terrain([]), collapsed=0, broke='', shake=0
   const noise=ears(), junk=rubble(sc,phone)
   const env=scenery(sc,phone), draw=overlay(stage.hud,phone,i=>!!ctx.players[i]&&!ctx.players[i].bot)
@@ -527,7 +528,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
       clouds.update(s.field,s.lob,t,dt,cam);murk.style.opacity=String(phone&&first?clouds.blind*.93:0)
       fx.update(dt);junk.update(dt);noise.hear(s,i,dt,p.v===-2?.7:fan*.7)
       stage.render([cam],[{x:0,y:0,w:stage.W,h:stage.H}],dt)
-      draw(s,p,tag,i,yaw,first&&!!scoped,roam,!!tv?.spec.map)
+      draw(s,p,tag,i,yaw,first&&!!scoped,roam,!!tv?.spec.map,q=>{spot3.set(q.x,q.y+(q.f===DOWN?1:2.15),q.z).project(cam);return spot3.z<1&&Math.abs(spot3.x)<.98&&Math.abs(spot3.y)<.95?[(spot3.x+1)/2,(1-spot3.y)/2]:null})
       tv?.draw(s,i)
       last=t
     }

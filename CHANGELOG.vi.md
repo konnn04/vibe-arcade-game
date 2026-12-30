@@ -9,6 +9,10 @@
 - **Bị hạ thì có đoạn phim ngắn** cho thấy ai hạ bạn, bằng súng gì, còn bao nhiêu máu, rồi mới sang xem người khác.
 - **Hạ được ai thì báo riêng** tên người đó kèm tiếng, tách khỏi dòng tin chung.
 - **Người xem nhìn thẳng qua ống ngắm** khi đấu thủ đang theo dõi mở ngắm, trên TV lẫn điện thoại.
+- **Xếp đội trước trận**: tự chọn đội trên điện thoại hoặc xin đổi chỗ với người khác, màn hình chính chuyển được mọi người. Dùng cho Sinh Tồn, Đấu Trường Sơn Màu, Sân Lưới, Trống Đồng Đại Chiến, Bóng Phủi Xóm Mình và chế độ chia đội của Bắn Tăng, Bom Nước, Loạn Đả Mây, Võ Đài Thú.
+- **Sinh Tồn thêm trận 32 đấu thủ, trận chỉ có người thật**, và nút tắt máy vào đội mình.
+- **Sinh Tồn hiện máu, khoảng cách và tình trạng đồng đội** cạnh bản đồ nhỏ và trên đầu từng người.
+- Sửa lỗi đi xuyên nhà ở Đảo Nắng Gió: trận đầu dùng nhầm va chạm của Đảo Mắt Bão.
 - **Sân Lưới chơi được trên điện thoại**: chọn Hình hiện ở đâu, Cả trên điện thoại. Mỗi người có góc nhìn sau lưng đội mình, TV vẫn chiếu toàn sân.
 
 ## 0.18.0

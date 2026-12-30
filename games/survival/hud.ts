@@ -13,13 +13,15 @@ function glyph(g:CanvasRenderingContext2D,k:string,x:number,y:number,s:number,c:
   else{g.arc(0,0,3,0,7);g.fill();g.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+.785;g.moveTo(Math.cos(a)*10,Math.sin(a)*10);g.lineTo(Math.cos(a)*6,Math.sin(a)*6)}g.stroke()}
   g.restore()
 }
+/** Màu riêng của từng đồng đội, dùng chung cho bảng máu, tên trên đầu và chấm bản đồ. */
+const MATE=['#ffd24a','#5fd0ff','#ff9ad8']
 export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => boolean) {
   const canvas=document.createElement('canvas'), map=chartMap()
   canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%'
   root.append(canvas)
   const g=canvas.getContext('2d')!
   let area='', since=-9
-  return (s: Match, p: Actor, tag: (i: number) => string, me: number, yaw: number, scoped: boolean, roam: boolean, chart: boolean) => {
+  return (s: Match, p: Actor, tag: (i: number) => string, me: number, yaw: number, scoped: boolean, roam: boolean, chart: boolean, seen: (q: Actor) => [number, number] | null) => {
     const W=root.clientWidth,H=root.clientHeight
     if(!W || !H)return
     if(canvas.width!==W || canvas.height!==H){canvas.width=W;canvas.height=H}
@@ -63,6 +65,28 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     // Trên TV góc phải là chỗ của nút hệ thống, nên số người nằm dưới bản đồ nhỏ cùng giờ bo
     const timer:[string,string,string][]=t>INTRO?[[moving?'z':'c',clock((moving?s.close:s.wait)-t)+'s',moving?'#ffdc79':'#a9e8ff']]:[]
     if(!big && (timer.length||!phone))pill(phone?timer:[...timer,...cells],-.02*H,.02*H+size+f*1.25)
+    // Đồng đội: tên, máu và khoảng cách cạnh bản đồ nhỏ, thêm tên nổi trên đầu từng người
+    const mates=p.team<0||roam?[]:s.actors.flatMap((q,i)=>q.team===p.team&&q!==p?[{q,i}]:[]).slice(0,3)
+    if(phone&&!big&&mates.length&&p.f!==ABOARD){
+      const fs=Math.max(10,11.5*h),rh=fs*1.95,bw=Math.min(W*.17,150*h),x=.02*H+size+Math.max(50,54*h)
+      g.textBaseline='middle'
+      mates.forEach(({q,i},k)=>{
+        const y=.02*H+k*(rh+3),c=MATE[k],out=q.f===OUT,down=q.f===DOWN,hp=out?0:Math.max(0,Math.min(100,q.hp))/100
+        g.globalAlpha=out?.55:1;g.fillStyle=down?'#8a2029d0':'#0d2033a8';g.beginPath();g.roundRect(x,y,bw,rh,6);g.fill()
+        g.fillStyle=c;g.beginPath();g.roundRect(x,y,4,rh,2);g.fill()
+        const note=out?tr('Loại'):down?tr('Ngã'):Math.round(dist(p,q))+'m'
+        g.font='800 '+fs*.86+'px "Baloo 2",sans-serif';g.textAlign='right';g.fillStyle=down?'#ffd0c8':'#c4dbe4';g.fillText(note,x+bw-6,y+rh*.4);const nw=g.measureText(note).width
+        g.font='800 '+fs+'px "Baloo 2",sans-serif';g.textAlign='left';g.fillStyle='#fff7de'
+        let n=tag(i);const max=bw-nw-22;if(g.measureText(n).width>max){while(n.length>1&&g.measureText(n+'…').width>max)n=n.slice(0,-1);n+='…'}
+        g.fillText(n,x+10,y+rh*.4)
+        g.fillStyle='#ffffff30';g.fillRect(x+10,y+rh-6,bw-16,3.5);g.fillStyle=down?'#ff6a55':hp>.6?'#7df09a':hp>.3?'#ffd24a':'#ff6a55';g.fillRect(x+10,y+rh-6,(bw-16)*hp,3.5)
+        g.globalAlpha=1
+        if(out||scoped)return
+        const at=seen(q);if(!at)return
+        const X=at[0]*W,Y=at[1]*H,w=34*h;g.globalAlpha=.9;g.textAlign='center';g.font='800 '+10*h+'px "Baloo 2",sans-serif';g.lineWidth=3*h;g.lineJoin='round';g.strokeStyle='#0d2033c0';g.strokeText(tag(i),X,Y-9*h);g.fillStyle=c;g.fillText(tag(i),X,Y-9*h)
+        g.fillStyle='#0d2033a0';g.fillRect(X-w/2,Y-2*h,w,3.5*h);g.fillStyle=down?'#ff6a55':'#7df09a';g.fillRect(X-w/2,Y-2*h,w*hp,3.5*h);g.globalAlpha=1
+      })
+    }
     // La bàn: dải ngắn ở giữa phía trên, chấm vàng là hướng vòng kế
     if(!big && p.f>=GLIDE && p.f<OUT){
       const w=Math.min(W*.26,H*.62), y=H*(phone?.165:.045), span=1.9, rose=['N','','E','','S','','W','']
@@ -123,7 +147,7 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     g.fillStyle='#fff';g.fillRect(yacht.x-10,yacht.z-38,20,76)
     for(const q of s.actors) if(q.f!==OUT && q!==p && (!phone||p.team===q.team)){
       if(!phone&&s.time<INTRO)continue
-      g.fillStyle=q.team===p.team?(q.f===DOWN?'#ff4733':'#42eaff'):'#ff7557'
+      g.fillStyle=q.team===p.team?(q.f===DOWN?'#ff4733':MATE[mates.findIndex(o=>o.q===q)]??'#42eaff'):'#ff7557'
       g.beginPath();g.arc(q.x,q.z,(phone||big?4:2)/k,0,Math.PI*2);g.fill()
       const n=s.actors.indexOf(q)
       if(big && !phone && (look.mk>1.8||real(n))){g.font='800 '+11*h/k+'px "Baloo 2",sans-serif';g.lineWidth=3*h/k;g.strokeStyle='#15283a';g.fillStyle='#fff';g.strokeText(tag(n),q.x,q.z-11*h/k);g.fillText(tag(n),q.x,q.z-11*h/k)}

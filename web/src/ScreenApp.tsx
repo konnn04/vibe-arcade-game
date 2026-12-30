@@ -14,6 +14,7 @@ import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
 import { GuideButton, OptionRows } from './Settings'
 import { PetPic } from './Look'
+import { TeamBoard } from './TeamBoard'
 import { UpdateNote } from './UpdateNote'
 import { Confetti, Crt, LoadBar, Marquee, Podium, Rays, Wipe } from './Arcade'
 import { Ico } from './Ico'
@@ -111,7 +112,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
       <FpsMeter />
       {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
       {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
-      {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} />}
+      {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} side={(d) => { unlockAudio(); sfx('click'); host?.side('', d) }} />}
       {phase === 'opening' && g && <div className="loading" style={{ background: g.accent }}><Rays /><Marquee><h1>{tr(g.title)}</h1></Marquee><div className="ld-row"><Crt id={g.id} /><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul></div><LoadBar n={0} of={1} /></div>}
       {phase === 'loading' && st && g && (
         <div className="loading" style={{ background: g.accent }}>
@@ -178,7 +179,7 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
   )
 }
 /** Menu riêng của game, phủ lên cảnh máy tự chơi. */
-function GameMenu({ net, st, canEdit, nav }: { net: Net; st: RoomState; canEdit: boolean; nav(a: string, v?: unknown): void }) {
+function GameMenu({ net, st, canEdit, nav, side }: { net: Net; st: RoomState; canEdit: boolean; side(d: object): void; nav(a: string, v?: unknown): void }) {
   const s = useSyncExternalStore(net.subscribe, net.get)
   const g = gameById(st.game)!
   const any = s.members.some((m) => m.role === 'player' && m.online)
@@ -190,7 +191,7 @@ function GameMenu({ net, st, canEdit, nav }: { net: Net; st: RoomState; canEdit:
         <OptionRows st={st} nav={canEdit ? nav : undefined} />
         <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><GuideButton id={g.id} /><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
       </section>
-      <ul className="howto gm-how">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul>
+      {st.sides ? <TeamBoard st={st} members={s.members} host={canEdit} send={side} /> : <ul className="howto gm-how">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul>}
       <p className="gm-room">{tr('Mã phòng')} <b>{s.room}</b></p>
       <Slots net={net} canEdit={canEdit} />
     </div>

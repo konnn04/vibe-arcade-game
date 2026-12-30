@@ -20,6 +20,9 @@ export interface RoomState {
   result: GameResult | null
   round: number
   note: Text
+  /** Ai ở đội nào, và ai đang xin đổi chỗ với ai (người được hỏi: người hỏi). */
+  sides?: Record<string, number>
+  asks?: Record<string, string>
   /** Con thú và màu của từng người trong phòng. */
   looks: Record<string, Look>
   /** Cài đặt đồ hoạ của màn hình chính, để trưởng phòng chỉnh từ điện thoại. */

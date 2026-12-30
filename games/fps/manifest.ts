@@ -9,6 +9,7 @@ export default {
   howto: ['Mỗi người chơi ngay trên điện thoại của mình, TV là khán đài tự tìm chỗ đang đánh nhau', 'Cần trái để chạy, vuốt nửa phải để nhìn, giữ nút Bắn rồi kéo để vừa bắn vừa ngắm', 'Nút Ngắm thu tâm súng lại, ngồi xuống thì bắn chụm hơn', 'Dính sơn thì đợi vài giây để vào lại. Riêng Đặt bom phải chờ hiệp sau', 'Đặt bom ở A hoặc B, giữ 3 giây để đặt, 5 giây để gỡ', 'Núp vài giây là tự hồi máu. Cóc Tía ở giữa sân là súng mạnh nhất', 'Nút bánh răng: tốc độ xoay, tự bắn khi đúng tâm, ngắm bằng nghiêng máy'],
   cast: (o) => (cup(o) ? ['Cọp', 'Beo', 'Gấu', 'Sói'] : null),
   resume: (s): Options => { let i = 1; while (i < CUP.length && s['c' + i]) i++; return i > 1 ? { cup: String(i) } : {} },
+  teams: (o) => (free(o) && (paid(o) || o.mode !== 'ffa') && o.side !== 'coop' ? { n: 2, size: 8, even: true } : null),
   options: [
     { id: 'rules', label: 'Thể thức', default: 'free', choices: [{ value: 'free', label: 'Bắn tự do' }, { value: 'buy', label: 'Tính tiền · Đặt bom BO5' }] },
     { id: 'mode', when: o => !paid(o), label: 'Kiểu chơi', scene: true, default: 'tdm', choices: [{ value: 'tdm', label: 'Đấu đội' }, { value: 'bomb', label: 'Đặt bom' }, { value: 'zone', label: 'Giữ vòng chiếm' }, { value: 'ffa', label: 'Mạnh ai nấy bắn' }, { value: 'cup', label: 'Cúp Sơn Màu', mark: (s) => `★ ${CUP.reduce((a, _, i) => a + (s['c' + (i + 1)] ?? 0), 0)}/${CUP.length * 3}` }] },

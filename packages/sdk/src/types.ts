@@ -15,6 +15,8 @@ export interface GamePlayer {
   color: string
   bot: boolean
   online: boolean
+  /** Đội đã xếp ở phòng chờ, chỉ có khi game khai teams. */
+  team?: number
   /** Kiểu điều khiển riêng đã chốt khi bắt đầu ván. */
   control?: string
 }
@@ -41,6 +43,8 @@ export interface GameOption {
   add?: { label: string; accept: string; note: string; remove?(id: string): Promise<void>; run(f: File, say: (t: Text) => void): Promise<string> }
 }
 
+/** n đội, mỗi đội tối đa size người thật. even: chia đều. both: đội nào cũng phải có người (hoặc máy của phòng) mới bắt đầu. */
+export interface TeamPlan { n: number; size: number; even?: boolean; both?: boolean }
 export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
 /** Phần nhẹ, luôn được nạp để vẽ sảnh. Không import three hay code game ở đây. */
 export interface GameManifest {
@@ -67,6 +71,8 @@ export interface GameManifest {
   /** Tổng số chỗ gồm cả máy. */
   maxSeats(o: Options): number
   options: GameOption[]
+  /** Chế độ này cho người chơi tự xếp đội trước trận. */
+  teams?(o: Options): TeamPlan | null
   /** Có thì máy chơi cùng đúng là những nhân vật này, bỏ qua số máy đã chọn. */
   cast?(o: Options): string[] | null
   /** Lựa chọn khi mở lại game, ví dụ tới màn chưa chơi. */

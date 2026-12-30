@@ -7,12 +7,18 @@ export default help({
     },
     mode: {
       solo: ['Mỗi người một phe. Bị loại là hết lượt.', 'Every player for themselves. No revives.'],
-      squad: ['Cứ bốn người vào phòng theo thứ tự sẽ thành một đội. Máy bù chỗ trống.', 'Players join squads of four in room order. Bots fill empty seats.'],
+      squad: ['Tự xếp đội ở phòng chờ, mỗi đội tối đa bốn người. Máu và khoảng cách của đồng đội hiện ở góc trái.', 'Arrange squads of up to four in the lobby. Teammates’ health and distance show at the top left.'],
       lone: ['Mỗi người chơi tự đấu với các tổ máy bốn người và những người chơi khác.', 'Face squads of up to four bots and other solo players on your own.'],
     },
     size: {
+      none: ['Không có máy, chỉ người trong phòng. Vòng đầu nhỏ để dễ gặp nhau. Cả phòng chung một đội thì thành dạo đảo.', 'No bots, only people in the room. The first zone is small so you meet sooner. If everyone is on one team, you explore the island together.'],
+      '32': ['32 đấu thủ, bao gồm máy. Nhẹ máy nhất, bo nhỏ hơn.', '32 contestants including bots. Lightest on the host, with a smaller zone.'],
       '64': ['64 đấu thủ, bao gồm máy. Phù hợp máy chủ yếu hơn.', '64 contestants including bots. Recommended for slower hosts.'],
       '100': ['100 đấu thủ, bao gồm máy. Giao tranh dày hơn trên cùng đảo.', '100 contestants including bots. More encounters on the same island.'],
+    },
+    fill: {
+      on: ['Máy vào đội cho đủ bốn người.', 'Bots fill your squad up to four.'],
+      off: ['Đội chỉ có người thật, máy lập đội riêng.', 'Your squad stays human and bots form their own teams.'],
     },
     length: {
       short: ['Khoảng 6 phút, bo thu nhanh.', 'About 6 minutes with a fast-closing zone.'],

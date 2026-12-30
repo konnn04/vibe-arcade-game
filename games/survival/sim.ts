@@ -66,6 +66,8 @@ const choose = (n: unknown, cap = 1) => clamp(Number(n) || 0, -cap, cap)
 const bearing = (a: Point, b: Point) => Math.atan2(b.x - a.x, b.z - a.z)
 const blank = () => ({ x: 0, z: 0, r: 435 })
 const radii = [435, 300, 185, 105, 52, 20, 4, 0]
+/** Ít người thì vòng đầu nhỏ ngay để còn gặp nhau. */
+const SMALL = [435, 230, 145, 88, 46, 20, 4, 0], TIGHT = [435, 130, 85, 52, 30, 14, 4, 0]
 /** Lực ném bom. */
 const THROW = 19
 /** Một cú trượt kéo dài mấy giây trên đất bằng. */
@@ -80,7 +82,8 @@ function targetZone(q: Circle, r: number, random: () => number) {
 export class Survival implements GameHost<Match> {
   state: Match
   units: Unit[] = []
-  world = terrain([])
+  /** Dựng sau khi nạp bản đồ, không thì va chạm vẫn là của đảo trước. */
+  world: ReturnType<typeof terrain>
   private random: () => number
   private level: number
   private zones: Circle[] = [blank()]
@@ -92,13 +95,15 @@ export class Survival implements GameHost<Match> {
   private nextRed = 100
   private nextCrate = 85
   private teams = new Set<number>()
+  /** Còn mấy đội thì hết trận: 1, hoặc 0 khi cả phòng chung một đội dạo đảo. */
+  private end = 1
   constructor(private ctx: HostCtx) {
-    loadMap(ctx.options.map)
+    loadMap(ctx.options.map); this.world = terrain([])
     this.random = rng(ctx.seed)
-    const o = ctx.options, count = o.size === '100' ? 100 : 64
+    const o = ctx.options, few = o.size === 'none', count = few ? ctx.players.length : o.size === '100' ? 100 : o.size === '32' ? 32 : 64
     this.pace = PACE[o.length] ?? 1
     this.level = o.level === 'easy' ? 0 : o.level === 'hard' ? 2 : 1
-    for (const r of radii.slice(1)) this.zones.push(targetZone(this.zones.at(-1)!, r, this.random))
+    for (const r of (few ? TIGHT : count === 32 ? SMALL : radii).slice(1)) this.zones.push(targetZone(this.zones.at(-1)!, r, this.random))
     const targets = new Map<number, Point>()
     // Mỗi tổ nhắm xuống một chỗ có súng nằm trên mặt đất, cách tổ khác một quãng
     const camps = drops.filter(d => d.type < ARMOR && Math.abs(d.y - ground(d.x,d.z)) < .5), pickCamp = () => {
@@ -107,8 +112,13 @@ export class Survival implements GameHost<Match> {
       return best
     }
     const people = ctx.players.filter(p => !p.bot).length
+    // Đội bốn người: ai xếp đâu ngồi đó, máy lấp chỗ trống (hoặc tự lập đội riêng)
+    const fill = new Map<number, number>()
+    if (o.mode === 'squad') ctx.players.forEach((p, i) => { const t = p.team ?? i >> 2; fill.set(t, (fill.get(t) ?? 0) + 1) })
+    if (o.fill === 'off') for (const t of fill.keys()) fill.set(t, 4)
+    const squad = (i: number) => { const p = ctx.players[i]; if (p) return p.team ?? i >> 2; let t = 0; while ((fill.get(t) ?? 0) >= 4) t++; fill.set(t, (fill.get(t) ?? 0) + 1); return t }
     for (let i = 0; i < count; i++) {
-      const team = o.mode === 'squad' ? i >> 2 : o.mode === 'lone' && i >= people ? people + ((i - people) >> 2) : i
+      const team = o.mode === 'squad' ? squad(i) : o.mode === 'lone' && i >= people ? people + ((i - people) >> 2) : i
       this.teams.add(team)
       if (!targets.has(team)) targets.set(team, pickCamp())
       const loc = targets.get(team)!
@@ -120,6 +130,7 @@ export class Survival implements GameHost<Match> {
         tap: false, interact: false, protection: 0, goal, jumpAt: INTRO + (goal.x + 380) / SPEED + this.random() * .8, think: this.random() * .32, target: -1, pack: false, near: [], stuck: 0, spin: 0, pace: 0, way: 0, again: 0, left: [], bombs: [0, 0], far: 0, lobAt: 0, burnt: 0, rammed: -9, asked: 0, flee: 0, fled: -99, steer: 0, side: 0, lost: 0, px: 0, pz: 0, rank: 0,
       })
     }
+    this.end = this.teams.size > 1 ? 1 : 0
     this.state = {
       time: 0, actors: this.units, cars: cars.map((p,i) => ({ ...p, y: land(p.x, p.z), driver: -1, s: 0, w: 0, vy: 0, hp: TOUGH(i), boom: 0 })),
       zone: blank(), next: this.zones[1], wait: this.ringAt + WAIT[0] * this.pace, close: this.ringAt + (WAIT[0] + SHRINK[0]) * this.pace, red: null, rams: [], missiles: [], ruins: [], broken: none(fences.length), used: [], taken: none(drops.length), piles: [],
@@ -337,7 +348,7 @@ export class Survival implements GameHost<Match> {
     this.settle(q)
   }
   private damage(u: Unit, dmg: number, by = -1, how = by < 0 ? -1 : this.units[by].g) {
-    if (u.f === OUT || u.f === ABOARD || this.teams.size <= 1) return
+    if (u.f === OUT || u.f === ABOARD || this.teams.size <= this.end) return
     if (by >= 0) {
       if (u.protection > this.state.time) return
       const absorb = Math.min(u.armor, dmg * .55)
@@ -850,14 +861,16 @@ export class Survival implements GameHost<Match> {
     for (const c of s.crates) c.y = Math.max(this.base(c.x, c.y, c.z), c.y - 11 * delta)
     s.shots = s.shots.filter(q => q.t > s.time - .12).slice(-24)
     for (const u of this.units) {
-      if (this.teams.size <= 1) break
+      if (this.teams.size <= this.end) break
       this.advance(u, delta)
       if (u.f !== OUT && (dist(u,s.zone) > s.zone.r || !s.zone.r)) {
         this.damage(u, delta * (s.zone.r < 8 ? 22 : [1.2, 2, 3.2, 5, 8, 11, 16][this.ring]))
       }
     }
     s.alive = this.units.filter(u => u.f < OUT).length; s.teams = this.teams.size
-    if (s.teams === 1) {
+    // Dạo đảo một mình: gục rồi thì chờ xem hết cảnh mới tổng kết
+    if (!s.teams) { if (!this.wake) this.wake = s.time + 5; else if (s.time > this.wake) this.close() }
+    else if (s.teams === this.end) {
       s.winner = [...this.teams][0]; s.red = null; s.shots = []; s.missiles = []; this.bombs.clear(); s.lob = []; s.field = []
       const last = this.units.find(u => u.team === s.winner && u.f < OUT) ?? this.units[0]
       s.over = { t: s.time, ...this.pad(last), a: this.random() * 6.28, go: -1 }
@@ -865,6 +878,7 @@ export class Survival implements GameHost<Match> {
     }
   }
   private ended = false
+  private wake = 0
   private riders: Unit[] = []
   /** Đội thắng vẫn tự đi lại, ra tới cửa trực thăng thì lên; đủ người hoặc hết giờ chờ là cất cánh. */
   private leave(dt: number) {
@@ -899,7 +913,7 @@ export class Survival implements GameHost<Match> {
       return { id: p.id, name: p.name, color: p.color, rank: u.rank || 1, detail: msg('Hạng {0} · {1} lần hạ', u.rank || 1, u.k) }
     }).sort((a,b) => a.rank - b.rank || this.player(b.id).k - this.player(a.id).k)
     const win = rows.find(p => p.rank === 1)
-    this.ctx.end({ title: win ? msg('Chiến thắng trên Đảo Mắt Bão!') : msg('Đội máy {0} sống sót', s.winner + 1), rows })
+    this.ctx.end({ title: !this.end ? 'Hết chuyến dạo đảo' : win ? msg('Chiến thắng trên Đảo Mắt Bão!') : msg('Đội máy {0} sống sót', s.winner + 1), rows })
   }
 }
 

@@ -4,6 +4,7 @@ import { setSfx } from '@arcade/sdk/audio'
 import { readSave, writeSave } from './progress'
 import { assignLooks, changeLook } from './colors'
 import { COLORS, type Member, type Net, type RoomState } from './net'
+import { join, planOf, roomy, seat, shuffle, trade, type Sides } from './teams'
 import { controlOption, defaults, gameById, learn, loadScreen } from './registry'
 
 const STEP = 1 / 60
@@ -75,8 +76,13 @@ export class HostSession {
   private resize = () => this.view?.resize()
   private hidden = () => { if (document.hidden && this.st.phase === 'playing') this.patch({ phase: 'paused', note: msg('Màn hình đang bị ẩn') }) }
   private push() { this.net.pushState(this.st) }
+  private sides: Sides = {}
   private patch(p: Partial<RoomState>) {
     this.st = { ...this.st, ...p }
+    if (this.st.phase === 'menu') {
+      const plan = planOf(gameById(this.st.game), this.st.options)
+      if (plan) { this.sides = seat(this.humans().map((m) => m.id), plan, this.sides); this.st.sides = this.sides } else this.st.sides = this.st.asks = undefined
+    } else this.st.asks = undefined
     if (this.st.phase !== 'paused') this.st.countdown = undefined
     this.push()
   }
@@ -126,9 +132,26 @@ export class HostSession {
       return
     }
     if (d?.k === 'look') { const looks = ['loading', 'playing', 'paused'].includes(this.st.phase) ? null : changeLook(this.st.looks, from, d.v); if (looks) this.patch({ looks }); return }
+    if (d?.k === 'side') return this.side(from, d)
     if (d?.k === 'nav' && from === this.st.leader) this.nav(d.a, d.v)
   }
 
+  /** Xếp đội: ai cũng tự đổi được đội mình; đổi chỗ với người khác thì phải được đồng ý. from rỗng là màn hình chính. */
+  side(from: string, d: any) {
+    const s = this.st, plan = planOf(gameById(s.game), s.options), now = s.sides
+    if (s.phase !== 'menu' || !plan || !now) return
+    const asks = { ...s.asks }, set = (n: Sides | null, ...who: string[]) => {
+      if (!n) return
+      for (const [to, by] of Object.entries(asks)) if (who.includes(to) || who.includes(by)) delete asks[to]
+      this.sides = n; this.patch({ asks, note: '' })
+    }
+    if (d.do === 'mix') { if (!from || from === s.leader) set(shuffle(now, plan), ...Object.keys(now)) }
+    else if (d.do === 'move') { if (!from) set(typeof d.to === 'string' ? trade(now, d.id, d.to) : join(now, plan, d.id, d.t), d.id, d.to) }
+    else if (d.do === 'join') set(join(now, plan, from, d.t), from)
+    else if (d.do === 'swap') { if (typeof d.to === 'string' && trade(now, from, d.to)) { for (const k in asks) if (asks[k] === from) delete asks[k]; asks[d.to] = from; this.patch({ asks }) } }
+    else if (d.do === 'yes' && asks[from]) set(trade(now, from, asks[from]), from, asks[from])
+    else if (d.do === 'no') { delete asks[from]; this.patch({ asks }) }
+  }
   /** Lệnh từ chuột/bàn phím ở màn hình hoặc từ điện thoại của trưởng phòng. */
   nav(a: string, v?: any) {
     const s = this.st
@@ -236,6 +259,12 @@ export class HostSession {
     if (option) for (const p of players) p.control = this.st.controls?.[p.id] ?? option.default
     const all = COLORS.map((_, i) => i), free = all.filter((i) => !players.some((p) => p.slot === i)), hue = all.filter((i) => !players.some((p) => p.color === COLORS[i]))
     for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[hue[i]], bot: true, online: true })
+    const plan = planOf(g, o)
+    if (plan) {
+      const sides = seat(hs.map((m) => m.id), plan, this.sides)
+      for (const p of players) p.team = sides[p.id] ??= roomy(sides, plan)
+      if (plan.both) for (let t = 0; t < plan.n; t++) if (!players.some((p) => p.team === t)) return this.toMenu(msg('Mỗi đội cần ít nhất một người. Hãy xếp lại đội hoặc thêm máy.'))
+    }
     const round = this.st.round + 1
     this.patch({ phase: 'loading', players, ready: [], result: null, round, note: '' })
     this.loadTimer = window.setTimeout(() => this.tryBegin(true), LOAD_TIMEOUT)

@@ -33,7 +33,7 @@ export class BrawlSim implements GameHost<BrawlGame> {
     Object.assign(s, { phase: 'ready', t: 0, p: [], shots: [], crates: [], rocks: [], lava: FLOOR - 4, wind: 0 })
     this.sx.clear(); this.cvy.clear(); this.crumb = this.map.blocks.map(() => -1); this.crateT = 0.6; this.rockT = 3
     const spots = this.map.spawn, turn = Math.floor(this.r() * 8)
-    this.ctx.players.forEach((p, i) => { const team = s.mode === 'ffa' ? i : s.mode === 'team' ? i % 2 : 0; const q = s.mode === 'team' ? spots.filter(([x]) => (team ? x > 0 : x < 0))[(i >> 1) % 4] : spots[(i + turn) % 8]; this.add(p.id, team, q[0], q[1], 100, this.skill) })
+    this.ctx.players.forEach((p, i) => { const side = (k: number) => this.ctx.players[k].team ?? k % 2, team = s.mode === 'ffa' ? i : s.mode === 'team' ? side(i) : 0; const q = s.mode === 'team' ? spots.filter(([x]) => (team ? x > 0 : x < 0))[this.ctx.players.slice(0, i).filter((_, k) => side(k) === team).length % 4] : spots[(i + turn) % 8]; this.add(p.id, team, q[0], q[1], 100, this.skill) })
     if (s.mode === 'waves') { s.wave++; this.left = 2 + s.wave + Math.round(this.ctx.players.length * 0.8); this.spawnT = 0; s.note = msg(s.wave % 5 ? 'Đợt {0}' : 'Đợt {0}: Đại ca tới!', s.wave) } else s.note = this.map.name
     this.blocks(); this.ev.push('round')
   }
@@ -234,7 +234,7 @@ export class BrawlSim implements GameHost<BrawlGame> {
   private over(won: boolean) {
     if (this.ended) return
     this.ended = true
-    const s = this.state, P = this.ctx.players, tm = (i: number) => (s.mode === 'ffa' ? i : s.mode === 'team' ? i % 2 : 0), sc = (i: number) => s.wins[tm(i)] * (s.mode === 'waves' ? 0 : 100) + s.kills[P[i].id], idx = P.map((_, i) => i).sort((a, b) => sc(b) - sc(a)), best = s.wins.indexOf(Math.max(...s.wins))
+    const s = this.state, P = this.ctx.players, tm = (i: number) => (s.mode === 'ffa' ? i : s.mode === 'team' ? P[i].team ?? i % 2 : 0), sc = (i: number) => s.wins[tm(i)] * (s.mode === 'waves' ? 0 : 100) + s.kills[P[i].id], idx = P.map((_, i) => i).sort((a, b) => sc(b) - sc(a)), best = s.wins.indexOf(Math.max(...s.wins))
     s.phase = 'over'; s.note = s.mode === 'waves' ? (won ? 'Dẹp sạch mười đợt!' : msg('Trụ tới đợt {0}', s.wave)) : s.mode === 'team' ? msg('{0} thắng!', best ? 'Đội Xanh' : 'Đội Đỏ') : msg('{0} thắng!', P[best].name)
     this.ev.push('win')
     this.ctx.end({ title: s.note, rows: idx.map((i) => ({ id: P[i].id, name: P[i].name, color: P[i].color, rank: 1 + idx.filter((j) => (s.mode === 'team' ? s.wins[tm(j)] > s.wins[tm(i)] : sc(j) > sc(i))).length, detail: s.mode === 'waves' ? msg('hạ {0}', s.kills[P[i].id]) : msg('{0} ván, hạ {1}', s.wins[tm(i)], s.kills[P[i].id]) })) })

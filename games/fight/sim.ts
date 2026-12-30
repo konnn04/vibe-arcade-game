@@ -72,7 +72,7 @@ export class FightSim implements GameHost<FightGame> {
   /** Chia người thành hai đội; mỗi người giữ một hay vài con, thiếu thì máy lấp vào. */
   private makeTeams() {
     const s = this.state, P = this.ctx.players, sides: string[][] = [[], []]
-    ;[...P].sort((a, b) => Number(a.bot) - Number(b.bot)).forEach((p, i) => sides[i % 2].push(p.id))
+    ;[...P].sort((a, b) => Number(a.bot) - Number(b.bot)).forEach((p, i) => sides[p.team ?? i % 2].push(p.id))
     const most = Math.max(sides[0].length, sides[1].length, 1), size = clamp(Math.max(this.ctx.options.size === '3' ? 3 : 2, most), 2, 4)
     s.size = size
     s.team = sides.map((own, side) => Array.from({ length: size }, (_, j) => {

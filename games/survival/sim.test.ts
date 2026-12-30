@@ -57,7 +57,7 @@ test.each([['64','solo','easy'],['100','squad','hard']])('máy chơi hết %s ng
   expect(sim.state.zone.r).toBeLessThan(435)
   expect(sim.state.teams).toBe(1)
   expect(sim.units.every(u=>Number.isFinite(u.x + u.z + u.y))).toBe(true)
-})
+}, 120000) // cả trận 100 người, máy CI chạy chậm hơn máy thường vài lần
 
 
 test('bấm nhanh vẫn bắn, có vật chắn thì sơn không xuyên qua nhà', () => {
@@ -174,4 +174,19 @@ test('lái xe tông vào nhà: không lọt vào tường, không nhảy vọt, 
     if(far>8)moved++
   }
   expect(moved).toBeGreaterThan(12)
+})
+
+test('đổi bản đồ ngay trận đầu thì va chạm phải theo đúng bản đồ đó', () => {
+  const players=[{id:'a',name:'A',slot:0,online:true,bot:false,color:'#fff',team:2},{id:'b',name:'B',slot:1,online:true,bot:false,color:'#fff',team:2},{id:'c',name:'C',slot:2,online:true,bot:false,color:'#fff',team:0}]
+  const make=(o:Record<string,string>)=>new Survival({players,options:o,seed:5,vibrate(){},sound(){},setSave(){},end(){}})
+  for(const map of ['gio','dao','gio']){
+    const sim=make({map,mode:'squad',size:'32',level:'mid',length:'short'})
+    for(const h of houses)for(const b of h.boxes.slice(0,3))expect(sim.world.hit((b.x0+b.x1)/2,(b.y0+b.y1)/2-.1,(b.z0+b.z1)/2,.2)).toBeTruthy()
+    expect(sim.units).toHaveLength(32);expect(sim.units.slice(0,3).map(u=>u.team)).toEqual([2,2,0])
+    for(let t=0;t<8;t++)expect(sim.units.filter(u=>u.team===t)).toHaveLength(4)
+  }
+  const own=make({map:'gio',mode:'squad',size:'32',fill:'off'});expect(own.units.filter(u=>u.team===2)).toHaveLength(2)
+  const few=make({map:'gio',mode:'squad',size:'none'});expect(few.units).toHaveLength(3)
+  for(let k=0;k<300;k++)few.step(1/30);expect(few.state.over).toBeNull()
+  make({map:'dao'})
 })

@@ -258,7 +258,7 @@ function build() {
       spots.push({ x, z })
       if (n % 5 === 0) cars.push({ x: x - uz * o * side, z: z + ux * o * side, a: Math.atan2(ux, uz) })
       if (n % 2 === 0) { const X = x + uz * (r.w / 2 + 1.6) * side, Z = z - ux * (r.w / 2 + 1.6) * side; if (free(X, Z, .7)) drops.push({ x: X, z: Z, y: ground(X, Z), type: item() }) }
-      if (n % 27 === 5) { const X = x - uz * (r.w / 2 + 3) * side, Z = z + ux * (r.w / 2 + 3) * side; if (free(X, Z, 2.5)) stations.push({ x: X, z: Z }) }
+      if (n % 27 === 5) { const X = x - uz * (r.w / 2 + 3) * side, Z = z + ux * (r.w / 2 + 3) * side; if (free(X, Z, 2.5)) { stations.push({ x: X, z: Z }); fixed.push(box(X, ground(X, Z) - .5, Z, 1.1, 2.7, 1.1, '#e8f0ea')) } }
     }
   }
   for (const r of roads) if (r.town) for (let i = 1; i < r.p.length; i++) {

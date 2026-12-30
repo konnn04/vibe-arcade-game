@@ -200,3 +200,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .gs-own { display: flex; gap: 4px; min-width: 0; }
 .gs-own .gs-pick { flex: 1; }
 .gs-own .gs-remove { min-width: 48px; padding: .45em; background: #682339; color: white; font-size: .9em; box-shadow: none; }
+/* Xếp đội */
+.teams { display: grid; gap: .5em; width: 100%; text-align: left; } .teams > header { display: flex; align-items: center; justify-content: space-between; gap: .6em; } .teams h2 { margin: 0; font-size: 1.2em; } .teams > header button { min-height: 40px; padding: .2em .8em; font-size: .9em; }
+.tm-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6em, 1fr)); gap: .5em; } .tm-col { display: grid; align-content: start; gap: .35em; padding: .45em; border-radius: .9em; background: color-mix(in srgb, var(--t) 22%, rgba(27,21,48,.86)); border: 2px solid color-mix(in srgb, var(--t) 55%, transparent); min-width: 0; } .tm-col.mine { border-color: var(--t); }
+.tm-col h3 { margin: 0; display: flex; justify-content: space-between; color: var(--t); font-size: 1em; } .tm-col h3 small { color: #fff4dc; opacity: .8; }
+.tm-col button { min-height: 44px; min-width: 0; padding: .2em .5em; border-radius: .7em; box-shadow: none; font-size: .95em; } .tm-who { display: flex; align-items: center; gap: .4em; background: var(--c); color: var(--ink); border: 2px solid transparent; } .tm-who:disabled { opacity: 1; } .tm-who.me { border-color: #fff; } .tm-who[aria-pressed=true] { outline: 3px solid #fff; } .tm-who b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; } .tm-who small { font-size: .78em; white-space: nowrap; } .tm-who .petpic { flex: none; height: 2.1em; }
+.tm-in { background: none; color: #fff4dc; border: 2px dashed var(--t); }
+.tm-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: .6em .8em; border-radius: .9em; background: #fff4dc; color: var(--ink); } .tm-ask p { flex: 1 1 10em; margin: 0; font-weight: 800; } .tm-ask button { min-height: 44px; }
+.gmenu > .teams { grid-column: 2; grid-row: 1; align-self: end; justify-self: end; width: min(100%, 32em); padding: .9em 1.1em; border-left: 4px solid var(--ink); }
+.ph-foot .tm-ask { width: 100%; text-align: left; }

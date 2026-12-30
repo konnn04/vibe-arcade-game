@@ -24,7 +24,7 @@ export class BombSim implements GameHost<BombGame> {
   setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); const q = this.inp.get(id); if (q) q.mx = q.my = 0 }
   input(id: string, d: any) { const q = this.inp.get(id); if (!q || !d) return; const n = (v: any) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0); q.mx = n(d.mx); q.my = n(d.my); if (Number.isInteger(d.b)) { if (d.b < q.sb) q.sb = 0; q.b = Math.min(d.b, q.sb + 2) } if (Number.isInteger(d.k)) { if (d.k < q.sk) q.sk = 0; q.k = Math.min(d.k, q.sk + 1) } }
   snapshot() { return this.state }
-  hud(id: string) { const s = this.state, p = s.p.find((q) => q.id === id), i = this.ctx.players.findIndex((q) => q.id === id); return p ? { n: p.n, r: p.r, s: p.s, kick: p.kick, kim: p.kim, khien: p.khien, bub: Math.ceil(p.bub), alive: p.alive, coop: s.mode === 'coop', team: s.mode === 'team' ? i % 2 : -1, wins: s.mode === 'coop' ? s.stage : s.wins[s.mode === 'team' ? i % 2 : i], need: s.mode === 'coop' ? STAGES : s.need, lives: s.lives, kills: s.kills[id] } : null }
+  hud(id: string) { const s = this.state, p = s.p.find((q) => q.id === id), i = this.ctx.players.findIndex((q) => q.id === id); return p ? { n: p.n, r: p.r, s: p.s, kick: p.kick, kim: p.kim, khien: p.khien, bub: Math.ceil(p.bub), alive: p.alive, coop: s.mode === 'coop', team: s.mode === 'team' ? p.team : -1, wins: s.mode === 'coop' ? s.stage : s.wins[p.team], need: s.mode === 'coop' ? STAGES : s.need, lives: s.lives, kills: s.kills[id] } : null }
 
   private next() {
     const s = this.state, co = s.mode === 'coop', P = this.ctx.players, st = stageOf(s.stage); if (!this.bag.length) this.bag = shuffle(this.r, MAPS.map((_, i) => i))
@@ -33,7 +33,8 @@ export class BombSim implements GameHost<BombGame> {
     for (let i = 0; i < s.g.length; i++) if (s.g[i] === C.crate && this.r() < (co ? 0.3 : 0.08)) s.g[i] = C.free
     // Chỗ bắt đầu luôn có đường ra: gỡ tường chắn sát chỗ đứng
     const off = Math.floor(this.r() * 8), sp = s.mode === 'ffa' ? SPAWN.map((_, i) => SPAWN[(i + (P.length > 4 ? off : Math.floor(off / 4) * 0)) % 8]) : SPAWN
-    s.p = P.map((p, i) => { const o = old.get(p.id), keep = co && o, q = co ? SPAWN[[0, 3, 6, 0, 3, 6, 0, 3][i]] : s.mode === 'team' ? SPAWN[[0, 1, 3, 2, 6, 7, 4, 5][i]] : sp[i]; return { id: p.id, team: s.mode === 'ffa' ? i : s.mode === 'team' ? i % 2 : 0, x: q[0], y: q[1], d: 2, mv: false, alive: true, bub: 0, inv: 2, n: keep ? o.n : 1, r: keep ? o.r : 1, s: keep ? o.s : 0, kick: !!(keep && o.kick), kim: keep ? o.kim : 1, khien: keep ? o.khien : 0, out: 0 } })
+    const side = (i: number) => P[i].team ?? i % 2
+    s.p = P.map((p, i) => { const o = old.get(p.id), keep = co && o, q = co ? SPAWN[[0, 3, 6, 0, 3, 6, 0, 3][i]] : s.mode === 'team' ? SPAWN[[[0, 3, 6, 4], [1, 2, 7, 5]][side(i)][P.slice(0, i).filter((_, k) => side(k) === side(i)).length % 4]] : sp[i]; return { id: p.id, team: s.mode === 'ffa' ? i : s.mode === 'team' ? side(i) : 0, x: q[0], y: q[1], d: 2, mv: false, alive: true, bub: 0, inv: 2, n: keep ? o.n : 1, r: keep ? o.r : 1, s: keep ? o.s : 0, kick: !!(keep && o.kick), kim: keep ? o.kim : 1, khien: keep ? o.khien : 0, out: 0 } })
     if (co) { const free = s.g.map((c, i) => [c, i]).filter(([c, i]) => c !== C.wall && i % GW > 5).map(([, i]) => i); for (const k of st.mons) { const i = free.splice(Math.floor(this.r() * free.length), 1)[0], x = i % GW, y = Math.floor(i / GW); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) if (inside(x + a, y + b) && (s.g[ix(x + a, y + b)] !== C.wall || k === 'boss')) s.g[ix(x + a, y + b)] = C.free; const hp = k === 'boss' ? MONS.boss.hp + st.boss * 3 + P.length * 2 : MONS[k].hp, id = ++this.ids; s.m.push({ id, k, x, y, hp, max: hp, d: Math.floor(this.r() * 4), s: 0 }); this.mt.set(id, { t: 2 + this.r() * 2, inv: 0, sd: 0 }) } s.left = s.m.length; s.note = st.boss >= 0 ? BOSSES[st.boss] : msg('Ải {0}', s.stage) } else s.note = MAPS[s.map].name
     this.ev.push('round')
   }
@@ -62,7 +63,7 @@ export class BombSim implements GameHost<BombGame> {
   private finish() {
     if (this.done) return; this.done = true; const s = this.state, P = this.ctx.players
     if (s.mode === 'coop') { const ok = s.lives >= 0 && !s.m.length; this.ctx.end({ title: ok ? 'Dẹp yên cả bốn vùng!' : msg('Dừng ở ải {0}', s.stage), rows: [...P].sort((a, b) => s.kills[b.id] - s.kills[a.id]).map((p, i) => ({ id: p.id, name: p.name, color: p.color, rank: i + 1, detail: msg('hạ {0}', s.kills[p.id]) })), ...(ok ? {} : { next: { ...this.ctx.options, stage: String(s.stage) }, nextText: 'Thử lại ải này' }) }); return }
-    const sc = (i: number) => s.wins[s.mode === 'team' ? i % 2 : i], rows = P.map((p, i) => ({ id: p.id, name: p.name, color: p.color, rank: 1 + P.filter((_, k) => sc(k) > sc(i)).length, detail: msg('{0} ván, hạ {1}', sc(i), s.kills[p.id]) })).sort((a, b) => a.rank - b.rank || s.kills[b.id] - s.kills[a.id])
+    const sc = (i: number) => s.wins[s.mode === 'team' ? P[i].team ?? i % 2 : i], rows = P.map((p, i) => ({ id: p.id, name: p.name, color: p.color, rank: 1 + P.filter((_, k) => sc(k) > sc(i)).length, detail: msg('{0} ván, hạ {1}', sc(i), s.kills[p.id]) })).sort((a, b) => a.rank - b.rank || s.kills[b.id] - s.kills[a.id])
     this.ctx.end({ title: s.mode === 'team' ? (s.wins[1] > s.wins[0] ? 'Đội Xanh thắng!' : 'Đội Đỏ thắng!') : msg('{0} vô địch!', rows[0].name), rows })
   }
 

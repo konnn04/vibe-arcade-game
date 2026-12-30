@@ -109,7 +109,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BrawlGame> {
       if (k !== topK) {
         topK = k; const alive = new Set(s.p.filter((p) => p.alive).map((p) => p.id)), pip = (n: number) => `<s>${Array.from({ length: s.need }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</s>`
         $('.br-top').innerHTML = s.mode === 'waves' ? `<p class="big"><b>${tr('Đợt {0}', s.wave)}/${s.need}</b><span>${tr('Còn {0} lượt', s.lives)}</span></p>` + ctx.players.map((p) => `<p style="--c:${p.color}" class="${alive.has(p.id) ? '' : 'out'}"><b>${esc(p.name)}</b><span>${tr('hạ {0}', s.kills[p.id])}</span></p>`).join('')
-          : s.mode === 'team' ? [0, 1].map((t) => `<p class="big" style="--c:${t ? '#2f8bff' : '#ff4b3e'}"><b>${tr(t ? 'Đội Xanh' : 'Đội Đỏ')}</b>${pip(s.wins[t])}<span>${ctx.players.filter((_, i) => i % 2 === t).map((p) => `<em style="opacity:${alive.has(p.id) ? 1 : 0.4}">${esc(p.name)}</em>`).join(' ')}</span></p>`).join('')
+          : s.mode === 'team' ? [0, 1].map((t) => `<p class="big" style="--c:${t ? '#2f8bff' : '#ff4b3e'}"><b>${tr(t ? 'Đội Xanh' : 'Đội Đỏ')}</b>${pip(s.wins[t])}<span>${ctx.players.filter((p, i) => (p.team ?? i % 2) === t).map((p) => `<em style="opacity:${alive.has(p.id) ? 1 : 0.4}">${esc(p.name)}</em>`).join(' ')}</span></p>`).join('')
           : ctx.players.map((p, i) => `<p style="--c:${p.color}" class="${alive.has(p.id) ? '' : 'out'}"><b>${esc(p.name)}</b>${pip(s.wins[i])}</p>`).join('')
       }
       const big = ready ? tr(s.note) : s.phase === 'play' ? (s.t < 0.6 ? tr('Đánh!') : '') : tr(s.note)
