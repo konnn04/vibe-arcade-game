@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -1932,7 +1932,7 @@
             "title": "Controls",
             "lines": [
               "Left stick to run, swipe the right half to look.",
-              "Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload, Paint bomb.",
+              "Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload. Bomb button: tap to throw, hold and swipe sideways to switch type.",
               "Scoped guns: hold Fire to open the scope and release to shoot. A quick tap fires at once. Press Aim while holding to cancel.",
               "Tap the gun picture to switch guns. The gear button sets turn speed, auto-fire and tilt aiming."
             ]
@@ -1996,7 +1996,7 @@
             "title": "Điều khiển",
             "lines": [
               "Cần trái để chạy, vuốt nửa bên phải để nhìn.",
-              "Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn, Bom sơn.",
+              "Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn. Nút Bom: chạm để ném, giữ rồi vuốt ngang để đổi loại.",
               "Súng có ống ngắm: giữ nút Bắn để mở ngắm, thả ra thì bắn. Chạm nhanh thì bắn ngay. Đang giữ mà bấm Ngắm là thôi không bắn.",
               "Chạm hình súng để đổi súng. Nút bánh răng chỉnh tốc độ xoay, tự bắn, ngắm bằng nghiêng máy."
             ]
@@ -2078,6 +2078,7 @@
               "Walk up to loot or a loot box to see a list, then tap what you want. Take what I need grabs only matching ammo, medkits, drinks, better armor and a backpack.",
               "The backpack button opens your bag to use items, swap guns or drop things. It holds 100, or 80 more with a backpack.",
               "Fire bombs shatter on landing and burn for 7 seconds, hurting the thrower too. Smoke blocks sight for 15 seconds, even for bots, and puts out fire.",
+              "Bomb button: tap to throw the one you hold, or hold and swipe sideways to switch between fire and smoke.",
               "A medkit takes almost 4 seconds and heals 65. An energy drink takes over 2 seconds, then heals slowly for 45 seconds and speeds you up. Firing, jumping or getting hit cancels it."
             ]
           },
@@ -2161,6 +2162,7 @@
               "Lại gần đồ hay hòm đồ thì hiện danh sách, chạm món nào lấy món đó. Lấy đồ cần chỉ lấy đạn hợp súng, thuốc, nước, giáp tốt hơn và ba lô.",
               "Nút ba lô mở túi đồ để dùng, đổi súng hoặc vứt bớt. Túi chứa 100, nhặt ba lô được thêm 80.",
               "Bom lửa vỡ khi chạm đất và cháy 7 giây, bỏng cả người ném. Bom khói che tầm nhìn 15 giây, máy cũng không thấy bạn, và dập được lửa.",
+              "Nút Bom: chạm để ném loại đang cầm, giữ rồi vuốt ngang để đổi giữa bom lửa và bom khói.",
               "Hộp cứu thương mất gần 4 giây, hồi 65 máu. Nước tăng lực mất hơn 2 giây, hồi dần trong 45 giây và chạy nhanh hơn. Bắn, nhảy hoặc trúng đạn thì hỏng."
             ]
           },
