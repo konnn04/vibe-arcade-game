@@ -1,5 +1,5 @@
 {
-  "version": "0.19.1",
+  "version": "0.20.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -1816,7 +1816,7 @@
         "modes": [
           "Tournament",
           "Cash table",
-          "Turbo",
+          "Fast",
           "Short deck 6+",
           "Pot-limit Omaha",
           "Ten tables"
@@ -2299,7 +2299,8 @@
             "lines": [
               "Shade Cat is the assassin, Slingshot Bunny shoots from range, Fire Fox casts fire.",
               "Bronze Buffalo tanks, Flag Dog hooks enemies in, Water Elephant slows them.",
-              "Doc Bamboo heals and shields, Stripe Tiger brawls and drains health."
+              "Doc Bamboo heals and shields, Stripe Tiger brawls and drains health.",
+              "Tiny Mouse lays traps, Piggy Bank shields the team, Staff Monkey jumps in and out, Rooster calls sunbeams from afar."
             ]
           },
           {
@@ -2358,7 +2359,8 @@
             "lines": [
               "Mèo Mun sát thủ, Thỏ Ná bắn xa, Cáo Lửa phép thuật.",
               "Trâu Đồng đỡ đòn, Cún Cờ kéo địch về, Voi Nước làm chậm.",
-              "Thầy Lang Trúc chữa và che chắn, Cọp Rằn đánh gần và tự hồi máu."
+              "Thầy Lang Trúc chữa và che chắn, Cọp Rằn đánh gần và tự hồi máu.",
+              "Chuột Nhắt đặt bẫy, Heo Đất che chắn, Khỉ Gậy nhảy vào nhảy ra, Gà Trống giáng tia nắng từ xa."
             ]
           },
           {
@@ -3070,9 +3072,9 @@
         "ai:Claude"
       ],
       "kind": "board",
-      "accent": "#22566a",
-      "tags": "cờ tỷ phú",
-      "minPlayers": 1,
+      "accent": "#2a8a9c",
+      "tags": "monopoly business tour mua đất xúc xắc",
+      "minPlayers": 2,
       "maxPlayers": 8,
       "defaultPlayers": 8,
       "maxSeats": 8,
@@ -3082,108 +3084,114 @@
       "cover": "games/tycoon/cover.webp",
       "video": "games/tycoon/clip.mp4",
       "images": [
-        "games/tycoon/pics/map-cho.webp",
-        "games/tycoon/pics/map-dao.webp",
-        "games/tycoon/pics/map-lang.webp"
+        "games/tycoon/pics/map-24.webp",
+        "games/tycoon/pics/map-32.webp",
+        "games/tycoon/pics/map-40.webp",
+        "games/tycoon/pics/place-bangioc.webp",
+        "games/tycoon/pics/place-city.webp",
+        "games/tycoon/pics/place-countryside.webp",
+        "games/tycoon/pics/place-halong.webp",
+        "games/tycoon/pics/place-highland.webp",
+        "games/tycoon/pics/place-hills.webp",
+        "games/tycoon/pics/place-kebang.webp",
+        "games/tycoon/pics/place-phuquoc.webp"
       ],
       "en": {
-        "title": "Market Street Fortune",
-        "tagline": "Buy stalls, build up, get rich",
+        "title": "Vietnam Tycoon",
+        "tagline": "Travel across Vietnam, buy land, build hotels",
         "howto": [
-          "Walk with one die or ride with two",
-          "Buy free land or let the table bid for it",
-          "Visitors to your stalls pay you",
-          "Own a whole ward to build all the way up",
-          "Docks ferry you across, the shrine yard lights a lantern",
-          "After the last round the biggest fortune wins"
+          "Roll two dice and move, doubles roll again",
+          "Land on free land to buy it, otherwise everyone bids for it",
+          "Anyone who lands on your land pays rent",
+          "Own a whole colour to build houses, four houses become a hotel",
+          "Short of cash, sell buildings or mortgage land, or go bankrupt",
+          "The last one with money, or the richest when rounds end, wins"
         ],
         "guide": [
           {
             "title": "How to win",
             "lines": [
-              "When rounds end, the biggest fortune wins: cash plus land and buildings.",
-              "Short of cash, sell buildings or pawn land, or go bust."
+              "Bankrupt everyone else, or be the richest when rounds end. Cash, land and buildings all count."
             ]
           },
           {
             "title": "On your turn",
             "lines": [
-              "Walk rolls one die, Ride rolls two. Doubles move again, three in a row jams you.",
-              "Land on an empty plot to buy it, otherwise everyone bids for it.",
-              "Visitors to your stall pay you. On your turn you can build and offer trades.",
-              "Stuck on the bridge? Pay, use a card, or try for doubles."
+              "Press Roll on your phone. Doubles roll again, three in a row sends you to the island.",
+              "Buy free land or let everyone bid for it. On someone else's land you pay rent.",
+              "A whole colour doubles its bare rent and lets you build.",
+              "Open Manage to build, sell or mortgage. Press Trade to swap land with others."
             ]
           },
           {
-            "title": "Items",
+            "title": "Special spaces",
             "lines": [
-              "Own a whole ward to double bare land fees and build up to towers.",
-              "At a dock you can ferry to another one. Owning more docks earns more.",
-              "Shrine Yard: hang a lantern to double one stall. Tea Stall: find some cash.",
-              "Every few rounds the town changes: rain, festivals, cheap building."
+              "Start: collect a salary when you pass. Cards: draw a lucky or unlucky card. Tax: pay up.",
+              "Airport: pay to fly to any space. Festival: raise the rent on one of your spaces.",
+              "On the island: pay, use a card, or try for doubles."
             ]
           },
           {
             "title": "Tips",
             "lines": [
-              "Keep some cash for other people's stalls."
+              "Keep some cash for rent.",
+              "Tap a player on your phone to see what they own."
             ]
           }
         ],
         "modes": [
-          "Lakeside Village (24)",
-          "Two Banks Market (32)",
-          "Windy Isle (40)"
+          "Small, 24 spaces",
+          "Medium, 32 spaces",
+          "Large, 40 spaces"
         ]
       },
       "vi": {
-        "title": "Phố Chợ Phát Tài",
-        "tagline": "Mua sạp, xây lầu, làm giàu cả phố",
+        "title": "Cờ Tỷ Phú",
+        "tagline": "Đi khắp Việt Nam, mua đất, xây khách sạn",
         "howto": [
-          "Đi bộ đổ một xúc xắc, đi xe đổ hai",
-          "Ghé đất trống thì mua, không mua thì cả bàn đấu giá",
-          "Khách ghé sạp của bạn phải trả tiền",
-          "Giữ trọn một phường thì được xây tới lầu",
-          "Ghé bến thì đi đò sang bến khác, ghé sân đình thì treo lồng đèn",
-          "Hết vòng, ai có gia tài lớn nhất là thắng"
+          "Tung hai xúc xắc rồi đi, đổ đôi được đi tiếp",
+          "Dừng ở đất trống thì mua, không mua thì cả bàn đấu giá",
+          "Ai dừng ở đất của bạn phải trả tiền thuê",
+          "Đủ bộ một màu thì xây nhà, bốn nhà lên khách sạn",
+          "Thiếu tiền thì bán nhà hoặc cầm cố đất, hết đường thì phá sản",
+          "Người cuối cùng còn tiền, hoặc giàu nhất khi hết vòng, là người thắng"
         ],
         "guide": [
           {
             "title": "Cách thắng",
             "lines": [
-              "Hết vòng, ai có gia tài lớn nhất là thắng: tiền cộng đất và nhà.",
-              "Thiếu tiền trả thì bán nhà hoặc cầm đất, không đủ thì sập tiệm."
+              "Làm mọi người khác phá sản, hoặc giàu nhất khi hết vòng. Tài sản gồm tiền, đất và nhà."
             ]
           },
           {
             "title": "Lượt chơi",
             "lines": [
-              "Đi bộ đổ một xúc xắc, đi xe đổ hai. Đổ đôi được đi tiếp, ba lần liền thì kẹt cầu.",
-              "Ghé đất trống thì mua, không mua thì cả bàn đấu giá.",
-              "Khách ghé sạp của bạn phải trả tiền. Trong lượt mình bạn xây thêm và rủ đổi đất được.",
-              "Kẹt cầu thì trả tiền, dùng thẻ, hoặc thử đổ đôi."
+              "Bấm Tung xúc xắc trên điện thoại. Đổ đôi được tung tiếp, ba lần liền thì ra đảo.",
+              "Đất trống thì mua hoặc bỏ qua cho cả bàn đấu giá. Đất người khác thì trả tiền thuê.",
+              "Đủ bộ một màu thì tiền thuê đất trống gấp đôi và được xây nhà.",
+              "Mở Tài sản để xây, bán hoặc cầm cố. Bấm Trao đổi để đổi đất với người khác."
             ]
           },
           {
-            "title": "Vật phẩm",
+            "title": "Ô đặc biệt",
             "lines": [
-              "Đủ trọn một phường thì phí đất trống gấp đôi và xây được tới lầu.",
-              "Ghé bến thì đi đò sang bến khác, nhiều bến thì thu nhiều hơn.",
-              "Sân Đình: treo lồng đèn cho một sạp để thu gấp đôi. Quán Nước: nhặt được tiền.",
-              "Cứ vài vòng khu phố lại có biến: mưa, lễ hội, giảm giá xây."
+              "Khởi hành: đi qua được lĩnh lương. Thẻ: rút một thẻ may rủi. Thuế: nộp tiền.",
+              "Sân bay: trả tiền vé để bay tới ô bất kỳ. Lễ hội: chọn một ô đất của mình để tăng tiền thuê.",
+              "Ở đảo: trả tiền, dùng thẻ, hoặc thử đổ đôi."
             ]
           },
           {
             "title": "Mẹo",
             "lines": [
-              "Giữ ít tiền mặt phòng khi ghé sạp người khác."
+              "Giữ ít tiền mặt để trả tiền thuê.",
+              "Chạm vào tên ai trên điện thoại để xem họ có đất gì."
             ]
           }
         ],
         "modes": [
-          "Làng Ven Hồ (24 ô)",
-          "Chợ Hai Bờ (32 ô)",
-          "Đảo Mùa Gió (40 ô)"
+          "Nhỏ, 24 ô",
+          "Vừa, 32 ô",
+          "Lớn, 40 ô"
         ]
       }
     },
@@ -4173,7 +4181,7 @@
       ],
       "en": {
         "title": "Beast Ring",
-        "tagline": "Eight fighters, combos, blocks, throws, finishers and tag teams",
+        "tagline": "Twelve fighters, combos, blocks, throws, finishers and tag teams",
         "howto": [
           "Three punches launch your foe, press Special to follow up",
           "Hold Block; crouch for sweeps, stand for overheads; block too long and your guard breaks",
@@ -4203,7 +4211,8 @@
             "lines": [
               "Flash Cat is fast, Steel Bear hits hard and endures, Spring Bunny jumps high.",
               "Bubble Elephant controls space, Mirage Fox tricks, Champion Buffalo grapples.",
-              "Wise Pup zones and traps, Volt Tiger shoots precise lightning."
+              "Wise Pup zones and traps, Volt Tiger shoots precise lightning.",
+              "Zip Mouse slips past and sets traps, Chubby Pig soaks hits, Staff Monkey reaches far, Fighting Rooster keeps kicking."
             ]
           },
           {
@@ -4223,7 +4232,7 @@
       },
       "vi": {
         "title": "Võ Đài Thú",
-        "tagline": "Tám võ sĩ, liên hoàn, đỡ, vật, tuyệt chiêu và đấu đội",
+        "tagline": "Mười hai võ sĩ, liên hoàn, đỡ, vật, tuyệt chiêu và đấu đội",
         "howto": [
           "Đấm liền ba cái là hất tung, bấm Chiêu để nối tiếp",
           "Giữ Đỡ để chặn; ngồi đỡ chặn quét chân, đứng đỡ chặn đòn bổ; đỡ mãi thì vỡ thế",
@@ -4253,7 +4262,8 @@
             "lines": [
               "Mèo Chớp nhanh, Gấu Thép đòn nặng và lì, Thỏ Lò Xo nhảy cao.",
               "Voi Bong Bóng khống chế từ xa, Cáo Ảo Ảnh lừa đòn, Trâu Vô Địch vật giỏi.",
-              "Cún Thông Thái đánh xa gài bẫy, Cọp Điện phóng sét chính xác."
+              "Cún Thông Thái đánh xa gài bẫy, Cọp Điện phóng sét chính xác.",
+              "Chuột Xẹt chui qua chân và gài bẫy, Heo Ú lì đòn, Khỉ Gậy với xa, Gà Chọi đá liên tục."
             ]
           },
           {
@@ -4565,22 +4575,24 @@
         "games/zombie/pics/map-farm.webp",
         "games/zombie/pics/map-grave.webp",
         "games/zombie/pics/map-harbor.webp",
+        "games/zombie/pics/map-lab.webp",
         "games/zombie/pics/map-town.webp"
       ],
       "en": {
         "title": "Zombie Night",
-        "tagline": "A 12-mission campaign, or wave survival",
+        "tagline": "Six long multi-stage maps, or wave survival",
         "howto": [
           "Left stick to run, hold Fire and drag to aim while shooting",
-          "Stand next to a downed teammate to revive them",
-          "Pick up supplies to change guns",
-          "Survival: pick a skill on your phone after every wave"
+          "Push into a window to climb through, take the stairs to shoot from above",
+          "Stand by a downed teammate to revive them; shove a zombie that has pounced on someone",
+          "Reach the safe house to heal, swap guns and pick a skill"
         ],
         "guide": [
           {
             "title": "How to win",
             "lines": [
-              "Campaign: finish the objective shown on screen.",
+              "Campaign: do the job shown on screen, then get the whole team into the safe house at the end of the stage.",
+              "If the whole team falls you restart that stage, twice at most.",
               "Survival: outlast all the waves."
             ]
           },
@@ -4588,27 +4600,39 @@
             "title": "Controls",
             "lines": [
               "Left stick to run. Hold Fire and drag to aim while shooting.",
-              "Use Grenade to clear a crowd."
+              "Tap the throw button to throw, hold it to switch between grenade, fire and smoke.",
+              "Shove pushes back zombies up close and frees a pinned teammate."
             ]
           },
           {
-            "title": "What to do",
+            "title": "Buildings",
             "lines": [
-              "Stand by a downed teammate to revive them before time runs out.",
-              "Grab supply crates to swap weapons."
+              "Run straight into a window to climb through. Zombies can too, only slower.",
+              "Stairs run along the wall. Go up a floor or onto the roof to shoot down.",
+              "In the shared view, the roof opens when someone walks in."
             ]
           },
           {
-            "title": "Weapons",
+            "title": "Supplies",
             "lines": [
-              "The SMG sprays, the shotgun rules up close, the rifle hits hard at range.",
-              "The rocket blows up groups, the flamethrower burns at short range."
+              "Everyone carries one main gun and a pistol that never runs out.",
+              "Ammo, medkits and bombs are in the rooms. Stand near another gun and press Take to swap.",
+              "Long holds bring a parachute crate."
+            ]
+          },
+          {
+            "title": "Special zombies",
+            "lines": [
+              "The blue one pounces: a pinned player cannot break free, so shoot or shove it off.",
+              "The orange one explodes, so shoot it from afar. The spitter keeps its distance.",
+              "Nests keep spawning zombies until destroyed."
             ]
           },
           {
             "title": "Tips",
             "lines": [
-              "Stay close and keep a way out."
+              "Gunfire wakes dozing zombies nearby.",
+              "Smoke slows zombies and hides you. Fire blocks a narrow door."
             ]
           }
         ],
@@ -4619,18 +4643,19 @@
       },
       "vi": {
         "title": "Đêm Zombie",
-        "tagline": "Chiến dịch 12 màn, hoặc cầm cự từng đợt",
+        "tagline": "Sáu bản đồ dài nhiều chặng, hoặc cầm cự từng đợt",
         "howto": [
           "Cần trái để chạy, giữ nút Bắn rồi kéo để vừa ngắm vừa bắn",
-          "Đồng đội gục thì đứng cạnh để cứu",
-          "Nhặt thùng tiếp tế để đổi súng",
-          "Sinh tồn: xong mỗi đợt được chọn một kỹ năng trên điện thoại"
+          "Đẩy vào cửa sổ để leo qua, lên cầu thang để bắn từ trên cao",
+          "Đồng đội gục thì đứng cạnh để cứu, bị vồ thì xô con zombie ra",
+          "Tới nhà an toàn để hồi sức, đổi súng và chọn kỹ năng"
         ],
         "guide": [
           {
             "title": "Cách thắng",
             "lines": [
-              "Chiến dịch: làm xong nhiệm vụ hiện trên màn hình.",
+              "Chiến dịch: làm việc ghi trên màn hình, rồi đưa cả đội vào nhà an toàn ở cuối chặng.",
+              "Cả đội gục thì đi lại chặng đó, tối đa hai lần.",
               "Sinh tồn: sống qua hết số đợt."
             ]
           },
@@ -4638,27 +4663,39 @@
             "title": "Điều khiển",
             "lines": [
               "Cần trái để chạy. Giữ Bắn rồi kéo để vừa ngắm vừa bắn.",
-              "Lựu đạn để dọn đám đông."
+              "Chạm nút ném để ném, giữ để đổi giữa lựu đạn, bom lửa, bom khói.",
+              "Xô đẩy lùi đám zombie sát người và cứu bạn đang bị vồ."
             ]
           },
           {
-            "title": "Việc cần làm",
+            "title": "Nhà cửa",
             "lines": [
-              "Đồng đội gục thì đứng cạnh để cứu trước khi hết giờ.",
-              "Nhặt thùng tiếp tế để đổi súng."
+              "Chạy thẳng vào cửa sổ để leo qua. Zombie cũng leo được nhưng chậm hơn.",
+              "Cầu thang nằm sát tường. Lên tầng hoặc lên sân thượng để bắn xuống.",
+              "Ở góc nhìn chung, nóc nhà tự mở khi có người bước vào."
             ]
           },
           {
-            "title": "Vũ khí",
+            "title": "Tiếp tế",
             "lines": [
-              "Tiểu liên xả nhanh, súng săn mạnh tầm gần, súng trường bắn xa đau.",
-              "Phóng lựu nổ cả đám, súng phun lửa đốt tầm ngắn."
+              "Mỗi người mang một súng chính và súng lục không hết đạn.",
+              "Đạn, thuốc và bom nằm trong các phòng. Đứng gần súng khác rồi bấm Lấy để đổi.",
+              "Khi giữ chỗ lâu sẽ có thùng thả dù."
+            ]
+          },
+          {
+            "title": "Zombie đặc biệt",
+            "lines": [
+              "Con xanh dương hay vồ: người bị vồ không tự thoát được, đồng đội phải bắn hoặc xô.",
+              "Con cam sẽ nổ, bắn nó từ xa. Con phun axit đứng xa mà nhổ.",
+              "Ổ thây ma đẻ thêm zombie cho tới khi bị phá."
             ]
           },
           {
             "title": "Mẹo",
             "lines": [
-              "Đứng gần nhau và chừa đường lui."
+              "Tiếng súng đánh thức zombie đang ngủ gật quanh đó.",
+              "Khói làm zombie chậm và mất dấu. Lửa chặn được cửa hẹp."
             ]
           }
         ],
