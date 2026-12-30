@@ -18,8 +18,8 @@ export const FNO: Record<string, number> = Object.fromEntries(FISH.map((q, i) =>
 export interface Boss { name: string; geo: string; hue: number; s: number; hp: number; dmg: number; bounty: number; spawn: string }
 export interface Region { id: string; name: string; tip: string; pool: [string, number][]; quota: number; time: number; cash: number; boss: Boss; seed: number; look: 'dua' | 'san' | 'suong' | 'lua' | 'trang' }
 export const REGIONS: Region[] = [
-  { id: 'dua', name: 'Cồn Dừa', tip: 'Cá hiền, nước đục. Tập giật cá lên bờ rồi bắn cho trúng.', look: 'dua', seed: 1, quota: 900, time: 420, cash: 0, pool: [['linh', 5], ['ro', 5], ['sac', 4], ['loc', 3], ['tre', 3], ['vang', 0.6]], boss: { name: 'Cụ Tra Dầu', geo: 'tra', hue: 0, s: 7, hp: 900, dmg: 18, bounty: 400, spawn: 'tre' } },
-  { id: 'san', name: 'Rạn San Hô', tip: 'Cá nóc phồng lên là sắp nổ. Mực phun mực đen thui.', look: 'san', seed: 4, quota: 3800, time: 330, cash: 500, pool: [['mu', 4], ['noc', 3], ['muc', 3], ['thu', 4], ['cua', 3], ['duoi', 0.7]], boss: { name: 'Mập Sứt Răng', geo: 'map', hue: 0, s: 8, hp: 2200, dmg: 24, bounty: 1100, spawn: 'mu' } },
+  { id: 'dua', name: 'Cồn Dừa', tip: 'Cá hiền, nước đục. Tập giật cá lên bờ rồi bắn cho trúng.', look: 'dua', seed: 1, quota: 700, time: 420, cash: 0, pool: [['linh', 5], ['ro', 5], ['sac', 4], ['loc', 3], ['tre', 3], ['vang', 0.6]], boss: { name: 'Cụ Tra Dầu', geo: 'tra', hue: 0, s: 7, hp: 900, dmg: 18, bounty: 400, spawn: 'tre' } },
+  { id: 'san', name: 'Rạn San Hô', tip: 'Cá nóc phồng lên là sắp nổ. Mực phun mực đen thui.', look: 'san', seed: 4, quota: 2400, time: 330, cash: 500, pool: [['mu', 4], ['noc', 3], ['muc', 3], ['thu', 4], ['cua', 3], ['duoi', 0.7]], boss: { name: 'Mập Sứt Răng', geo: 'map', hue: 0, s: 8, hp: 2200, dmg: 24, bounty: 1100, spawn: 'mu' } },
   { id: 'suong', name: 'Đầm Sương', tip: 'Trê điện giật theo vòng, đứng xa mà bắn. Rùa phải hất lên trời mới thủng mai.', look: 'suong', seed: 7, quota: 8000, time: 340, cash: 1500, pool: [['bong', 4], ['dien', 3], ['luon', 3], ['rua', 3], ['oc', 2.5], ['tien', 0.7]], boss: { name: 'Sấu Đầm Lầy', geo: 'sau', hue: 0, s: 9, hp: 4600, dmg: 28, bounty: 2600, spawn: 'bong' } },
   { id: 'lua', name: 'Đảo Núi Lửa', tip: 'Nước nóng, cá dữ. Nên có súng to trước khi thả câu.', look: 'lua', seed: 11, quota: 17000, time: 350, cash: 3600, pool: [['hong', 4], ['hum', 3], ['noclua', 3], ['luonlua', 3], ['mapcon', 2.5], ['hoang', 0.7]], boss: { name: 'Lươn Tinh', geo: 'luontinh', hue: 0, s: 10, hp: 8800, dmg: 32, bounty: 5200, spawn: 'luonlua' } },
   { id: 'trang', name: 'Vịnh Trăng', tip: 'Con nào cũng to hơn mình. Câu được cá hoá rồng là thành huyền thoại.', look: 'trang', seed: 14, quota: 36000, time: 360, cash: 8000, pool: [['mapxanh', 3], ['mucma', 3], ['thubac', 4], ['duoitrang', 3], ['dientim', 3], ['trang', 0.7]], boss: { name: 'Cá Hoá Rồng', geo: 'rong', hue: 0, s: 11, hp: 16000, dmg: 36, bounty: 12000, spawn: 'mapxanh' } },
@@ -64,6 +64,10 @@ export const HOLES = 15, PAY = [2, 2, 14], holeCol = (p: number) => (p === 0 ? 2
 export const SPIN = { wait: 4, run: 4.2, show: 1.8 }
 /** Sò ốc nhặt trên bãi: giá gốc. */
 export const SHELL = [{ name: 'Vỏ sò', v: 4 }, { name: 'Ốc xoắn', v: 6 }, { name: 'Sao biển', v: 9 }], POUCH = 15
+/** Đồ nghề của đảo mở dần: đảo 1 chỉ có quầy cá, đảo 2 có thau cá độ, đảo 3 có lò, đảo 4 có bếp. */
+export const OPEN = { thau: 1, lo: 2, bep: 3 }, open = (reg: number, k: keyof typeof OPEN) => reg >= OPEN[k]
+/** Vật rớt ra khi hạ trùm từng đảo, đem nộp Ông Tư thì được món đồ cho đảo sau. */
+export const RELIC = ['Râu Cụ Tra', 'Răng Mập', 'Vảy Sấu', 'Ngọc Lươn'], GIFT = ['Thau cá độ', 'Lò nướng', 'Bếp nấu', 'Đường ra Vịnh Trăng']
 export const POT = { cook: 11, stir: 3.2 }
 export const CMODE = ['trip', 'free', 'duel'] as const
 export type Mode = (typeof CMODE)[number]

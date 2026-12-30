@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## 0.21.1
+
+- **Vua Chài mở đồ dần theo đảo.** Đảo 1 chỉ có quầy cá, đảo 2 có thau cá độ, đảo 3 có lò nướng, đảo 4 có bếp nấu.
+- **Vua Chài: muốn sang đảo mới phải hạ trùm rồi nộp vật nó rớt cho Ông Tư**, nhân vật mới đứng cạnh quầy cá. Tiền ghe của hai đảo đầu giảm vì chưa nướng được cá.
+- Sửa lỗi Vua Chài: chơi lại một đảo thì chỗ bấm tù và bị lệch, và nút Dùng đôi khi phải bấm hai lần.
+
 ## 0.21.0
 
 - **Sinh Tồn: giáp theo mảnh.** Ai cũng mặc sẵn giáp lắp được hai mảnh, nhặt đồ nâng cấp thì lắp được tối đa bốn. Lắp mảnh có động tác nhét trước ngực và ngắt giữa chừng được.

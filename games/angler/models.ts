@@ -37,3 +37,14 @@ export function bobberGeo() { const B = new Builder(); B.ball(0.09, '#e8402a', [
 export function bombGeo() { const B = new Builder(); for (let i = 0; i < 3; i++) B.cyl(0.05, 0.05, 0.26, '#e8402a', [Math.cos(i * 2.1) * 0.055, 0, Math.sin(i * 2.1) * 0.055], undefined, 10); B.cyl(0.115, 0.115, 0.05, '#ffd23f', [0, 0, 0], undefined, 14); B.cyl(0.01, 0.01, 0.12, '#fff4dc', [0, 0.18, 0], [0, 0, 0.3], 5); return B.build() }
 /** Dao phay, cán ở gốc, lưỡi hướng +z. */
 export function knifeGeo() { const B = new Builder(); B.cyl(0.024, 0.028, 0.22, '#7a4a2a', [0, 0, 0], [PI / 2, 0, 0], 9); B.box(0.022, 0.05, 0.03, '#ffd23f', [0, 0, 0.12]); B.box(0.014, 0.15, 0.36, '#d8dee8', [0, 0.025, 0.31]); B.box(0.006, 0.03, 0.36, '#ffffff', [0, -0.06, 0.31]); B.ball(0.012, '#6a7486', [0, 0.07, 0.44], undefined, 6); return B.build() }
+
+/** Vật rớt ra từ trùm: râu, răng, vảy, ngọc. */
+export function relicGeo(r: number) {
+  const B = new Builder(); if (r === 0) for (const s of [-1, 1]) for (let i = 0; i < 9; i++) B.ball(0.11 - i * 0.009, i % 2 ? '#e8a05a' : '#c87a3a', [s * (0.1 + Math.sin(i * 0.42) * 0.42), i * 0.11 - 0.4, Math.sin(i * 0.8) * 0.12], undefined, 10)
+  else if (r === 1) { for (let i = 0; i < 6; i++) B.cyl(0.3 - (i + 1) * 0.048, 0.3 - i * 0.048, 0.18, i ? '#fff8e0' : '#e0c8a0', [i * i * 0.012, i * 0.17 - 0.4, 0], [0, 0, -i * 0.05], 16); B.ball(0.31, '#d86a5a', [0, -0.48, 0], [1, 0.35, 1], 16) }
+  else if (r === 2) for (let i = 0; i < 7; i++) { const a = i * 0.9; B.ball(0.26, i % 2 ? '#4a9a5a' : '#2f7a4a', i ? [Math.cos(a) * 0.27, Math.sin(a) * 0.3, 0.02 * i] : [0, 0, 0.12], [1, 1.15, 0.28], 14) }
+  else { B.ball(0.36, '#ff7a3a', [0, 0, 0], undefined, 22); B.ball(0.2, '#ffe08a', [0.1, 0.12, 0.22], undefined, 14); for (let i = 0; i < 3; i++) B.torus(0.44, 0.03, '#ffd23f', [0, 0, 0], [i * 1.05, i * 0.7, 0]) }
+  return B.build()
+}
+/** Nón lá của Ông Tư, đội trên đầu. */
+export function hatGeo() { const B = new Builder(); B.cone(0.62, 0.4, '#f0dca0', [0, 0, 0], undefined, 28); for (let i = 1; i < 4; i++) B.torus(0.62 * i / 4, 0.008, '#c8a860', [0, 0.2 - 0.1 * i, 0], [PI / 2, 0, 0]); return B.build() }

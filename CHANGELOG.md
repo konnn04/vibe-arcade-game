@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.21.1
+
+- **Fishing King now unlocks things island by island.** Island 1 only has the fish stall, island 2 adds the gamble basin, island 3 the grills and island 4 the stove.
+- **Fishing King: to sail on, beat the boss and bring its trophy to Old Tu**, a new character beside the fish stall. The boat fare is lower on the first two islands, where you cannot grill yet.
+- Fixed the horn in Fishing King being out of place when you replayed an island, and the action button sometimes needing two taps.
+
 ## 0.21.0
 
 - **Survival: plate armour.** Everyone starts with a vest that holds two plates, and upgrades you find raise that to four. Plates are slotted in at the chest with an animation you can interrupt.
