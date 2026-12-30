@@ -1,5 +1,5 @@
 {
-  "version": "0.17.0",
+  "version": "0.18.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -5487,6 +5487,270 @@
         "modes": [
           "Bàn thường",
           "Leo mười bàn"
+        ]
+      }
+    },
+    {
+      "id": "angler",
+      "shareImage": "games/angler/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#1d8fb0",
+      "tags": "câu cá bắn cá nướng cá nấu ăn bán cá fishing how to fish co-op súng trùm đảo",
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "defaultPlayers": 4,
+      "maxSeats": 4,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": true,
+      "cover": "games/angler/cover.webp",
+      "video": null,
+      "images": [],
+      "en": {
+        "title": "Fishing King",
+        "tagline": "Yank fish into the sky, shoot them down, grill and sell",
+        "howto": [
+          "With the rod, hold Cast to charge and let go. When the float sinks, tap Hook",
+          "Hold Reel to pull the fish in. Let go when it surges or the line snaps",
+          "Fish that land fight back. Switch to a gun and drop them, hits in the air raise the price",
+          "Pick fish up and grill them golden, or put three in the pot once you own a stove",
+          "Sell at the fish stall and spend the money on rods, guns, fish bombs and life vests",
+          "Once the boat fare is earned, blow the horn on the pier to call the boss"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Voyage: earn the boat fare in time, blow the horn and beat the boss. Beating the Moon Bay boss wins the game.",
+              "Fishing duel: sell for the most money."
+            ]
+          },
+          {
+            "title": "Fishing",
+            "lines": [
+              "The longer you hold Cast, the farther the float flies. Shadows on the water show where fish are.",
+              "Tap Hook the moment the float sinks to weaken the fish and shorten the line.",
+              "While reeling, keep the white mark in the green zone for the fastest pull.",
+              "The harpoon gun and fish bombs catch fish straight from the water, no rod needed."
+            ]
+          },
+          {
+            "title": "Shooting fish",
+            "lines": [
+              "Each hit while a fish is airborne bounces it up and raises its price.",
+              "Fish left ashore too long hop back into the water.",
+              "A blue ring means a shock is coming. A fish that swells and flashes red is about to burst."
+            ]
+          },
+          {
+            "title": "Kitchen and money",
+            "lines": [
+              "Take fish off the grill in the green zone to nearly double the price. Leave it too long and it burns.",
+              "A pot needs three fish and a stir whenever Stir shows. Three of a kind, seafood or a rare fish each make a different dish.",
+              "The gamble table may double or quadruple a fish, or hand back only bones."
+            ]
+          },
+          {
+            "title": "Boss fights",
+            "lines": [
+              "The red circle shows where the boss will land, so get out of it.",
+              "Bosses take more damage while beached or in the air than in the water.",
+              "If a teammate goes down, stand next to them and hold the help button."
+            ]
+          }
+        ],
+        "modes": [
+          "Voyage",
+          "Free fishing",
+          "Fishing duel"
+        ]
+      },
+      "vi": {
+        "title": "Vua Chài",
+        "tagline": "Giật cá lên trời, bắn rớt, nướng rồi bán",
+        "howto": [
+          "Cầm cần, giữ Quăng lấy đà rồi thả. Phao chìm thì bấm Giật",
+          "Giữ Kéo để quay dây. Cá giật mạnh thì thả tay kẻo đứt",
+          "Cá bay lên bờ là quậy: đổi sang súng bắn cho gục, trúng trên không được giá hơn",
+          "Nhặt cá, đem nướng cho vàng, hoặc bỏ ba con vào nồi khi đã mua bếp",
+          "Bán ở quầy cá, lấy tiền mua cần, súng, pháo cá và áo phao",
+          "Đủ tiền ghe thì ra cầu tàu thổi tù và gọi trùm"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Ra khơi: đủ tiền ghe trước khi hết giờ, thổi tù và, hạ trùm. Hạ xong trùm ở Vịnh Trăng là thắng.",
+              "Đua vua chài: bán được nhiều tiền nhất."
+            ]
+          },
+          {
+            "title": "Câu cá",
+            "lines": [
+              "Giữ Quăng càng lâu phao bay càng xa. Bóng cá dưới nước cho biết chỗ có cá.",
+              "Bấm Giật ngay lúc phao vừa chìm thì cá mất bớt máu và dây ngắn hơn.",
+              "Khi kéo, giữ vạch trắng trong khoảng xanh lá thì cuốn nhanh nhất.",
+              "Súng phóng lao và pháo cá bắt thẳng cá dưới nước, khỏi cần câu."
+            ]
+          },
+          {
+            "title": "Bắn cá",
+            "lines": [
+              "Mỗi phát trúng lúc cá đang bay làm nó nảy lên và tăng giá.",
+              "Cá ở trên bờ lâu quá sẽ nhảy lại xuống nước.",
+              "Vòng xanh là sắp giật điện, cá phồng và nháy đỏ là sắp nổ."
+            ]
+          },
+          {
+            "title": "Bếp và tiền",
+            "lines": [
+              "Lấy cá khi vạch đang ở khoảng xanh lá thì bán gần gấp đôi. Để quá lửa thì cháy.",
+              "Nồi cần ba con cá và phải khuấy mỗi khi hiện chữ Khuấy. Ba con giống nhau, có hải sản hay có cá hiếm sẽ ra món khác nhau.",
+              "Bàn cá độ có thể nhân đôi, nhân bốn giá con cá, hoặc chỉ trả lại bộ xương."
+            ]
+          },
+          {
+            "title": "Đánh trùm",
+            "lines": [
+              "Vòng đỏ là chỗ trùm sắp đáp xuống, chạy ra ngoài ngay.",
+              "Trùm mắc cạn hay đang bay trên trời thì ăn đạn nhiều hơn lúc ở dưới nước.",
+              "Đồng đội gục thì đứng cạnh và giữ nút cứu."
+            ]
+          }
+        ],
+        "modes": [
+          "Ra khơi",
+          "Câu tự do",
+          "Đua vua chài"
+        ]
+      }
+    },
+    {
+      "id": "camo",
+      "shareImage": "games/camo/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#58a83a",
+      "tags": "trốn tìm tắc kè hoa tô màu sơn chameleon camouflage paint hide seek nguỵ trang meccha",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": true,
+      "cover": "games/camo/cover.webp",
+      "video": null,
+      "images": [],
+      "en": {
+        "title": "Colour Gecko",
+        "tagline": "Press against a wall, paint yourself to match, hold your breath",
+        "howto": [
+          "Run to a hiding spot and tap Hide here. The view zooms in so you can paint your body",
+          "Tap Pick colour, touch the wall, then swipe on your body. Drag outside the body to turn, pinch to zoom",
+          "The Hidden meter shows how well you blend in from a distance",
+          "Change pose in the Pose tab: stick to a wall and climb, curl up, lie flat, or play a tree",
+          "Hunters use water guns. One hit washes your paint and you can still run. A second hit and you are caught",
+          "Every miss wastes water, and an empty gun must be refilled at the well. A bucket washes a whole corner"
+        ],
+        "guide": [
+          {
+            "title": "How to win",
+            "lines": [
+              "Geckos: do not get caught before time runs out. A higher Hidden score earns more.",
+              "Hunters: hit each gecko twice.",
+              "A gecko earns bonus points while a hunter looks straight at it without noticing."
+            ]
+          },
+          {
+            "title": "What to do",
+            "lines": [
+              "Run to a wall or corner and tap Hide here. The view zooms in on you.",
+              "Tap Pick, touch the wall to take its exact colour, then swipe on your body. Fill covers everything in one colour.",
+              "Open the Pose tab to change stance, turn, nudge your position and climb the wall.",
+              "Meanwhile the hunters walk around to memorise the place. They cannot see anyone yet."
+            ]
+          },
+          {
+            "title": "Controls",
+            "lines": [
+              "While painting: one finger on the body draws, one finger outside turns the view, two fingers zoom.",
+              "Hunters: left stick to move, drag to look, Shoot water, Bucket, Zoom, Jump."
+            ]
+          },
+          {
+            "title": "Tips",
+            "lines": [
+              "Walls are darker near the floor, so pick a separate colour for your legs.",
+              "Use Spray to add speckles like an old wall.",
+              "After one hit you run faster for a few seconds. You can repaint in the new spot.",
+              "Geckos call now and then, and a yellow arc shows hunters the direction."
+            ]
+          }
+        ],
+        "modes": [
+          "Classic",
+          "Infection",
+          "Everyone seeks one"
+        ]
+      },
+      "vi": {
+        "title": "Tắc Kè Đổi Màu",
+        "tagline": "Nép vào tường, tô người cho tiệp màu, nín thở",
+        "howto": [
+          "Chạy tìm chỗ nép rồi bấm Chốt chỗ. Hình phóng to lên để bạn tô người mình",
+          "Bấm Hút màu rồi chạm vào bức tường, sau đó quẹt lên người. Kéo ra ngoài thân để xoay, chụm hai ngón để phóng to",
+          "Đồng hồ Độ ẩn cho biết đứng xa nhìn vào còn lộ bao nhiêu",
+          "Đổi dáng ở bảng Dáng: dán tường leo lên cao, cuộn tròn, nằm bẹp, giơ tay làm cây",
+          "Thợ săn bắn súng nước. Trúng một phát thì trôi sơn, chạy ngay còn kịp; trúng phát nữa là bị bắt",
+          "Bắn trật là hao nước, hết nước phải về giếng múc. Tạt xô nước làm trôi sơn cả một góc"
+        ],
+        "guide": [
+          {
+            "title": "Cách thắng",
+            "lines": [
+              "Tắc kè: không bị bắt tới hết giờ. Độ ẩn càng cao càng thêm điểm.",
+              "Thợ săn: bắn trúng mỗi con hai phát.",
+              "Thợ săn nhìn ngay mặt mà không nhận ra thì tắc kè được thêm điểm gan lì."
+            ]
+          },
+          {
+            "title": "Việc cần làm",
+            "lines": [
+              "Chạy tới một góc tường rồi bấm Chốt chỗ. Hình phóng to vào người bạn.",
+              "Bấm Hút màu, chạm vào tường để lấy đúng màu, rồi quẹt lên thân. Đổ thì phủ cả người một màu.",
+              "Sang bảng Dáng để đổi tư thế, xoay người, nhích từng chút và leo lên tường.",
+              "Trong lúc đó thợ săn đi quanh để nhớ khung cảnh, chưa thấy ai."
+            ]
+          },
+          {
+            "title": "Điều khiển",
+            "lines": [
+              "Khi tô: một ngón trên thân là vẽ, một ngón ngoài thân là xoay, hai ngón là phóng to.",
+              "Thợ săn: cần trái để đi, kéo để nhìn, Bắn nước, Tạt nước, Soi kỹ, Nhảy."
+            ]
+          },
+          {
+            "title": "Mẹo",
+            "lines": [
+              "Chân tường thường tối hơn, hút màu riêng cho phần chân.",
+              "Dùng Xịt để chấm lấm tấm cho giống tường cũ.",
+              "Trúng nước một phát thì chạy nhanh được vài giây. Chỗ mới có thể tô lại.",
+              "Tắc kè lâu lâu tự kêu, vòng vàng trên hình thợ săn chỉ hướng."
+            ]
+          }
+        ],
+        "modes": [
+          "Kinh điển",
+          "Lây nhiễm",
+          "Cả làng tìm một"
         ]
       }
     }
