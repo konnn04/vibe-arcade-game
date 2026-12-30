@@ -22,7 +22,8 @@ export function dossier(box: HTMLElement, tag: (i: number) => string, tone: (i: 
     const q = u?.slots ? stuffOf(u as Unit) : seen.get(i)
     if (box.hidden === (show && !!p && p.f !== OUT)) box.hidden = !box.hidden
     if (box.hidden) return
-    const w = held(p.m, p.g), key = [i, p.hp, p.f, p.k, w, q].join()
+    // TV nội suy máu giữa hai lần nhận nên phải làm tròn
+    const hp = Math.ceil(p.hp - 1e-6), w = held(p.m, p.g), key = [i, hp, p.f, p.k, w, q].join()
     if (key === was) return
     was = key
     const gun = (k: number, c = '') => { const d = weaponIcon(k); return d ? `<svg class="${c}" viewBox="0 0 24 18"><path fill-rule="evenodd" d="${d}"/></svg>` : '' }
@@ -30,7 +31,7 @@ export function dossier(box: HTMLElement, tag: (i: number) => string, tone: (i: 
     const [, armor = 0, slots = 0, plates = 0, mag = 0, ammo = 0, alt = -1, kits = 0, drinks = 0, fire = 0, smoke = 0] = q ?? []
     box.style.setProperty('--c', tone(i))
     box.innerHTML = `<header><strong></strong><em></em></header>
-      <div class="life ${p.f === DOWN ? 'down' : p.hp < 35 ? 'low' : ''}"><i>${Array.from({ length: slots }, (_, k) => `<u><s style="width:${Math.max(0, Math.min(1, armor / TILE - k)) * 100}%"></s></u>`).join('')}</i><u><s style="width:${p.hp}%"></s></u><b>${p.hp}</b></div>
+      <div class="life ${p.f === DOWN ? 'down' : hp < 35 ? 'low' : ''}"><i>${Array.from({ length: slots }, (_, k) => `<u><s style="width:${Math.max(0, Math.min(1, armor / TILE - k)) * 100}%"></s></u>`).join('')}</i><u><s style="width:${hp}%"></s></u><b>${hp}</b></div>
       <div class="gear">${gun(w, 'main')}${w >= 0 && q ? `<b>${mag}</b><small style="color:${AMMOS[FEED[w]].color}">${ammo}</small>` : ''}${gun(w >= 0 ? alt : p.g, 'alt')}<p>${chip(ICON.plate, plates, '#7cc8ff')}${chip(ICON.kit, kits, '#7dffb9')}${chip(ICON.drink, drinks, '#6ff1ff')}${chip(BOMBICON[0], fire, '#ffa45c')}${chip(BOMBICON[1], smoke, '#e3eaf0')}</p></div>`
     box.querySelector('strong')!.textContent = tag(i)
     box.querySelector('em')!.textContent = (p.f === DOWN ? tr('Ngã') : tr(w >= 0 ? GUNS[w].name : weaponName(w))) + ' · ' + tr('{0} lần hạ', p.k)

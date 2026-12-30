@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md)
 
+## 0.21.2
+
+- **Sinh Tồn: giáp trên điện thoại hiện thành từng mảnh rời** ở hàng riêng phía trên thanh máu. Trước đây các mảnh bị chồng thành một khối và lấn lên thanh máu.
+- Sinh Tồn: thẻ quan sát trên TV không còn hiện máu dạng số lẻ dài.
+
 ## 0.21.1
 
 - **Vua Chài mở đồ dần theo đảo.** Đảo 1 chỉ có quầy cá, đảo 2 có thau cá độ, đảo 3 có lò nướng, đảo 4 có bếp nấu.

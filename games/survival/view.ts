@@ -220,7 +220,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     fresh=false
     if(cut&&(s.over||s.actors[mine].f!==OUT||s.time-cut.t>CUT))cut=null
     const K=cut&&cut.by>=0?s.actors[cut.by]:null
-    ks.death(cut&&(K||cut.w<0&&cut.w>-5)?{name:K?tag(cut.by):tr('Bão'),color:K?tone(cut.by):'#c6eb33',path:weaponIcon(cut.w),how:howOf(cut.w),hp:K&&K.f!==OUT?K.hp:0}:null)
+    ks.death(cut&&(K||cut.w<0&&cut.w>-5)?{name:K?tag(cut.by):tr('Bão'),color:K?tone(cut.by):'#c6eb33',path:weaponIcon(cut.w),how:howOf(cut.w),hp:K&&K.f!==OUT?Math.ceil(K.hp-1e-6):0}:null)
   }
   let observed=0,switchAt=0,last=-1,lastShot=-1,bang=0,bl=0,kick=0,stepped=0
   let pending:Match['missiles']=[], mx=0, mz=0

@@ -2,6 +2,11 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.21.2
+
+- **Survival: armour on the phone now shows as separate plates** in their own row above the health bar. They used to stack into one block that covered the health bar.
+- Survival: the spectator card on the TV no longer shows health as a long decimal.
+
 ## 0.21.1
 
 - **Fishing King now unlocks things island by island.** Island 1 only has the fish stall, island 2 adds the gamble basin, island 3 the grills and island 4 the stove.
