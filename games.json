@@ -1,5 +1,5 @@
 {
-  "version": "0.20.0",
+  "version": "0.21.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -1634,7 +1634,7 @@
           {
             "title": "How to win",
             "lines": [
-              "Everyone has 3 to 5 hearts, shown on the heart monitor in front of them. Each hit costs one.",
+              "Everyone has 1 to 5 hearts, set by the room host and shown on the heart monitor in front of them. Each hit costs one.",
               "The more hits land, the hotter it gets: extra bullets, stronger chili and fewer hearts on the wheel.",
               "In most games, be the last one standing.",
               "In The Big Wheel, have the most points after ten rounds."
@@ -1698,7 +1698,7 @@
           {
             "title": "Cách thắng",
             "lines": [
-              "Ai cũng có 3 tới 5 trái tim, hiện trên máy đo nhịp tim trước mặt. Mỗi lần trúng mất một tim.",
+              "Ai cũng có 1 tới 5 trái tim, chủ phòng chọn, hiện trên máy đo nhịp tim trước mặt. Mỗi lần trúng mất một tim.",
               "Càng nhiều người trúng thì bàn càng nóng: ổ đạn thêm viên, ly ớt cay hơn, nón bớt ô tim.",
               "Đa số trò: là người cuối cùng còn sống.",
               "Vòng Quay Lớn: hết mười vòng ai nhiều điểm nhất."
@@ -1905,8 +1905,9 @@
         "tagline": "First-person paint shooter, right on your phone",
         "howto": [
           "Everyone plays on their own phone. The TV is the grandstand and finds the fights by itself",
-          "Left stick to run, swipe the right half to look, hold Fire and drag to shoot while aiming",
-          "Aim narrows your spread, and crouching tightens it more",
+          "Left stick to move, push it fully to sprint, swipe the right half to look, hold Fire and drag to shoot while aiming",
+          "Crouch button: tap to crouch, hold to lie down, tap while sprinting to slide",
+          "Gold-framed elite guns unlock late in the match, one ticket each",
           "Respawn in a few seconds, or next round in bomb mode",
           "Hold for 3 seconds to plant at A or B, 5 to defuse",
           "Stay in cover for a few seconds to heal. The Red Toad in the middle is the strongest gun",
@@ -1931,7 +1932,8 @@
           {
             "title": "Controls",
             "lines": [
-              "Left stick to run, swipe the right half to look.",
+              "Left stick to move, push it all the way forward to sprint. Swipe the right half to look.",
+              "Crouch button: tap to crouch or stand, hold to lie down. Tap while sprinting to slide.",
               "Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload. Bomb button: tap to throw, hold and swipe sideways to switch type.",
               "Scoped guns: hold Fire to open the scope and release to shoot. A quick tap fires at once. Press Aim while holding to cancel.",
               "Tap the gun picture to switch guns. The gear button sets turn speed, auto-fire and tilt aiming."
@@ -1941,6 +1943,8 @@
             "title": "Weapons",
             "lines": [
               "Dragonfly is quick and close range, Red Crane works at any range, Buffalo has a big magazine but is heavy.",
+              "The four gold-framed elite guns only unlock late in the match. Everyone gets one ticket, and every 3 takedowns earn another.",
+              "With the buying rules, elite guns go on sale from round 4 for coins.",
               "Owl finishes anyone up close. Scope in before firing the Eagle.",
               "Fire bombs shatter on landing and burn for 7 seconds, hurting the thrower too. Smoke blocks sight for 15 seconds, even for bots, and puts out fire.",
               "The Red Toad on the field launches paint bombs with a wide blast. Health kits and paint bombs can be picked up too."
@@ -1951,7 +1955,7 @@
             "lines": [
               "Stay out of fire for a few seconds and your health comes back.",
               "Hold Aim and drag left or right to lean. You stay leaning after you let go. Drag back or stop aiming to straighten up. Lean from behind a wall to show only your head.",
-              "Crouching and aiming tightens your spread.",
+              "Crouching and aiming tightens your spread. Lying down is tightest, but you crawl slowly.",
               "Headshots hurt more."
             ]
           }
@@ -1969,8 +1973,9 @@
         "tagline": "Bắn súng sơn góc nhìn thứ nhất, ngay trên điện thoại",
         "howto": [
           "Mỗi người chơi ngay trên điện thoại của mình, TV là khán đài tự tìm chỗ đang đánh nhau",
-          "Cần trái để chạy, vuốt nửa phải để nhìn, giữ nút Bắn rồi kéo để vừa bắn vừa ngắm",
-          "Nút Ngắm thu tâm súng lại, ngồi xuống thì bắn chụm hơn",
+          "Cần trái để đi, đẩy hết cỡ để chạy nhanh, vuốt nửa phải để nhìn, giữ nút Bắn rồi kéo để vừa bắn vừa ngắm",
+          "Nút Ngồi: chạm để ngồi, giữ để nằm, đang chạy nhanh thì trượt",
+          "Súng xịn viền vàng chỉ mở cuối trận, mỗi vé lấy một khẩu",
           "Dính sơn thì đợi vài giây để vào lại. Riêng Đặt bom phải chờ hiệp sau",
           "Đặt bom ở A hoặc B, giữ 3 giây để đặt, 5 giây để gỡ",
           "Núp vài giây là tự hồi máu. Cóc Tía ở giữa sân là súng mạnh nhất",
@@ -1995,7 +2000,8 @@
           {
             "title": "Điều khiển",
             "lines": [
-              "Cần trái để chạy, vuốt nửa bên phải để nhìn.",
+              "Cần trái để đi, đẩy hết cỡ về trước là chạy nhanh. Vuốt nửa bên phải để nhìn.",
+              "Nút Ngồi: chạm để ngồi xuống hay đứng dậy, giữ để nằm. Đang chạy nhanh mà chạm thì trượt.",
               "Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn. Nút Bom: chạm để ném, giữ rồi vuốt ngang để đổi loại.",
               "Súng có ống ngắm: giữ nút Bắn để mở ngắm, thả ra thì bắn. Chạm nhanh thì bắn ngay. Đang giữ mà bấm Ngắm là thôi không bắn.",
               "Chạm hình súng để đổi súng. Nút bánh răng chỉnh tốc độ xoay, tự bắn, ngắm bằng nghiêng máy."
@@ -2005,6 +2011,8 @@
             "title": "Vũ khí",
             "lines": [
               "Chuồn Chuồn chạy nhanh đánh gần, Sếu Đỏ tầm nào cũng ổn, Trâu Rừng băng to nhưng nặng.",
+              "Bốn khẩu xịn viền vàng là Kim Quy, Voi Chiến, Hỏa Long, Phượng Hoàng chỉ mở cuối trận. Ai cũng có một vé, hạ thêm 3 người được thêm vé.",
+              "Chơi luật mua súng thì súng xịn bán từ hiệp 4, trả bằng xu.",
               "Cú Mèo sát mặt là xong. Đại Bàng nên mở ngắm rồi hãy bắn.",
               "Bom lửa vỡ khi chạm đất và cháy 7 giây, bỏng cả người ném. Bom khói che tầm nhìn 15 giây, máy cũng không thấy bạn, và dập được lửa.",
               "Cóc Tía trên sân là súng phóng bom sơn, nổ rộng. Hộp cứu thương và bom sơn cũng nhặt được trên sân."
@@ -2015,7 +2023,7 @@
             "lines": [
               "Núp vài giây không trúng đạn là máu tự hồi.",
               "Giữ nút Ngắm rồi kéo sang trái hoặc phải để nghiêng đầu, buông tay vẫn nghiêng. Kéo ngược lại hoặc tắt ngắm thì đứng thẳng. Nép sau tường mà nghiêng thì chỉ ló đầu ra.",
-              "Ngồi xuống và bấm Ngắm thì đạn chụm hơn.",
+              "Ngồi rồi Ngắm thì đạn chụm hơn, nằm thì chụm nhất nhưng bò chậm.",
               "Bắn trúng đầu đau hơn."
             ]
           }
@@ -2060,7 +2068,7 @@
           "A list appears near loot; tap the items you want. Scopes, extended mags and suppressors attach to your gun by themselves.",
           "The backpack button holds medkits, drinks and your bag. Tap to choose, or hold to use what you need most.",
           "Push the stick fully forward to sprint. Crouch while sprinting to slide.",
-          "Climb ladders to rooftops or drive ahead of the gas. Vehicles can cross bridges.",
+          "Take the stairs to rooftops or drive ahead of the gas. Vehicles can cross bridges.",
           "Avoid red zones and reach the white circle before the gas arrives. Last team standing wins.",
           "Hold to revive a downed teammate or bring them back at a station marked with a cross."
         ],
@@ -2079,10 +2087,29 @@
               "Walk up to loot or a loot box to see a list, then tap what you want. Take what I need grabs only matching ammo, medkits, drinks, better armor and a backpack.",
               "Backpack button: tap, then choose medkit, drink or bag. Hold it to use what you need most, and tap again to stop. The bag holds 100, or 80 more with a backpack.",
               "Scope: 18% more damage, more zoom and tighter aim. Extended mag: half a magazine more. Suppressor: quieter, no muzzle flash, and distant enemies cannot tell where you fired from.",
-              "In the bag, tap a part on a gun to move it to the other gun. If that gun already has one, the part drops to the ground.",
+              "In the bag, tap a part on a gun to move it to the other gun. If that gun already has one, the part drops to the ground. Auto-pickup skips anything you just dropped for 12 seconds.",
               "Fire bombs shatter on landing and burn for 7 seconds, hurting the thrower too. Smoke blocks sight for 15 seconds, even for bots, and puts out fire.",
               "Bomb button: tap to throw the one you hold, or hold and swipe sideways to switch between fire and smoke.",
               "A medkit takes almost 4 seconds and heals 65. An energy drink takes over 2 seconds, then heals slowly for 45 seconds and speeds you up. Firing, jumping or getting hit cancels it."
+            ]
+          },
+          {
+            "title": "Armor",
+            "lines": [
+              "Everyone starts with a two-slot vest, one plate per slot. Shots break plates before they reach your health. Tap Plate up to insert a spare. You can walk while doing it, and tapping again or firing stops it.",
+              "Pick up a better vest for three or four slots. Supply crates always hold a four-slot vest. Plates lie around the island and in loot boxes."
+            ]
+          },
+          {
+            "title": "Rare guns",
+            "lines": [
+              "Phoenix, War Elephant, Fire Dragon and Golden Turtle only come from supply crates, two per crate."
+            ]
+          },
+          {
+            "title": "Stance",
+            "lines": [
+              "Tap Crouch to crouch or stand, or hold it to lie down. Lying down makes you harder to hit and steadies your aim, but you crawl slowly. Tap while sprinting to slide."
             ]
           },
           {
@@ -2131,7 +2158,8 @@
             "title": "Survive",
             "lines": [
               "White marks the next safe zone. Red warns of incoming missiles. Buildings may collapse on impact.",
-              "Approach loot, a vehicle or a ladder to interact. Motorbikes are faster than cars.",
+              "Town houses have stairs you can walk up. In tall towers, look for the glowing yellow ring with arrows to use the ladder.",
+              "Approach loot or a vehicle to interact. Motorbikes are faster than cars.",
               "Hold for 3 seconds by a downed ally or 5 seconds at a station to redeploy an eliminated ally. Each station works once."
             ]
           }
@@ -2154,7 +2182,7 @@
           "Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó. Ống ngắm, băng đạn dài và giảm thanh tự gắn vào súng.",
           "Nút ba lô gộp thuốc, nước và túi đồ. Chạm để chọn, giữ để dùng ngay món đang cần.",
           "Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.",
-          "Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.",
+          "Leo cầu thang lên mái hoặc lái xe chạy bo, xe qua được cầu.",
           "Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.",
           "Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng."
         ],
@@ -2173,10 +2201,29 @@
               "Lại gần đồ hay hòm đồ thì hiện danh sách, chạm món nào lấy món đó. Lấy đồ cần chỉ lấy đạn hợp súng, thuốc, nước, giáp tốt hơn và ba lô.",
               "Nút ba lô: chạm rồi chọn cứu thương, uống nước hoặc mở túi. Giữ nút thì dùng ngay món đang cần, đang dùng dở chạm lại để ngừng. Túi chứa 100, nhặt ba lô được thêm 80.",
               "Ống ngắm: sát thương tăng 18%, phóng to hơn, bắn chụm hơn. Băng đạn dài: thêm nửa băng. Giảm thanh: tiếng nhỏ, không chớp nòng, địch ở xa không biết bạn bắn từ đâu.",
-              "Trong túi đồ, chạm phụ kiện trên súng để chuyển sang khẩu kia. Khẩu kia đã có thì món đó rơi xuống đất.",
+              "Trong túi đồ, chạm phụ kiện trên súng để chuyển sang khẩu kia. Khẩu kia đã có thì món đó rơi xuống đất. Loại đồ vừa vứt thì 12 giây sau mới tự nhặt lại.",
               "Bom lửa vỡ khi chạm đất và cháy 7 giây, bỏng cả người ném. Bom khói che tầm nhìn 15 giây, máy cũng không thấy bạn, và dập được lửa.",
               "Nút Bom: chạm để ném loại đang cầm, giữ rồi vuốt ngang để đổi giữa bom lửa và bom khói.",
               "Hộp cứu thương mất gần 4 giây, hồi 65 máu. Nước tăng lực mất hơn 2 giây, hồi dần trong 45 giây và chạy nhanh hơn. Bắn, nhảy hoặc trúng đạn thì hỏng."
+            ]
+          },
+          {
+            "title": "Áo giáp",
+            "lines": [
+              "Ai cũng mặc sẵn áo giáp hai ngăn, mỗi ngăn một mảnh. Đạn làm vỡ từng mảnh rồi mới tới máu. Bấm Thay giáp để nhét mảnh dự phòng vào, vừa đi vừa thay được, bấm lại hoặc bắn thì ngừng.",
+              "Nhặt áo giáp tốt hơn để có ba hoặc bốn ngăn. Áo bốn ngăn luôn có trong thùng tiếp tế. Mảnh giáp nằm rải rác và trong hòm đồ."
+            ]
+          },
+          {
+            "title": "Súng hiếm",
+            "lines": [
+              "Phượng Hoàng, Voi Chiến, Hỏa Long và Kim Quy chỉ có trong thùng tiếp tế, mỗi thùng hai khẩu."
+            ]
+          },
+          {
+            "title": "Tư thế",
+            "lines": [
+              "Chạm nút Ngồi để ngồi hoặc đứng, giữ để nằm. Nằm thì khó trúng và bắn chụm hơn nhưng bò chậm. Đang chạy mà chạm là trượt."
             ]
           },
           {
@@ -2225,7 +2272,8 @@
             "title": "Sống sót",
             "lines": [
               "Vòng trắng là nơi an toàn kế tiếp. Vùng đỏ báo nơi tên lửa sắp rơi. Nhà trúng tên lửa có thể sập.",
-              "Tiến sát vật phẩm, xe hoặc thang để thấy nút thao tác. Xe máy nhanh hơn ô tô.",
+              "Nhà phố có cầu thang đi bộ lên từng tầng. Tháp cao thì tìm vòng sáng vàng có mũi tên để dùng thang.",
+              "Tiến sát vật phẩm hoặc xe để thấy nút thao tác. Xe máy nhanh hơn ô tô.",
               "Giữ nút cứu trong 3 giây cạnh người ngã hoặc 5 giây tại trạm để hồi sinh một người đã bị loại. Mỗi trạm chỉ dùng một lần."
             ]
           }
