@@ -12,7 +12,8 @@
 - Bots now turn their heads with natural momentum instead of snapping to targets.
 - Four new characters: Mouse, Pig, Monkey and Chicken.
 - All 41 game covers now show the games themselves instead of drawings.
-- Fixed star ratings not reaching Discord: put the webhook in `arcade.json` next to the host file, and the host window tells you whether it was picked up. See the [guide](docs/RELEASE.md).
+- Plushie Dungeon: fixed enemies slipping behind a locked door, which left the room impossible to clear.
+- Fixed star ratings not reaching Discord: downloads now have the webhook built in, with no setup. To use a different one, put it in `arcade.json` next to the host file. See the [guide](docs/RELEASE.md).
 
 ## 0.16.0
 

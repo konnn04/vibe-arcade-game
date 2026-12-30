@@ -54,3 +54,8 @@ test('mọi vũ khí và mọi chiêu đều gây sát thương hoặc có tác 
     expect(1e5 - f.hp, GUNS[g].id).toBeGreaterThan(8)
   }
 })
+test('quái lọt ra sau cửa khoá thì được kéo về phòng', () => {
+  const { sim } = host({ mode: 'run', len: 'quick', level: 'easy' }, 2, 3) as any; for (let i = 0; i < 9000 && !(sim.active >= 0 && sim.foes.length); i++) sim.step(1 / 60)
+  const q = sim.F.rooms[sim.active], f = sim.foes[0]; f.st = 0; f.x = q.x1 + 1.4; f.y = q.cy; sim.step(1 / 60)
+  expect(f.x).toBeLessThan(q.x1); expect(f.x).toBeGreaterThanOrEqual(q.x0)
+})

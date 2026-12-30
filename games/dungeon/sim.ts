@@ -444,6 +444,8 @@ export class DungeonSim implements GameHost<Game> {
     if (f.bane > 0) { f.bane -= dt; if (this.harm(f, min(f.mh * 0.05, 5 + this.depth * 2) * dt, { who: f.baneBy, dot: true })) return }
     const k = Math.exp(-7 * dt); f.vx *= k; f.vy *= k
     if (abs(f.vx) + abs(f.vy) > 0.2 && !(f.st === 2 && f.act?.a === 'jump')) this.slide(f, f.vx * dt, f.vy * dt, min(0.45, f.D.r * 0.8), f.D.float ? 1 : 0)
+    // Tách đôi, nhảy hay dịch chuyển sát tường có thể rơi ra sau cửa khoá: kéo về, không thì phòng chẳng bao giờ xong
+    const q = this.F.rooms[this.active]; if (q && !(f.st === 2 && f.act?.a === 'jump') && (f.x < q.x0 || f.y < q.y0 || f.x >= q.x1 || f.y >= q.y1)) { const p = this.clear(max(q.x0 + 1, min(q.x1 - 1, f.x)), max(q.y0 + 1, min(q.y1 - 1, f.y)), 0.1); f.x = p.x; f.y = p.y; f.vx = f.vy = 0 }
     if (f.froz > 0 || f.stun > 0) return
     brain(this, f, dt)
     // Chạm vào là đau, trừ lúc đang nhảy trên không hay còn đang nhú lên

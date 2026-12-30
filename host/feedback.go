@@ -19,6 +19,9 @@ type FeedbackConfig struct {
 	Donate  string `json:"donateUrl"`
 }
 
+// Webhook gắn sẵn lúc đóng gói (ldflags), để bản tải về gửi được đánh giá mà không phải cấu hình gì.
+var builtHook string
+
 var hookHost = map[string]bool{"discord.com": true, "discordapp.com": true, "ptb.discord.com": true, "canary.discord.com": true}
 
 var hookPath = regexp.MustCompile(`^/api(/v[0-9]+)?/webhooks/[0-9]+/[A-Za-z0-9_-]+$`)
@@ -41,7 +44,7 @@ func readConfig(path string) ([]byte, error) {
 }
 
 func feedbackConfig(path string) (FeedbackConfig, error) {
-	c := FeedbackConfig{Donate: about().Donate}
+	c := FeedbackConfig{Donate: about().Donate, Webhook: builtHook}
 	if path != "" {
 		b, err := readConfig(path)
 		if err != nil || json.Unmarshal(b, &c) != nil {

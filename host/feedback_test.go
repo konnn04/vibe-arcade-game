@@ -97,3 +97,15 @@ func TestFeedbackSubmit(t *testing.T) {
 		t.Fatal("invalid feedback body")
 	}
 }
+
+func TestBuiltHook(t *testing.T) {
+	builtHook = "https://discord.com/api/webhooks/2/built"
+	defer func() { builtHook = "" }()
+	if c, err := feedbackConfig(""); err != nil || c.Webhook != "https://discord.com/api/webhooks/2/built?wait=true" {
+		t.Fatal("bản đóng gói phải dùng webhook gắn sẵn", err)
+	}
+	t.Setenv("DISCORD_WEBHOOK_URL", "")
+	if c, err := feedbackConfig(""); err != nil || c.Webhook != "" {
+		t.Fatal("biến rỗng phải tắt được webhook gắn sẵn", err)
+	}
+}

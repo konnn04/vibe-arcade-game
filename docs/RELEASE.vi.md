@@ -29,7 +29,9 @@ Thay `arcade-lan.exe` bằng tên tệp vừa tải. Khởi động lại máy c
 
 ## Đánh giá và ủng hộ
 
-Cách dễ nhất: tạo tệp `arcade.json` đặt cạnh tệp host rồi mở lại host. Cửa sổ đen của host sẽ ghi "Đánh giá sao: gửi về Discord".
+Bản phát hành từ CI: đặt secret `DISCORD_WEBHOOK_URL` trong Settings → Secrets → Actions. Lúc đóng gói, link được gắn vào tệp host nên người tải về không phải cấu hình. Tệp phát hành là công khai, ai rành cũng lấy được link này. Hãy dùng webhook riêng cho một kênh chỉ nhận đánh giá. Nếu bị spam thì xoá webhook, tạo cái mới, đổi secret rồi phát hành lại.
+
+Muốn dùng webhook khác hoặc tự dựng: tạo tệp `arcade.json` đặt cạnh tệp host rồi mở lại host. Cửa sổ đen của host sẽ ghi "Đánh giá sao: gửi về Discord".
 
 ```json
 { "discordWebhookUrl": "https://discord.com/api/webhooks/..." }
@@ -37,7 +39,7 @@ Cách dễ nhất: tạo tệp `arcade.json` đặt cạnh tệp host rồi mở
 
 Nếu không, máy chủ đọc hai biến môi trường khi khởi động. Biến môi trường được ưu tiên hơn tệp `--config`. Giá trị rỗng sẽ tắt tính năng tương ứng.
 
-- `DISCORD_WEBHOOK_URL` hoặc `discordWebhookUrl` trong JSON nhận URL webhook HTTPS đầy đủ từ Discord. Chỉ đặt trên máy chủ, không đưa vào bản dựng, kho mã hay tệp chia sẻ.
+- `DISCORD_WEBHOOK_URL` hoặc `discordWebhookUrl` trong JSON nhận URL webhook HTTPS đầy đủ từ Discord. Không đưa vào kho mã hay tệp chia sẻ. Đặt rỗng để tắt cả link gắn sẵn.
 - `DONATE_URL` hoặc `donateUrl` trong JSON nhận liên kết HTTPS công khai. Mặc định lấy từ `donate` trong `host/about.json` nếu chưa đặt.
 
 Sau 5 phút chơi, điện thoại hiện nút góp ý. Cuối ván, nếu chưa góp ý hoặc bỏ qua, bảng đánh giá 1–5 sao tự mở. Khi chưa cấu hình Discord, số sao gần nhất của từng game chỉ lưu trên trình duyệt đó. Nếu đã cấu hình, máy chủ gửi số sao, loại góp ý, nội dung, mã game và phiên bản khi người chơi bấm gửi. Cần Internet để gửi hoặc mở liên kết ủng hộ. Chơi trong LAN vẫn hoạt động ngoại tuyến.

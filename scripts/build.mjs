@@ -5,6 +5,9 @@ import { join } from 'node:path'
 
 const root = join(import.meta.dirname, '..')
 const rel = join(root, 'release')
+// Webhook nhận đánh giá sao, lấy từ secret lúc CI đóng gói. Không in ra, sai dạng thì bỏ qua chứ không làm hỏng bản phát hành
+const hook = (process.env.DISCORD_WEBHOOK_URL ?? '').trim().replace(/^["']+|["']+$/g, ''), hookOk = /^https:\/\/((ptb|canary)\.)?discord(app)?\.com\/api(\/v\d+)?\/webhooks\/\d+\/[\w-]+$/.test(hook)
+console.log(hookOk ? 'Đánh giá sao: gắn sẵn webhook vào host' : hook ? '::warning::DISCORD_WEBHOOK_URL sai dạng, bản này không gửi đánh giá về Discord' : 'Đánh giá sao: không có webhook gắn sẵn')
 const version = process.env.APP_VERSION ?? readFileSync(join(root, 'VERSION'), 'utf8').trim()
 const want = process.argv.slice(2)
 const on = (t) => (want.length ? want.includes(t) : t !== 'lab')
@@ -13,7 +16,7 @@ const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { stdio: 'inherit', ..
 
 if (!process.env.SKIP_WEB) sh('pnpm', ['--filter', '@arcade/web', 'build'], { cwd: root, shell: process.platform === 'win32' })
 const go = (out, env) => {
-  sh('go', ['build', '-trimpath', '-ldflags', `-s -w -X main.version=${version}`, '-o', out, '.'], { cwd: join(root, 'host'), env: { CGO_ENABLED: '0', ...env } })
+  sh('go', ['build', '-trimpath', '-ldflags', `-s -w -X main.version=${version}${hookOk ? ' -X main.builtHook=' + hook : ''}`, '-o', out, '.'], { cwd: join(root, 'host'), env: { CGO_ENABLED: '0', ...env } })
   console.log('✓', out.replace(root, '.'), (statSync(out).size / 1e6).toFixed(1) + ' MB')
 }
 if (on('lab')) go(join(rel, process.platform === 'win32' ? 'arcade-lab.exe' : 'arcade-lab'), {})

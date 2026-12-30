@@ -30,7 +30,9 @@ Only include the fields you want to override. Display settings are public to bro
 
 ## Ratings and donations
 
-The easiest way: create `arcade.json` next to the host file and restart it. The host window then prints "Ratings: sent to Discord".
+CI releases: set the `DISCORD_WEBHOOK_URL` secret in Settings → Secrets → Actions. The link is built into the host file, so downloads need no setup. Release files are public and the link can be extracted from them, so use a separate webhook for a ratings-only channel. If it gets spammed, delete the webhook, create a new one, update the secret and release again.
+
+For a different webhook or your own build: create `arcade.json` next to the host file and restart it. The host window then prints "Ratings: sent to Discord".
 
 ```json
 { "discordWebhookUrl": "https://discord.com/api/webhooks/..." }
@@ -40,7 +42,7 @@ The host also reads environment variables at startup. An environment value overr
 
 | Environment | Private JSON | Purpose |
 |---|---|---|
-| `DISCORD_WEBHOOK_URL` | `discordWebhookUrl` | Full HTTPS Discord webhook URL. Keep it on the host. Never put it in source control, the static site or a shared config. |
+| `DISCORD_WEBHOOK_URL` | `discordWebhookUrl` | Full HTTPS Discord webhook URL. Never put it in source control, the static site or a shared config. Set it empty to turn off the built-in link too. |
 | `DONATE_URL` | `donateUrl` | Public HTTPS donation URL. The default comes from `donate` in `host/about.json`. The public site uses this committed default. |
 
 A feedback button appears after five minutes of play. At the end of the match the phone opens the 1–5 star form unless the player already responded or dismissed it. Without a webhook, only the latest rating for each game is stored in that browser. When a player chooses to submit to Discord, the host sends the rating, category, comment, game ID and version. Feedback submission and donation links need internet. Gameplay works offline.

@@ -12,7 +12,8 @@
 - Máy chơi xoay đầu có đà như người, không còn giật phắt sang mục tiêu.
 - Thêm bốn nhân vật: Chuột, Heo, Khỉ và Gà.
 - Ảnh bìa của cả 41 game giờ dùng hình trong game thay cho tranh vẽ.
-- Sửa đánh giá sao gửi về Discord: đặt webhook trong `arcade.json` cạnh tệp host, cửa sổ host báo rõ đã nhận hay chưa. Xem [hướng dẫn](docs/RELEASE.vi.md).
+- Hầm Ngục Thú Bông: sửa lỗi quái lọt ra ngoài cửa khoá làm phòng không bao giờ xong.
+- Sửa đánh giá sao gửi về Discord: bản tải về có sẵn webhook, không cần cấu hình. Muốn dùng webhook khác thì đặt trong `arcade.json` cạnh tệp host. Xem [hướng dẫn](docs/RELEASE.vi.md).
 
 ## 0.16.0
 
