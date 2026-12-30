@@ -1,5 +1,5 @@
 {
-  "version": "0.19.0",
+  "version": "0.19.1",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -2056,8 +2056,9 @@
           "Pick your jump, steer with the stick and alternate between freefall and gliding. Land on a roof for high ground.",
           "Move with the left stick. Drag on the right to look around or drag Fire to aim while shooting.",
           "Two islands: Storm Eye with Hanoi, Saigon, Hoi An and Ha Long, and Sunwind with Hue, Da Nang, Da Lat and Mui Ne. Enter any house to loot it.",
-          "Carry two guns and tap the gun slot to swap. A list appears near loot; tap the items you want.",
-          "Loot the box an eliminated rival leaves behind. Medkits heal at once; energy drinks heal over time and make you faster.",
+          "Three slots at the bottom: two guns and a side slot for fists, a frying pan, a stick or a steel pipe. Tap a slot to equip it.",
+          "A list appears near loot; tap the items you want. Scopes, extended mags and suppressors attach to your gun by themselves.",
+          "The backpack button holds medkits, drinks and your bag. Tap to choose, or hold to use what you need most.",
           "Push the stick fully forward to sprint. Crouch while sprinting to slide.",
           "Climb ladders to rooftops or drive ahead of the gas. Vehicles can cross bridges.",
           "Avoid red zones and reach the white circle before the gas arrives. Last team standing wins.",
@@ -2076,10 +2077,19 @@
             "lines": [
               "You start with a pistol and a little ammo. Ammo boxes are colour coded: yellow for SMGs and pistols, green for rifles, red for shotguns, blue for snipers.",
               "Walk up to loot or a loot box to see a list, then tap what you want. Take what I need grabs only matching ammo, medkits, drinks, better armor and a backpack.",
-              "The backpack button opens your bag to use items, swap guns or drop things. It holds 100, or 80 more with a backpack.",
+              "Backpack button: tap, then choose medkit, drink or bag. Hold it to use what you need most, and tap again to stop. The bag holds 100, or 80 more with a backpack.",
+              "Scope: 18% more damage, more zoom and tighter aim. Extended mag: half a magazine more. Suppressor: quieter, no muzzle flash, and distant enemies cannot tell where you fired from.",
+              "In the bag, tap a part on a gun to move it to the other gun. If that gun already has one, the part drops to the ground.",
               "Fire bombs shatter on landing and burn for 7 seconds, hurting the thrower too. Smoke blocks sight for 15 seconds, even for bots, and puts out fire.",
               "Bomb button: tap to throw the one you hold, or hold and swipe sideways to switch between fire and smoke.",
               "A medkit takes almost 4 seconds and heals 65. An energy drink takes over 2 seconds, then heals slowly for 45 seconds and speeds you up. Firing, jumping or getting hit cancels it."
+            ]
+          },
+          {
+            "title": "Melee",
+            "lines": [
+              "The side slot always has your fists. Pick up a frying pan, stick or steel pipe to replace them. The stick reaches farthest; the pipe hits hardest but swings slowly.",
+              "A frying pan on your back stops shots from behind, except headshots. You run faster with a melee weapon than with a gun."
             ]
           },
           {
@@ -2140,8 +2150,9 @@
           "Chọn lúc nhảy, kéo cần để lượn. Bung và cắt dù nhiều lần, đáp xuống mái nhà để lấy lợi thế.",
           "Cần trái di chuyển, kéo bên phải để nhìn. Giữ Bắn và kéo để ngắm.",
           "Có hai đảo: Mắt Bão với Hà Nội, Sài Gòn, Hội An, Hạ Long, và Nắng Gió với Huế, Đà Nẵng, Đà Lạt, Mũi Né. Nhà nào cũng vào được để nhặt đồ.",
-          "Mang được hai súng, chạm ô súng để đổi. Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó.",
-          "Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.",
+          "Ba ô dưới màn hình: hai súng và ô phụ để đánh tay không, chảo, gậy hoặc ống tuýp. Chạm ô nào cầm món đó.",
+          "Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó. Ống ngắm, băng đạn dài và giảm thanh tự gắn vào súng.",
+          "Nút ba lô gộp thuốc, nước và túi đồ. Chạm để chọn, giữ để dùng ngay món đang cần.",
           "Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.",
           "Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.",
           "Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.",
@@ -2160,10 +2171,19 @@
             "lines": [
               "Vào trận chỉ có súng lục và vài băng đạn. Hộp đạn có màu theo cỡ: vàng cho tiểu liên và súng lục, xanh lá cho súng trường, đỏ cho hoa cải, xanh dương cho súng ngắm.",
               "Lại gần đồ hay hòm đồ thì hiện danh sách, chạm món nào lấy món đó. Lấy đồ cần chỉ lấy đạn hợp súng, thuốc, nước, giáp tốt hơn và ba lô.",
-              "Nút ba lô mở túi đồ để dùng, đổi súng hoặc vứt bớt. Túi chứa 100, nhặt ba lô được thêm 80.",
+              "Nút ba lô: chạm rồi chọn cứu thương, uống nước hoặc mở túi. Giữ nút thì dùng ngay món đang cần, đang dùng dở chạm lại để ngừng. Túi chứa 100, nhặt ba lô được thêm 80.",
+              "Ống ngắm: sát thương tăng 18%, phóng to hơn, bắn chụm hơn. Băng đạn dài: thêm nửa băng. Giảm thanh: tiếng nhỏ, không chớp nòng, địch ở xa không biết bạn bắn từ đâu.",
+              "Trong túi đồ, chạm phụ kiện trên súng để chuyển sang khẩu kia. Khẩu kia đã có thì món đó rơi xuống đất.",
               "Bom lửa vỡ khi chạm đất và cháy 7 giây, bỏng cả người ném. Bom khói che tầm nhìn 15 giây, máy cũng không thấy bạn, và dập được lửa.",
               "Nút Bom: chạm để ném loại đang cầm, giữ rồi vuốt ngang để đổi giữa bom lửa và bom khói.",
               "Hộp cứu thương mất gần 4 giây, hồi 65 máu. Nước tăng lực mất hơn 2 giây, hồi dần trong 45 giây và chạy nhanh hơn. Bắn, nhảy hoặc trúng đạn thì hỏng."
+            ]
+          },
+          {
+            "title": "Đánh gần",
+            "lines": [
+              "Ô phụ luôn có tay không. Nhặt chảo, gậy hoặc ống tuýp thì thay vào đó. Gậy với xa nhất, ống tuýp đau nhất mà vung chậm.",
+              "Chảo đeo sau lưng đỡ được đạn bắn từ phía sau, trừ phát trúng đầu. Cầm đồ đánh gần thì chạy nhanh hơn cầm súng."
             ]
           },
           {
@@ -5514,13 +5534,15 @@
       "images": [],
       "en": {
         "title": "Fishing King",
-        "tagline": "Yank fish into the sky, shoot them down, grill and sell",
+        "tagline": "Land empty-handed, then fish, grill and sell your way to better gear",
         "howto": [
+          "You arrive empty-handed. Gather shells by the water, sell them at the fish stall and buy a bamboo rod",
           "With the rod, hold Cast to charge and let go. When the float sinks, tap Hook",
           "Hold Reel to pull the fish in. Let go when it surges or the line snaps",
-          "Fish that land fight back. Switch to a gun and drop them, hits in the air raise the price",
-          "Pick fish up and grill them golden, or put three in the pot once you own a stove",
-          "Sell at the fish stall and spend the money on rods, guns, fish bombs and life vests",
+          "A caught fish hangs from the rod. Turn inland, then tap Drop fish or switch weapons and it falls and runs",
+          "Pick the fish up and stand by the grill to cook it in your hand. Step away to stop",
+          "Sell fish to buy a knife, guns and bait. You have four gear slots and can buy more after each island",
+          "Gamble basin: drop a fish on red, black or green",
           "Once the boat fare is earned, blow the horn on the pier to call the boss"
         ],
         "guide": [
@@ -5529,6 +5551,13 @@
             "lines": [
               "Voyage: earn the boat fare in time, blow the horn and beat the boss. Beating the Moon Bay boss wins the game.",
               "Fishing duel: sell for the most money."
+            ]
+          },
+          {
+            "title": "Getting started",
+            "lines": [
+              "On the first island you own nothing. Gather shells by the water, sell them at the fish stall and buy a bamboo rod.",
+              "Everyone carries four pieces of gear. Each boss unlocks another Gear belt level for one more slot. Sell gear you do not need back at the stall."
             ]
           },
           {
@@ -5541,8 +5570,10 @@
             ]
           },
           {
-            "title": "Shooting fish",
+            "title": "Downing fish",
             "lines": [
+              "A caught fish stays on the rod. Tap Drop fish or switch weapons and it falls, then heads for the water.",
+              "Fists and the cleaver need you close. Guns work from afar.",
               "Each hit while a fish is airborne bounces it up and raises its price.",
               "Fish left ashore too long hop back into the water.",
               "A blue ring means a shock is coming. A fish that swells and flashes red is about to burst."
@@ -5551,9 +5582,9 @@
           {
             "title": "Kitchen and money",
             "lines": [
-              "Take fish off the grill in the green zone to nearly double the price. Leave it too long and it burns.",
+              "Hold a fish by the grill and its price climbs to nearly double in the green zone. Step away to stop. Stay too long and it burns.",
               "A pot needs three fish and a stir whenever Stir shows. Three of a kind, seafood or a rare fish each make a different dish.",
-              "The gamble table may double or quadruple a fish, or hand back only bones."
+              "The gamble basin has 7 red, 7 black and 1 green pocket. Red or black doubles the fish, green pays 14 times, and a miss leaves only bones."
             ]
           },
           {
@@ -5573,13 +5604,15 @@
       },
       "vi": {
         "title": "Vua Chài",
-        "tagline": "Giật cá lên trời, bắn rớt, nướng rồi bán",
+        "tagline": "Tay không lên đảo, câu cá, nướng rồi bán lấy tiền mua đồ",
         "howto": [
+          "Lên đảo tay không: nhặt sò ốc ở mép nước, bán ở Quầy cá rồi mua cần tre",
           "Cầm cần, giữ Quăng lấy đà rồi thả. Phao chìm thì bấm Giật",
           "Giữ Kéo để quay dây. Cá giật mạnh thì thả tay kẻo đứt",
-          "Cá bay lên bờ là quậy: đổi sang súng bắn cho gục, trúng trên không được giá hơn",
-          "Nhặt cá, đem nướng cho vàng, hoặc bỏ ba con vào nồi khi đã mua bếp",
-          "Bán ở quầy cá, lấy tiền mua cần, súng, pháo cá và áo phao",
+          "Cá dính câu treo trên cần. Quay vào bờ, bấm Thả cá hoặc đổi vũ khí thì nó mới rơi xuống và chạy",
+          "Nhặt cá, cầm trên tay đứng sát lò là tự chín, bước ra xa là ngừng",
+          "Bán lấy tiền mua dao, súng, mồi. Bạn có bốn ô đồ nghề, qua đảo mới mua thêm được",
+          "Thau cá độ: thả cá vào đỏ, đen hoặc xanh lá",
           "Đủ tiền ghe thì ra cầu tàu thổi tù và gọi trùm"
         ],
         "guide": [
@@ -5588,6 +5621,13 @@
             "lines": [
               "Ra khơi: đủ tiền ghe trước khi hết giờ, thổi tù và, hạ trùm. Hạ xong trùm ở Vịnh Trăng là thắng.",
               "Đua vua chài: bán được nhiều tiền nhất."
+            ]
+          },
+          {
+            "title": "Khởi đầu",
+            "lines": [
+              "Đảo đầu tiên bạn không có gì. Nhặt sò ốc quanh mép nước, bán ở Quầy cá rồi mua cần tre.",
+              "Mỗi người đeo bốn món. Hạ trùm mỗi đảo mở thêm một mức Đai đeo để có thêm ô. Món không dùng thì bán lại ở quầy."
             ]
           },
           {
@@ -5600,8 +5640,10 @@
             ]
           },
           {
-            "title": "Bắn cá",
+            "title": "Hạ cá",
             "lines": [
+              "Cá câu được còn treo trên cần. Bấm Thả cá hoặc đổi vũ khí thì nó mới rơi xuống đất và tìm đường về nước.",
+              "Đấm tay không hay chém dao thì phải lại gần. Súng bắn được từ xa.",
               "Mỗi phát trúng lúc cá đang bay làm nó nảy lên và tăng giá.",
               "Cá ở trên bờ lâu quá sẽ nhảy lại xuống nước.",
               "Vòng xanh là sắp giật điện, cá phồng và nháy đỏ là sắp nổ."
@@ -5610,9 +5652,9 @@
           {
             "title": "Bếp và tiền",
             "lines": [
-              "Lấy cá khi vạch đang ở khoảng xanh lá thì bán gần gấp đôi. Để quá lửa thì cháy.",
+              "Cầm cá đứng sát lò, giá tăng dần tới gần gấp đôi khi vạch vào khoảng xanh lá. Bước ra là ngừng, đứng lâu quá thì cháy.",
               "Nồi cần ba con cá và phải khuấy mỗi khi hiện chữ Khuấy. Ba con giống nhau, có hải sản hay có cá hiếm sẽ ra món khác nhau.",
-              "Bàn cá độ có thể nhân đôi, nhân bốn giá con cá, hoặc chỉ trả lại bộ xương."
+              "Thau cá độ có 7 hốc đỏ, 7 hốc đen và 1 hốc xanh lá. Trúng đỏ hoặc đen được giá gấp đôi, trúng xanh gấp 14, trật thì còn bộ xương."
             ]
           },
           {
@@ -5655,10 +5697,10 @@
         "title": "Colour Gecko",
         "tagline": "Press against a wall, paint yourself to match, hold your breath",
         "howto": [
-          "Run to a hiding spot and tap Hide here. The view zooms in so you can paint your body",
+          "Run to a hiding spot, choose a Pose, then tap Paint. You can move while holding a pose",
           "Tap Pick colour, touch the wall, then swipe on your body. Drag outside the body to turn, pinch to zoom",
           "The Hidden meter shows how well you blend in from a distance",
-          "Change pose in the Pose tab: stick to a wall and climb, curl up, lie flat, or play a tree",
+          "When you finish, tap Lock paint to walk and look around. Next to a wall, tap Cling to crawl up it",
           "Hunters use water guns. One hit washes your paint and you can still run. A second hit and you are caught",
           "Every miss wastes water, and an empty gun must be refilled at the well. A bucket washes a whole corner"
         ],
@@ -5674,9 +5716,10 @@
           {
             "title": "What to do",
             "lines": [
-              "Run to a wall or corner and tap Hide here. The view zooms in on you.",
+              "Choose a pose at any time. You keep it even while moving. Tap Paint when you like the spot.",
               "Tap Pick, touch the wall to take its exact colour, then swipe on your body. Fill covers everything in one colour.",
-              "Open the Pose tab to change stance, turn, nudge your position and climb the wall.",
+              "Tap Lock paint to close the colours. Your paint stays on while you walk, look around or change spots.",
+              "Next to a wall the Cling button appears. Use the stick to crawl up or sideways, and Let go to drop.",
               "Meanwhile the hunters walk around to memorise the place. They cannot see anyone yet."
             ]
           },
@@ -5691,6 +5734,7 @@
             "title": "Tips",
             "lines": [
               "Walls are darker near the floor, so pick a separate colour for your legs.",
+              "Animal statues, scarecrows, teddy bears and giant melons are as big as you. Paint yourself like one and stand beside it.",
               "Use Spray to add speckles like an old wall.",
               "After one hit you run faster for a few seconds. You can repaint in the new spot.",
               "Geckos call now and then, and a yellow arc shows hunters the direction."
@@ -5707,10 +5751,10 @@
         "title": "Tắc Kè Đổi Màu",
         "tagline": "Nép vào tường, tô người cho tiệp màu, nín thở",
         "howto": [
-          "Chạy tìm chỗ nép rồi bấm Chốt chỗ. Hình phóng to lên để bạn tô người mình",
+          "Chạy tìm chỗ nép, chọn Dáng rồi bấm Tô. Vừa giữ dáng vừa đi được",
           "Bấm Hút màu rồi chạm vào bức tường, sau đó quẹt lên người. Kéo ra ngoài thân để xoay, chụm hai ngón để phóng to",
           "Đồng hồ Độ ẩn cho biết đứng xa nhìn vào còn lộ bao nhiêu",
-          "Đổi dáng ở bảng Dáng: dán tường leo lên cao, cuộn tròn, nằm bẹp, giơ tay làm cây",
+          "Tô xong bấm Khóa sơn để đi lại và nhìn quanh. Đứng cạnh tường thì bấm Bám tường để bò lên cao",
           "Thợ săn bắn súng nước. Trúng một phát thì trôi sơn, chạy ngay còn kịp; trúng phát nữa là bị bắt",
           "Bắn trật là hao nước, hết nước phải về giếng múc. Tạt xô nước làm trôi sơn cả một góc"
         ],
@@ -5726,9 +5770,10 @@
           {
             "title": "Việc cần làm",
             "lines": [
-              "Chạy tới một góc tường rồi bấm Chốt chỗ. Hình phóng to vào người bạn.",
+              "Chọn dáng lúc nào cũng được, dáng giữ nguyên cả khi bạn đi. Tới chỗ ưng ý thì bấm Tô.",
               "Bấm Hút màu, chạm vào tường để lấy đúng màu, rồi quẹt lên thân. Đổ thì phủ cả người một màu.",
-              "Sang bảng Dáng để đổi tư thế, xoay người, nhích từng chút và leo lên tường.",
+              "Bấm Khóa sơn để đóng bảng màu. Sơn còn nguyên, bạn đi lại, nhìn quanh hay đổi chỗ tùy ý.",
+              "Đứng cạnh tường thì hiện nút Bám tường: gạt cần để bò lên, bò ngang, bấm Buông để rơi xuống.",
               "Trong lúc đó thợ săn đi quanh để nhớ khung cảnh, chưa thấy ai."
             ]
           },
@@ -5743,6 +5788,7 @@
             "title": "Mẹo",
             "lines": [
               "Chân tường thường tối hơn, hút màu riêng cho phần chân.",
+              "Tượng thú, bù nhìn, gấu bông và dưa hấu khổng lồ to bằng người. Tô giống chúng rồi đứng cạnh là khó nhận ra.",
               "Dùng Xịt để chấm lấm tấm cho giống tường cũ.",
               "Trúng nước một phát thì chạy nhanh được vài giây. Chỗ mới có thể tô lại.",
               "Tắc kè lâu lâu tự kêu, vòng vàng trên hình thợ săn chỉ hướng."
