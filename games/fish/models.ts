@@ -3,11 +3,11 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Kind } from './data'
 
-type Ring = [x: number, y: number, hy: number, hz: number]
+export type Ring = [x: number, y: number, hy: number, hz: number]
 type Paint = (u: number, v: number, ang: number) => THREE.ColorRepresentation
-const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t)))
+export const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t)))
 /** Thân cá: các vòng bầu dục nối nhau từ đầu (+x) tới đuôi, tô màu theo chiều dài u và lưng bụng v. */
-function loft(R: Ring[], col: Paint, seg = 12, sub = 3) {
+export function loft(R: Ring[], col: Paint, seg = 12, sub = 3) {
   const L: Ring[] = [], cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
   for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < sub; k++) { const q = (j: number) => R[Math.max(0, Math.min(R.length - 1, j))]; L.push([0, 1, 2, 3].map((c) => { const v = cr(q(i - 1)[c], q(i)[c], q(i + 1)[c], q(i + 2)[c], k / sub); return c > 1 ? Math.max(0.004, v) : v }) as Ring) } L.push(R[R.length - 1])
   const P: number[] = [], C: number[] = [], I: number[] = [], x0 = R[0][0], x1 = R[R.length - 1][0], c = new THREE.Color()
@@ -15,19 +15,19 @@ function loft(R: Ring[], col: Paint, seg = 12, sub = 3) {
   for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; I.push(a, b, a + 1, a + 1, b, b + 1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const n = g.toNonIndexed(); g.dispose(); return n
 }
-const make = (parts: THREE.BufferGeometry[], f?: (B: Builder) => void) => { if (f) { const B = new Builder(); f(B); const g = B.build(); parts.push(g) } const g = mergeGeometries(parts.map((p) => { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, p.getAttribute(k)); return q }))!; parts.forEach((p) => p.dispose()); return g }
+export const make = (parts: THREE.BufferGeometry[], f?: (B: Builder) => void) => { if (f) { const B = new Builder(); f(B); const g = B.build(); parts.push(g) } const g = mergeGeometries(parts.map((p) => { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, p.getAttribute(k)); return q }))!; parts.forEach((p) => p.dispose()); return g }
 /** Vây dẹt: các đỉnh trên mặt phẳng x, y. */
-const fin = (B: Builder, pts: number[][], c: string, at: [number, number, number] = [0, 0, 0], rot?: [number, number, number], d = 0.035) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); B.add(g, c, { at, rot }) }
-const eyes = (B: Builder, x: number, y: number, z: number, r: number, iris = '#1b1530') => { for (const s of [-1, 1]) { B.ball(r, '#ffffff', [x, y, s * z], [1, 1, 0.7], 8); B.ball(r * 0.62, iris, [x + r * 0.25, y, s * (z + r * 0.42)], [1, 1, 0.6], 7); B.ball(r * 0.2, '#ffffff', [x + r * 0.45, y + r * 0.3, s * (z + r * 0.8)], undefined, 5) } }
+export const fin = (B: Builder, pts: number[][], c: string, at: [number, number, number] = [0, 0, 0], rot?: [number, number, number], d = 0.035) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); B.add(g, c, { at, rot }) }
+export const eyes = (B: Builder, x: number, y: number, z: number, r: number, iris = '#1b1530') => { for (const s of [-1, 1]) { B.ball(r, '#ffffff', [x, y, s * z], [1, 1, 0.7], 8); B.ball(r * 0.62, iris, [x + r * 0.25, y, s * (z + r * 0.42)], [1, 1, 0.6], 7); B.ball(r * 0.2, '#ffffff', [x + r * 0.45, y + r * 0.3, s * (z + r * 0.8)], undefined, 5) } }
 interface Body { rings: Ring[]; back: string; side: string; belly: string; fin: string; tail?: number; pat?: (u: number, v: number, a: number, c: THREE.Color) => THREE.Color; extra?: (B: Builder) => void; eye?: [number, number, number, number]; dorsal?: [number, number, number] }
-const fish = (o: Body) => make([loft(o.rings, (u, v, a) => { const c = v > 0.2 ? mix(o.side, o.back, (v - 0.2) * 1.05) : mix(o.side, o.belly, (0.2 - v) * 1.4); return o.pat ? o.pat(u, v, a, c) : c })], (B) => {
+export const fish = (o: Body) => make([loft(o.rings, (u, v, a) => { const c = v > 0.2 ? mix(o.side, o.back, (v - 0.2) * 1.05) : mix(o.side, o.belly, (0.2 - v) * 1.4); return o.pat ? o.pat(u, v, a, c) : c })], (B) => {
   const t = o.tail ?? 0.5, e = o.rings[o.rings.length - 1], x = e[0]; fin(B, [[0.12, 0.06], [-t * 0.8, t * 0.9], [-t * 0.62, 0], [-t * 0.8, -t * 0.9], [0.12, -0.06]], o.fin, [x, e[1], 0])
   const d = o.dorsal ?? [0.25, -0.6, 0.3], top = (q: number) => { const R = o.rings; for (let i = 0; i < R.length - 1; i++) if (q <= R[i][0] && q >= R[i + 1][0]) { const k = (R[i][0] - q) / (R[i][0] - R[i + 1][0]); return R[i][1] + R[i][2] + (R[i + 1][1] + R[i + 1][2] - R[i][1] - R[i][2]) * k } return 0.1 }
   const P: number[][] = [[d[0], top(d[0]) - 0.05]]; for (let i = 1; i < 6; i++) { const q = d[0] + ((d[1] - d[0]) * i) / 6; P.push([q, top(q) + d[2] * Math.sin((i / 6) * 2.6 + 0.35)]) } P.push([d[1], top(d[1]) - 0.05]); fin(B, P, o.fin)
   const m = o.rings[Math.floor(o.rings.length / 2)], z = m[3]; for (const s of [-1, 1]) fin(B, [[0, 0], [-0.42, 0.12], [-0.5, -0.16], [-0.08, -0.14]], o.fin, [0.42, -0.12, s * z * 0.92], [0, s * -0.6, 0]); fin(B, [[-0.05, 0], [-0.4, -0.02], [-0.42, -0.24]], o.fin, [m[0] - 0.12, m[1] - m[2] + 0.04, 0])
   const E = o.eye ?? [0.82, 0.1, 0.24, 0.1]; eyes(B, ...E); o.extra?.(B)
 })
-const B6 = (len: number, hy: number, hz: number): Ring[] => [[len, 0, 0.02, 0.02], [len * 0.86, 0, hy * 0.5, hz * 0.62], [len * 0.5, 0, hy * 0.9, hz], [0, 0, hy, hz * 0.95], [-len * 0.5, 0, hy * 0.62, hz * 0.55], [-len * 0.82, 0, hy * 0.24, hz * 0.2], [-len, 0, hy * 0.2, 0.05]]
+export const B6 = (len: number, hy: number, hz: number): Ring[] => [[len, 0, 0.02, 0.02], [len * 0.86, 0, hy * 0.5, hz * 0.62], [len * 0.5, 0, hy * 0.9, hz], [0, 0, hy, hz * 0.95], [-len * 0.5, 0, hy * 0.62, hz * 0.55], [-len * 0.82, 0, hy * 0.24, hz * 0.2], [-len, 0, hy * 0.2, 0.05]]
 const spots = (n: number, c: string, th = 0.55) => (u: number, v: number, a: number, k: THREE.Color) => (v > -0.35 && Math.sin(u * n) * Math.cos(a * 5 + Math.sin(u * n * 0.7) * 2) > th ? new THREE.Color(c) : k)
 const cat = (c: [string, string, string], f: string, extra?: (B: Builder) => void) => fish({ rings: [[1, -0.02, 0.03, 0.12], [0.94, -0.02, 0.16, 0.34], [0.62, 0, 0.27, 0.42], [0.2, 0, 0.29, 0.3], [-0.4, 0, 0.23, 0.17], [-0.9, 0, 0.13, 0.08], [-1.1, 0, 0.1, 0.04]], back: c[0], side: c[1], belly: c[2], fin: f, tail: 0.36, dorsal: [0.2, -0.95, 0.15], eye: [0.76, 0.17, 0.32, 0.07], extra: (B) => { for (const s of [-1, 1]) for (const [q, l] of [[0.2, 0.62], [0.32, 0.46]]) B.cyl(0.02, 0.008, l, c[0], [0.98 - l * 0.12, -0.04 - q * 0.2, s * (0.22 + l * 0.42)], [s * 1.2, 0, s * -0.5], 5); extra?.(B) } })
 

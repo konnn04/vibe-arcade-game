@@ -1,0 +1,41 @@
+import { help } from '@arcade/sdk'
+export default help({
+  opts: {
+    mode: {
+      trip: ['Đi qua năm vùng biển. Mỗi vùng kiếm đủ tiền ghe rồi hạ trùm để đi tiếp. Cả nhóm chung một túi tiền.', 'Sail through five waters. Earn the boat fare in each one, then beat the boss to move on. The crew shares one purse.'],
+      free: ['Câu cho tới hết giờ, không có trùm. Hợp để thử đồ nghề.', 'Fish until time runs out, with no boss. Good for trying out gear.'],
+      duel: ['Mỗi người một túi tiền. Ai bán được nhiều hơn khi hết giờ là thắng.', 'Everyone has their own purse. Whoever sells the most when time runs out wins.'],
+    },
+    reg: {
+      '0': ['Cá hiền, nên bắt đầu ở đây.', 'Gentle fish, the best place to start.'],
+      '1': ['Có cá nóc nổ, mực phun mực và cua kẹp. Khởi hành với 500 đồng.', 'Bursting puffers, inky squid and pinching crabs. You set off with 500 coins.'],
+      '2': ['Sương dày, trê điện và rùa mai cứng. Khởi hành với 1.500 đồng.', 'Thick mist, electric catfish and hard shelled turtles. You set off with 1,500 coins.'],
+      '3': ['Cá phun lửa và cá mập con. Khởi hành với 3.600 đồng.', 'Fire spitting fish and young sharks. You set off with 3,600 coins.'],
+      '4': ['Vùng khó nhất, cá đắt nhất. Khởi hành với 8.000 đồng.', 'The hardest waters with the priciest fish. You set off with 8,000 coins.'],
+    },
+    time: { _: ['Thời gian của cả ván câu tự do hoặc đua.', 'Length of a free fishing or duel match.'] },
+    hard: { _: ['Đổi máu và sức cắn của cá, và số tiền ghe cần kiếm.', 'Changes fish health and bite, and the boat fare you need.'] },
+  },
+  guide: [
+    [['Cách thắng', 'How to win'],
+      ['Ra khơi: đủ tiền ghe trước khi hết giờ, thổi tù và, hạ trùm. Hạ xong trùm ở Vịnh Trăng là thắng.', 'Voyage: earn the boat fare in time, blow the horn and beat the boss. Beating the Moon Bay boss wins the game.'],
+      ['Đua vua chài: bán được nhiều tiền nhất.', 'Fishing duel: sell for the most money.']],
+    [['Câu cá', 'Fishing'],
+      ['Giữ Quăng càng lâu phao bay càng xa. Bóng cá dưới nước cho biết chỗ có cá.', 'The longer you hold Cast, the farther the float flies. Shadows on the water show where fish are.'],
+      ['Bấm Giật ngay lúc phao vừa chìm thì cá mất bớt máu và dây ngắn hơn.', 'Tap Hook the moment the float sinks to weaken the fish and shorten the line.'],
+      ['Khi kéo, giữ vạch trắng trong khoảng xanh lá thì cuốn nhanh nhất.', 'While reeling, keep the white mark in the green zone for the fastest pull.'],
+      ['Súng phóng lao và pháo cá bắt thẳng cá dưới nước, khỏi cần câu.', 'The harpoon gun and fish bombs catch fish straight from the water, no rod needed.']],
+    [['Bắn cá', 'Shooting fish'],
+      ['Mỗi phát trúng lúc cá đang bay làm nó nảy lên và tăng giá.', 'Each hit while a fish is airborne bounces it up and raises its price.'],
+      ['Cá ở trên bờ lâu quá sẽ nhảy lại xuống nước.', 'Fish left ashore too long hop back into the water.'],
+      ['Vòng xanh là sắp giật điện, cá phồng và nháy đỏ là sắp nổ.', 'A blue ring means a shock is coming. A fish that swells and flashes red is about to burst.']],
+    [['Bếp và tiền', 'Kitchen and money'],
+      ['Lấy cá khi vạch đang ở khoảng xanh lá thì bán gần gấp đôi. Để quá lửa thì cháy.', 'Take fish off the grill in the green zone to nearly double the price. Leave it too long and it burns.'],
+      ['Nồi cần ba con cá và phải khuấy mỗi khi hiện chữ Khuấy. Ba con giống nhau, có hải sản hay có cá hiếm sẽ ra món khác nhau.', 'A pot needs three fish and a stir whenever Stir shows. Three of a kind, seafood or a rare fish each make a different dish.'],
+      ['Bàn cá độ có thể nhân đôi, nhân bốn giá con cá, hoặc chỉ trả lại bộ xương.', 'The gamble table may double or quadruple a fish, or hand back only bones.']],
+    [['Đánh trùm', 'Boss fights'],
+      ['Vòng đỏ là chỗ trùm sắp đáp xuống, chạy ra ngoài ngay.', 'The red circle shows where the boss will land, so get out of it.'],
+      ['Trùm mắc cạn hay đang bay trên trời thì ăn đạn nhiều hơn lúc ở dưới nước.', 'Bosses take more damage while beached or in the air than in the water.'],
+      ['Đồng đội gục thì đứng cạnh và giữ nút cứu.', 'If a teammate goes down, stand next to them and hold the help button.']],
+  ],
+})

@@ -143,6 +143,21 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12))
 
+  games/angler:
+    dependencies:
+      '@arcade/kit3d':
+        specifier: workspace:*
+        version: link:../../packages/kit3d
+      '@arcade/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+
   games/ball:
     dependencies:
       '@arcade/kit3d':
@@ -222,6 +237,21 @@ importers:
         version: 0.188.0
 
   games/buckshot:
+    dependencies:
+      '@arcade/kit3d':
+        specifier: workspace:*
+        version: link:../../packages/kit3d
+      '@arcade/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+
+  games/camo:
     dependencies:
       '@arcade/kit3d':
         specifier: workspace:*
@@ -799,6 +829,9 @@ importers:
 
   packages/kit3d:
     dependencies:
+      '@arcade/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       three:
         specifier: '*'
         version: 0.188.0

@@ -175,8 +175,8 @@ export class DashSim implements GameHost<DashGame> {
         while (c.cps[p.cp + 1] && p.z < c.cps[p.cp + 1].z && p.g) { p.cp++; if (!p.ghost) this.ev.push('cp', { x: p.x, y: p.y, z: p.z, a: p.id }) }
         if (!p.fin && !c.crown && p.z < c.end && p.y > c.cps.at(-1)!.y - 3) { p.fin = t; if (!p.ghost) { this.ev.push('fin', { x: p.x, y: p.y, z: p.z, a: p.id }); if (liveP.filter((q) => q.fin).length === 1) s.t = min(s.t, 25) } }
         const base = c.cps[p.cp].y; if (!p.bub && p.y < base - 6.5) { this.ev.push('splash', { x: p.x, y: base - 6, z: p.z, a: p.id }); this.fly(p) }
-        // Bị bỏ quá xa thì phao kéo lên để cùng nằm trong khung hình
-        if (p.bub <= 0 && !p.fin && p.z > front + 34) { let k = p.cp; c.cps.forEach((q, i) => { if (q.z > front + 9) k = max(k, i) }); if (k > p.cp) { p.cp = k; this.ev.push('tow', { a: p.id, x: p.x, y: p.y, z: p.z }); this.fly(p) } }
+        // Bị bỏ quá xa thì phao kéo lên. Người thật đã có khung hình riêng nên được tụt xa hơn
+        if (p.bub <= 0 && !p.fin && p.z > front + (this.ctx.players.some((q) => q.id === p.id && !q.bot) ? 60 : 34)) { let k = p.cp; c.cps.forEach((q, i) => { if (q.z > front + 9) k = max(k, i) }); if (k > p.cp) { p.cp = k; this.ev.push('tow', { a: p.id, x: p.x, y: p.y, z: p.z }); this.fly(p) } }
       } else if (c.mode === 'stay') { if (!p.out && p.y < c.low - 5.5) { p.out = t; this.ev.push('splash', { x: p.x, y: c.low - 5, z: p.z, a: p.id }) } }
       else if (p.y < -6 && p.bub <= 0) { this.ev.push('splash', { x: p.x, y: -5.5, z: p.z, a: p.id }); if (p.kite) { p.kite = 0; s.kites.push({ id: ++this.n, x: 0, y: 0, z: 0 }) } p.egg = 0; p.car = 0; this.fly(p) }
       if (c.mode === 'egg' && !p.ghost && p.st <= 0) {

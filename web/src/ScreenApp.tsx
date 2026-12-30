@@ -1,4 +1,5 @@
 import { AudioButton } from './AudioButton'
+import { FpsMeter, GfxButton } from './GfxPanel'
 import { useScreenWakeLock } from './wakeLock'
 import { Version } from './Feedback'
 import { Progress } from './ProgressFiles'
@@ -107,6 +108,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
   return (
     <div className="screen">
       {inGame && <Version />}
+      <FpsMeter />
       {isHost ? <div className="stage-box" ref={box} /> : inGame && st && <div className="stage-box"><RemoteStage net={net} st={st} mode={g!.phoneView(st.options) ? 'spectate' : 'tv'} /></div>}
       {phase === 'lobby' && st && <Lobby net={net} canEdit={isHost} nav={nav} quit={() => { net.leave(); quit() }} />}
       {phase === 'menu' && st && g && <GameMenu net={net} st={st} canEdit={isHost} nav={nav} />}
@@ -130,6 +132,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
       <div className="corner">
         <LangButton />
         <AudioButton />
+        <GfxButton />
         <FullButton />
       </div>
     </div>

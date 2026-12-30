@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md)
 
+## 0.18.0
+
+- **Game mới: Vua Chài.** Quăng câu, giật đúng lúc cho cá bay lên trời rồi bắn rớt trước khi nó nhảy lại xuống nước. Đem nướng, bỏ ba con vào nồi nấu món, cá độ, hoặc bán lấy tiền mua cần và súng xịn hơn. Có 30 loài cá, năm vùng biển mỗi vùng một trùm, cùng ba cách chơi: ra khơi, câu tự do, đua vua chài.
+- **Game mới: Tắc Kè Đổi Màu.** Chốt chỗ trốn, phóng to lên rồi tự tô mình cho tiệp màu nền trước khi thợ săn tới. TV xem toàn cảnh.
+- **Cài đặt đồ họa cho mọi game 3D**: tỉ lệ dựng hình, khử răng cưa, giới hạn và hiện FPS, bóng, ánh sáng, hạt phim, nhòe chuyển động, phản chiếu... Mỗi máy chỉnh riêng.
+- **Game vượt chướng ngại tự chia màn hình** khi người chơi cách nhau quá xa, tới gần lại thì nhập làm một.
+
 ## 0.17.0
 
 - **Bom lửa và bom khói cho cả hai game bắn súng.** Chai lửa vỡ ra cháy 7 giây, bỏng cả người ném. Khói che 15 giây, máy cũng không thấy bạn, và dập được lửa.

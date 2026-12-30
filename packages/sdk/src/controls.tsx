@@ -9,6 +9,7 @@ const ICONS = {
   lang: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
   sound: <><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor" /><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" /></>,
   mute: <><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor" /><path d="M16 9.500l5 5M21 9.500l-5 5" /></>,
+  gfx: <><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.600" fill="currentColor" /><circle cx="8" cy="17" r="2.600" fill="currentColor" /></>,
   full: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
   exit: <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />,
 }

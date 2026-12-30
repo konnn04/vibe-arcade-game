@@ -1,6 +1,6 @@
 import { clamp, damp, EventReader, getLang, rng, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
-import { blobShadow, Builder, canvasTex, Hero, mesh, paint, Particles, POSES, scatter, sky, Stage, type Pose } from '@arcade/kit3d'
+import { blobShadow, Builder, canvasTex, Hero, mesh, paint, Particles, POSES, scatter, sky, Splitter, Stage, type Pose } from '@arcade/kit3d'
 import * as THREE from 'three'
 import './hud.css'
 import { barAng, course, MAPS, orb, pose, wind, type Course, type Hz, type Pc } from './course'
@@ -28,10 +28,16 @@ function slab(B: Builder, p: Pc, at: [number, number, number] = [0, 0, 0], sl = 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
   const stage = new Stage(el), { scene } = stage, cam = new THREE.PerspectiveCamera(38, 1, 0.5, 1500), mat = paint({ roughness: 0.55 }), fx = new Particles(2000), reader = new EventReader()
   scene.add(sky('#2f9ad8', '#a6e2ee', '#ffe9c0'), fx.points); scene.fog = new THREE.Fog('#cfeae4', 55, 190); stage.ambient('#3aa0dc', '#b8ecf0', '#fff4d8', '#3a9a94', 0.45)
+  const real = new Set(ctx.players.filter((p) => !p.bot).map((p) => p.id)), cut = new Splitter(15, 10), pcs: THREE.PerspectiveCamera[] = [], focs: THREE.Vector3[] = [], pds: number[] = [], names: string[] = []
+  let cams = [cam], rects = [{ x: 0, y: 0, w: stage.W, h: stage.H }], splitK = ''
+  /** Ngoài tầm nhìn của mọi khung thì khỏi vẽ. */
+  const off = (z: number) => (cams.length < 2 ? abs(z - foc.z) > 75 : focs.slice(0, cams.length).every((f) => abs(z - f.z) > 60))
+  /** Khung đang chiếu người này: khung của chính họ, còn máy thì khung gần nhất. */
+  const paneOf = (p: { id: string; z: number }) => { if (cams.length < 2) return 0; const k = names.findIndex((n) => n.split(',').includes(p.id)); if (k >= 0) return k; let b = 0; focs.slice(0, cams.length).forEach((f, i) => { if (abs(f.z - p.z) < abs(focs[b].z - p.z)) b = i }); return b }
   const hemi = new THREE.HemisphereLight('#e8f8ff', '#8a9a6a', 1.1), sun = new THREE.DirectionalLight('#fff0d0', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.05; scene.add(hemi, sun, sun.target)
   const wt = canvasTex(256, 256, (g) => { g.fillStyle = '#2f9c9a'; g.fillRect(0, 0, 256, 256); const r = rng(3); for (let i = 0; i < 90; i++) { const x = r() * 256, y = r() * 256; g.strokeStyle = r() > 0.5 ? 'rgba(200,255,240,.22)' : 'rgba(10,80,100,.2)'; g.lineWidth = 2 + r() * 3; for (const dx of [-256, 0, 256]) { g.beginPath(); g.moveTo(x + dx - 20, y); g.quadraticCurveTo(x + dx, y - 7, x + dx + 20, y); g.stroke() } } }, true); wt.repeat.set(70, 70)
   const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.22, metalness: 0.1 })); water.receiveShadow = true; scene.add(water)
-  const hud = document.createElement('div'); hud.className = 'da'; stage.hud.append(hud); hud.innerHTML = '<div class="da-m"></div><div class="da-t"></div><div class="da-bar"></div><div class="da-stat"></div><div class="da-tags"></div><div class="da-note"></div><div class="da-team"></div><div class="da-card"></div>'
+  const hud = document.createElement('div'); hud.className = 'da'; stage.hud.append(hud); hud.innerHTML = '<div class="da-split"></div><div class="da-m"></div><div class="da-t"></div><div class="da-bar"></div><div class="da-stat"></div><div class="da-tags"></div><div class="da-note"></div><div class="da-team"></div><div class="da-card"></div>'
   const $ = (q: string) => hud.querySelector(q) as HTMLElement, tags = $('.da-tags'), esc = (t: string) => t.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`), v3 = new THREE.Vector3(), who = ctx.players
   stage.fit = 1.6
   const size = () => stage.hud.style.setProperty('--u', String(clamp(min(stage.W / 62, stage.H / 34), 8, 34))); size(); playMusic('happy')
@@ -103,13 +109,13 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
       const rt = s.phase === 'intro' ? s.t : s.rt, race = c.mode === 'race', river = s.map === 'ngo'; const wy = river ? -0.25 : min(-6, c.low - 4); water.position.set(foc.x, wy + sin(time) * 0.06, foc.z); wt.offset.set(time * 0.004 + foc.x / 10, -foc.z / 10 + time * 0.006)
       const gone = new Map(s.gone), db = new Map(s.db)
       for (const v of pv) {
-        const { p, o } = v; if (abs(p.z - foc.z) > 75) { o.visible = false; continue } o.visible = true; const q = pose(p, rt, c.seed); o.position.set(q.x, q.y, q.z); if (p.sp) o.rotation.y = q.a; if (p.tl) o.rotation.set(Math.atan(s.x[1] ?? 0), 0, -Math.atan(s.x[0] ?? 0)); if (p.drop !== undefined) o.visible = rt < p.drop + 1.3; if (p.m === 'boat') o.rotation.z = sin(time * 1.6 + p.id) * 0.03; if (q.warn) { o.position.x += sin(time * 60) * 0.05; o.position.y -= 0.08 } if (p.cv) (o.userData.t as THREE.Texture).offset.y = -((rt * abs(p.cv[1])) / 2.8) % 1
+        const { p, o } = v; if (off(p.z)) { o.visible = false; continue } o.visible = true; const q = pose(p, rt, c.seed); o.position.set(q.x, q.y, q.z); if (p.sp) o.rotation.y = q.a; if (p.tl) o.rotation.set(Math.atan(s.x[1] ?? 0), 0, -Math.atan(s.x[0] ?? 0)); if (p.drop !== undefined) o.visible = rt < p.drop + 1.3; if (p.m === 'boat') o.rotation.z = sin(time * 1.6 + p.id) * 0.03; if (q.warn) { o.position.x += sin(time * 60) * 0.05; o.position.y -= 0.08 } if (p.cv) (o.userData.t as THREE.Texture).offset.y = -((rt * abs(p.cv[1])) / 2.8) % 1
         if (p.fall) { const f = gone.get(p.id); if (f !== undefined) { const u = rt - f; o.position.x += u < SINK ? sin(time * 50) * 0.04 : 0; o.position.y -= u < SINK ? u * 0.25 : 0.2 + (u - SINK) ** 2 * 9; o.visible = u < SINK + 1.2 } else o.position.y += sin(time * 1.4 + p.id) * 0.02 }
         if (p.bn) { v.vy += (-(o.scale.y - p.hx / 1.5) * 260 - v.vy * 9) * dt; o.scale.y += v.vy * dt }
         if (p.door) { const d = db.get(p.id); if (d === 1) { v.brk += dt; o.rotation.x = -min(1.6, v.brk * 5); o.position.y -= v.brk > 0.4 ? (v.brk - 0.4) ** 2 * 14 : 2.6 * (1 - cos(min(1.57, v.brk * 5))) * 0.95; o.visible = v.brk < 1.4 } else o.rotation.z = d === 2 ? sin(time * 30) * 0.008 : 0 }
       }
       for (const { h, o, b } of hv2) {
-        o.visible = abs(h.z - foc.z) < 75; if (!o.visible) continue
+        o.visible = !off(h.z); if (!o.visible) continue
         if (h.k === 'bar') { o.rotation.y = barAng(h, rt); continue } if (h.k === 'fan') { b!.rotation.z = -(time * 3 + (1 - cos(h.w * rt + h.ph)) * 14); const w = wind(h, rt); if (abs(w) > 6 && Math.random() < 0.5) fx.emit({ x: h.x, y: h.y + 0.5 + Math.random() * 1.6, z: h.z + (Math.random() - 0.5) * 3.4, vx: w * 0.8, n: 1, color: '#ffffff', size: 0.22, life: 0.6, glow: 0.3 }); continue }
         const q = orb(h, rt); b!.position.set(q.x - h.x, q.y - h.y, q.z - h.z); if (h.k === 'pend') b!.rotation.z = Math.atan2(q.x - h.x, h.y - q.y); else if (h.k === 'stomp') { b!.position.y -= 0.1; const r = o.getObjectByName('r') as THREE.Mesh; (r.material as THREE.MeshBasicMaterial).opacity = 0.75 - clamp((q.y - h.y) / 4, 0, 0.6) } else if (h.k === 'roll') b!.rotation.x = (q.z - h.z) / 0.8; else if (h.k === 'post') { b!.position.y = 0; b!.rotation.y = sin(time + h.z) * 0.4 }
       }
@@ -130,7 +136,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
         v.stars.visible = p.st > 0.15; v.stars.children.forEach((m, k) => { const a = time * 6 + k * 2.1; m.position.set(cos(a) * 0.55, sin(a * 2) * 0.1, sin(a) * 0.55); m.rotation.y = a })
         if (p.dv > 0.1 && Math.random() < dt * 40) fx.emit({ x: p.x, y: p.y + 0.7, z: p.z, n: 1, spread: 0.6, color: '#ffffff', size: 0.3, life: 0.35, glow: 0.4 })
         v.tag.classList.toggle('grab', p.grab); v.tag.classList.toggle('npc', p.npc); v.buoy.visible = p.bub > 0; v.egg.visible = !!p.egg; v.kite.visible = !!p.kite; v.sh.visible = v.g.visible && p.g; v.sh.position.set(p.x, p.y + 0.03, p.z); v.fl = damp(v.fl, 0, 8, dt); v.h.flash(p.kite ? '#ffd23f' : '#ffffff', p.kite ? 0.25 : v.fl); v.h.mat.transparent = p.ghost; v.h.mat.opacity = p.ghost ? 0.4 : 1
-        v3.set(p.x, p.y + 2.15, p.z).project(cam); v.tag.style.transform = `translate(${((v3.x + 1) / 2) * stage.W}px, ${((1 - v3.y) / 2) * stage.H}px) translate(-50%, -100%)`; v.tag.style.display = v.g.visible && v3.z < 1 && s.phase !== 'intro' && s.phase !== 'board' ? '' : 'none'
+        const pi = paneOf(p), pr = rects[pi]; v3.set(p.x, p.y + 2.15, p.z).project(cams[pi]); v.tag.style.transform = `translate(${pr.x + ((v3.x + 1) / 2) * pr.w}px, ${pr.y + ((1 - v3.y) / 2) * pr.h}px) translate(-50%, -100%)`; v.tag.style.display = v.g.visible && (cams.length === 1 || (abs(v3.x) < 1 && abs(v3.y) < 1)) && v3.z < 1 && s.phase !== 'intro' && s.phase !== 'board' ? '' : 'none'
       })
       const seen = new Set<number>()
       for (const q of s.o) {
@@ -179,6 +185,17 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
       else { const lo = min(...s.p.filter((p) => !p.out).map((p) => p.y), 0); T.set(0, c.low < 0 ? max(c.low, lo) + 1 : 0, c.low < 0 ? -1.5 : 0.6); D = (s.map === 'thung' || s.map === 'bi' ? 28 : c.mode === 'egg' || c.mode === 'team' || c.mode === 'score' || s.map === 'sau' ? 25 : s.map === 'cho' ? 20 : 22) * portrait }
       if (!dist) { dist = D; foc.copy(T) } const kk = s.phase === 'intro' ? 9 : 4; dist = damp(dist, D, 2, dt); foc.set(damp(foc.x, T.x, kk, dt), damp(foc.y, T.y, 3, dt), damp(foc.z, T.z, kk, dt))
       const el2 = race ? 0.62 : river ? 0.8 : 0.86; cam.position.set(foc.x + sin(time * 61) * shake * 0.3, foc.y + sin(el2) * dist + cos(time * 53) * shake * 0.3, foc.z + cos(el2) * dist); cam.lookAt(foc.x, foc.y + 0.6, foc.z - (race ? 2.5 : 0)); sun.position.set(foc.x - 16, foc.y + 34, foc.z + 14); sun.target.position.copy(foc)
+      // Người thật bỏ xa nhau thì mỗi nhóm một khung; gặp lại thì nhập về một
+      const live = race && (s.phase === 'run' || s.phase === 'count') ? s.p.filter((p) => real.has(p.id) && !p.fin && !p.ghost) : [], gs = live.length > 1 ? cut.update(live.map((p) => ({ id: p.id, at: p.z }))) : cut.update([]), many = gs.length > 1
+      if (many) {
+        const h = gs.length > 2 ? 0.86 : 1.12; cams = gs.map((_, i) => (pcs[i] ??= new THREE.PerspectiveCamera(cam.fov, 1, 0.5, 1500))); rects = Splitter.rects(gs.length, stage.W, stage.H)
+        gs.forEach((g, i) => {
+          const l = g.map((id) => s.p.find((p) => p.id === id)!), n = l.length, z0 = min(...l.map((p) => p.z)), av = l.reduce((a, p) => a + p.z, 0) / n, F = (focs[i] ??= new THREE.Vector3(0, 1e9, 0)), k = g.join(), tx = (l.reduce((a, p) => a + p.x, 0) / n) * 0.6, ty = max(-1, l.reduce((a, p) => a + max(p.y, c.cps[p.cp].y - 1), 0) / n), tz = (z0 + av) / 2 - 1, d = clamp(13 + (av - z0) * 1.1, 13, 22) * h * (rects[i].w / rects[i].h < 1.2 ? 1.15 : 1)
+          if (k !== names[i] && F.distanceTo(v3.set(tx, ty, tz)) > 7) F.set(tx, ty, tz); names[i] = k; F.set(damp(F.x, tx, 4, dt), damp(F.y, ty, 3, dt), damp(F.z, tz, 4, dt)); pds[i] = damp(pds[i] || d, d, 2, dt)
+          cams[i].position.set(F.x + sin(time * 61) * shake * 0.3, F.y + sin(el2) * pds[i] + cos(time * 53) * shake * 0.3, F.z + cos(el2) * pds[i]); cams[i].lookAt(F.x, F.y + 0.6, F.z - 2.5)
+        })
+      } else { cams = [cam]; rects = [{ x: 0, y: 0, w: stage.W, h: stage.H }]; names.length = 0 }
+      const sk = many ? gs.length + '|' + stage.W + '|' + stage.H : ''; if (sk !== splitK) { splitK = sk; $('.da-split').innerHTML = many ? rects.map((q) => `<i style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"></i>`).join('') : '' }
 
       const l = getLang(), m = MAPS.find((q) => q.id === s.map)!, tk = [s.round, l, s.left, s.phase].join(); if (tk !== topK) { topK = tk; $('.da-m').innerHTML = `<b>${tr(m.name)}</b><span>${s.mode === 'one' ? '' : s.final && s.mode === 'show' ? tr('Chung kết') : tr('Bài {0}/{1}', s.round + 1, s.rounds)}${c.mode === 'stay' ? (s.mode === 'one' ? '' : ' · ') + tr('Còn {0} bạn', s.left) : ''}</span>` }
       $('.da-t').textContent = s.phase === 'run' ? (race && s.t > 25 ? s.rt.toFixed(1) : String(Math.ceil(s.t))) : ''; $('.da-t').classList.toggle('hot', s.phase === 'run' && s.t < 10)
@@ -197,7 +214,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DashGame> {
       }
       if (st !== stat) { stat = st; $('.da-stat').innerHTML = st }
       const out = s.mode === 'knock' || s.mode === 'show'; const ck = s.phase === 'intro' || s.phase === 'board' ? s.phase + s.round + l : ''; if (ck !== cardK) { cardK = ck; $('.da-card').className = 'da-card ' + s.phase; $('.da-card').innerHTML = !ck ? '' : s.phase === 'intro' ? `${s.final && s.mode === 'show' ? `<h3>${tr('Chung kết tranh vương miện')}</h3>` : ''}<h2>${tr(m.name)}</h2><p>${tr(m.hint)}</p>` : `<h2>${tr(out ? 'Ai còn trụ lại?' : 'Bảng điểm')}</h2>` + who.map((q, i) => ({ p: s.p[i], q })).sort((a, b) => (out ? Number(a.p.ghost) - Number(b.p.ghost) || a.p.rk - b.p.rk : b.p.score - a.p.score)).map(({ p, q }) => `<div style="--c:${q.color}" class="${p.ghost ? 'off' : ''}"><b>${esc(q.name)}</b><span>${out ? tr(p.ghost ? 'bị loại' : 'đi tiếp') : (p.pt ? '+' + p.pt : '')}</span><strong>${out ? '' : p.score}</strong></div>`).join('') }
-      stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
+      // Bóng đổ chỉ phủ một vùng quanh đèn, nên mỗi khung dời đèn về chỗ của mình
+      stage.render(cams, rects, dt, cams.length > 1 ? (i) => { const F = focs[i]; sun.position.set(F.x - 16, F.y + 34, F.z + 14); sun.target.position.copy(F) } : undefined)
     },
     resize: () => { stage.resize(); size() }, dispose: () => { ringM.concat(shadeM, goldShade).forEach((m) => m.dispose()); goldM.dispose(); stage.dispose() },
   }

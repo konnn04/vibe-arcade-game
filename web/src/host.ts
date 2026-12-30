@@ -1,5 +1,5 @@
 import type { GameHost, GameManifest, GamePlayer, GameView, Options, ScreenModule } from '@arcade/sdk'
-import { clamp, msg } from '@arcade/sdk'
+import { clamp, getGfx, gfxBuild, msg, onGfx, Pace, setGfx } from '@arcade/sdk'
 import { setSfx } from '@arcade/sdk/audio'
 import { readSave, writeSave } from './progress'
 import { assignLooks, changeLook } from './colors'
@@ -30,6 +30,16 @@ export class HostSession {
   private lastSnap = 0
   private lastHud = 0
   private shown = 0
+  private cap = new Pace()
+  private built = gfxBuild(getGfx())
+  private remake: (() => GameView) | null = null
+  private offGfx = onGfx(() => {
+    this.patch({ gfx: getGfx() })
+    const k = gfxBuild(getGfx()); if (k === this.built) return
+    this.built = k; if (!this.view || !this.remake) return
+    this.view.dispose(); this.stage.replaceChildren()
+    try { this.view = this.remake() } catch (e) { console.error(e); this.toMenu(msg('Màn hình này không chạy được đồ hoạ 3D (WebGL).')) }
+  })
   private hudCache = new Map<string, string>()
   private loadTimer = 0
   private off: () => void
@@ -46,7 +56,7 @@ export class HostSession {
 
   constructor(private net: Net) {
     this.stage.className = 'stage'
-    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '', looks: {} }
+    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '', looks: {}, gfx: getGfx() }
     net.onMsg = (from, d) => this.recv(from, d)
     this.off = net.subscribe(() => this.membersChanged())
     document.addEventListener('visibilitychange', this.hidden)
@@ -56,6 +66,7 @@ export class HostSession {
   }
   dispose() {
     clearInterval(this.pace)
+    this.offGfx()
     this.off()
     this.teardown()
     document.removeEventListener('visibilitychange', this.hidden)
@@ -122,7 +133,8 @@ export class HostSession {
   nav(a: string, v?: any) {
     const s = this.st
     const g = gameById(s.game)
-    if (a === 'peek' && s.phase === 'lobby') { if (gameById(v)) this.patch({ peek: v }) }
+    if (a === 'gfx') setGfx(v)
+    else if (a === 'peek' && s.phase === 'lobby') { if (gameById(v)) this.patch({ peek: v }) }
     else if (a === 'game' && s.phase === 'lobby') { const n = gameById(v); if (n) void this.open(n) }
     else if (a === 'refresh' && s.phase === 'menu' && g?.boot) {
       const option = g.options.find(o => o.id === v && o.add?.remove)
@@ -201,7 +213,7 @@ export class HostSession {
         this.demo = true
         setSfx(false)
         this.game = mod.createHost({ players, options, seed: (Math.random() * 2 ** 31) | 0, vibrate() {}, sound() {}, setSave() {}, end: () => this.playDemo(2500) })
-        this.view = mod.createView(this.stage, { players, options, mode: 'spectate' })
+        this.view = (this.remake = () => mod.createView(this.stage, { players, options, mode: 'spectate' }))()
         this.stage.classList.add('demo')
         this.last = 0
         this.raf = requestAnimationFrame(this.frame)
@@ -253,7 +265,8 @@ export class HostSession {
         setSave: (k, v, best) => { const old = this.st.save[k]; if (old !== undefined && ((best === 'max' && old >= v) || (best === 'min' && old <= v))) return; const save = { ...this.st.save, [k]: v }; writeSave(this.st.game!, save); this.patch({ save }) },
         end: (result) => { if (this.st.phase === 'playing') this.patch({ phase: 'results', result }) },
       })
-      this.view = this.mod.createView(this.stage, { players, options, mode: phoneView ? 'spectate' : 'tv' })
+      const mod = this.mod
+      this.view = (this.remake = () => mod.createView(this.stage, { players, options, mode: phoneView ? 'spectate' : 'tv' }))()
     } catch (e) {
       console.error(e)
       this.demoSlow = 9
@@ -275,7 +288,8 @@ export class HostSession {
     if (this.demo && dt) { this.demoSlow = Math.max(0, this.demoSlow + (dt > 0.05 ? dt : -dt)); if (this.demoSlow > 3) return this.teardown() }
     this.tick(now)
     // Hết trận ngay trong nhịp này thì cảnh có thể đã đổi
-    if (this.game && this.view) this.view.render(this.game.state, this.st.phase === 'paused' ? 0 : dt)
+    const d = this.cap.go(now, dt)
+    if (d >= 0 && this.game && this.view) this.view.render(this.game.state, this.st.phase === 'paused' ? 0 : d)
   }
   /** Luật chơi và nhịp gửi hình không phụ thuộc máy vẽ nhanh hay chậm, để điện thoại vẫn mượt khi laptop yếu. */
   private tick(now: number) {
@@ -318,6 +332,7 @@ export class HostSession {
     clearTimeout(this.demoTimer)
     this.view?.dispose()
     this.view = null
+    this.remake = null
     this.game = null
     this.mod = null
     this.demo = false

@@ -1,0 +1,46 @@
+import { help } from '@arcade/sdk'
+export default help({
+  opts: {
+    mode: {
+      co: ['Tắc kè trốn tới hết giờ là thắng, thợ săn tìm ra hết thì thắng. Hợp lần đầu.', 'Geckos win by lasting until time runs out, hunters win by finding all of them. Good for a first go.'],
+      lay: ['Ai bị tóm thì vài giây sau thành thợ săn. Càng về cuối càng đông người tìm.', 'Whoever is caught becomes a hunter a few seconds later, so the search keeps growing.'],
+      nguoc: ['Mỗi hiệp chỉ một con tắc kè, tất cả còn lại đi tìm.', 'One gecko each round while everyone else searches.'],
+    },
+    map: {
+      '0': ['Chợ quê tường vàng tường xanh, cột gỗ nâu, sạp hàng dày.', 'A village market with yellow and green walls, brown posts and crowded stalls.'],
+      '1': ['Phố đêm tường vàng tường đỏ. Trời tối nên màu dễ khớp hơn.', 'An old town at night with yellow and red walls. The dark makes colours easier to match.'],
+      '2': ['Hẻm chật, nhiều biển hiệu và xe máy để nép.', 'A narrow alley with plenty of signs and motorbikes to hide by.'],
+      '3': ['Nhà gỗ ngày Tết, nhiều mảng nâu và đỏ.', 'A wooden house at Lunar New Year, full of browns and reds.'],
+      '4': ['Ghe thuyền và sàn gỗ. Lội xuống nước thì sơn không bám.', 'Boats and wooden decks. Paint will not stick while you are in the water.'],
+      '5': ['Tường lớp học rộng và trơn, tô lệch chút là thấy.', 'Wide plain classroom walls, so small colour mistakes show.'],
+    },
+    screen: {
+      _: ['TV chiếu gì trong lúc chơi. Ai cũng chơi trên điện thoại của mình.', 'What the TV shows during play. Everyone plays on their own phone.'],
+      xa: ['TV quay toàn cảnh, không ghi tên người trốn, ai nhìn cũng được.', 'The TV shows the whole place without naming hiders, so anyone can look.'],
+      lo: ['TV ghi tên và chấm từng chỗ trốn. Dành cho khán giả, thợ săn đừng ngó.', 'The TV names and marks each hiding spot. For spectators only, hunters should not look.'],
+    },
+    hide: { _: ['Thời gian chung để tìm chỗ và tô. Mọi người bấm Xong hết thì vào săn sớm.', 'Shared time to find a spot and paint. The hunt starts early once everyone taps Done.'] },
+    time: { _: ['Thợ săn có bấy nhiêu thời gian để tìm.', 'How long the hunters have to search.'] },
+    hs: { _: ['Tự chia thì từ sáu người trở lên có hai thợ săn.', 'Auto gives two hunters from six players up.'] },
+    rds: { du: ['Đủ hiệp để ai cũng được làm thợ săn.', 'Enough rounds for everyone to hunt.'] },
+  },
+  guide: [
+    [['Cách thắng', 'How to win'],
+      ['Tắc kè: không bị bắt tới hết giờ. Độ ẩn càng cao càng thêm điểm.', 'Geckos: do not get caught before time runs out. A higher Hidden score earns more.'],
+      ['Thợ săn: bắn trúng mỗi con hai phát.', 'Hunters: hit each gecko twice.'],
+      ['Thợ săn nhìn ngay mặt mà không nhận ra thì tắc kè được thêm điểm gan lì.', 'A gecko earns bonus points while a hunter looks straight at it without noticing.']],
+    [['Việc cần làm', 'What to do'],
+      ['Chạy tới một góc tường rồi bấm Chốt chỗ. Hình phóng to vào người bạn.', 'Run to a wall or corner and tap Hide here. The view zooms in on you.'],
+      ['Bấm Hút màu, chạm vào tường để lấy đúng màu, rồi quẹt lên thân. Đổ thì phủ cả người một màu.', 'Tap Pick, touch the wall to take its exact colour, then swipe on your body. Fill covers everything in one colour.'],
+      ['Sang bảng Dáng để đổi tư thế, xoay người, nhích từng chút và leo lên tường.', 'Open the Pose tab to change stance, turn, nudge your position and climb the wall.'],
+      ['Trong lúc đó thợ săn đi quanh để nhớ khung cảnh, chưa thấy ai.', 'Meanwhile the hunters walk around to memorise the place. They cannot see anyone yet.']],
+    [['Điều khiển', 'Controls'],
+      ['Khi tô: một ngón trên thân là vẽ, một ngón ngoài thân là xoay, hai ngón là phóng to.', 'While painting: one finger on the body draws, one finger outside turns the view, two fingers zoom.'],
+      ['Thợ săn: cần trái để đi, kéo để nhìn, Bắn nước, Tạt nước, Soi kỹ, Nhảy.', 'Hunters: left stick to move, drag to look, Shoot water, Bucket, Zoom, Jump.']],
+    [['Mẹo', 'Tips'],
+      ['Chân tường thường tối hơn, hút màu riêng cho phần chân.', 'Walls are darker near the floor, so pick a separate colour for your legs.'],
+      ['Dùng Xịt để chấm lấm tấm cho giống tường cũ.', 'Use Spray to add speckles like an old wall.'],
+      ['Trúng nước một phát thì chạy nhanh được vài giây. Chỗ mới có thể tô lại.', 'After one hit you run faster for a few seconds. You can repaint in the new spot.'],
+      ['Tắc kè lâu lâu tự kêu, vòng vàng trên hình thợ săn chỉ hướng.', 'Geckos call now and then, and a yellow arc shows hunters the direction.']],
+  ],
+})

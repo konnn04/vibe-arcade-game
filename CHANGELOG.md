@@ -2,6 +2,13 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.18.0
+
+- **New game: Fishing King (Vua Chài).** Cast, hook the bite and yank the fish into the sky, then shoot it down before it hops back. Grill it, cook three fish into a dish, gamble it or sell it for better rods and guns. It has 30 species, five waters with a boss each, a voyage, free fishing and a duel mode.
+- **New game: Chameleon Painters (Tắc Kè Đổi Màu).** Lock in your hiding spot, then zoom in and paint your body to match the background before the hunters come. The TV shows the whole map.
+- **Graphics settings for every 3D game**: render scale, antialiasing, frame rate limit, FPS counter, shadows, lighting, film grain, motion blur, reflections and more, set separately on each device.
+- **The obstacle course now splits the screen** when players are too far apart, then joins it again when they regroup.
+
 ## 0.17.0
 
 - **Fire and smoke bombs in both shooting games.** Fire bombs shatter and burn for 7 seconds, hurting the thrower too. Smoke hides you for 15 seconds, even from bots, and puts out fire.

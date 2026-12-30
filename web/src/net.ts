@@ -1,6 +1,6 @@
 import type { Look } from './colors'
 import { canRtc, Caster, Viewer } from './rtc'
-import type { Caps, GamePlayer, GameResult, Options, Save, Text } from '@arcade/sdk'
+import type { Caps, Gfx, GamePlayer, GameResult, Options, Save, Text } from '@arcade/sdk'
 
 export interface Member { id: string; role: 'screen' | 'player'; slot: number; name: string; caps?: Caps; online: boolean; host: boolean; ip?: string }
 /** lobby: danh sách game. opening: đang nạp game. menu: thiết lập trong game. */
@@ -22,6 +22,8 @@ export interface RoomState {
   note: Text
   /** Con thú và màu của từng người trong phòng. */
   looks: Record<string, Look>
+  /** Cài đặt đồ hoạ của màn hình chính, để trưởng phòng chỉnh từ điện thoại. */
+  gfx?: Gfx
   /** Game trưởng phòng đang xem giới thiệu, để TV chiếu theo. */ peek?: string
 }
 export type NetStatus = 'connecting' | 'online' | 'reconnecting' | 'failed'

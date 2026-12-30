@@ -1,2 +1,2 @@
 { "name": "@arcade/kit3d", "version": "0.0.0", "private": true, "type": "module",
-  "exports": { ".": "./src/index.ts", "./arms": "./src/arms.ts" }, "peerDependencies": { "three": "*" } }
+  "exports": { ".": "./src/index.ts", "./arms": "./src/arms.ts" }, "dependencies": { "@arcade/sdk": "workspace:*" }, "peerDependencies": { "three": "*" } }

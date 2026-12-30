@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { GameView, ScreenModule } from '@arcade/sdk'
-import { tr } from '@arcade/sdk'
+import { getGfx, gfxBuild, onGfx, Pace, tr } from '@arcade/sdk'
 import type { Net, RoomState } from './net'
 import { Playout } from './playout'
 import { loadScreen } from './registry'
@@ -10,12 +10,13 @@ export function RemoteStage({ net, st, mode, focus, onReady, onError }: { net: N
   const el = useRef<HTMLDivElement>(null)
   const phase = useRef(st.phase)
   phase.current = st.phase
+  const build = useSyncExternalStore(onGfx, () => gfxBuild(getGfx()))
   const [err, setErr] = useState('')
   useEffect(() => {
     let dead = false
     let raf = 0
     let view: GameView | null = null
-    const q = new Playout(), unwatch = net.watch()
+    const q = new Playout(), cap = new Pace(), unwatch = net.watch()
     // Số đo cho phần kiểm tra tự động
     if (new URLSearchParams(location.search).has('dev')) (window as any).__play = { q, net }
     const prev = net.onMsg
@@ -34,15 +35,17 @@ export function RemoteStage({ net, st, mode, focus, onReady, onError }: { net: N
         raf = requestAnimationFrame(frame)
         const dt = last ? Math.min((now - last) / 1000, 0.1) : 0
         last = now
+        const d = cap.go(now, dt)
+        if (d < 0) return
         const p = q.at(now)
         if (!p) return
-        v.render(p.a === p.b ? p.b.s : mod.interpolate(p.a.s, p.b.s, phase.current === 'playing' ? p.k : Math.min(p.k, 1)), phase.current === 'paused' ? 0 : dt)
+        v.render(p.a === p.b ? p.b.s : mod.interpolate(p.a.s, p.b.s, phase.current === 'playing' ? p.k : Math.min(p.k, 1)), phase.current === 'paused' ? 0 : d)
       }
       raf = requestAnimationFrame(frame)
     }).catch((e) => { if (dead) return; if (onError) { onError(); onReady?.(); return }; console.error(e); setErr('Máy này không chạy được đồ hoạ 3D.'); onReady?.() })
     const rs = () => view?.resize()
     window.addEventListener('resize', rs)
     return () => { dead = true; unwatch(); cancelAnimationFrame(raf); window.removeEventListener('resize', rs); view?.dispose(); net.onMsg = prev; el.current?.replaceChildren() }
-  }, [st.round, st.game, mode, focus])
+  }, [st.round, st.game, mode, focus, build])
   return <><div className="stage" ref={el} />{err && <p className="stage-err">{tr(err)}</p>}</>
 }

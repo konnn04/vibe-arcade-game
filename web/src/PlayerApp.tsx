@@ -6,6 +6,7 @@ import { buzz, FullButton, LangButton } from '@arcade/sdk/controls'
 import { LayoutEdit } from '@arcade/sdk/layout'
 import { COLORS, getInfo, getRooms, Net, type RoomState } from './net'
 import { LookPicker, PetPic } from './Look'
+import { FpsMeter, GfxButton } from './GfxPanel'
 import { Ico } from './Ico'
 import { controlOption, gameById, known, learn, loadPad, loadScreen } from './registry'
 import { Feedback, Version } from './Feedback'
@@ -158,12 +159,13 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   const g = gameById(st?.game ?? null)
   const color = COLORS[mine?.c ?? s.me?.slot ?? 0]
   const active = !!st && !!meIn && ['loading', 'playing', 'paused'].includes(st.phase)
+  const gfxBtn = <GfxButton tv={leader && st?.gfx ? { g: st.gfx, set: (v) => net.send('host', { k: 'nav', a: 'gfx', v }) } : undefined} />
   let body
   if (!st || !s.me) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
   else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
   else {
     const quit = () => { net.leave(); exit(true) }
-    const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room}<small> · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</small></span><AudioButton /><FullButton /><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
+    const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room}<small> · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</small></span><AudioButton />{gfxBtn}<FullButton /><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
     const individual = g && controlOption(g, st.options)
     const controls = individual && <div className="ph-control">
       <b>{tr('Kiểu nút của bạn')}</b>
@@ -183,12 +185,13 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
     <div className="padroot" style={{ ['--me' as any]: color }}>
       {body}
       {active && <Version />}
+      {active && <FpsMeter />}
       {st && meIn && (active || st.phase === 'results') && <Feedback key={st.round} net={net} st={st} />}
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
       {active && st!.phase === 'playing' && <PadFull />}
-      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><AudioButton /><FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
+      {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><AudioButton />{gfxBtn}<FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
       {active && st?.countdown && <div className="resume-count" role="status">{st.countdown}</div>}
-      {active && st!.phase === 'paused' && !st!.countdown && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><AudioButton /><FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
+      {active && st!.phase === 'paused' && !st!.countdown && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><AudioButton />{gfxBtn}<FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}
         {leader ? <PauseMenu nav={nav} id={g?.id} /> : <><p className="lead">{tr('Chờ trưởng phòng bấm chơi tiếp.')}</p>{g && <GuideButton id={g.id} />}</>}{g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>}</div></div>}
       {look && !active && st && s.me && mine && <LookPicker looks={st.looks} id={s.me.id} members={s.members} pick={(v) => { buzz(10); wished.current = true; wear(v) }} done={() => { save('look', JSON.stringify(mine)); setLook(false) }} />}
       {edit && g && s.me && <EditPad id={g.id} st={st!} caps={caps} me={meIn ?? { id: s.me.id, slot: s.me.slot, name: '', color, bot: false, online: true }} done={() => setEdit(false)} />}

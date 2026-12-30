@@ -18,10 +18,12 @@ Steering by tilting needs HTTPS, because browsers only expose motion sensors on 
 
 The interface supports English and Vietnamese. Each device follows its own language and has a switch button.
 
-## The 41 games
+## The 43 games
 
 | Game | Players | Picture on |
 |---|---|---|
+| Fishing King (Vua Chài) | 1 to 8: cast, hook and yank fish into the sky, then shoot them down; grill, cook, sell and buy gear; 30 species, five waters, five bosses; voyage, free fishing, duel | your own view on each phone, the TV follows the island |
+| Chameleon Painters (Tắc Kè Đổi Màu) | 1 to 8, bots fill in: pick a spot, strike a pose and paint yourself to match the background before the hunters arrive | phones; the TV shows the whole map |
 | Scribble Telephone (Vẽ Bậy Đoán Bừa) | 1 to 8, draw on the phone, pass it on and guess: 13 modes such as pass-around, blind drawing, animation, guess race and fake artist; save albums as pictures or GIFs | TV replays every stroke, the paper is on the phone |
 | Moving Day Madness (Chuyển Nhà Cấp Tốc) | 1 to 8 haul furniture to the truck: 24 stages in 8 regions, 56 items, team versus team, moving in, endless shift, 4 mini games | TV |
 | Giong Village Defence (Thủ Thành Làng Gióng) | 1 to 8 defend the village together: 20 stages in 5 regions, 8 heroes, 12 towers, 10 bosses; endless, daily challenge, village versus village | TV |

@@ -16,10 +16,12 @@ Biến một máy trong nhà thành máy chơi game: TV hoặc laptop là màn h
 
 Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm biến trên kết nối bảo mật. Ở trang nhập tên, mở mục “Tôi muốn lái bằng cách nghiêng máy” và làm theo. Trình duyệt sẽ cảnh báo vì chứng chỉ do chính máy bạn tạo.
 
-## 41 game đang có
+## 43 game đang có
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
+| Vua Chài | 1 đến 8: quăng câu, giật cá lên trời rồi bắn rớt; nướng, nấu, bán lấy tiền mua đồ nghề; 30 loài cá, năm vùng biển, năm trùm; ra khơi, câu tự do, đua vua chài | góc nhìn riêng trên từng điện thoại, TV quay cả đảo |
+| Tắc Kè Đổi Màu | 1 đến 8, máy vào chỗ trống: chọn chỗ, tạo dáng, tự tô mình cho tiệp màu nền trước khi thợ săn tới | điện thoại; TV xem toàn cảnh |
 | Vẽ Bậy Đoán Bừa | 1 đến 8, vẽ trên điện thoại rồi chuyền tay nhau đoán: 13 cách chơi như chuyền tay, bịt mắt vẽ, phim hoạt hoạ, đoán nhanh, hoạ sĩ giả; lưu tập tranh thành ảnh hoặc GIF | TV chiếu lại từng nét, giấy vẽ trên điện thoại |
 | Ngỗng Thật Vịt Gian | 1 đến 8, máy vào cho đủ 6: làm việc vặt trên bản đồ, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc, bốn chế độ | góc nhìn riêng trên từng điện thoại, TV hiện tin chung và cuộc họp |
 | Hội Làng Trăm Trò | 1 đến 8: năm bàn hội 3D vừa đi vừa choảng nhau với 16 món đồ nghề, 43 trò nhỏ, 34 trò chớp nhoáng; chơi từng trò, giải đấu hoặc cả làng góp sức | cả làng trên TV, tay cầm đổi theo từng trò |

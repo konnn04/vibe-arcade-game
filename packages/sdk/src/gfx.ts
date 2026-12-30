@@ -1,0 +1,75 @@
+/** Cài đặt đồ hoạ, lưu riêng trên từng máy vì TV và mỗi điện thoại mạnh yếu khác nhau. */
+export interface Gfx {
+  preset: 'auto' | 'low' | 'high' | 'cine' | 'own'
+  /** Tỉ lệ số điểm ảnh vẽ thật so với mức chuẩn của game. */
+  scale: number
+  /** Tự hạ khi máy vẽ không kịp. */
+  adapt: boolean
+  aa: 'off' | 'fxaa' | 'msaa'
+  /** 0 là chạy theo tần số màn hình. */
+  fps: number
+  meter: boolean
+  /** 0 tắt, 1 thấp, 2 như game đặt, 3 nét. */
+  shadow: number
+  /** Ánh sáng toả quanh chỗ sáng. */
+  bloom: number
+  /** Bóng khe ở góc tường, chân đồ vật. */
+  ao: boolean
+  /** Mặt bóng soi cảnh xung quanh. */
+  mirror: boolean
+  blur: number
+  grain: number
+  bright: number
+}
+const base: Omit<Gfx, 'preset'> = { scale: 1, adapt: true, aa: 'msaa', fps: 0, meter: false, shadow: 2, bloom: 0, ao: false, mirror: false, blur: 0, grain: 0, bright: 1 }
+export const PRESETS: Record<Exclude<Gfx['preset'], 'own'>, typeof base> = {
+  auto: base,
+  low: { ...base, scale: 0.65, aa: 'off', shadow: 0 },
+  high: { ...base, scale: 1.25, shadow: 3, bloom: 1, ao: true },
+  cine: { ...base, scale: 1.25, shadow: 3, bloom: 2, ao: true, mirror: true, blur: 1, grain: 1 },
+}
+const LIM: Record<string, unknown[]> = { scale: [0.5, 0.65, 0.8, 1, 1.25, 1.5, 2], aa: ['off', 'fxaa', 'msaa'], fps: [0, 30, 45, 60, 90, 120], shadow: [0, 1, 2, 3], bloom: [0, 1, 2], blur: [0, 1, 2], grain: [0, 1, 2], bright: [0.8, 0.9, 1, 1.1, 1.2, 1.3] }
+export const gfxChoices = (k: keyof Gfx) => LIM[k] ?? [false, true]
+
+/** Nhận dữ liệu từ bộ nhớ hoặc từ điện thoại trưởng phòng: giá trị lạ thì bỏ. */
+export function mixGfx(old: Gfx, d: any): Gfx {
+  if (!d || typeof d !== 'object') return old
+  if (d.preset && d.preset !== 'own') return Object.hasOwn(PRESETS, d.preset) ? { ...PRESETS[d.preset as 'auto'], meter: old.meter, fps: old.fps, bright: old.bright, preset: d.preset } : old
+  const g: any = { ...old }
+  for (const k of Object.keys(base)) if (k in d && gfxChoices(k as keyof Gfx).includes(d[k]) && d[k] !== g[k]) { g[k] = d[k]; if (!['meter', 'fps', 'bright'].includes(k)) g.preset = 'own' }
+  if (d.preset === 'own') g.preset = 'own'
+  return g
+}
+const KEY = 'arcade-gfx'
+let now: Gfx = { preset: 'auto', ...base }
+try { now = mixGfx(now, JSON.parse(localStorage.getItem(KEY) ?? 'null')) } catch { /* ẩn danh hoặc chạy ngoài trình duyệt */ }
+const subs = new Set<() => void>()
+export const getGfx = () => now
+export const onGfx = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
+export function setGfx(d: Partial<Gfx>) {
+  const n = mixGfx(now, d); if (n === now) return
+  now = n
+  try { localStorage.setItem(KEY, JSON.stringify(n)) } catch { /* ẩn danh */ }
+  subs.forEach((f) => f())
+}
+/** Khử răng cưa và mặt bóng gắn vào lúc tạo cảnh, đổi thì phải dựng lại cảnh. */
+export const gfxBuild = (g: Gfx) => `${g.aa === 'msaa'}${g.mirror}`
+
+/** Chặn tốc độ khung hình: trả thời gian đã dồn khi tới lượt vẽ, chưa tới thì trả -1. */
+export class Pace {
+  static frames = 0
+  private due = 0
+  private sum = 0
+  go(t: number, dt: number) {
+    this.sum += dt
+    const cap = now.fps
+    if (cap) {
+      const gap = 1000 / cap
+      // Chừa nửa nhịp màn hình để 60 trên màn 60 Hz không bị rớt còn 30
+      if (t < this.due - 4) return -1
+      this.due = t - this.due > gap ? t + gap : this.due + gap
+    }
+    const d = Math.min(this.sum, 0.1); this.sum = 0; Pace.frames++
+    return d
+  }
+}

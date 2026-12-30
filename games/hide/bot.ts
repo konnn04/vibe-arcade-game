@@ -6,11 +6,12 @@ import type { Nav } from './world'
 
 const { hypot, atan2, sin, cos, abs, min, max } = Math
 /** Đi theo đường đã tìm, bằng đúng cần gạt và nút nhảy của người. */
-class Legs {
+export interface Walker { x: number; y: number; z: number; gr: boolean; inp: { mx: number; my: number; j: number } }
+export class Legs {
   path: number[] = []; stuck = 0; private px = 0; private pz = 0
-  go(N: Nav, q: Self, x: number, y: number, z: number, block: Set<number>, r: Rng) { const a = N.near(q.x, q.y, q.z), b = N.near(x, y, z), w = r() * 9; this.path = N.path(a, b, (n) => (block.has(n) ? 4 : 0) + abs(sin(n * 0.013 + w)) * 0.35); this.stuck = 0 }
+  go(N: Nav, q: Walker, x: number, y: number, z: number, block: Set<number>, r: Rng) { const a = N.near(q.x, q.y, q.z), b = N.near(x, y, z), w = r() * 9; this.path = N.path(a, b, (n) => (block.has(n) ? 4 : 0) + abs(sin(n * 0.013 + w)) * 0.35); this.stuck = 0 }
   /** Trả về hướng nên quay mặt; null khi đã tới. */
-  step(N: Nav, q: Self, yaw: number, dt: number, r: Rng): number | null {
+  step(N: Nav, q: Walker, yaw: number, dt: number, r: Rng): number | null {
     const n = q.inp; n.mx = n.my = 0; while (this.path.length && hypot(N.x[this.path[0]] - q.x, N.z[this.path[0]] - q.z) < 0.4) this.path.shift(); if (!this.path.length) return null
     const a = this.path[0], want = atan2(N.x[a] - q.x, N.z[a] - q.z), k = wrapAngle(want - yaw); n.mx = -sin(k); n.my = -cos(k); if (N.y[a] > q.y + 0.4 && q.gr && hypot(N.x[a] - q.x, N.z[a] - q.z) < 1.2) n.j++
     this.stuck = hypot(q.x - this.px, q.z - this.pz) < 1.1 * dt ? this.stuck + dt : max(0, this.stuck - dt * 2); this.px = q.x; this.pz = q.z

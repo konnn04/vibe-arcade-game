@@ -1,4 +1,6 @@
+import { getGfx, onGfx, type Gfx } from '@arcade/sdk'
 import * as THREE from 'three'
+import { markGloss, Post, wantsPost } from './post'
 
 export interface Rect { x: number; y: number; w: number; h: number }
 
@@ -20,16 +22,22 @@ export class Stage {
   fit = 0
   private dpr: number
   private maxDpr: number
+  private baseDpr: number
+  private g: Gfx = getGfx()
+  private post: Post | null = null
+  private shT = 0
+  private off = onGfx(() => this.retune())
   private slow = 0
   private fast = 0
 
   constructor(public el: HTMLElement, o: { maxDpr?: number; shadows?: boolean } = {}) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+    markGloss(this.g.mirror)
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.g.aa === 'msaa', powerPreference: 'high-performance' })
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.shadowMap.enabled = o.shadows ?? true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
-    this.maxDpr = Math.min(devicePixelRatio || 1, o.maxDpr ?? 1.5)
-    this.dpr = this.maxDpr
+    this.baseDpr = Math.min(devicePixelRatio || 1, o.maxDpr ?? 1.5)
+    this.dpr = this.maxDpr = Math.min(3, this.baseDpr * this.g.scale)
     this.hud.className = 'g-hud'
     Object.assign(this.hud.style, { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden' })
     el.append(this.renderer.domElement, this.hud)
@@ -43,27 +51,45 @@ export class Stage {
     this.renderer.setPixelRatio(this.dpr)
     this.renderer.setSize(this.W, this.H)
   }
+  /** Người chơi vừa đổi cài đặt đồ hoạ. */
+  private retune() { this.g = getGfx(); this.dpr = this.maxDpr = Math.min(3, this.baseDpr * this.g.scale); this.slow = this.fast = this.shT = 0; this.scene.traverse((o) => { if (o.userData.sh) o.userData.sh.weak = false }); this.resize() }
+  /** Chỉnh bóng đổ theo cài đặt. Đèn có thể được dựng lại giữa trận nên cứ một giây rà một lần. */
+  private shade(dt: number) {
+    if ((this.shT -= dt) > 0) return
+    this.shT = 1; const lv = this.g.shadow
+    this.scene.traverse((o: any) => {
+      if (!o.isLight || !o.shadow || (!o.castShadow && !o.userData.sh)) return
+      const u = (o.userData.sh ??= { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y }), k = lv === 1 ? 0.5 : lv === 3 ? 2 : 1, w = Math.min(4096, u.w * k), h = Math.min(4096, u.h * k)
+      if (o.castShadow !== lv > 0 && !u.weak) { o.castShadow = lv > 0; this.renderer.shadowMap.needsUpdate = true }
+      if (lv && o.shadow.mapSize.x !== w) { o.shadow.mapSize.set(w, h); o.shadow.map?.dispose(); o.shadow.map = null; this.renderer.shadowMap.needsUpdate = true }
+    })
+  }
   /** Tự hạ độ phân giải khi máy yếu, nâng lại khi máy rảnh. */
   private adapt(dt: number) {
-    if (dt <= 0) return
-    if (dt > 1 / 42) { this.slow += dt; this.fast = 0 } else { this.fast += dt; this.slow = Math.max(0, this.slow - dt * 0.5) }
+    if (dt <= 0 || !this.g.adapt) return
+    // Khoá 30 hình thì mỗi khung dài là đúng ý người chơi, không phải máy yếu
+    if (dt > (this.g.fps ? Math.max(1 / 42, 1.35 / this.g.fps) : 1 / 42)) { this.slow += dt; this.fast = 0 } else { this.fast += dt; this.slow = Math.max(0, this.slow - dt * 0.5) }
     if (this.slow > 1.5 && this.dpr > 0.6) { this.dpr = Math.max(0.6, this.dpr * 0.8); this.slow = 0; this.resize() }
     // Đã hạ hết cỡ mà vẫn chậm thì bỏ bóng đổ, thứ tốn nhất trên điện thoại
-    if (this.slow > 3) { this.slow = 0; this.scene.traverse((o: any) => { if (o.isLight && o.castShadow) o.castShadow = false }) }
+    if (this.slow > 3) { this.slow = 0; this.scene.traverse((o: any) => { if (o.isLight && o.castShadow) { o.castShadow = false; o.userData.sh = { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y, weak: true } } }) }
     if (this.fast > 20 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr * 1.12); this.fast = 0; this.resize() }
   }
   render(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {
     const r = this.renderer
-    this.adapt(dt)
-    r.setScissorTest(cams.length > 1)
+    this.adapt(dt); this.shade(dt || 0.016)
     const zoom = this.fit ? Math.min(1, (this.W / this.H / this.fit) ** 0.85) : 1
-    cams.forEach((c, i) => {
-      before?.(i)
-      const v = rects[i]
-      const asp = v.w / v.h
+    const lens = (i: number) => {
+      const c = cams[i], v = rects[i], asp = v.w / v.h
       if (Math.abs(c.aspect - asp) > 1e-3) c.aspect = asp
       if (this.fit) c.zoom = zoom
       c.updateProjectionMatrix()
+    }
+    if (wantsPost(this.g)) { cams.forEach((_, i) => lens(i)); (this.post ??= new Post(r)).render(this.scene, cams, rects, this.W, this.H, dt, this.g, this.g.aa === 'msaa' ? 4 : 0, before); return }
+    if (this.post) { this.post.dispose(); this.post = null; r.setRenderTarget(null) }
+    r.setScissorTest(cams.length > 1)
+    cams.forEach((c, i) => {
+      before?.(i); lens(i)
+      const v = rects[i]
       const y = this.H - v.y - v.h
       r.setViewport(v.x, y, v.w, v.h)
       r.setScissor(v.x, y, v.w, v.h)
@@ -87,6 +113,7 @@ export class Stage {
     for (const m of [dome, floor, lamp]) { m.geometry.dispose(); const q = m.material as THREE.MeshBasicMaterial; q.map?.dispose(); q.dispose() }
   }
   dispose() {
+    this.off(); this.post?.dispose()
     this.env?.dispose()
     this.scene.traverse((o: any) => {
       o.geometry?.dispose()
