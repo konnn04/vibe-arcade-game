@@ -12,3 +12,5 @@
 .nv-pop > * { position: absolute; translate: -50% -50%; color: var(--c); font-size: 1.15em; font-weight: 800; white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: .22em #14203c; animation: nv-up .9s ease-out forwards; } .nv-pop .xl { font-size: 1.75em; } @keyframes nv-up { 0% { scale: .4; opacity: 0; } 18% { scale: 1.12; opacity: 1; } 30% { scale: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(-1.5em); } }
 .nv-cup { position: absolute; right: 1em; bottom: 1em; display: flex; gap: 1em; align-items: center; } .nv-cup div { display: grid; gap: .35em; } .nv-cup h4 { margin: 0; text-align: center; color: #ffd83a; font-size: .95em; } .nv-cup p { margin: 0; display: grid; gap: .1em; padding: .2em; border-radius: .4em; background: rgba(16,24,44,.85); } .nv-cup .me { outline: .16em solid #ffd83a; } .nv-cup span { width: 8.6em; padding: 0 .5em; border-left: .4em solid var(--c); font-size: .88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cupin .nv-bar { display: none; } .cupin .nv-big { top: 11%; font-size: 2.6em; } .cupin .nv-sub { top: 18%; }
+
+.nv-ph :is(.nv-bar, .nv-sub) { display: none; }

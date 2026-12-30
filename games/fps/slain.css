@@ -1,0 +1,13 @@
+.ks { position: absolute; inset: 0; pointer-events: none; font: 800 clamp(12px, 3.5vh, 30px)/1.1 'Baloo 2', sans-serif; color: #fff; }
+.ks svg { fill: currentColor; }
+.ks-kill { position: absolute; left: 50%; top: 62%; translate: -50%; display: flex; align-items: center; gap: .5em; padding: .3em .9em .3em .6em; border-radius: 2em; background: linear-gradient(90deg, #b3231cf0, #1b1530d9); box-shadow: 0 0 0 2px #ffd23f88; white-space: nowrap; animation: ks-in .28s cubic-bezier(.2, 1.7, .4, 1), ks-out .3s 2.1s forwards; }
+.ks-kill svg { width: 1.8em; height: 1.8em; } .ks-kill span { display: grid; } .ks-kill small { font-size: .62em; color: #ffd9c8; } .ks-kill b { font-size: 1.1em; max-width: 9em; overflow: hidden; text-overflow: ellipsis; } .ks-kill em { font-style: normal; font-size: 1.3em; color: #ffd23f; }
+.ks-kill.head { background: linear-gradient(90deg, #d98a10f5, #1b1530d9); } .ks-kill.down { background: linear-gradient(90deg, #c06a1cd9, #1b1530c0); box-shadow: none; }
+.ks-death { position: absolute; inset: 0; }
+.ks-death::before, .ks-death::after { content: ''; position: absolute; left: 0; right: 0; height: 9%; background: #08060e; animation: ks-bar .3s ease-out; } .ks-death::before { top: 0; } .ks-death::after { bottom: 0; }
+.ks-card { position: absolute; left: 50%; top: 13%; translate: -50%; min-width: 11em; padding: .35em 1.2em .55em; border-radius: .7em; background: #14101fd9; border-top: 3px solid var(--c); text-align: center; animation: ks-in .3s ease-out; }
+.ks-card small { display: block; font-size: .65em; color: #ffb7a8; } .ks-card b { display: block; font-size: 1.45em; color: var(--c); max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-card span { display: flex; justify-content: center; align-items: center; gap: .4em; font-size: .75em; } .ks-card span svg { width: 2em; height: 1.3em; } .ks-card em { font-style: normal; }
+.ks-card i { display: block; height: .32em; margin-top: .35em; border-radius: 1em; background: #ffffff2b; overflow: hidden; } .ks-card i[hidden] { display: none; } .ks-card u { display: block; height: 100%; background: #43e08a; }
+@keyframes ks-in { from { opacity: 0; scale: 1.5; } } @keyframes ks-out { to { opacity: 0; scale: .9; } } @keyframes ks-bar { from { height: 0; } }
+@media (prefers-reduced-motion: reduce) { .ks-kill, .ks-card { animation-duration: .01s, .01s; } }

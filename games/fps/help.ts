@@ -42,7 +42,7 @@ export default help({
       ['Bị hạ thì xem đồng đội đến hiệp sau. Đổi phe sau hiệp 2. Thắng 3 hiệp là thắng trận.', 'Watch a teammate until the next round when out. Switch sides after round 2. Win 3 rounds to take the match.']],
     [['Điều khiển', 'Controls'],
       ['Cần trái để chạy, vuốt nửa bên phải để nhìn.', 'Left stick to run, swipe the right half to look.'],
-      ['Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn, Bom sơn.', 'Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload, Paint bomb.'],
+      ['Giữ nút Bắn rồi kéo để vừa bắn vừa xoay. Ngắm, Nhảy, Ngồi, Nạp đạn. Nút Bom: chạm để ném, giữ rồi vuốt ngang để đổi loại.', 'Hold Fire and drag to shoot while turning. Aim, Jump, Crouch, Reload. Bomb button: tap to throw, hold and swipe sideways to switch type.'],
       ['Súng có ống ngắm: giữ nút Bắn để mở ngắm, thả ra thì bắn. Chạm nhanh thì bắn ngay. Đang giữ mà bấm Ngắm là thôi không bắn.', 'Scoped guns: hold Fire to open the scope and release to shoot. A quick tap fires at once. Press Aim while holding to cancel.'],
       ['Chạm hình súng để đổi súng. Nút bánh răng chỉnh tốc độ xoay, tự bắn, ngắm bằng nghiêng máy.', 'Tap the gun picture to switch guns. The gear button sets turn speed, auto-fire and tilt aiming.']],
     [['Vũ khí', 'Weapons'],

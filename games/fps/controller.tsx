@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { tr, type ControllerProps } from '@arcade/sdk'
 import { buzz, PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/controls'
-import { MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
+import { Ico, MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
 import './controller.css'
 import { Bomb, GUNICON } from './icons'
 import { GUNS, MAIN, PISTOL, PRICE, TOAD } from './kit'
 import { useLean } from './lean'
+import { Toss } from './toss'
 import { pad, XHAIR, XKIND, XSIZE } from './look'
 
 interface Hud { cash: number; buy: boolean; round: number; bomb: boolean; action: string; site: number; progress: number; ph: string; hp: number; w: number; main: number; next: number; mag: number; max: number; rl: boolean; toad: number; nade: number; burn: number; fog: number; st: number; wait: number; pick: boolean }
 /** Xếp theo thói quen của game bắn súng trên điện thoại; người chơi vẫn dời được. */
-const LAY: Slots = { move: { ...MOVE, x: 36, y: 33 }, fire: { side: 'r', x: 39.5, y: 35.5, s: 33 }, aim: { side: 'r', x: 13, y: 63, s: 20 }, jump: { side: 'r', x: 12, y: 40, s: 20 }, low: { side: 'r', x: 13, y: 16, s: 19 }, load: { side: 'r', x: 35, y: 9.5, s: 16 }, nade: { side: 'r', x: 36, y: 64, s: 18 }, burn: { side: 'r', x: 55, y: 60, s: 16 }, fog: { side: 'r', x: 64, y: 41, s: 16 }, fire2: { side: 'l', x: 11, y: 63, s: 18 } }
+const LAY: Slots = { move: { ...MOVE, x: 36, y: 33 }, fire: { side: 'r', x: 39.5, y: 35.5, s: 33 }, aim: { side: 'r', x: 13, y: 63, s: 20 }, jump: { side: 'r', x: 12, y: 40, s: 20 }, low: { side: 'r', x: 13, y: 16, s: 19 }, load: { side: 'r', x: 35, y: 9.5, s: 16 }, nade: { side: 'r', x: 36, y: 64, s: 18 }, fire2: { side: 'l', x: 11, y: 63, s: 18 } }
 const r2 = (v: number) => Math.round(v * 100) / 100
 
 /** Kéo ngón tay trên này là xoay góc nhìn; onDown báo giữ hay thả. */
@@ -54,11 +55,14 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
   const tap = (k: 'r' | 'g' | 'w' | 'b' | 's') => (d: boolean) => d && inp.set({ [k]: inp.cur[k] + 1 }, true), num = (k: string, v: number, lo: number, hi: number) => { (pad as any)[k] = Math.min(hi, Math.max(lo, v)); pad.save(); redraw((n) => n + 1) }
   useEffect(() => { if (!h?.action && inp.cur.use) inp.set({ use: false }, true) }, [h?.action])
   const action = h?.action && tr(h.action === 'plant' ? 'Giữ để đặt {0}' : 'Giữ để gỡ {0}', 'AB'[h.site])
-  const choose = h && h.pick && ((h.st === 1 && !h.bomb) || h.ph === 'ready')
+  // Lúc vừa bị hạ thì chừa màn hình cho đoạn phim, bấm nút mới mở bảng chọn súng
+  const [arm, setArm] = useState(false), dead = !!h && h.st === 1 && !h.bomb && h.ph !== 'ready'
+  useEffect(() => { if (!dead) setArm(false) }, [dead])
+  const choose = h && h.pick && (dead ? arm : h.ph === 'ready')
   const canSwap = h && (h.main !== PISTOL || h.toad > 0)
 
   return (
-    <PadArea id="fps" slots={LAY} className={`fc ${choose || (h?.bomb && h.st) ? 'choose' : ''}`} style={{ ['--c' as any]: me.color }}>
+    <PadArea id="fps" slots={LAY} className={`fc ${choose || h?.st ? 'choose' : ''}`} style={{ ['--c' as any]: me.color }}>
       <div className="fc-look" aria-label={tr('Nhìn quanh')} {...look} />
       <Stick slot="move" label={tr('Di chuyển')} onMove={(x, y) => { pad.mx = r2(x); pad.my = r2(y); inp.set({ mx: pad.mx, my: pad.my }, !x && !y) }} />
       <Fire slot="fire" big set={(d) => { trigger(0, d) }} />
@@ -67,9 +71,7 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
       <PadButton slot="jump" icon="jump" label={tr('Nhảy')} onChange={(d) => { if (!d) return; pad.j = 1; if (low) { setLow(false); pad.c = false } inp.set({ j: inp.cur.j + 1, c: false }, true) }}>{tr('Nhảy')}</PadButton>
       <PadButton slot="low" icon="shield" className={low ? 'fc-on' : ''} label={tr('Ngồi')} onChange={(d) => { if (!d) return; const v = !low; setLow(v); pad.c = v; inp.set({ c: v }, true) }}>{tr('Ngồi')}</PadButton>
       <PadButton slot="load" className={h && h.mag <= h.max * 0.25 && !h.rl ? 'fc-low' : ''} label={tr('Nạp đạn')} onChange={tap('r')}><svg className="pad-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" aria-hidden><path d="M19 8a8 8 0 1 0 1 6M20 3v6h-6" /></svg></PadButton>
-      <PadButton slot="nade" icon="nade" label={tr('Bom sơn')} disabled={!h?.nade} onChange={tap('g')}>×{h?.nade ?? 0}</PadButton>
-      {!!h?.burn && <PadButton slot="burn" className="fc-burn" label={tr('Bom lửa')} onChange={tap('b')}><div className="pad-face"><Bomb k={0} /><small>×{h.burn}</small></div></PadButton>}
-      {!!h?.fog && <PadButton slot="fog" className="fc-fog" label={tr('Bom khói')} onChange={tap('s')}><div className="pad-face"><Bomb k={1} /><small>×{h.fog}</small></div></PadButton>}
+      <Toss slot="nade" onThrow={(k) => tap((['g', 'b', 's'] as const)[k])(true)} items={[{ name: tr('Bom sơn'), n: h?.nade ?? 0, icon: <Ico n="nade" />, hue: '#ffd23f' }, { name: tr('Bom lửa'), n: h?.burn ?? 0, icon: <Bomb k={0} />, hue: '#ff9a4a' }, { name: tr('Bom khói'), n: h?.fog ?? 0, icon: <Bomb k={1} />, hue: '#dfe7ee' }]} />
       {h && action && <PadButton className="fc-action" label={action} onChange={use => inp.set({ use }, true)}>
         <span>{action}</span><i><u style={{ width: Math.round(h.progress * 100) + '%' }} /></i>
       </PadButton>}
@@ -96,7 +98,7 @@ export default function FpsPad({ send, hud: h, caps, me }: ControllerProps<Hud>)
           onClick={() => { buzz(12); inp.set({ m: w, buyRound: h.round }, true) }}>
           <GunPic w={w} /><b>{tr(GUNS[w].name)}</b>{h.buy && <small>{PRICE[w] || tr('Miễn phí')}</small>}
         </button>)}</div><p>{tr(GUNS[h.next].note)}</p><ul>{statsOf(h.next).map(([n, v]) => <li key={n}><span>{tr(n)}</span><i><u style={{ width: `${Math.round(v * 100)}%` }} /></i></li>)}</ul></div>}
-      {h?.st === 1 && !h.bomb && !h.pick && <div className="fc-pick slim"><h2>{tr('Vào lại sau {0}', Math.max(0, h.wait))}</h2></div>}
+      {dead && !choose && <div className="fc-back"><b>{tr('Vào lại sau {0}', Math.max(0, h.wait))}</b>{h.pick && <button onClick={() => { buzz(10); setArm(true) }}>{tr('Đổi súng')}</button>}</div>}
     </PadArea>
   )
 }

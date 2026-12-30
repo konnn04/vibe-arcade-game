@@ -3,6 +3,8 @@ import { clamp, lerp, tr, wrapAngle, type GameView, type ViewCtx } from '@arcade
 import { Builder, Hero, label, blobShadow, Particles, POSES, Stage, tint as dye, type Pose } from '@arcade/kit3d'
 import { EngineSound, sfx } from '@arcade/sdk/audio'
 import { veiled } from '../fps/bombs'
+import { GUNICON } from '../fps/icons'
+import { slain } from '../fps/slain'
 import { Clouds } from '../fps/clouds'
 import { GUNS } from '../fps/kit'
 import { cars, clear, dist, fences, FLY, ground, houses, INTRO, land, lift, loadMap, mapId, route, SPEED, terrain, yacht } from './island'
@@ -144,12 +146,38 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const tv=phone?null:booth(stage.hud,stage.renderer.domElement,tag,tone,i=>!!ctx.players[i]&&!ctx.players[i].bot)
   const ghost={} as Actor
   if(tv&&new URLSearchParams(location.search).has('dev'))(window as any).__sr=tv
+  /** Đoạn phim ngắn khi mình bị loại: 1,2 giây đầu nhìn mình ngã, sau đó cắt sang người hạ. */
+  const ks=slain(stage.hud), CUT=3.9, told=new Set<string>()
+  let cut:{by:number;t:number;w:number;a:number|null}|null=null, fresh=true, glass=0
+  const howOf=(w:number)=>w>=0?tr(GUNS[w].name):tr(w===-2?'Bom lửa':w===-3?'Xe nổ':w===-4?'Tông xe':'Khí độc')
+  function news(s:Match){
+    for(const q of s.feed){
+      const k=q.b+(q.d?'d':'x')+q.t;if(told.has(k))continue
+      told.add(k);if(fresh||mine<0)continue
+      if(q.a===mine&&q.b!==mine)ks.kill(tag(q.b),tone(q.b),{down:!!q.d,n:q.d?0:s.actors[mine].k})
+      if(q.b!==mine||q.d)continue
+      cut={by:q.a===mine?-1:q.a,t:s.time,w:q.w,a:null};sfx('down',.8);switchAt=0
+      // Cho bộ xương của mình đứng đúng chỗ để diễn cú ngã
+      const me=s.actors[mine],o=rigs[mine];o.last=mine;o.dead=-1;o.group.position.set(me.x,me.y,me.z);o.group.rotation.set(0,me.a,0);o.hero.root.rotation.set(0,0,0)
+    }
+    fresh=false
+    if(cut&&(s.over||s.actors[mine].f!==OUT||s.time-cut.t>CUT))cut=null
+    const K=cut&&cut.by>=0?s.actors[cut.by]:null
+    ks.death(cut&&(K||cut.w<0)?{name:K?tag(cut.by):tr('Bão'),color:K?tone(cut.by):'#c6eb33',path:GUNICON[cut.w],how:howOf(cut.w),hp:K&&K.f!==OUT?K.hp:0}:null)
+  }
   let observed=0,switchAt=0,last=-1,lastShot=-1,bang=0,bl=0,kick=0,stepped=0
   let pending:Match['missiles']=[], mx=0, mz=0
   function follow(s:Match) {
     if (phone && mine>=0 && s.actors[mine].f!==OUT) return mine
     if (tv && tv.spec.mode==='one') { if(s.actors[tv.spec.who]?.f!==OUT){switchAt=0;return observed=tv.spec.who} tv.spec.mode='auto';switchAt=0 }
+    if(cut&&look.step===stepped){
+      if(s.time-cut.t<1.2)return mine
+      if(cut.by>=0&&s.actors[cut.by].f!==OUT){switchAt=s.time;return observed=cut.by}
+    }
+    // Người đang xem trên TV bị hạ thì theo luôn người vừa hạ
+    if(tv&&!s.over&&s.actors[observed]?.f===OUT){const q=[...s.feed].reverse().find(q=>q.b===observed&&!q.d);if(q&&q.a>=0&&q.a!==observed&&s.actors[q.a].f!==OUT){switchAt=s.time+8;return observed=tv.spec.who=q.a}}
     if (phone && look.step!==stepped) {
+      cut=null
       // Bị loại thì bấm Trước/Sau: đồng đội trước, hết đồng đội mới xem người khác
       const live=s.actors.map((_,i)=>i).filter(i=>s.actors[i].f!==OUT), team=live.filter(i=>s.actors[i].team===s.actors[mine]?.team), l=team.length?team:live
       if(l.length)observed=l[((l.indexOf(observed)+look.step-stepped)%l.length+l.length)%l.length]
@@ -160,7 +188,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
       let max=-Infinity
       s.actors.forEach((p,i)=>{
         if(p.f===OUT)return
-        const score=(team===p.team?100:0)+(s.shots.some(q=>q.i===i)?10:0)+(p.f===LIVE?2:0)+(ctx.players[i]&&!ctx.players[i].bot?9:0)+p.k*.2
+        const score=(team===p.team?100:0)+(s.shots.some(q=>q.i===i)?10:0)+(p.f===LIVE?2:0)+(phone&&i===observed?30:0)+(ctx.players[i]&&!ctx.players[i].bot?9:0)+p.k*.2
         if(score>max){max=score;observed=i}
       })
       if(tv)tv.spec.who=observed
@@ -273,6 +301,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         if(s.ruins.length!==collapsed||!broke)cover=terrain(s.ruins,s.broken);else fences.forEach((_,k)=>{if(has(s.broken,k))cover.fell(k)})
         collapsed=s.ruins.length;broke=s.broken
       }
+      news(s)
       const t=s.time, i=follow(s), roam=tv?.spec.mode==='free'&&t>=INTRO
       if(roam){tv!.fly(dt,(x,z)=>Math.max(land(x,z),0));const f=tv!.spec;Object.assign(ghost,s.actors[i],{x:f.x+Math.sin(f.a)*14,z:f.z+Math.cos(f.a)*14,y:f.y,a:f.a,p:f.p,f:LIVE,v:-1})}
       const p=roam?ghost:s.actors[i], own=phone && mine===i && look.active
@@ -284,8 +313,13 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         else if(p.v===-2&&sat!==-2)back(lift(s.over!,t).a,-.12,60)
       }
       sat=p.v
-      const yaw=own?look.a:p.a, pitch=own?look.p:p.p, aiming=own&&look.aim
-      const first=own && p.f===LIVE && p.v===-1, aboard=p.f===ABOARD
+      // Đang xem người khác mà họ mở ngắm thì vào hẳn mắt họ; máy thì chỉ khi cầm súng có ống ngắm
+      const peek=!own&&!roam&&!cut&&!s.over&&p.f===LIVE&&p.v===-1&&(GUNS[p.g].scope||i<ctx.players.length&&!ctx.players[i].bot)
+      if(!peek||i!==lastWho)glass=0
+      else glass=clamp(glass+(p.m&AIMING&&!(p.m&LOADING)?dt*6:-dt*2.5),0,1)
+      const spy=glass>.5
+      const yaw=own?look.a:p.a, pitch=own?look.p:p.p, aiming=own?look.aim:spy
+      const first=(own||spy) && p.f===LIVE && p.v===-1, aboard=p.f===ABOARD
       const wide=p.f<LIVE||p.y>60
       if(dt>0){const w=roam?0:p.m;const go=(k:keyof typeof mix,v:number|boolean,f:number)=>{mix[k]+=((v?1:0)-mix[k])*Math.min(1,dt*f)};go('run',w&SPRINT,9);go('slide',w&SLIDE,12);go('use',w&USING,10);go('load',w&LOADING,11);tall+=((w&(CROUCH|SLIDE)?.95:1.35)-tall)*Math.min(1,dt*12);roll*=Math.exp(-dt*9)}
       if(own&&p.hp<lastHp-3)roll+=(p.hp%2?1:-1)*.03;lastHp=p.hp
@@ -316,6 +350,17 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         if(own){cam.position.set(p.x,p.y+.98,p.z);where.copy(cam.position).add(face())}
         else{cam.position.set(4+far*.5,3+far*.35,11+far*1.6).applyAxisAngle(axis,h.rotation.y).add(h.position);cam.position.y=Math.max(cam.position.y,land(cam.position.x,cam.position.z)+1);where.copy(h.position);where.y+=1.8}
         shot='lift';blend=1.4
+      } else if(cut&&i===mine&&p.f===OUT) {
+        // Lùi ra sau lưng mình, ống kính hướng về phía kẻ địch
+        const K=cut.by>=0?s.actors[cut.by]:null,a=K?Math.atan2(K.x-p.x,K.z-p.z):p.a,u=t-cut.t
+        dir.set(-Math.sin(a),.42,-Math.cos(a)).normalize();const d=Math.max(.8,Math.min(3+u*.6,cover.ray(p.x,p.y+1.1,p.z,dir.x,dir.y,dir.z,4.2).t-.4))
+        cam.position.set(p.x,p.y+1.1,p.z).addScaledVector(dir,d);cam.position.y=Math.max(cam.position.y,land(cam.position.x,cam.position.z)+.5)
+        where.set(p.x+Math.sin(a)*3,p.y+.7,p.z+Math.cos(a)*3);shot='gone';blend=.3
+      } else if(cut&&i===cut.by&&p.v===-1&&p.f>=LIVE) {
+        // Mặt người vừa hạ mình, chọn phía không vướng tường
+        if(cut.a===null){let far=0;for(const o of [.5,-.5,1.1,-1.1,2.6,-2.6]){const f=cover.ray(p.x,p.y+1.5,p.z,Math.sin(p.a+o),.06,Math.cos(p.a+o),3.4).t;if(f>far+.4){far=f;cut.a=o}}cut.a??=.5}
+        const a=p.a+cut.a+(t-cut.t-1.2)*.12,d=Math.max(.9,cover.ray(p.x,p.y+1.5,p.z,Math.sin(a),.06,Math.cos(a),3).t-.35)
+        cam.position.set(p.x+Math.sin(a)*d,p.y+1.45+d*.06,p.z+Math.cos(a)*d);where.set(p.x,p.y+1.1,p.z);shot='slain'
       } else if(first) {
         // Bậc thang thì mắt nâng dần, đáp đất thì nhún, sang ngang thì nghiêng nhẹ
         const vx=(p.x-mx)/Math.max(dt,.001),vz=(p.z-mz)/Math.max(dt,.001),up=(p.y-eyeY)/Math.max(dt,.001)
@@ -326,7 +371,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
           const side=clamp((vx*Math.cos(yaw)-vz*Math.sin(yaw))/6,-1,1);tip+=(side*.022*(1-mix.aim)-tip)*Math.min(1,dt*7)
         }
         cam.position.set(p.x,p.y+rise+dip+tall+Math.sin(sway*2)*.012*Math.min(1,Math.hypot(vx,vz)/5)*(1-mix.aim)+Math.abs(Math.sin(sway))*.03*mix.run,p.z)
-        ln+=((own?aiming?look.ln:0:tilt(p.m))-ln)*Math.min(1,dt*11);const le=cover.lean(p.x,p.y+tall,p.z,yaw,ln);cam.position.x-=Math.cos(yaw)*le;cam.position.z+=Math.sin(yaw)*le;cam.position.y-=Math.abs(ln)*.05
+        if(spy)cam.position.y=p.y+tall;ln+=((own?aiming?look.ln:0:tilt(p.m))-ln)*Math.min(1,dt*11);const le=cover.lean(p.x,p.y+tall,p.z,yaw,ln);cam.position.x-=Math.cos(yaw)*le;cam.position.z+=Math.sin(yaw)*le;cam.position.y-=Math.abs(ln)*.05
         where.copy(cam.position).add(dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)));shot='eye';blend=.45
       } else {
         shot=p.f<LIVE?'fall':p.v>=0?'car':'foot'
@@ -354,13 +399,13 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         if(!air&&p.v===-1)where.set(p.x+Math.sin(a)*9-Math.cos(a)*.75,p.y+1.25+Math.sin(pitch)*8,p.z+Math.cos(a)*9+Math.sin(a)*.75)
       }
       const pace=p.v>=0?Math.min(9,Math.abs(s.cars[p.v].s)*.55):0
-      cam.fov+=((shot==='cabin'?50:shot==='jet'?58:first && aiming ? 72/GUNS[p.g].zoom : 72+mix.run*7+mix.slide*6+pace)-cam.fov)*Math.min(1,dt*(first?13:4))
+      cam.fov+=((shot==='cabin'?50:shot==='jet'?58:shot==='slain'?50:first && aiming ? 72/GUNS[p.g].zoom : 72+mix.run*7+mix.slide*6+pace)-cam.fov)*Math.min(1,dt*(first?13:4))
       look.zoom=72/cam.fov
       cam.lookAt(where)
       // Đổi góc máy (lên xe, nhảy khỏi máy bay, lên trực thăng) thì lướt sang chứ không cắt cảnh
       if(shot!==lastShotKind||i!==lastWho){
         slid=0;slide=0;wasAt.copy(eyeAt).sub(cam.position);wasTurn.copy(eyeTurn)
-        if(lastShotKind&&(i===lastWho||s.over)&&wasAt.length()<70&&shot!=='roam'&&lastShotKind!=='roam')slid=blend
+        if(lastShotKind&&(i===lastWho||s.over)&&wasAt.length()<70&&shot!=='roam'&&lastShotKind!=='roam'&&!spy&&!(lastShotKind==='eye'&&!own))slid=blend;if(spy)mix.aim=.7
         lastShotKind=shot;lastWho=i
       }
       if(slid>0&&(slide+=dt)<slid){const u=slide/slid,e=1-u*u*(3-2*u);cam.position.addScaledVector(wasAt,e);cam.quaternion.slerp(wasTurn,e)}else slid=0

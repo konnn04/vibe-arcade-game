@@ -78,9 +78,9 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     }
     if(p.f>=LIVE && p.f!==OUT && !roam && (red||danger))label(red?tr('Tên lửa · {0}s',clock(s.red!.at-t)):tr('Khí độc! Vào bo'),W*.5,H*.255,14*h,'#fff',red?'#bf3730e6':'#5f7d1ee6')
     // Ai vừa hạ ai
-    s.feed.filter(q=>t-q.t<6).slice(-3).forEach((q,i)=>{
+    s.feed.filter(q=>t-q.t<6&&!q.d).slice(-3).forEach((q,i)=>{
       const who=(k:number)=>k<0?tr('Bão'):tag(k), hot=q.a===me||q.b===me, font=Math.max(9,10.5*h), text=who(q.a)+'  ›  '+who(q.b)
-      if(phone)line(text,W-Math.max(8,H*.03),H*(.145+i*.055),font,hot)
+      if(phone)line(text,W-Math.max(8,H*(look.out?.03:.235)),H*(.145+i*.055),font,hot)
       else{g.font='800 '+font+'px "Baloo 2",sans-serif';line(text,.02*H+g.measureText(text).width,.02*H+size+f*3.6+i*font*1.5,font,hot)}
     })
     if(p.f>=LIVE && p.f!==OUT && !big && !roam){

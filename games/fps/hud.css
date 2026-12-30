@@ -1,5 +1,5 @@
 .f-hud { font-family: 'Baloo 2', sans-serif; font-weight: 800; line-height: 1.1; color: #fff4dc; text-shadow: 0 .06em 0 #1b1530, 0 0 .3em #1b1530; }
-.f-hud > * { position: absolute; } .f-hud.tv > :is(.f-hurt, .f-fog, .f-goo, .f-scope, .f-cross, .f-x, .f-arrow, .f-who) { display: none; } .f-hud.pad > .f-side { display: none; }
+.f-hud > * { position: absolute; } .f-hud.tv > :is(.f-hurt, .f-fog, .f-goo, .f-cross, .f-x, .f-arrow, .f-who) { display: none; } .f-hud.pad > .f-side { display: none; }
 .f-fog { inset: 0; opacity: 0; background: radial-gradient(#dfe5ea, #a9b2ba); }
 .f-hurt { inset: 0; opacity: 0; box-shadow: inset 0 0 6em 1.2em #e0283a; }
 .f-goo i { position: absolute; width: var(--s); height: var(--s); translate: -50% -50%; rotate: var(--r); background: var(--c); -webkit-mask: var(--sp) center / contain no-repeat; mask: var(--sp) center / contain no-repeat; animation: f-drip 2.4s ease-in forwards; } .f-goo { inset: 0; overflow: hidden; } @keyframes f-drip { 0% { scale: .5; opacity: .85; } 8% { scale: 1; } 55% { opacity: .7; } 100% { opacity: 0; transform: translateY(1.2em); } }

@@ -5,7 +5,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Builder, canvasTex, scatter, tint } from '@arcade/kit3d'
 import { rng } from '@arcade/sdk'
-import { boats, mapId, sandy, drops, STALLS, dropY, fences, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
+import { boats, mapId, sandy, drops, STALLS, COVER, shelters, dropY, fences, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
 import { BAMBOO, FL, MODELS, type Kind } from './plans'
 import { gear, green, stuff } from './models'
 import { paper } from './paper'
@@ -317,6 +317,17 @@ export function scenery(scene: T.Scene, phone: boolean) {
     else { for (let i = 0; i < 7; i++) { const z = -1 + i * .335; b.ball(.36, ['#5fa24a', '#6fb254', '#558f42'][i % 3], [Math.sin(i * 4) * .05, .42, z], [.85, 1.15, .8], 8).ball(.26, ['#7cc05e', '#6aae50'][i % 2], [Math.cos(i * 3) * .06, .76, z + .1], [.9, 1, 1], 7) } for (let i = 0; i < 8; i++) b.ball(.06, ['#ff7fa0', '#ffd45a', '#fff4f0'][i % 3], [(i % 2 ? 1 : -1) * .3, .4 + (i * 29 % 7) * .08, -1 + i * .28], undefined, 5) }
     const list = fences.flatMap((f, i) => f.k === k ? [{ x: f.x, y: f.y + .1, z: f.z, r: f.r ? pi / 2 : 0, i }] : []); pool(b.build(), list, 130)
     const q = pools.at(-1)!; q.list.forEach((e, n) => (e.i = list[n].i)); return Object.assign(q, { all: q.list })
+  })
+  // Chỗ nấp: mỗi loại một mẫu, nằm dọc trục x
+  COVER.forEach(([w, h, d], k) => {
+    const b = new Builder(), H = h + .02
+    if (k === 0) for (let j = 0; j < 4; j++) for (let i = 0; i < (j % 2 ? 4 : 5); i++) b.ball(.36, ['#c2ad7c', '#b29c69', '#cdb98a'][(i * 2 + j) % 3], [-w / 2 + .3 + (i + (j % 2) * .5) * .55, .16 + j * .27, (i % 2 - .5) * .05], [.95, .46, 1], 9)
+    else if (k === 1) { b.bevel(1.2, 1.32, 1.16, .05, '#c9924f', [-.52, .66, 0]).bevel(1, .95, 1, .05, '#b67d3f', [.62, .47, .04]); for (const [x, q, t] of [[-.52, 1.2, 1.32], [.62, 1, .95]]) for (const s of [-1, 1]) { b.box(q + .02, .12, .05, '#8a5a2c', [x, .1, s * (q / 2 - .01)]).box(q + .02, .12, .05, '#8a5a2c', [x, t - .1, s * (q / 2 - .01)]).box(.12, t, .05, '#9a6836', [x - q / 2 + .08, t / 2, s * (q / 2)]).box(.12, t, .05, '#9a6836', [x + q / 2 - .08, t / 2, s * (q / 2)]) } }
+    else if (k === 2) { b.bevel(w, .4, d, .05, '#bdb8ab', [0, .2, 0]).bevel(w - .05, H - .3, d * .5, .06, '#d2cdc0', [0, .3 + (H - .3) / 2, 0]); for (let i = 0; i < 5; i++) b.box(.3, .16, .02, i % 2 ? '#e8e2d2' : '#d8452e', [-1.1 + i * .55, .85, d * .25 + .005]).box(.3, .16, .02, i % 2 ? '#e8e2d2' : '#d8452e', [-1.1 + i * .55, .85, -d * .25 - .005]) }
+    else if (k === 3) b.ball(.98, '#8f9488', [-.2, .62, 0], [1.05, .98, .95], 7).ball(.72, '#a3a79a', [.55, .45, .2], [1, 1, 1], 6).ball(.5, '#7f8579', [-.75, .3, .45], [1, .9, .8], 6).ball(.55, '#6f8f52', [-.25, 1.28, 0], [1.1, .3, 1], 7)
+    else if (k === 4) { b.cyl(.72, .72, w, '#dcb95c', [0, .7, 0], [0, 0, pi / 2], 18).torus(.5, .05, '#b8923e', [w / 2, .7, 0], [0, pi / 2, 0]).torus(.28, .05, '#b8923e', [w / 2, .7, 0], [0, pi / 2, 0]).torus(.5, .05, '#b8923e', [-w / 2, .7, 0], [0, pi / 2, 0]); for (const x of [-.45, .45]) b.cyl(.735, .735, .07, '#a8803a', [x, .7, 0], [0, 0, pi / 2], 18) }
+    else { for (let i = 0; i < 6; i++) { const t = [2.15, 2.15, 1.95, 1.6, 1.75, 1.2][i]; b.box(w / 6 + .01, t, d - .08, i % 2 ? '#d9b08a' : '#e2bd97', [-w / 2 + (i + .5) * w / 6, t / 2, 0]).box(w / 6, .1, d - .02, '#a85f45', [-w / 2 + (i + .5) * w / 6, t - .05, 0]) } b.box(w, .3, d, '#a89c8a', [0, .15, 0]).box(.5, .22, .4, '#b5664a', [1.2, .11, .5], [0, .5, 0]) }
+    pool(b.build(), shelters.filter((c) => c.k === k).map((c) => ({ x: c.x, y: c.y, z: c.z, r: c.r ? pi / 2 : 0 })), 150)
   })
   // Cột điện và mớ dây quen thuộc
   const post = new Builder().cyl(.13, .19, 7.4, '#a8a49a', [0, 3.7, 0], undefined, 7).box(1.7, .12, .12, '#7a6a58', [0, 6.7, 0]).box(1.3, .1, .1, '#7a6a58', [0, 6.1, 0]).box(.5, .7, .3, '#8d949a', [0, 4.6, .25]).box(.07, .07, 1.5, '#7f868c', [0, 7.1, .8]).box(.24, .12, .6, '#fff3c0', [0, 7.05, 1.6]), W: number[] = []

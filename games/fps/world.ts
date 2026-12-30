@@ -1,4 +1,4 @@
-import { clamp } from '@arcade/sdk'
+import { clamp, rng } from '@arcade/sdk'
 
 /** r tính bằng radian quanh tâm theo trục Y của three.js. m rỗng bọc quanh đồ trang trí. */
 export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; m: Mat; c: string; r?: number }
@@ -165,7 +165,46 @@ function expand(m: GameMap): GameMap {
     item: m.item.map(at), spawn: m.spawn.map(spawn), spawn1: m.spawn1?.map(spawn),
     zone: m.zone.map(zone), sites: [zone(m.sites[0]), zone(m.sites[1])] }
 }
-export const MAPS: GameMap[] = [market(), harbor(), town(), pottery()].map(expand)
+/**
+ * Nới sân xong thì đất trống nhiều, nên rải thêm chỗ nấp đúng cỡ người: tìm vòng tròn trống lớn nhất,
+ * đặt một món vào giữa, lặp lại tới khi không còn khoảng nào quá rộng. Ba sân đầu đặt đối xứng cho công bằng.
+ */
+function shelter(m: GameMap): GameMap {
+  const both = !m.spawn1, box = [...m.box], prop = [...m.prop], ROOM = m.look === 'gom' ? 4 : 3.6, r = rng(m.name.length * 97 + m.W), pick = <T,>(l: T[]) => l[Math.floor(r() * l.length)]
+  const away = (b: Box, x: number, z: number) => {
+    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, c = Math.cos(b.r ?? 0), s = Math.sin(b.r ?? 0), u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c
+    return Math.hypot(Math.max(0, Math.abs(u) - (b.x1 - b.x0) / 2), Math.max(0, Math.abs(v) - (b.z1 - b.z0) / 2))
+  }
+  const ground = m.box.filter((b) => b.y1 === 0), keep: [number, number, number][] = [...starts(m, 0), ...starts(m, 1)].map(([x, z]) => [x, z, 1.2] as [number, number, number])
+  for (const p of m.item) if (p.y < 0.5) keep.push([p.x, p.z, 0.2])
+  for (const p of [...m.sites, ...m.zone]) if (p.y < 0.5) keep.push([p.x, p.z, 0.2])
+  const spots: [number, number][] = []
+  for (let x = both ? 0.6 : -m.W + 1; x < m.W - 1; x += 1.1) for (let z = -m.H + 1; z < m.H - 1; z += 1.1) if (ground.some((b) => away(b, x, z) === 0 && Math.min(x - b.x0, b.x1 - x, z - b.z0, b.z1 - z) > 1.5)) spots.push([x, z])
+  const solid = (b: Box) => b.y1 > 0.05 && b.y0 < 2.6, room = (x: number, z: number) => {
+    let d = both ? Math.hypot(x, z) : 99
+    for (const [a, b, c] of keep) d = Math.min(d, Math.hypot(x - a, z - b) - c)
+    for (const b of box) { if (d < ROOM) return d; if (solid(b)) d = Math.min(d, away(b, x, z)) }
+    return d
+  }
+  const wall: [Mat, string] = m.look === 'cang' ? ['be', '#c9c4b8'] : m.look === 'gom' ? ['gach', '#c46d4c'] : m.look === 'pho' ? ['gach', '#a85a48'] : ['vua', '#e6c48a']
+  for (let n = 0; n < 60; n++) {
+    let best = ROOM, at: [number, number] | null = null
+    for (const p of spots) { const d = room(p[0], p[1]); if (d > best) { best = d; at = p } }
+    if (!at) break
+    const [x, z] = at, turn = pick([0, Math.PI / 2, 0.35, -0.4, 1.1]), kind = n % 5
+    for (const s of both ? [1, -1] : [1]) {
+      const X = x * s, Z = z * s, c = Math.cos(turn), k = Math.sin(turn)
+      const put = (u: number, v: number, w: number, h: number, d: number, y: number, mat: Mat, col: string, a = 0) => { const px = X + s * (u * c + v * k), pz = Z + s * (v * c - u * k); box.push({ x0: px - w / 2, x1: px + w / 2, z0: pz - d / 2, z1: pz + d / 2, y0: y, y1: y + h, m: mat, c: col, r: turn + a }) }
+      if (kind === 0) { put(0, 0, 1.3, 1.3, 1.3, 0, 'thung', '#d8a05a', 0.06); put(1.25, 0.2, 0.95, 0.95, 0.95, 0, 'thung', '#c08a4c', -0.2); if (best > 5) put(0.1, 0, 0.95, 0.95, 0.95, 1.3, 'thung', '#e2b36c', 0.3) }
+      else if (kind === 1) { put(0, 0, 3.2, 1.12, 0.42, 0, wall[0], wall[1]); put(1.5, 0.75, 0.42, 1.12, 1.2, 0, wall[0], wall[1]) }
+      else if (kind === 2) { put(0, 0, 2.3, 2.3, 0.5, 0, wall[0], wall[1]); put(-1.5, 0.1, 0.8, 1.1, 0.8, 0, 'thung', '#cf9450', 0.15) }
+      else if (kind === 3) { for (const u of [-0.85, 0, 0.85]) put(u, u ? 0.12 : 0, 0.82, 1.05, 0.82, 0, 'ton', pick(['#2f7fd8', '#e85a3a', '#e8a020']), u * 0.2) }
+      else { put(0, 0, 2.6, 0.62, 0.9, 0, 'go', '#b8824c'); put(0, 0, 2.2, 0.55, 0.7, 0.62, 'go', '#cc985c', 0.05) }
+    }
+  }
+  return { ...m, box, prop }
+}
+export const MAPS: GameMap[] = [market(), harbor(), town(), pottery()].map(expand).map(shelter)
 
 const CELL = 4
 interface Rotation { x: number; z: number; c: number; s: number }

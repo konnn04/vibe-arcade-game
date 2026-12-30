@@ -35,3 +35,4 @@
 .fc-pick.shop button:disabled { opacity: .55; }
 .fc-pick.shop button small { font-size: 12px; color: #17553c; }
 @media (max-height: 360px) { .fc-pick.shop ul { display: none; } }
+.fc-back { position: absolute; left: 50%; bottom: 12%; translate: -50%; display: flex; align-items: center; gap: 12px; color: #fff; font-size: 15px; text-shadow: 0 1px 3px #000; } .fc-back button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #ffd23f; color: #1b1530; font: 800 15px 'Baloo 2', sans-serif; }

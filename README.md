@@ -33,7 +33,7 @@ The interface supports English and Vietnamese. Each device follows its own langu
 | Werewolf (Ma Sói) | 1 to 8 people in a village of 5 to 16 (bots fill in): 19 roles, three role sets or your own, secret nights on the phone, daytime debate and votes, a night-by-night replay at the end | TV shows the village square, roles stay on phones |
 | [Backyard Band](https://konnn04.is-a.dev/vibe-arcade-game/games/band/) | 1 to 6, free play with no score: 13 instruments such as piano, organ, violin, drums, brass, flutes and dan tranh; loops and auto accompaniment | the stage is on the TV, each phone is an instrument |
 | [Plushie Dungeon](https://konnn04.is-a.dev/vibe-arcade-game/games/dungeon/) | 1 to 8 as a team: a 3- or 5-chapter run, daily dungeon, boss rush, endless; 51 weapons, 8 animals, 8 bosses | TV, or each phone |
-| Sân Lưới (net sports) | 1 to 8: badminton, pickleball, volleyball; friendly, cup, party rules, target smash, long rally | TV |
+| Sân Lưới (net sports) | 1 to 8: badminton, pickleball, volleyball; friendly, cup, party rules, target smash, long rally | TV, phones optional |
 | Object Hideaway (prop hunt) | 1 to 8, bots fill up to 4: turn into an everyday object and hide; six Vietnamese maps; classic, infection, swapped roles | phones; the TV shows the hunters' view or the whole map, the room owner decides |
 | Tall Tale Diner (bluffing) | 1 to 8: ten lying games with cards, dice, slots and a wheel; ten-table climb | TV, secrets stay on the phones |
 | [Poker](https://konnn04.is-a.dev/vibe-arcade-game/games/poker/) | 1 to 8: Texas Hold'em tournament or cash table, short deck, Omaha, ten-table climb, play chips only | TV, hole cards on the phones |

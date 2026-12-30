@@ -6,11 +6,13 @@ import { blobShadow, Builder, canvasTex, furOf, Hero, label, mesh, paint, Partic
 import * as THREE from 'three'
 import './hud.css'
 import { Director } from './director'
+import { GUNICON } from './icons'
 import { GUNS, TOAD } from './kit'
 import { XHAIR, pad } from './look'
 import { parts } from './models'
 import { Notice } from '@arcade/sdk/notice'
 import { buildWorld, mapTex } from './scenery'
+import { slain } from './slain'
 import { eyeOf, type FpsGame, type Man } from './sim'
 import { MAPS, mapNo, walk, worldOf, type Body } from './world'
 
@@ -80,7 +82,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   const mc = E<HTMLCanvasElement>('.f-map'), mg = mc.getContext('2d')!, eCross = E('.f-cross'), eX = E('.f-x'), eHurt = E('.f-hurt'), eFog = E('.f-fog'), eGoo = E('.f-goo'), eScope = E('.f-scope'), eArrow = E('.f-arrow'), eWho = E('.f-who'), eFeed = E('.f-feed'), eMark = E('.f-mark'), eFocus = E('.f-focus'), eBoard = E('.f-board')
   hud.style.setProperty('--sp', `url(${(splT.image as HTMLCanvasElement).toDataURL()})`); const last = new Map<Element, string>(), set = (e: Element, h: string) => { if (last.get(e) !== h) { last.set(e, h); e.innerHTML = h } }, esc = (t: string) => t.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)
   const feed: { h: string; t: number }[] = []; let hurt = 0, xT = 0, xK = false, arrow = 0, arrowT = 0, from = -1, me: Man | undefined, S: FpsGame, time = 0, sid = -1, bodyY = 0, cdLocal = 0, bn = 0, hot = 0, killer = -1, deadT = 0, beat = 0, wasPhase = '', music = '', stepT = 0
-  const notices = new Notice(hud, phone)
+  const notices = new Notice(hud, phone), ks = slain(hud)
   const big = (h: string, t = 1.8) => notices.big(h, undefined, { tone: 'gold', ms: t * 1000 })
   const toast = (h: string, t = 2) => notices.toast(h, { ms: t * 1000 })
   const body: Body = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7 }, trail: [number, number, number, number][] = []; let lj = 0
@@ -103,7 +105,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
     if (e.k === 'shot') { const q = S.m[e.x!]; if (!q) return; const o = men[q.i], own = isMe(q.i), w = e.a as number, b = e.b as number[]; if (o) { o.kick = 1; o.tm = time } const p = own ? tip({ ...me!, x: body.x, y: bodyY, z: body.z, yaw: pad.yaw, pitch: pad.pitch }, true) : tip(q, false); flash(p, q.col, w); if (!own) { sfx(GUNS[w].snd, near(q.x, q.y, q.z) * 1.1) } else if (w === TOAD) mine()
       for (let i = 0; i + 6 < b.length; i += 7) { const E2 = new THREE.Vector3(b[i], b[i + 1], b[i + 2]), d = E2.clone().sub(p), l = d.length(); if (l > 0.5) { shots.push({ a: p, d: d.normalize(), l, t: 0, c: q.col }); if (shots.length > TR) shots.shift() } if (b[i + 3] < 6 && b[i + 3] >= 0) { splat(b[i], b[i + 1], b[i + 2], b.slice(i + 4, i + 7), q.col, w === 3 ? 0.6 : 0.24 + Math.random() * 0.16); fx.emit({ x: b[i], y: b[i + 1], z: b[i + 2], n: 3, spread: 2, vy: 1, color: q.col, size: 0.1, life: 0.35, gravity: 9 }) } else if (b[i + 3] === 9) fx.emit({ x: b[i], y: b[i + 1], z: b[i + 2], n: 7, spread: 2.6, vy: 1.2, color: q.col, size: 0.15, life: 0.45, gravity: 9 }) } }
     if (e.k === 'hit') { const o = men[e.y!]; if (o) o.seen = time; if (isMe(e.x) && e.y !== e.x) { xT = 0.22; xK = false; sfx('splat', 0.5); if (e.b) sfx('tick', 0.8); const q = S.m[e.y!]; if (q) pop(q, String(e.a), !!e.b) } if (isMe(e.y)) { hurt = min(1, hurt + 0.25 + e.a / 90); from = e.x!; arrowT = 1.6; const c = colOf(e.x!); eGoo.innerHTML += `<i style="left:${8 + Math.random() * 84}%;top:${8 + Math.random() * 78}%;--s:${(5 + Math.random() * 5 + e.a / 8).toFixed(1)}em;--c:${c};--r:${Math.random() * 360 | 0}deg"></i>`; while (eGoo.children.length > 9) eGoo.firstElementChild!.remove(); sfx('splat', 0.9); sfx('hurt', 0.45) } }
-    if (e.k === 'kill') { const o = men[e.y!], v = S.m[e.y!]; if (o && v) { fx.emit({ x: v.x, y: v.y + 1, z: v.z, n: 26, spread: 4.5, vy: 2.5, color: colOf(e.x!), size: 0.26, life: 0.8, gravity: 11 }); o.dead = 0.001; o.pop = false; for (let i = 0; i < 3; i++) splat(v.x + Math.random() * 1.6 - 0.8, max(-1.4, W.floor(v.x, v.y + 0.2, v.z)), v.z + Math.random() * 1.6 - 0.8, [0, 1, 0], colOf(e.x!), 0.8 + Math.random() * 0.8) } feed.push({ h: `${e.x === e.y ? '' : nameOf(e.x!)}${gunIco(e.a)}${e.b ? '<em>◎</em>' : ''}${nameOf(e.y!)}`, t: 5 }); if (feed.length > (phone ? 2 : 5)) feed.shift(); if (isMe(e.x) && e.x !== e.y) { xT = 0.4; xK = true; toast(tr(e.b ? 'Trúng đầu! Hạ {0}' : 'Hạ {0}', S.m[e.y!].name)); sfx('ok', 0.9) } if (isMe(e.y)) { killer = e.x!; deadT = 0; eGoo.innerHTML = ''; sfx('down', 0.7) } if (!phone) sfx('splat', near(v?.x ?? 0, v?.y ?? 0, v?.z ?? 0)) }
+    if (e.k === 'kill') { const o = men[e.y!], v = S.m[e.y!]; if (o && v) { fx.emit({ x: v.x, y: v.y + 1, z: v.z, n: 26, spread: 4.5, vy: 2.5, color: colOf(e.x!), size: 0.26, life: 0.8, gravity: 11 }); o.dead = 0.001; o.pop = false; for (let i = 0; i < 3; i++) splat(v.x + Math.random() * 1.6 - 0.8, max(-1.4, W.floor(v.x, v.y + 0.2, v.z)), v.z + Math.random() * 1.6 - 0.8, [0, 1, 0], colOf(e.x!), 0.8 + Math.random() * 0.8) } feed.push({ h: `${e.x === e.y ? '' : nameOf(e.x!)}${gunIco(e.a)}${e.b ? '<em>◎</em>' : ''}${nameOf(e.y!)}`, t: 5 }); if (feed.length > (phone ? 2 : 5)) feed.shift(); if (isMe(e.x) && e.x !== e.y) { xT = 0.4; xK = true; ks.kill(S.m[e.y!].name, colOf(e.y!), { head: !!e.b }) } if (isMe(e.y)) { killer = e.x!; how = e.a; deadT = 0; faceA = null; eGoo.innerHTML = ''; sfx('down', 0.7) } if (!phone) sfx('splat', near(v?.x ?? 0, v?.y ?? 0, v?.z ?? 0)) }
     if (e.k === 'multi' && m && (!phone || isMe(e.a))) { const t = ['', '', 'Hạ đôi!', 'Hạ ba!', 'Hạ bốn!'][e.b] ?? 'Không ai cản nổi!'; phone ? big(tr(t), 1.4) : toast(`${m.name} ${tr(t)}`, 2.4); sfx('win', 0.35) }
     if (e.k === 'boom') { const c = colOf(e.a), v = near(e.x!, e.y!, e.z!); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 34, spread: 9, vy: 3, color: c, size: 0.42, life: 0.7, gravity: 12, drag: 1.5 }); fx.emit({ x: e.x!, y: e.y!, z: e.z!, n: 4, spread: 3, vy: 2, color: '#ffe0a0', size: 0.6, grow: 1, life: 0.22, drag: 3 }); const f = W.floor(e.x!, e.y! + 0.3, e.z!); splat(e.x!, f, e.z!, [0, 1, 0], c, 4.4); for (let i = 0; i < 8; i++) { const a = i * 0.785, h = W.ray(e.x!, e.y! + 0.3, e.z!, sin(a), 0.1, cos(a), e.b); if (h.n >= 0 && h.n !== 2) splat(e.x! + sin(a) * h.t, e.y! + 0.3 + h.t * 0.1, e.z! + cos(a) * h.t, [h.nx, h.ny, h.nz], c, 1.4) } sfx('boom', min(1, v * 1.8)); sfx('splat', v); if (phone) kick += v * 1.5 }
     if (e.k === 'jump' && m) sfx('jump', near(m.x, m.y, m.z) * 0.5); if (e.k === 'land' && m) sfx('land', near(m.x, m.y, m.z) * 0.6); if (e.k === 'bounce') sfx('metal', near(e.x!, e.y!, e.z!) * 0.4); if (e.k === 'load' && m) sfx(e.b === 2 ? 'insert' : 'mag', isMe(e.a) ? 0.8 : near(m.x, m.y, m.z) * 0.4); if (e.k === 'swap' && isMe(e.a)) sfx('lock', 0.6); if (e.k === 'toss' && m) sfx('launch', near(m.x, m.y, m.z) * 0.4)
@@ -124,7 +126,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   }
   function drawMen(s: FpsGame, dt: number) {
     for (const m of s.m) {
-      const o = men[m.i]; if (!o) continue; const own = phone && (m.i === sid || m.i === watching) && !m.st; o.kick = max(0, o.kick - dt * 7); o.root.position.set(m.x, m.y, m.z)
+      const o = men[m.i]; if (!o) continue; const own = (phone ? m.i === sid || m.i === watching : m.i === dir!.eye) && !m.st; o.kick = max(0, o.kick - dt * 7); o.root.position.set(m.x, m.y, m.z)
       if (o.w !== m.w) { o.w = m.w; o.g.geometry = gunOf(m.w, m.col) }
       if (m.st) { o.dead += dt; const k = min(1, o.dead / 0.35), g = max(0, (o.dead - 1.1) / 0.35); o.gun.visible = false; o.tag.visible = false; o.sh.visible = false; o.h.root.visible = o.root.visible = g < 1; o.h.root.rotation.set(-1.45 * k * k, m.yaw, 0); o.h.root.position.y = 0.18 * k + sin(k * PI) * 0.35; o.h.root.scale.setScalar(max(0.01, 1 - g)); o.h.pose(k < 1 ? 'flail' : 'limp', time, dt); o.h.flash(colOf(killer >= 0 && m.i === sid ? killer : m.i), 0); if (g >= 1 && !o.pop) { o.pop = true; fx.emit({ x: m.x, y: m.y + 0.4, z: m.z, n: 14, spread: 3, vy: 2, color: m.col, size: 0.3, life: 0.5, gravity: 3 }) } continue }
       o.dead = 0; o.pop = false; o.root.visible = !own; o.sh.visible = !own; if (own) continue; o.gun.visible = o.h.root.visible = true
@@ -137,24 +139,33 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
       o.tag.visible = phone ? s.mode !== 'ffa' && !!me && m.t === me.t : hypot(m.x - dir!.cam.position.x, m.z - dir!.cam.position.z) > 3; const cp = (phone ? cam : dir!.cam).position, far = hypot(m.x - cp.x, m.y + 1.5 - cp.y, m.z - cp.z), sz = clamp(far * (phone ? 0.055 : 0.045), 0.16, 0.8); o.tag.scale.set(3.2 * sz, 0.8 * sz, 1); o.tag.position.y = cr ? 1.65 : 2.12
     }
   }
+  let faceA: number | null = null
   function play(s: FpsGame, dt: number) {
     const m = s.m[sid]; me = m; if (!m) { cam.position.set(18, 14, 18); cam.lookAt(0, 0, 0); return } const g = GUNS[m.w]
     if (m.st) {
-      if (s.bomb) {
+      deadT += dt; const K = s.m[killer] && killer !== sid ? s.m[killer] : null
+      if (s.bomb && !(K && deadT < 3.2)) {
         const mate = s.m.find(q => !q.st && q.t === m.t)
         watching = mate?.i ?? -1
         if (mate) {
           cam.position.set(mate.x, mate.y + eyeOf(mate), mate.z)
-          cam.rotation.order = 'YXZ'; cam.rotation.set(mate.pitch, mate.yaw + PI, 0); cam.fov = mate.ads ? 47 : 61
+          cam.rotation.order = 'YXZ'; cam.rotation.set(mate.pitch, mate.yaw + PI, 0); const z = GUNS[mate.w].scope && mate.ads; cam.fov = z ? (Math.atan(Math.tan((61 * PI) / 360) / GUNS[mate.w].zoom) * 360) / PI : mate.ads ? 47 : 61; eScope.style.opacity = z ? '1' : '0'
         }
         if (vm) vm.visible = false
-        pad.hot = false; ads = 0; eCross.style.opacity = eScope.style.opacity = '0'; set(eWho, '')
+        pad.hot = false; ads = 0; eCross.style.opacity = '0'; if (!mate) eScope.style.opacity = '0'; set(eWho, '')
         return
       }
-      deadT += dt; const K = s.m[killer] && killer !== sid ? s.m[killer] : null, a = K ? Math.atan2(K.x - m.x, K.z - m.z) : m.yaw, r = min(3.6, W.ray(m.x, m.y + 1.2, m.z, -sin(a), 0.45, -cos(a), 4.2).t * 0.85); V.set(m.x - sin(a) * r, m.y + 1.2 + r * 0.45, m.z - cos(a) * r); deadT < 0.05 ? cam.position.copy(V) : cam.position.lerp(V, 1 - exp(-6 * dt)); K ? cam.lookAt(K.x, K.y + 1, K.z) : cam.lookAt(m.x, m.y + 0.5, m.z); cam.fov = damp(cam.fov, K ? 46 : 60, 4, dt); if (vm) vm.visible = false; pad.hot = false; ads = 0; return
+      watching = -1; if (vm) vm.visible = false; pad.hot = false; ads = 0; eCross.style.opacity = eScope.style.opacity = '0'; set(eWho, '')
+      // Nửa sau: cắt sang mặt người vừa hạ mình, chọn phía không vướng tường
+      if (K && deadT > 1.1) {
+        if (faceA === null) { let far = 0; for (const o of [0.5, -0.5, 1.1, -1.1, 2.6, -2.6]) { const t = W.ray(K.x, K.y + 1.5, K.z, sin(K.yaw + o), 0.06, cos(K.yaw + o), 3.4).t; if (t > far + 0.4) { far = t; faceA = o } } faceA ??= 0.5 }
+        const a = K.yaw + faceA + (deadT - 1.1) * 0.12, r = max(0.9, W.ray(K.x, K.y + 1.5, K.z, sin(a), 0.06, cos(a), 3).t - 0.35), far = deadT - dt <= 1.1
+        V.set(K.x + sin(a) * r, K.y + 1.5 + r * 0.06, K.z + cos(a) * r); far ? cam.position.copy(V) : cam.position.lerp(V, 1 - exp(-9 * dt)); cam.lookAt(K.x, K.y + 1.15, K.z); cam.fov = 52 - (deadT - 1.1) * 2.5; return
+      }
+      const a = K ? Math.atan2(K.x - m.x, K.z - m.z) : m.yaw, r = min(3.6, W.ray(m.x, m.y + 1.2, m.z, -sin(a), 0.45, -cos(a), 4.2).t * 0.85); V.set(m.x - sin(a) * r, m.y + 1.2 + r * 0.45, m.z - cos(a) * r); deadT < 0.05 ? cam.position.copy(V) : cam.position.lerp(V, 1 - exp(-6 * dt)); K ? cam.lookAt(K.x, K.y + 1, K.z) : cam.lookAt(m.x, m.y + 0.5, m.z); cam.fov = damp(cam.fov, K ? 46 : 60, 4, dt); return
     }
     watching = -1
-    if (pad.sp !== m.sp) { pad.sp = m.sp; pad.yaw = m.yaw; pad.pitch = 0; Object.assign(body, { x: m.x, y: m.y, z: m.z, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7 }); bodyY = m.y; trail.length = 0; killer = -1; hot = 0; kick = 0; eGoo.innerHTML = '' }
+    if (pad.sp !== m.sp) { pad.sp = m.sp; pad.yaw = m.yaw; pad.pitch = 0; Object.assign(body, { x: m.x, y: m.y, z: m.z, vx: 0, vy: 0, vz: 0, gr: true, h: 1.7 }); bodyY = m.y; trail.length = 0; killer = -1; deadT = 0; faceA = null; hot = 0; kick = 0; eGoo.innerHTML = '' }
     const on = s.phase === 'play' && pad.on, spd = 5.5 * g.walk * (pad.c ? 0.48 : pad.a && m.rl <= 0 ? 0.62 : 1) * (pad.f && !pad.c ? 0.9 : 1)
     if (on) { for (let r = dt; r > 1e-4; r -= 1 / 60) { const h = min(r, 1 / 60); lj -= h; if (pad.j) { pad.j = 0; lj = 0.14 } const J = lj > 0 && body.gr; if (J) lj = 0; walk(W, body, pad.mx, pad.my, pad.yaw, spd, J, pad.c, h) }
       // So với vị trí máy chính ở quãng vừa qua; lệch thì nắn dần
@@ -173,7 +184,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
     const spr = ((ads > 0.5 ? g.ads : g.spr) * (m.gr ? 1 : 2.2) * (low ? 0.7 : 1) * (1 + (sp2 / 5.5) * (ads > 0.5 ? 0.35 : 0.5)) + hot * (ads > 0.5 ? 0.55 : 1)), gap = (Math.tan(spr) / Math.tan((cam.fov * PI) / 360)) * (st.H / 2); eCross.style.setProperty('--g', `${min(20 * pad.xk, max(3, gap * 0.6)).toFixed(1)}px`); eCross.style.setProperty('--k', String(pad.xk)); eCross.style.setProperty('--x', XHAIR[pad.xc] ?? '#fff'); eCross.className = `f-cross k-${pad.xs}${aimAt >= 0 ? ' red' : ''}${ads > 0.6 ? ' dot' : ''}`; eCross.style.opacity = scoped && ads > 0.3 ? '0' : s.phase === 'over' ? '0' : '1'; eScope.style.opacity = scoped && ads > 0.75 ? '1' : '0'; set(eWho, aimAt >= 0 ? `<b style="color:${s.m[aimAt].col}">${esc(s.m[aimAt].name)}</b><i><u style="width:${s.m[aimAt].hp}%"></u></i>` : '')
     if (m.hp < 35) { beat -= dt; if (beat <= 0) { beat = 0.9; sfx('heart', 0.7) } }
   }
-  let ln = 0, mapT = 0, eyeH = 1.42, py = 0, pp = 0
+  let how = 0, ln = 0, mapT = 0, eyeH = 1.42, py = 0, pp = 0
   function hudDraw(s: FpsGame, dt: number, c: THREE.PerspectiveCamera) {
     const u = phone ? st.H / 27 : min(st.H / 38, st.W / 66); hud.style.fontSize = u.toFixed(2) + 'px'; const ffa = s.mode === 'ffa', rank = [...s.m].sort((a, b) => b.k - a.k || a.d - b.d), T = E('.f-top'), seconds = Math.ceil(max(0, s.left)), mmss = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
     const A = T.children[0] as HTMLElement, M = T.children[1], B = T.children[2] as HTMLElement; if (ffa) { const f = rank[0], q = me && me !== f ? me : rank[1]; A.style.setProperty('--c', f.col); B.style.setProperty('--c', q.col); set(A, `<small>${esc(f.name)}</small><b>${f.k}</b>`); set(B, `<b>${q.k}</b><small>${esc(q.name)}</small>`) } else { A.style.setProperty('--c', s.col[0]); B.style.setProperty('--c', s.col[1]); set(A, `<small>${tr(s.name[0])}</small><b>${Math.floor(s.score[0])}</b>`); set(B, `<b>${Math.floor(s.score[1])}</b><small>${tr(s.name[1])}</small>`) } if (!s.bomb) set(M, `<b class="${s.left < 20 ? 'low' : ''}">${mmss}</b><small>${tr('tới {0}', s.goal)}</small>`)
@@ -211,8 +222,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
     if (phone) {
       hurt = max(0, hurt - dt * 0.9); eHurt.style.opacity = String(max(hurt * 0.8, me && !me.st && me.hp < 35 ? 0.35 + sin(time * 7) * 0.12 : 0)); xT -= dt; eX.style.opacity = xT > 0 ? '1' : '0'; eX.classList.toggle('kill', xK); arrowT -= dt
       if (arrowT > 0 && s.m[from] && me) { arrow = Math.atan2(s.m[from].x - body.x, s.m[from].z - body.z) - pad.yaw; eArrow.style.opacity = String(min(1, arrowT)); eArrow.style.rotate = `${-arrow}rad` } else eArrow.style.opacity = '0'
-      if (me?.st && s.bomb) set(eFocus, watching >= 0 ? `<small>${tr('Đang xem')}</small>${nameOf(watching)}` : tr('Chờ hiệp sau'))
-      else if (me?.st) set(eFocus, killer >= 0 && killer !== sid ? `<small>${tr('Bị hạ bởi')}</small><b style="color:${colOf(killer)}">${esc(s.m[killer].name)}</b><small>${tr(GUNS[s.m[killer].w].name)}</small>` : killer === sid ? `<b>${tr('Tự dính sơn!')}</b>` : ''); else set(eFocus, '')
+      const K = me?.st && deadT < 3.6 && killer !== sid ? s.m[killer] : null
+      ks.death(K ? { name: K.name, color: K.col, path: GUNICON[how], how: how >= 0 ? tr(GUNS[how].name) : tr(how === -3 ? 'Bom lửa' : 'Bom sơn'), hp: K.st ? 0 : K.hp } : null)
+      if (K) set(eFocus, ''); else if (me?.st && s.bomb) set(eFocus, watching >= 0 ? `<small>${tr('Đang xem')}</small>${nameOf(watching)}` : tr('Chờ hiệp sau'))
+      else if (me?.st) set(eFocus, killer === sid ? `<b>${tr('Tự dính sơn!')}</b>` : ''); else set(eFocus, '')
     } else {
       const row = (m: Man) => `<p class="${m.st ? 'out' : ''} ${m.i === dir?.a ? 'on' : ''}" style="--c:${m.col}"><b>${esc(m.name)}</b>${gunIco(m.w)}<span>${m.k}<small>/${m.d}</small></span><i><u style="width:${Math.ceil(m.hp / 4) * 4}%"></u></i></p>`; set(E('.f-side.l'), (ffa ? s.m.filter((_, i) => i % 2 === 0) : s.m.filter((m) => m.t === 0)).map(row).join('')); set(E('.f-side.r'), (ffa ? s.m.filter((_, i) => i % 2) : s.m.filter((m) => m.t === 1)).map(row).join('')); const f = s.m[dir!.a]; set(eFocus, f && s.phase === 'play' ? `<b style="--c:${f.col}">${esc(f.name)}</b><span>${gunIco(f.w)} ${tr(GUNS[f.w].name)}</span><i><u style="width:${f.hp}%"></u></i>` : '')
     }
@@ -221,7 +234,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FpsGame> {
   return {
     render(s, dt) {
       if (map < 0) build(s); S = s; time += dt; if (phone) me = s.m[sid]; const mu = s.phase === 'over' ? '' : s.left < 30 && s.phase === 'play' ? 'tense' : 'action'; if (!phone && mu !== music) { music = mu; playMusic(mu || null) }
-      if (phone) play(s, dt); read.read(s.ev, onEvent); if (!phone) dir!.update(s, dt); drawMen(s, dt); scene.update(time)
+      if (phone) play(s, dt); read.read(s.ev, onEvent); if (!phone) { dir!.update(s, dt); eScope.style.opacity = dir!.eye >= 0 ? '1' : '0' } drawMen(s, dt); scene.update(time)
       s.it.forEach((v, i) => { const g = itemM[i]; if (!g) return; g.visible = !!v; g.children[0].rotation.y = time * 1.6 + i; g.children[0].position.y = sin(time * 2.4 + i) * 0.07 })
       nade.forEach((n, i) => { const q = s.sh[i]; n.visible = !!q; if (q) { n.position.set(q.x, q.y + 0.06, q.z); n.scale.setScalar(q.k === 'coc' ? 1.9 : 1.35); n.rotation.set(time * 9 + i, time * 6, 0); fx.emit({ x: q.x, y: q.y, z: q.z, n: 1, spread: 0.3, color: colOf(q.o), size: 0.16, life: 0.35 }) } })
       if (s.bomb && canister) {

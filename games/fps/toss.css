@@ -1,0 +1,11 @@
+.toss.pad-btn { overflow: visible; }
+.toss-ico, .toss-ico svg { display: block; width: 100%; height: 100%; }
+.toss-ico { width: 56%; height: 56%; } .toss.is-off .toss-ico { filter: grayscale(1); opacity: .5; }
+.toss em { position: absolute; right: -3px; top: -3px; min-width: 1.5em; padding: 0 .3em; border-radius: 9px; background: #c8451c; color: #fff; font: 800 11px/1.5em 'Baloo 2', sans-serif; text-align: center; }
+.toss-dots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; }
+.toss-dots b { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, .4); } .toss-dots b.on { background: #ffd23f; }
+.toss-row { position: absolute; z-index: 9; bottom: calc(100% + 10px); left: 50%; translate: -50%; display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(18, 22, 40, .9); pointer-events: none; }
+.toss.at-edge .toss-row { left: auto; right: 0; translate: none; }
+.toss-row span { display: grid; justify-items: center; align-content: center; gap: 2px; width: 68px; height: 58px; border-radius: 11px; }
+.toss-row span.on { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 2px #ffd23f; }
+.toss-row svg { width: 26px; height: 26px; } .toss-row small { font: 700 11px/1.1 'Baloo 2', sans-serif; color: #fff; white-space: nowrap; }

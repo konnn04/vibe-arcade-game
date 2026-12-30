@@ -2,6 +2,15 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.19.0
+
+- **One button for every bomb** in both shooting games: tap to throw, hold and swipe sideways to switch type.
+- **More cover**: crates, low walls and barrels on all four Paint Arena maps, plus sandbags, concrete barriers, rocks, hay bales and broken walls across both Survival islands.
+- **A short death scene** shows who took you out, with which gun and how much health they had left, before you start spectating.
+- **Your own eliminations get a separate notice** with the player's name and a sound.
+- **Spectators look through the scope** when the player they follow aims, on the TV and on phones.
+- **Over the Net can show on phones**: set Where the game shows to On phones too. Each player sees from behind their own team while the TV shows the whole court.
+
 ## 0.18.0
 
 - **New game: Fishing King (Vua Chài).** Cast, hook the bite and yank the fish into the sky, then shoot it down before it hops back. Grill it, cook three fish into a dish, gamble it or sell it for better rods and guns. It has 30 species, five waters with a boss each, a voyage, free fishing and a duel mode.

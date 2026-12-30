@@ -41,7 +41,7 @@ addEnglish({
   'Chờ cứu · {0}s': 'Awaiting rescue · {0}s', 'Đang theo dõi': 'Spectating', 'Nhặt {0}': 'Pick up {0}', 'Nạp': 'Reload',
   'Lái xe': 'Drive', 'Xe sắp nổ, nhảy ra!': 'About to blow, jump out!', 'Xe sắp nổ, chạy ra xa!': 'About to blow, get away!', 'Xuống xe': 'Exit', 'Giữ để cứu': 'Hold to revive', 'Giữ để hồi sinh': 'Hold to recall', 'Dùng thang': 'Use ladder',
    'Máy {0}': 'Bot {0}', 'Dùng hộp cứu thương': 'Use medkit',
-  'Huế': 'Hue', 'Đà Nẵng': 'Da Nang', 'Đà Lạt': 'Da Lat', 'Mũi Né': 'Mui Ne', 'Mỹ Sơn': 'My Son', 'Tây Nguyên': 'Central Highlands', 'Bom lửa': 'Fire bomb', 'Bom khói': 'Smoke bomb', 'Ném bom lửa': 'Throw fire bomb', 'Ném bom khói': 'Throw smoke bomb',
+  'Huế': 'Hue', 'Đà Nẵng': 'Da Nang', 'Đà Lạt': 'Da Lat', 'Mũi Né': 'Mui Ne', 'Mỹ Sơn': 'My Son', 'Tây Nguyên': 'Central Highlands', 'Bom lửa': 'Fire bomb', 'Bom khói': 'Smoke bomb', 'Xe nổ': 'Vehicle blast', 'Tông xe': 'Rammed', 'Khí độc': 'Gas',
 })
 // Biển hiệu trên đảo giữ nguyên tiếng Việt ở cả hai ngôn ngữ
 addEnglish(Object.fromEntries(['PHỞ GIA TRUYỀN', 'BÚN CHẢ', 'CƠM TẤM', 'TẠP HÓA', 'SỬA XE MÁY', 'CẮT TÓC', 'THUỐC TÂY', 'TIỆM VÀNG', 'NHÀ SÁCH', 'MAY ĐO', 'GIÀY DÉP', 'HOA TƯƠI', 'ĐIỆN NƯỚC', 'TRÀ SỮA', 'HẢI SẢN', 'CHÈ BA MÀU', 'BÚN BÒ HUẾ', 'TRÀ ĐÁ', 'XÔI CHÈ', '  ★  SỐ ', 'CHỢ BẾN THÀNH', 'BƯU ĐIỆN SÀI GÒN', 'CHÙA CẦU · HỘI AN'].map((s) => [s, s])))

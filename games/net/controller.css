@@ -3,3 +3,4 @@
 .np-a { --btn: #ffd23f; } .np-b { --btn: #ff6a4a; } .np-c { --btn: #7ad8ff; } .np-d { --btn: #8ee08a; } .np-e.pad-btn { background: linear-gradient(0deg, #ffb01f var(--v), #5a6480 var(--v)); } .np-e.full { animation: np-hot .35s infinite alternate; } .np-e.arm { outline: 4px solid #fff; } @keyframes np-hot { to { filter: brightness(1.35); } }
 .np .np-as.pad-btn { --btn: #46587a; --btn-ink: #fff; font-size: max(10px, calc(var(--d) * .17)); line-height: 1.15; } .np .np-as.on { --btn: #2fae6a; }
 .np-bench { display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; font-size: 18px; font-weight: 700; } .np-bench b { font-size: 42px; color: var(--gold); }
+.pad-glass .np { background: none; } .pad-glass .np-top b { text-shadow: 0 2px 4px #000; } .pad-glass .np .pad-btn { opacity: .66; }

@@ -90,6 +90,11 @@ const fixed: Box[] = []
 export interface Fence extends Point { y: number; r: number; k: number; w: number }
 export const fences: Fence[] = []
 export const FENCE = 1.05
+/** Chỗ nấp rải khắp đảo. k: 0 bao cát, 1 thùng gỗ, 2 dải bê tông, 3 tảng đá, 4 rơm cuộn, 5 mảng tường đổ. r = 1 là quay ngang. */
+export interface Cover extends Point { y: number; k: number; r: number }
+export const shelters: Cover[] = []
+/** Rộng, cao, sâu của từng loại, khớp với khối va chạm. */
+export const COVER: [number, number, number][] = [[2.8, 1.12, .8], [2.3, 1.35, 1.2], [3, 1.1, .62], [2.3, 1.55, 1.9], [1.7, 1.4, 1.5], [2.9, 2.15, .5]]
 /** Sạp hàng quanh chợ: chỗ và hướng. */
 export const STALLS: [number, number, number][] = []
 /** Quay theo góc phần tư, trùng với rotation.y = r·90° của three.js. */
@@ -279,6 +284,24 @@ function build() {
   if (!first) for (let i = 0; i < 26; i++) { const sea = i < 12, x = sea ? 96 + i * 11 : creek(-120 + (i - 12) * 24) + (i % 2 ? 5 : -5), z = sea ? 372 - (i % 3) * 9 : -120 + (i - 12) * 24; if (ground(x, z) < -.9 && !houses.some((h) => dist(h, { x, z }) < 12)) boats.push({ x, z, a: sea ? random() * 6 : random() * .5, k: sea ? 0 : 1 + (i % 2) }) }
   else for (let i = 0; i < 26; i++) { const west = i < 13, x = west ? -300 + i * 14 : 190 + (i - 13) * 10, z = west ? 170 + (i % 2 ? 3 : -3) : river(x) + 9 + (i % 3) * 2; if (ground(x, z) < -.9) boats.push({ x, z, a: 1.3 + random() * .5, k: west ? i % 2 : 2 }) }
 }
+/** Làm sau cùng và dùng bộ số riêng, nên không xê dịch nhà cửa, đồ nhặt đã có. */
+function shelter() {
+  const r = rng(907), near = (l: Point[], p: Point, d: number) => l.some((q) => Math.abs(q.x - p.x) < d && Math.abs(q.z - p.z) < d && dist(q, p) < d)
+  const grid = new Map<number, Cover[]>(), cell = (v: number) => Math.floor(v / 16) + 40
+  for (let i = 0; i < 9000 && shelters.length < 900; i++) {
+    const x = r() * 740 - 370, z = r() * 740 - 370, y = ground(x, z), p = { x, z }, area = place(p)
+    if (y < 1.1) continue
+    const town = !!area && FLAT.some(([x0, x1, z0, z1]) => rect(x, z, x0, x1, z0, z1) < 0), space = town ? 9 : area ? 11.5 : 15.5
+    const i0 = cell(x), j0 = cell(z); let busy = false
+    for (let a = -1; a <= 1 && !busy; a++) for (let b = -1; b <= 1 && !busy; b++) busy = near(grid.get((i0 + a) * 99 + j0 + b) ?? [], p, space)
+    if (busy || roads.some((q) => gap(q, x, z) < 2.1)) continue
+    const k = town ? [0, 1, 2, 2, 5, 1][Math.floor(r() * 6)] : [3, 3, 0, 4, 5, 1, 4][Math.floor(r() * 7)], t = r() < .5 ? 1 : 0, [w, , d] = COVER[k], X = t ? d : w, Z = t ? w : d
+    if (Math.max(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => Math.abs(ground(x + a * X / 2, z + b * Z / 2) - y))) > .5) continue
+    if (houses.some((h) => Math.abs(x - h.x) < h.w / 2 + 3.1 && Math.abs(z - h.z) < h.d / 2 + 3.1) || rocks.some((q) => dist(q, p) < q.r + 3) || near(trees, p, 2.6) || near(fences, p, 3.4) || near(drops, p, 2.6) || near(stations, p, 4.5) || near(poles.flat(), p, 2.6) || STALLS.some(([a, b]) => Math.hypot(a - x, b - z) < 4)) continue
+    const c = { x, z, y: y - .12, k, r: t }; shelters.push(c); const g = i0 * 99 + j0, l = grid.get(g); l ? l.push(c) : grid.set(g, [c])
+    fixed.push(box(x, y - .6, z, X, COVER[k][1] + .5, Z, ['#b7a271', '#c08a4c', '#c9c4b8', '#8c9488', '#d9b75a', '#c7a184'][k]))
+  }
+}
 function box(x: number, y: number, z: number, w: number, h: number, d: number, c: string): Box {
   return { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2, m: '', c }
 }
@@ -333,12 +356,12 @@ export function loadMap(id: string) {
   const next: MapId = id === 'gio' ? 'gio' : 'dao'
   if (next === current) return
   current = next
-  for (const l of [AREAS, roads, FLAT, plots, houses, trees, stations, cars, drops, spots, rocks, boats, poles, fixed, fences, STALLS]) l.length = 0
+  for (const l of [AREAS, roads, FLAT, plots, houses, trees, stations, cars, drops, spots, rocks, boats, poles, fixed, fences, STALLS, shelters]) l.length = 0
   const first = next === 'dao', set = first ? HOME : COAST
   AREAS.push(...set.areas); roads.push(...set.roads); FLAT.push(...set.flat); rocks.push(...set.rocks.map((r) => ({ ...r }))); STALLS.push(...set.stalls)
   Object.assign(LAKE, set.lake); Object.assign(ISLE, set.isle); Object.assign(NGOC, set.ngoc)
   sandy = first ? () => false : (x, z) => dist(DUNE, { x, z }) < DUNE.r - 12
-  build()
+  build(); shelter()
   // Bỏ món đồ rơi trúng gốc cây hay cột điện
   const w = terrain([]), ok = drops.filter((d) => d.house !== undefined || !w.hit(d.x, d.y + .1, d.z, 1.5, .5))
   drops.splice(0, drops.length, ...ok)

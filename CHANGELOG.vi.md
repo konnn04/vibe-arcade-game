@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md)
 
+## 0.19.0
+
+- **Một nút cho mọi loại bom** trong cả hai game bắn súng: chạm để ném, giữ rồi vuốt ngang để đổi loại.
+- **Nhiều chỗ nấp hơn**: thùng gỗ, tường thấp, thùng phuy ở bốn sân Đấu Trường Sơn Màu; bao cát, dải bê tông, đá, rơm, tường đổ rải khắp hai đảo Sinh Tồn.
+- **Bị hạ thì có đoạn phim ngắn** cho thấy ai hạ bạn, bằng súng gì, còn bao nhiêu máu, rồi mới sang xem người khác.
+- **Hạ được ai thì báo riêng** tên người đó kèm tiếng, tách khỏi dòng tin chung.
+- **Người xem nhìn thẳng qua ống ngắm** khi đấu thủ đang theo dõi mở ngắm, trên TV lẫn điện thoại.
+- **Sân Lưới chơi được trên điện thoại**: chọn Hình hiện ở đâu, Cả trên điện thoại. Mỗi người có góc nhìn sau lưng đội mình, TV vẫn chiếu toàn sân.
+
 ## 0.18.0
 
 - **Game mới: Vua Chài.** Quăng câu, giật đúng lúc cho cá bay lên trời rồi bắn rớt trước khi nó nhảy lại xuống nước. Đem nướng, bỏ ba con vào nồi nấu món, cá độ, hoặc bán lấy tiền mua cần và súng xịn hơn. Có 30 loài cá, năm vùng biển mỗi vùng một trùm, cùng ba cách chơi: ra khơi, câu tự do, đua vua chài.

@@ -8,6 +8,7 @@ import { pad } from '../fps/look'
 import { Around, Bag, BagIcon, Cross, Setup } from './bag'
 import { AMMOS, FEED } from './items'
 import { useLean } from '../fps/lean'
+import { Toss } from '../fps/toss'
 import { look, opt, pan } from './look'
 import { ABOARD, DIVE, DOWN, GLIDE, LIVE, neutral, OUT, type Hud } from './sim'
 import './controller.css'
@@ -15,7 +16,7 @@ import './controller.css'
 const actions: Record<string,string> = { drive:'Lái xe', exit:'Xuống xe', help:'Giữ để cứu', recall:'Giữ để hồi sinh', climb:'Dùng thang', crate:'Mở thùng tiếp tế' }
 const LAY: Slots = {
   move:{...MOVE,x:33,y:34,s:44}, fire:{side:'r',x:37,y:33,s:31}, aim:{side:'r',x:13,y:58,s:20}, jump:{side:'r',x:12,y:35,s:20},
-  load:{side:'r',x:14,y:12,s:16}, heal:{side:'l',x:59,y:11,s:16}, drink:{side:'l',x:76,y:12,s:16}, bag:{side:'l',x:66,y:30,s:16}, low:{side:'r',x:33,y:9,s:16}, use:{side:'r',x:44,y:62,s:22}, burn:{side:'r',x:12,y:79,s:16}, fog:{side:'r',x:30,y:79,s:16}, air:{side:'r',x:26,y:30,s:34},
+  load:{side:'r',x:14,y:12,s:16}, heal:{side:'l',x:59,y:11,s:16}, drink:{side:'l',x:76,y:12,s:16}, bag:{side:'l',x:66,y:30,s:16}, low:{side:'r',x:33,y:9,s:16}, use:{side:'r',x:44,y:62,s:22}, nade:{side:'r',x:13,y:80,s:19}, air:{side:'r',x:26,y:30,s:34},
 }
 /** Icon nét đặc, khung 24. */
 const ICON: Record<string,ReactNode> = {
@@ -121,8 +122,7 @@ export default function Controller({hud:h,send,paused,caps}: ControllerProps<Hud
         <PadButton slot="low" className={'round'+(low?' sr-gold':'')} label={tr('Ngồi, trượt')} onChange={d=>{ if(!d)return;buzz(10);const go=!low;input.set({crouch:go},true);if(go&&h.fast)slip.current=window.setTimeout(()=>input.set({crouch:false},true),950);else{clearTimeout(slip.current);setLow(go)} }}><Svg n="low"/></PadButton>
         {(h.kits>0 && h.hp<100 || h.using==='kit') && <PadButton slot="heal" className="round sr-med" label={tr('Dùng hộp cứu thương')} onChange={tap('heal')}><Svg n="heal"/><em>{h.kits}</em>{h.using==='kit'&&<Ring v={h.progress}/>}</PadButton>}
         {h.drinks>0 && <PadButton slot="drink" className="round sr-can" label={tr('Uống nước tăng lực')} onChange={tap('drink')}><Svg n="drink"/><em>{h.drinks}</em>{h.using==='drink'&&<Ring v={h.progress}/>}</PadButton>}
-        {h.bombs[0]>0 && <PadButton slot="burn" className="round sr-burn" label={tr('Ném bom lửa')} onChange={tap('burn')}><Bomb k={0}/><em>{h.bombs[0]}</em></PadButton>}
-        {h.bombs[1]>0 && <PadButton slot="fog" className="round sr-fog" label={tr('Ném bom khói')} onChange={tap('fog')}><Bomb k={1}/><em>{h.bombs[1]}</em></PadButton>}
+        {h.bombs[0]+h.bombs[1]>0 && <Toss slot="nade" onThrow={k=>tap(k?'fog':'burn')(true)} items={[{name:tr('Bom lửa'),n:h.bombs[0],icon:<Bomb k={0}/>,hue:'#ffa45c'},{name:tr('Bom khói'),n:h.bombs[1],icon:<Bomb k={1}/>,hue:'#e3eaf0'}]}/>}
         {!(zoom&&GUNS[h.g].scope)&&<Cross hit={h.hit}/>}
         {!h.over && <PadButton slot="bag" className={'round'+(h.load>h.room*.9?' sr-gold':'')} label={tr('Mở túi đồ')} onChange={d=>{ if(d)setOpen('bag') }}><BagIcon/></PadButton>}
         {!open && !zoom && !h.over && <Around h={h} act={act}/>}

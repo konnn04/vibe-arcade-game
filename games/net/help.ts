@@ -28,6 +28,7 @@ export default help({
       on: ['Con thú tự chạy tới chỗ bóng rơi, bạn chỉ lo đánh.', 'Your animal runs to the ball by itself, you just hit.'],
       off: ['Tự điều khiển chạy tới vòng tròn báo điểm rơi.', 'You run to the landing circle yourself.'],
     },
+    view: { _: ['Chọn Cả trên điện thoại thì mỗi người có góc nhìn riêng, đứng sau lưng đội mình. TV vẫn chiếu toàn sân. Hợp khi hai người đấu với nhau.', 'On phones too gives each player their own view from behind their team while the TV shows the whole court. Best when two people play each other.'] },
     cam: { _: ['Góc nhìn trên TV.', 'The camera angle on the TV.'] },
   },
   guide: [

@@ -1,6 +1,7 @@
 import { clamp, damp, wrapAngle, type GameEvent } from '@arcade/sdk'
 import * as THREE from 'three'
-import type { FpsGame, Man } from './sim'
+import { GUNS } from './kit'
+import { eyeOf, type FpsGame, type Man } from './sim'
 import type { World } from './world'
 
 const { hypot, atan2, sin, cos, abs, max, min, PI } = Math
@@ -8,6 +9,8 @@ const { hypot, atan2, sin, cos, abs, max, min, PI } = Math
 export class Director {
   a = -1; b = -1; kind: 'duel' | 'chase' | 'wide' = 'wide'; cam = new THREE.PerspectiveCamera(48, 1, 0.1, 1200)
   private heat: number[] = []; private vs: { i: number; t: number }[] = []; private hold = 0; private pos = new THREE.Vector3(0, 20, 26); private at = new THREE.Vector3(); private blind = 0; private dead = 0; private fov = 48; private punch = 0; private spin = Math.random() * 6; private yaw = 0
+  /** Đang nhìn qua ống ngắm của người này, -1 là không. */
+  eye = -1; private aim = 0; private who = -1
   constructor(private W: World) {}
   event(e: GameEvent, s: FpsGame) {
     const up = (i: number, v: number, o: number) => { if (!s.m[i]) return; this.heat[i] = min(14, (this.heat[i] ?? 0) + v); if (o >= 0 && o !== i) this.vs[i] = { i: o, t: s.t } }
@@ -33,7 +36,7 @@ export class Director {
   private snap = true
   update(s: FpsGame, dt: number) {
     this.hold += dt; this.spin += dt * 0.07; this.punch = max(0, this.punch - dt * 1.6); s.m.forEach((m, i) => { this.heat[i] = (this.heat[i] ?? 0) * Math.exp(-0.75 * dt) })
-    const c = this.cam, T = new THREE.Vector3()
+    const c = this.cam, T = new THREE.Vector3(); this.eye = -1
     if (s.phase !== 'play') {
       const w = s.phase === 'over' && s.win >= 0 ? s.m.filter((m) => !m.st && (s.mode === 'ffa' ? m.i === s.win : m.t === s.win))[0] : null
       if (w) { this.a = w.i; const a = w.yaw + sin(this.spin * 6) * 0.5, r = 4.2, h = this.W.ray(w.x, w.y + 1.5, w.z, sin(a), 0.18, cos(a), r).t - 0.3; c.position.set(w.x + sin(a) * h, w.y + 1.5 + h * 0.18, w.z + cos(a) * h); c.lookAt(w.x, w.y + 1, w.z); this.fov = 46 } else { this.a = -1; const a = this.spin * 1.6; c.position.set(sin(a) * 46, 31, cos(a) * 41); c.lookAt(0, 0, 0); this.fov = 50 }
@@ -53,6 +56,14 @@ export class Director {
       else if (this.hold > 2.4 && !A.st) { const n = this.near(s, A); if (n.bd < 13 && (this.heat[A.i] ?? 0) > 0.7) this.cut(s, this.a) }
     }
     const m = s.m[this.a]; if (!m) return; const B = s.m[this.b]; let want = 46
+    // Người đang xem mở ống ngắm thì vào hẳn mắt người đó, thu ống một nhịp mới ra
+    const g = GUNS[m.w], glass = !!g.scope && !!m.ads && !m.st; if (this.who !== m.i) { this.who = m.i; this.aim = 0 }
+    this.aim = !g.scope || m.st ? 0 : clamp(this.aim + (glass ? dt * 5 : -dt * 2.2), 0, 1)
+    if (this.aim > 0.55) {
+      const le = this.W.lean(m.x, m.y + eyeOf(m), m.z, m.yaw, m.ln); this.eye = m.i; this.snap = true
+      c.position.set(m.x - cos(m.yaw) * le, m.y + eyeOf(m), m.z + sin(m.yaw) * le); c.rotation.order = 'YXZ'; c.rotation.set(m.pitch, m.yaw + PI, -m.ln * 0.2)
+      c.fov = this.fov = (Math.atan(Math.tan((61 * PI) / 360) / (1 + (g.zoom - 1) * min(1, this.aim * 1.2))) * 360) / PI; return
+    }
     if (this.kind === 'duel' && B) {
       const p = this.pos; T.set((m.x * 1.15 + B.x * 0.85) / 2, (m.y + B.y) / 2 + 1, (m.z * 1.15 + B.z * 0.85) / 2); const u = atan2(m.x - p.x, m.z - p.z), v = atan2(B.x - p.x, B.z - p.z), w = abs(wrapAngle(u - v)), l = hypot(T.x - p.x, T.z - p.z)
       want = clamp(((w * 180) / PI / max(1, c.aspect)) * 1.7 + 200 / max(4, l), 15, 62) - this.punch * 4; c.position.x = p.x + sin(this.hold * 0.5) * 0.25; c.position.y = p.y; c.position.z = p.z

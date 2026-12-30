@@ -27,7 +27,7 @@ interface Strike extends Point { at: number }
 /** Thùng tiếp tế thả dù: ai tới trước lấy trước. */
 export interface Crate extends Point { y: number; open: boolean }
 /** Dòng báo hạ gục, a = -1 là khí độc hoặc tên lửa. */
-export interface Feed { a: number; b: number; t: number }
+export interface Feed { a: number; b: number; t: number; /** Súng số mấy; -2 lửa, -3 xe nổ, -4 xe tông. */ w: number; /** Mới gục, đồng đội còn cứu được. */ d?: 1 }
 interface Shot extends Point { i: number; y: number; t: number }
 export interface Match {
   time: number; actors: Actor[]; cars: Vehicle[]; zone: Circle; next: Circle; wait: number; close: number
@@ -42,7 +42,7 @@ export interface Controls { x: number; z: number; a: number; p: number; fire: bo
 export const neutral = (): Controls => ({ x: 0, z: 0, a: Math.PI / 2, p: 0, fire: false, aim: false, jump: 0, use: false, reload: 0, heal: 0, swap: 0, drink: 0, burn: 0, fog: 0, crouch: false, lean: 0, auto: 0, ask: 0, cmd: '' })
 interface Unit extends Actor, Body {
   i: number; bot: boolean; mag: number; alt: number; altMag: number; shotAt: number; armor: number; kits: number; reload: number; cool: number
-  input: Controls; prev: Controls; action: string; timer: number; bleed: number; lastHit: number; by: number
+  input: Controls; prev: Controls; action: string; timer: number; bleed: number; lastHit: number; by: number; how: number
   ammo: number[]; drinks: number; boost: number; using: '' | 'kit' | 'drink'; useAt: number; heat: number; slide: number; ready: number; sight: number; burst: number; got: string; gotAt: number
   tap: boolean; interact: boolean; protection: number; goal: Point; think: number; target: number; jumpAt: number; steer: number; side: number; lost: number; px: number; pz: number; rank: number; hit: number; pack: boolean; near: Near[]; rammed: number; asked: number; flee: number; fled: number
   /** Nhịp chân đang chạy tới, hướng trượt, lúc được trượt lại; các món vừa tự tay vứt. */ stuck: number; spin: number; pace: number; way: number; again: number; left: number[]; /** Bom đang mang, muốn ném xa mấy mét, chờ ném lại, chờ lần bỏng kế. */ bombs: number[]; far: number; lobAt: number; burnt: number
@@ -116,7 +116,7 @@ export class Survival implements GameHost<Match> {
       this.units.push({
         i, team, bot: ctx.players[i]?.bot ?? true, ...route(0), a: Math.PI / 2, p: 0, f: ABOARD, hp: 100, k: 0, v: -1,
         h: TALL, vx: 0, vy: 0, vz: 0, gr: false, g: PISTOL, mag: GUNS[PISTOL].mag, alt: -1, altMag: 0, shotAt: -10, armor: 0, kits: 1,
-        input: neutral(), prev: neutral(), m: 0, ammo: [36, 0, 0, 0], drinks: 0, boost: 0, using: '', useAt: 0, heat: 0, slide: 0, ready: 0, sight: 0, burst: 0, got: '', gotAt: -9, action: '', timer: 0, bleed: 0, lastHit: -10, by: -1, reload: 0, cool: 0, hit: -10,
+        input: neutral(), prev: neutral(), m: 0, ammo: [36, 0, 0, 0], drinks: 0, boost: 0, using: '', useAt: 0, heat: 0, slide: 0, ready: 0, sight: 0, burst: 0, got: '', gotAt: -9, action: '', timer: 0, bleed: 0, lastHit: -10, by: -1, how: -1, reload: 0, cool: 0, hit: -10,
         tap: false, interact: false, protection: 0, goal, jumpAt: INTRO + (goal.x + 380) / SPEED + this.random() * .8, think: this.random() * .32, target: -1, pack: false, near: [], stuck: 0, spin: 0, pace: 0, way: 0, again: 0, left: [], bombs: [0, 0], far: 0, lobAt: 0, burnt: 0, rammed: -9, asked: 0, flee: 0, fled: -99, steer: 0, side: 0, lost: 0, px: 0, pz: 0, rank: 0,
       })
     }
@@ -179,10 +179,11 @@ export class Survival implements GameHost<Match> {
   }
   /** Mặt đất hoặc mặt cầu mà xe ở độ cao y đang chạy trên đó. */
   private base(x: number, y: number, z: number) { return Math.max(land(x,z), this.world.floor(x, y + .7, z)) }
+  private tell(u: Unit, d?: 1) { this.state.feed = [...this.state.feed.slice(-7), { a: u.by, b: u.i, t: round(this.state.time), w: u.how, ...(d && { d }) }] }
   private eliminate(u: Unit) {
     if (u.f === OUT) return
     this.exit(u)
-    this.state.feed = [...this.state.feed.slice(-3), { a: u.by, b: u.i, t: round(this.state.time) }]
+    this.tell(u)
     u.hp = 0; u.f = OUT; u.action = ''; u.timer = 0; u.using = ''
     this.spill(u)
     if (u.by >= 0) this.units[u.by].k++
@@ -190,7 +191,7 @@ export class Survival implements GameHost<Match> {
       const rank = this.teams.size
       this.teams.delete(u.team)
       for (const v of this.units) if (v.team === u.team) {
-        if (v.f === DOWN) { v.f = OUT; v.hp = 0; this.spill(v); if (v.by >= 0) this.units[v.by].k++ }
+        if (v.f === DOWN) { v.f = OUT; v.hp = 0; this.tell(v); this.spill(v); if (v.by >= 0) this.units[v.by].k++ }
         v.rank = rank
       }
     }
@@ -335,12 +336,12 @@ export class Survival implements GameHost<Match> {
     if (u.g === PISTOL && q.guns.length) { const [g, mag] = q.guns.shift()!; this.take(u, g, mag) }
     this.settle(q)
   }
-  private damage(u: Unit, dmg: number, by = -1) {
+  private damage(u: Unit, dmg: number, by = -1, how = by < 0 ? -1 : this.units[by].g) {
     if (u.f === OUT || u.f === ABOARD || this.teams.size <= 1) return
     if (by >= 0) {
       if (u.protection > this.state.time) return
       const absorb = Math.min(u.armor, dmg * .55)
-      u.armor -= absorb; dmg -= absorb; u.by = by; u.shotAt = this.state.time; this.units[by].hit = this.state.time
+      u.armor -= absorb; dmg -= absorb; u.by = by; u.how = how; u.shotAt = this.state.time; this.units[by].hit = this.state.time
       if (u.bot) u.target = by
     }
     u.lastHit = this.state.time; u.timer = 0
@@ -349,6 +350,7 @@ export class Survival implements GameHost<Match> {
     if (u.hp > 0) return
     if (u.f === LIVE && this.units.some(p => p !== u && p.team === u.team && p.f < DOWN)) {
       this.exit(u); u.f = DOWN; u.bleed = 22; u.hp = 34; u.action = ''; u.reload = 0
+      if (u.by >= 0) this.tell(u, 1)
     } else this.eliminate(u)
   }
   private air(u: Unit, dt: number, jump: boolean) {
@@ -414,7 +416,7 @@ export class Survival implements GameHost<Match> {
         v.rammed = this.state.time; v.slide = 0
         if (v.f === LIVE) { v.vx = Math.sin(c.a) * c.s * .95 + Math.cos(c.a) * out * 3; v.vz = Math.cos(c.a) * c.s * .95 - Math.sin(c.a) * out * 3; v.vy = foe ? 3 + hard * .3 : 2.4; v.gr = false }
         this.state.rams.push({ t: this.state.time, x: round(v.x), y: round(v.y), z: round(v.z), v: round(hard) }); this.state.rams = this.state.rams.slice(-6)
-        if (foe) this.damage(v, hard * (bike ? 4.4 : 6.2), u.i)
+        if (foe) this.damage(v, hard * (bike ? 4.4 : 6.2), u.i, -4)
         c.s *= foe ? .82 : .94
       }
     }
@@ -497,9 +499,9 @@ export class Survival implements GameHost<Match> {
       if (c.hp <= 0 && !c.boom) c.boom = s.time + FUSE
       if (c.boom <= 0 || s.time < c.boom) return
       const by = this.blame[i] ?? -1, inside = c.driver
-      if (inside >= 0) { this.exit(this.units[inside]); this.damage(this.units[inside], 400, by) }
+      if (inside >= 0) { this.exit(this.units[inside]); this.damage(this.units[inside], 400, by, -3) }
       c.boom = -1; c.hp = 0; c.s = c.w = 0
-      for (const v of this.units) { const d = dist(c, v); if (v.i !== inside && v.f >= LIVE && v.f !== OUT && d < 8.5 && Math.abs(v.y - c.y) < 5) this.damage(v, 115 * (1 - d / 9), by === v.i ? -1 : by) }
+      for (const v of this.units) { const d = dist(c, v); if (v.i !== inside && v.f >= LIVE && v.f !== OUT && d < 8.5 && Math.abs(v.y - c.y) < 5) this.damage(v, 115 * (1 - d / 9), by === v.i ? -1 : by, -3) }
       s.cars.forEach((o, k) => { if (o !== c && o.boom === 0 && dist(o, c) < 8) this.dent(k, 170, by) })
       fences.forEach((f, k) => { if (dist(f, c) < 5.5 && !has(s.broken, k)) this.smash(k) })
     })
@@ -514,7 +516,7 @@ export class Survival implements GameHost<Match> {
     for (const u of this.units) {
       if (u.f < LIVE || u.f === OUT || u.v !== -1 || s.time < u.burnt) continue
       const f = B.heat(u.x, u.y, u.z, s.time); if (!f || f.o !== u.i && this.units[f.o].team === u.team) continue
-      u.burnt = s.time + .35; this.damage(u, f.o === u.i ? 5 : 8, f.o === u.i ? -1 : f.o)
+      u.burnt = s.time + .35; this.damage(u, f.o === u.i ? 5 : 8, f.o === u.i ? -1 : f.o, -2)
     }
     s.cars.forEach((c, i) => { const f = c.boom < 0 ? undefined : B.heat(c.x, c.y, c.z, s.time, .9); if (f) this.dent(i, dt * 34, f.o) })
   }
