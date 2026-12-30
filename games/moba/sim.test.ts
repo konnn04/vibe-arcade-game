@@ -17,7 +17,7 @@ describe('Trống Đồng Đại Chiến', () => {
     run(g, 31); expect(g.phase).toBe('play'); for (const t of [0, 1]) { const L = g.heroes.filter((h) => h.t === t).map((h) => h.h); expect(new Set(L).size).toBe(L.length) }
   })
   it('chung làng thì người một phe, máy một phe', () => { const { g } = mk(3, { size: '3', side: 'one' }, 3); expect(new Set(g.heroes.filter((h) => h.pid && !g.auto(h)).map((h) => h.t)).size).toBe(1) })
-  it('cả tám tướng: ba chiêu đều ra được, có hồi chiêu, trúng thì địch mất máu', () => {
+  it('mọi tướng: ba chiêu đều ra được, có hồi chiêu, trúng thì địch mất máu', () => {
     HEROES.forEach((H, k) => { let hurt = 0; for (const i of [0, 1, 2]) { const { g } = play([k, k === 5 ? 4 : 5]), a = me(g), b = me(g, 'p1'); a.sk = [2, 2, 1]; put(a, -4, 0); put(b, -4 + Math.min(2.2, H.sk[i].range || 2), 0); a.a = 0; b.stun = 0; g.stats(b); b.hp = b.mhp; a.hp = a.mhp * 0.5; run(g, 0.1); const hp = b.hp; const s = blank().s; s[i] = [1, 0, 0]; g.input('p0', { ...blank(), s }); run(g, 0.1); expect(a.cds[i], H.name + i).toBeGreaterThan(1); run(g, 1.6, () => { b.stun = Math.max(b.stun, 0.1) }); if (b.hp < hp - 5 || b.dead) hurt++; for (const h of g.heroes) for (const v of [h.x, h.y, h.hp]) expect(Number.isFinite(v)).toBe(true) } expect(hurt, H.name).toBeGreaterThanOrEqual(1) })
   })
   it('chiêu chưa học thì không ra; lên cấp mới có điểm, chiêu cuối từ cấp 4', () => { const { g } = play([2, 5]), a = me(g); a.sk = [0, 0, 0]; const s = blank().s; s[2] = [1, 1, 0]; g.input('p0', { ...blank(), s }); run(g, 0.2); expect(a.cds[2]).toBe(0); a.pts = 1; expect(g.rank(a, 2)).toBe(false); a.lv = 4; expect(g.rank(a, 2)).toBe(true); expect(a.pts).toBe(0) })

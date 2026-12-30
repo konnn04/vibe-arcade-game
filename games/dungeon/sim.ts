@@ -30,7 +30,7 @@ export interface HP {
   guns: Slot[]; cur: number; cool: number; chg: number; heat: number; combo: number; reload: number
   mx: number; my: number; ax: number; ay: number; fire: boolean; was: boolean; nSk: number; nW: number; nU: number; nR: number; nC: number; qSk: boolean; qW: boolean; qU: boolean; qR: boolean; init: boolean
   inv: number; roll: number; ra: number; rcd: number; cd: number; ch: number; calm: number; regen: number; bleed: number; rev: number; ghost: number; ac: number; at: number; hurt: number
-  hide: number; amb: boolean; rage: number; shield: number; free: number; gold2: number; dash: number; dashA: number; dashHit: Set<number> | null; air: number; slow: number; burn: number; bane: number; t0: number
+  hide: number; amb: boolean; rage: number; shield: number; free: number; gold2: number; dash: number; dashA: number; dashHit: Set<number> | null; air: number; /** Khỉ múa gậy: còn mấy giây, nhịp đánh, sát thương. */ spin: number; spinT: number; spinD: number; slow: number; burn: number; bane: number; t0: number
   charms: CharmId[]; god: number; luck: number; saved: boolean; streak: number; streakT: number; shots: number; swapN: number; got: Set<string>; offer: CharmId[]; seq: number; rr: boolean
   coins: number; kills: number; dealt: number; saves: number; taken: number; combos: number; tgt: number; clean: boolean
   /** Phần của máy chơi. */ think: number; gx: number; gy: number; lx: number; ly: number; idle: number; wait: number; aimOk: boolean
@@ -57,16 +57,16 @@ export class DungeonSim implements GameHost<Game> {
     this.r = rng(seed); this.D = DIFF[(o.level as keyof typeof DIFF) ?? 'mid'] ?? DIFF.mid; this.lives = this.D.lives; this.len = lengthOf(o); this.demo = ctx.players.every((p) => p.bot)
     this.themes = this.len.ch === 3 ? [pick(this.r, [0, 1]), pick(this.r, [2, 3]), 4] : [0, 1, 2, 3, 4]
     this.bosses = Array.from({ length: 5 }, (_, i) => pick(this.r, BOSS_OF[i]))
-    ctx.players.forEach((p, i) => { const h = this.hero(p.id, i, p.name, p.bot, p.slot % 8); this.hs.push(h) })
+    ctx.players.forEach((p, i) => { const h = this.hero(p.id, i, p.name, p.bot, p.slot % PETS.length); this.hs.push(h) })
     this.tm = this.demo ? 0.1 : ctx.players.some((p) => !p.bot) ? 75 : 1
     this.spec = this.specOf(0); this.load()
     for (const h of this.hs) if (h.bot) { const l = PETS.map((_, k) => k).filter((k) => this.owns(k, h)); h.k = pick(this.r, l); h.v = this.save['b' + h.k] ? +(this.r() < 0.5) : 0; h.ok = true }
   }
   private hero(id: string, i: number, name: string, bot: boolean, k: number): HP {
-    return { id, i, name, bot, auto: false, k, v: 0, ok: false, start: 0, x: 0, y: 0, a: 0, mv: 0, st: 0, hp: 6, mh: 6, ar: 5, ma: 5, en: 100, me: 100, guns: [], cur: 0, cool: 0, chg: 0, heat: 0, combo: 0, reload: 0, mx: 0, my: 0, ax: 0, ay: 0, fire: false, was: false, nSk: 0, nW: 0, nU: 0, nR: 0, nC: 0, qSk: false, qW: false, qU: false, qR: false, init: false, inv: 0, roll: 0, ra: 0, rcd: 0, cd: 0, ch: 1, calm: 9, regen: 0, bleed: 0, rev: 0, ghost: 0, ac: 0, at: 9, hurt: 0, hide: 0, amb: false, rage: 0, shield: 0, free: 0, gold2: 0, dash: 0, dashA: 0, dashHit: null, air: 0, slow: 0, burn: 0, bane: 0, t0: 0, charms: [], god: -1, luck: 0, saved: false, streak: 0, streakT: 0, shots: 0, swapN: 0, got: new Set(), offer: [], seq: 0, rr: false, coins: 0, kills: 0, dealt: 0, saves: 0, taken: 0, combos: 0, tgt: 0, clean: true, think: this.r(), gx: 0, gy: 0, lx: 0, ly: 0, idle: 0, wait: 0, aimOk: false }
+    return { id, i, name, bot, auto: false, k, v: 0, ok: false, start: 0, x: 0, y: 0, a: 0, mv: 0, st: 0, hp: 6, mh: 6, ar: 5, ma: 5, en: 100, me: 100, guns: [], cur: 0, cool: 0, chg: 0, heat: 0, combo: 0, reload: 0, mx: 0, my: 0, ax: 0, ay: 0, fire: false, was: false, nSk: 0, nW: 0, nU: 0, nR: 0, nC: 0, qSk: false, qW: false, qU: false, qR: false, init: false, inv: 0, roll: 0, ra: 0, rcd: 0, cd: 0, ch: 1, calm: 9, regen: 0, bleed: 0, rev: 0, ghost: 0, ac: 0, at: 9, hurt: 0, hide: 0, amb: false, rage: 0, shield: 0, free: 0, gold2: 0, dash: 0, dashA: 0, dashHit: null, air: 0, spin: 0, spinT: 0, spinD: 0, slow: 0, burn: 0, bane: 0, t0: 0, charms: [], god: -1, luck: 0, saved: false, streak: 0, streakT: 0, shots: 0, swapN: 0, got: new Set(), offer: [], seq: 0, rr: false, coins: 0, kills: 0, dealt: 0, saves: 0, taken: 0, combos: 0, tgt: 0, clean: true, think: this.r(), gx: 0, gy: 0, lx: 0, ly: 0, idle: 0, wait: 0, aimOk: false }
   }
   /** Con thú đang chọn ở sảnh thì người đó luôn được dùng. */
-  owns(k: number, h: HP) { return !PETS[k].cost || !!this.save['h' + k] || this.ctx.players[h.i]?.slot % 8 === k }
+  owns(k: number, h: HP) { return !PETS[k].cost || !!this.save['h' + k] || this.ctx.players[h.i]?.slot % PETS.length === k }
   id() { return ++this.ids }
   has(h: HP, c: CharmId) { return h.charms.includes(c) }
   set(h: HP, s: SetId) { let n = 0; for (const c of h.charms) if (CHARMS[c].set === s) n++; return n > 2 }
@@ -209,7 +209,7 @@ export class DungeonSim implements GameHost<Game> {
   /** Xu và năng lượng chia đều cho cả đội, hạt bay về từng người chỉ là hình. */
   loot(x: number, y: number, coin: number, en: number, by?: HP) {
     if (by && by.gold2 > 0) coin *= 2
-    for (const h of this.hs) { h.coins += round(coin * (this.has(h, 'giau') ? 1.4 : 1), 1); if (!h.st) h.en = min(h.me, h.en + en * (this.has(h, 'pin') ? 1.35 : 1)) }
+    for (const h of this.hs) { h.coins += round(coin * (this.has(h, 'giau') ? 1.4 : 1) * (h.k === 9 ? 1.25 : 1), 1); if (!h.st) h.en = min(h.me, h.en + en * (this.has(h, 'pin') ? 1.35 : 1)) }
     this.ev.push('loot', { x: round(x), y: round(y), a: min(9, ceil(coin / 3)), b: min(6, ceil(en / 6)) })
   }
 
@@ -222,7 +222,7 @@ export class DungeonSim implements GameHost<Game> {
     const s = CHARMS[c].set; if (this.set(h, s) && !was.includes(s)) { if (s === 'bong') { h.ma += 2; h.ar += 2 } this.ev.push('set', { a: s, b: h.i }) }
     this.tell(h, 50, 'magic')
   }
-  cdMul(h: HP) { return (this.has(h, 'cd') ? 0.75 : 1) * (1 - 0.05 * (this.save.u3 ?? 0)) }
+  cdMul(h: HP) { return (this.has(h, 'cd') ? 0.75 : 1) * (h.k === 11 ? 0.86 : 1) * (1 - 0.05 * (this.save.u3 ?? 0)) }
   charges(h: HP) { return this.has(h, 'hai') ? 2 : 1 }
 
   // ---- Nhịp chính
@@ -256,6 +256,7 @@ export class DungeonSim implements GameHost<Game> {
     // Cháy và độc bào giáp trước, không bao giờ giết
     if ((h.burn > 0 || h.bane > 0) && floor(h.t0) !== floor((h.t0 += dt))) { if (h.ar > 0) h.ar--; else if (h.hp > 1) h.hp--; h.calm = 0; h.hurt = 0.2 }
     if (h.air > 0) { h.air -= dt; h.mv = 0; if (h.air <= 0) { this.say('slam', h); this.boom(h.x, h.y, 3, 26, h, '', 9); h.inv = max(h.inv, 0.3) } return }
+    if (h.spin > 0) { h.spin -= dt; this.wipe(h.x, h.y, 2.7, h); if ((h.spinT -= dt) <= 0) { h.spinT = 0.25; for (const f of [...this.foes]) if (hypot(f.x - h.x, f.y - h.y) < 2.7 + f.D.r) this.harm(f, h.spinD, { who: h, push: 3, a: atan2(f.y - h.y, f.x - h.x) }); this.ev.push('pulse', { x: h.x, y: h.y, a: 2.7, b: h.i }) } }
     if (h.dash > 0) {
       h.dash -= dt; h.inv = max(h.inv, 0.12); const v = h.k === 0 ? 24 : 17; if (this.slide(h, cos(h.dashA) * v * dt, sin(h.dashA) * v * dt, 0.38, 1)) h.dash = min(h.dash, 0.05)
       for (const f of this.foes) if (!h.dashHit!.has(f.id) && hypot(f.x - h.x, f.y - h.y) < f.D.r + 1.1) { h.dashHit!.add(f.id); const p = this.has(h, 'manh') ? 1.5 : 1, dead = this.harm(f, (h.k === 0 ? 24 : 20) * p * this.power(h), { who: h, crit: h.k === 0 ? 0.4 : 0.1, push: h.k === 0 ? 2 : 14, a: h.dashA }); if (h.k === 5) f.stun = max(f.stun, f.D.boss ? 0.3 : 1.4); if (dead && h.k === 0) { h.ch = min(max1, h.ch + 1); this.say('again', h) } }
@@ -290,7 +291,7 @@ export class DungeonSim implements GameHost<Game> {
     if (this.has(h, 'tinh') && (this.hs.some((o) => o !== h && !o.st && hypot(o.x - h.x, o.y - h.y) < 5) || (this.hs.length < 2 && this.allies.some((a) => a.who === h)))) k += 0.2
     return k
   }
-  rate(h: HP) { return (this.has(h, 'nhanh') ? 1.17 : 1) * (h.rage ? 1.5 : 1) * (this.has(h, 'chuoi') ? 1 + min(0.4, h.streak * 0.05) : 1) * (this.hs.some((o) => o !== h && !o.st && this.set(o, 'ban') && hypot(o.x - h.x, o.y - h.y) < 6) ? 1.15 : 1) }
+  rate(h: HP) { return (h.k === 10 ? 1.12 : 1) * (this.has(h, 'nhanh') ? 1.17 : 1) * (h.rage ? 1.5 : 1) * (this.has(h, 'chuoi') ? 1 + min(0.4, h.streak * 0.05) : 1) * (this.hs.some((o) => o !== h && !o.st && this.set(o, 'ban') && hypot(o.x - h.x, o.y - h.y) < 6) ? 1.15 : 1) }
   private attack(h: HP, dt: number) {
     const s = h.guns[h.cur], G = GUNS[s.g], drag = hypot(h.ax, h.ay) > 0.25, tgt = aimAt(this, h, G, drag ? atan2(h.ay, h.ax) : null)
     h.tgt = tgt?.id ?? 0; h.aimOk = !!tgt
@@ -347,6 +348,7 @@ export class DungeonSim implements GameHost<Game> {
   private reveal(x: number, y: number) { const q = this.F.rooms.find((o) => o.k === 'hidden'); if (!q || this.rooms[q.i]) return; for (let i = 0; i < W * H; i++) if (this.F.t[i] === T.crack) this.F.t[i] = T.door; this.rooms[q.i] = 1; this.quest(4); this.ev.push('secret', { x, y }) }
   hurt(h: HP, d: number, by?: FO) {
     if (h.st || h.inv > 0 || h.roll > 0 || h.dash > 0 || h.air > 0 || this.ph !== 'play') return false
+    if (h.k === 8 && this.r() < 1 / 6) { h.inv = max(h.inv, 0.25); this.say('graze', h); return false }
     if (h.shield > 0) { h.shield = 0; h.inv = 0.6; this.say('block', h); this.tell(h, 40); return true }
     d = max(1, round(d * this.D.dmg * (1 + this.depth * (this.len.ch > 900 ? 0.09 : 0.045)), 1)); h.calm = 0; h.regen = 0; h.taken += d; h.clean = false; this.bossHurt = true; h.hurt = 0.35; h.inv = 0.7
     if (h.ar > 0) { h.ar = max(0, h.ar - d); if (!h.ar) { this.say('armor', h, h.i); if (this.has(h, 'gai')) { this.boom(h.x, h.y, 3.4, 24 * this.scale() ** 0.7, h, '', 12); this.wipe(h.x, h.y, 4.5) } } }

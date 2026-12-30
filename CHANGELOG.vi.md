@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md)
 
+## 0.20.0
+
+- **Đêm Zombie làm lại với sáu bản đồ dài.** Mỗi màn là một bản đồ, đi từng chặng từ nhà an toàn này sang nhà an toàn kia. Vào được trong nhà, leo cửa sổ, lên cầu thang ra mái; tường và mái che phía trên tự cắt đi để vẫn nhìn thấy mình. Có chặng tìm xăng, giữ vị trí, phá ổ và đánh trùm.
+- Đêm Zombie còn có thêm súng, bom nổ, bom lửa, bom khói, hàng tiếp tế, zombie đặc biệt vồ người tới khi đồng đội xô ra, và bảng thông tin nhân vật gọn hơn. Độ khó tự chỉnh theo đội từ một tới tám người.
+- **Bốn nhân vật mới trong ba game**: Chuột, Heo, Khỉ, Gà vào Võ Đài Thú, Hầm Ngục Thú Bông và Trống Đồng Đại Chiến, mỗi con có đòn và chiêu riêng. Mỗi game giờ có mười hai con, Võ Đài Thú có 48 thử thách liên hoàn.
+- **Cờ Tỷ Phú thay cho Phố Chợ Phát Tài.** Bàn cờ mua đất xây nhà đi khắp Việt Nam, 24, 32 hoặc 40 ô, chơi bằng chính các linh thú của máy. Tới lượt ai thì điện thoại người đó rung, bảng hỏi trên TV viền theo màu của người đang phải chọn.
+- **Lời thoại có giọng tiếng Việt**, cả nam và nữ. Câu nào chưa có tiếng Việt thì phát tiếng Anh.
+- **Đánh giá game gửi được trở lại**, và nếu không gửi được thì bảng báo rõ lý do.
+- Tỉ số Trống Đồng Đại Chiến trên điện thoại không còn bị nút tạm dừng che.
+
 ## 0.19.1
 
 - **Sinh Tồn gom nút cứu thương, nước và túi đồ thành một.** Giữ để dùng món đang cần, chạm để chọn. Uống nước và băng bó giờ có động tác.

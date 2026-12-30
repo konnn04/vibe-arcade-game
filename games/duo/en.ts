@@ -1,5 +1,6 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Chương {0}': 'Chapter {0}',
   'Đèo gió đổi chiều': 'Windshift Pass', 'Đường về qua sông băng': 'Home across the Glacier',
   'Hai cổng liên tiếp': 'Two gates in a row', 'Cùng giữ hai nút, qua cổng rồi đổi bên cho nhau.': 'Hold both switches, cross the gate and swap sides.',
   'Hai Đứa': 'Two of Us', 'Phiêu lưu cho đúng hai người, thiếu một là kẹt': 'An adventure for exactly two, stuck without each other', 'Mỗi người một khả năng riêng, đổi mới theo từng chương': 'Each player has their own ability, new in every chapter', 'Giữ nút khả năng để giúp bạn mình đi qua': 'Hold the ability button to help your friend through', 'Cùng đứng vào vòng sáng cuối màn để qua màn': 'Stand in the light together to finish the level',

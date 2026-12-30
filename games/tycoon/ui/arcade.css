@@ -1,0 +1,80 @@
+:host { all: initial; }
+.root, .pad { --body: 'Baloo 2', system-ui, sans-serif; --display: 'Baloo 2', system-ui, sans-serif; font: 500 15px/1.4 var(--body); color: var(--ink); -webkit-tap-highlight-color: transparent; user-select: none; }
+.root { position: absolute; left: 0; top: 0; pointer-events: none; }
+.game { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+.fx, .veil { position: absolute; }
+.saying b, .tb-main b { font-weight: 700; }
+.turnbar { width: min(690px, calc(100cqw - 440px)); padding-right: 16px; }
+.pickbar { width: min(500px, 60cqw); text-align: center; }
+@keyframes fall { to { transform: translateY(108cqh) rotate(720deg); } }
+.intro .theater { height: min(46cqh, 380px); }
+.intro h2, .headline strong, .splash strong { font-size: 46px; }
+.results-veil { background: #0c303dcc; pointer-events: none; }
+.results { width: min(1000px, 92cqw); height: min(560px, 90cqh); display: grid; grid-template-columns: 1.1fr 1fr; background: var(--paper); border-radius: 26px; border-bottom: 8px solid var(--line); overflow: hidden; animation: pop .4s cubic-bezier(.2,1.35,.4,1); }
+.results .podium { height: 100%; }
+.results-side { padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.results-side h1 { margin: 0; font-size: 32px; color: var(--red); }
+.results-side ol { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.results-side li { display: grid; grid-template-columns: 22px 40px 1fr auto; align-items: center; gap: 9px; font-size: 16px; }
+.results-side li > div span { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.results-side li > div i { display: block; height: 6px; border-radius: 3px; }
+.results-side li strong { font-size: 19px; }
+
+.pad { position: absolute; inset: 0; container-type: size; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--cream); overflow: hidden; touch-action: manipulation; }
+.pad header { display: flex; align-items: center; gap: 10px; padding-right: 126px; min-height: 50px; flex: none; }
+.pad header > span:nth-child(2) { display: grid; line-height: 1.1; min-width: 0; }
+.pad header > span:nth-child(2) > b { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pad header strong { font: 700 26px/1 var(--display); }
+.pad header > span b small { margin-left: 8px; font-weight: 600; }
+.saying { flex: none; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.3; min-height: 46px; display: grid; place-content: center; padding: 6px 12px; border-radius: 14px; background: #fffaf0; text-wrap: balance; }
+.saying.mine { background: #ffe7a6; box-shadow: inset 0 0 0 2px var(--gold); }
+.pad main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; animation: slide .2s; scrollbar-width: thin; }
+.pad main > .card { width: 100%; margin: auto 0; box-shadow: none; animation: none; padding: 12px; }
+.pad .card.buy .deed .tile-img { height: 64px; }
+.pad .btn { min-height: 50px; font-size: 17px; font-weight: 700; }
+.pad .btn.big { min-height: 60px; font-size: 20px; }
+.pad .stack .btn { width: 100%; }
+.pad .side { flex: 0 0 82px; flex-direction: column; gap: 1px; font-size: 13.5px; padding: 6px 4px; min-height: 60px; background: #fffaf0; }
+.pad .end { flex: 1; }
+.pad .end .btn, .pad .roll { width: 100%; min-width: 0; flex: 1; }
+.pad .end small { top: -22px; background: none; }
+.pad footer { flex: none; display: flex; gap: 8px; align-items: stretch; }
+.pad footer .gap { flex: 1; }
+.folk { display: grid; gap: 7px; }
+.folk button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 7px 12px 7px 9px; text-align: left; border-radius: 15px; background: #fffaf0; border: 3px solid transparent; }
+.folk button.on { border-color: var(--c); background: #fff; }
+.folk .gone { opacity: .55; filter: grayscale(1); }
+.folk-name { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 16px; line-height: 1.15; }
+.folk-cash { text-align: right; display: grid; line-height: 1.15; font-size: 18px; white-space: nowrap; }
+.folk-cash b { font-weight: 700; }
+.ask { margin: auto 0; display: grid; justify-items: center; gap: 12px; text-align: center; padding: 16px 14px; border-radius: 20px; background: var(--paper); font-size: 16px; }
+.ask h3 { font-size: 24px; } .ask p { text-wrap: balance; }
+.ask .row, .ask .stack, .ask .meter { width: 100%; }
+.ask .row .btn { flex: 1; } .ask .row .btn.big { flex: 1.7; }
+.ask > .btn { width: 100%; }
+.ask .luck-inner { animation: flip .4s; }
+.ask.pick { margin: 0; height: 100%; grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 12px; gap: 8px; }
+.places { width: 100%; overflow-y: auto; display: grid; gap: 5px; align-content: start; }
+.places button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 5px 10px; border-radius: 12px; background: var(--cream); text-align: left; border: 3px solid transparent; line-height: 1.15; }
+.places button.on { border-color: var(--jade); background: #e2f5e9; }
+.places i { flex: none; width: 12px; height: 26px; border-radius: 4px; } .places b { flex: 1; font-weight: 700; }
+.places span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; white-space: nowrap; }
+.pad .veil { padding: 8px; }
+.pad .sheet { width: 100%; max-height: 100%; }
+.pad .sheet .x { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--cream); font-size: 20px; flex: none; }
+.pad .sheet-body { padding: 4px 14px 16px; }
+.pad .sheet .btn { white-space: normal; line-height: 1.15; }
+.pad .trade-two { gap: 8px; }
+.pad .trade-pick { padding: 9px; min-width: 0; }
+.pad .chip { min-height: 42px; width: 100%; font-size: 14px; line-height: 1.1; text-align: left; }
+.trade-pick label { display: block; }
+.pad .trade-card { width: 100%; }
+.pad .card.auction .bids .btn { flex: 1 1 0; }
+@container (max-height: 600px) { .pad main > .card { padding: 8px; gap: 6px; } .pad .deed table { font-size: 12.5px; } .pad .card.buy .deed .tile-img { height: 40px; margin: 2px auto; } .saying { min-height: 36px; font-size: 15px; } .pad header { min-height: 42px; } .pad { gap: 7px; padding: 8px; } }
+.pad .ask > .tile-img { height: 110px; } .ask .luck-inner .tile-img { height: 130px; }
+.pad .trade-two + .row .btn, .pad .sheet-body > .btn { width: 100%; }
+.stage .card, .pickbar { border: 6px solid var(--c); transition: border-color .25s; }
+.stage .card.show { overflow: hidden; }
+.pad.turn { box-shadow: inset 0 0 0 5px var(--c); } .pad .saying.mine { box-shadow: inset 0 0 0 3px var(--c); }
+.face { background: #d8f3f1; }
+.pad .sheet > header { padding: 12px 12px 8px 18px; min-height: 0; }

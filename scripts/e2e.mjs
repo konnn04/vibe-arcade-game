@@ -175,9 +175,10 @@ const S = {
     for (const p of l.pads) await p.setViewport({ width: 375, height: 667, isMobile: true, hasTouch: true })
     const st = () => l.tv.evaluate(() => JSON.parse(JSON.stringify(window.__host.game.snapshot()))), wait = async (f, why) => { for (const t = Date.now(); Date.now() - t < 30000; await sleep(80)) { const s = await st(); if (f(s)) return s } assert.fail(why) }
     await l.play('ludo', {}, 0); let s = await wait((s) => s.phase === 'roll', 'chưa tới lượt'); await l.click(l.pads[s.turn], 'Đổ xúc xắc'); const w = s.turn; s = await wait((s) => s.phase === 'pick' || s.turn !== w, 'đổ mà không có số'); if (s.phase === 'pick' && s.can.length) { await l.pads[w].waitForSelector('.lp-h .go'); const h = s.seats[w].h.join(); await l.pads[w].click('.lp-h .go'); await wait((s) => s.seats[w].h.join() !== h, 'chọn ngựa mà không đi') }
-    await l.play('tycoon', { time: '60' }, 0); for (const p of l.pads) { await p.waitForSelector('.ty-roles button'); await p.click('.ty-roles button') } s = await wait((s) => s.phase === 'roll', 'chưa tới lượt'); const a = l.pads[s.turn], b = l.pads[1 - s.turn], i = s.turn
-    await l.tv.evaluate((i) => { const g = window.__host.game, s = g.state; s.pos[i] = 1; s.tile = 1; s.phase = 'buy'; s.r++ }, i); await l.click(a, 'Mua'); s = await wait((s) => s.own[1] === i, 'mua mà chưa có đất')
-    await l.tv.evaluate((i) => { const g = window.__host.game, s = g.state; s.own[2] = 1 - i; s.dbl = 0; s.phase = 'roll'; s.time = 60; s.r++ }, i); await l.click(a, 'Đổi đất'); await a.waitForSelector('.ty-deal .ty-chip'); await a.click('.ty-deal .ty-chip'); await l.click(a, 'Sáo Trúc'); await l.click(a, '+100'); await l.click(a, 'Gửi lời'); await l.click(b, 'Đồng ý'); await wait((s) => s.own[2] === i, 'đồng ý mà chưa đổi')
+    // Cờ tỷ phú: tung xúc xắc thật trên điện thoại, rồi mua một ô
+    const ty = (p, sel) => p.evaluate((sel) => { const b = [...(document.querySelector('.ty')?.shadowRoot?.querySelectorAll(sel) ?? [])].find((x) => !x.disabled); b?.click(); return !!b }, sel), board = () => l.tv.evaluate(() => { const s = window.__host.game.engine.getState(); return { a: s.activePlayerId, ph: s.phase, v: s.stateVersion, n: Object.values(s.properties).filter((p) => p.ownerId).length } }), until = async (f, why) => { for (const t = Date.now(); Date.now() - t < 30000; await sleep(150)) if (await f()) return; assert.fail(why) }
+    await l.play('tycoon', { time: '60', speed: 'fast' }, 0); const v0 = (await board()).v; await until(async () => { for (const p of l.pads) await ty(p, '.pad .roll'); return (await board()).v > v0 }, 'bấm tung mà không đi')
+    await l.tv.evaluate(() => { const g = window.__host.game, b = g.engine.getState(), s = structuredClone(b), t = g.engine.location.tiles.find((x) => x.type === 'PROPERTY' && !s.properties[x.id].ownerId); s.phase = 'DECISION'; s.stateVersion++; s.pendingDecision = { type: 'BUY_OR_DECLINE', playerId: s.activePlayerId, tileId: t.id, price: t.price }; g.engine.setState(s); g.commit([], b); g.busy = 0.1 }); const n0 = (await board()).n; await until(async () => { for (const p of l.pads) await ty(p, '.card.buy .btn.jade'); return (await board()).n > n0 }, 'mua mà chưa có đất')
   }],
   // Chạm thật trên sàn nhảy: đọc nốt sắp tới rồi dậm đúng làn, đúng lúc
   dance: [19120, 1, async (l) => {
@@ -254,7 +255,7 @@ const S = {
   'english-7': [19140, 2, english(['dance']), 'en'],
   'full-7': [19160, 2, full([['dance', { mode: 'last', song: 'still' }]])],
   'english-6': [19060, 2, english(['ludo', 'tycoon']), 'en'],
-  'full-6': [19080, 2, full([['ludo', { horses: '1' }], ['tycoon', { map: 'lang', rounds: '10' }]])],
+  'full-6': [19080, 2, full([['ludo', { horses: '1' }], ['tycoon', { map: '24', rounds: '20', speed: 'fast' }]])],
   'english-5': [18960, 2, english(['dash', 'snake']), 'en'],
   'full-5': [18980, 2, full([['dash', { rounds: '3' }], ['snake', { wins: '2' }]])],
   'english-4': [18920, 2, english(['fight', 'brawl', 'raid']), 'en'],

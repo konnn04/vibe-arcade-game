@@ -1,0 +1,346 @@
+{
+ "out": "../../../artifacts/tmp/voice/vi",
+ "cast": {
+  "a": {
+   "pitch": -7.5,
+   "speed": 1.08,
+   "fx": "none"
+  },
+  "b": {
+   "pitch": 1.2,
+   "speed": 1.05,
+   "fx": "none"
+  },
+  "c": {
+   "pitch": -10.5,
+   "speed": 0.9,
+   "fx": "none"
+  },
+  "d": {
+   "pitch": 3.2,
+   "speed": 1.1,
+   "fx": "none"
+  },
+  "host": {
+   "pitch": -8.5,
+   "speed": 1.02,
+   "fx": "room"
+  },
+  "tale": {
+   "pitch": -9.5,
+   "speed": 0.84,
+   "fx": "room"
+  },
+  "radio": {
+   "pitch": -0.6,
+   "speed": 1.05,
+   "fx": "radio"
+  }
+ },
+ "lines": {
+  "taunt0a": {
+   "who": "a",
+   "text": "Thề luôn! Nói xạo tui làm con cún!"
+  },
+  "taunt0b": {
+   "who": "b",
+   "text": "Thề luôn đó, ai mà nói xạo."
+  },
+  "taunt0c": {
+   "who": "c",
+   "text": "Tui thề, tui già rồi, nói xạo làm chi."
+  },
+  "taunt0d": {
+   "who": "d",
+   "text": "Thề luôn nha cưng!"
+  },
+  "taunt1a": {
+   "who": "a",
+   "text": "Xạo quá nha! Xạo quá trời!"
+  },
+  "taunt1b": {
+   "who": "b",
+   "text": "Xạo quá nha!"
+  },
+  "taunt1c": {
+   "who": "c",
+   "text": "Chú em xạo quá nha."
+  },
+  "taunt1d": {
+   "who": "d",
+   "text": "Trời ơi, xạo quá nha cưng!"
+  },
+  "taunt2a": {
+   "who": "a",
+   "text": "Tin tui đi mà!"
+  },
+  "taunt2b": {
+   "who": "b",
+   "text": "Tin em đi mà."
+  },
+  "taunt2c": {
+   "who": "c",
+   "text": "Tin ông già này đi."
+  },
+  "taunt2d": {
+   "who": "d",
+   "text": "Tin chị đi mà cưng."
+  },
+  "taunt3a": {
+   "who": "a",
+   "text": "Run rồi kìa!"
+  },
+  "taunt3b": {
+   "who": "b",
+   "text": "Ủa, run rồi kìa."
+  },
+  "taunt3c": {
+   "who": "c",
+   "text": "Tay run rồi kìa chú em."
+  },
+  "taunt3d": {
+   "who": "d",
+   "text": "Run rồi kìa, thấy chưa!"
+  },
+  "taunt4a": {
+   "who": "a",
+   "text": "Ngon thì bắt đi! Dám không?"
+  },
+  "taunt4b": {
+   "who": "b",
+   "text": "Dám bắt không?"
+  },
+  "taunt4c": {
+   "who": "c",
+   "text": "Dám bắt tui không?"
+  },
+  "taunt4d": {
+   "who": "d",
+   "text": "Sao, có gan bắt không cưng?"
+  },
+  "taunt5a": {
+   "who": "a",
+   "text": "Trời đất ơi! Tiêu rồi!"
+  },
+  "taunt5b": {
+   "who": "b",
+   "text": "Trời đất ơi!"
+  },
+  "taunt5c": {
+   "who": "c",
+   "text": "Trời đất quỷ thần ơi."
+  },
+  "taunt5d": {
+   "who": "d",
+   "text": "Trời đất ơi, ngó xuống mà coi!"
+  },
+  "taunt6a": {
+   "who": "a",
+   "text": "Há há há! Dễ ẹt!"
+  },
+  "taunt6b": {
+   "who": "b",
+   "text": "Ha ha! Vui quá trời!"
+  },
+  "taunt6c": {
+   "who": "c",
+   "text": "Khà khà khà. Hay lắm."
+  },
+  "taunt6d": {
+   "who": "d",
+   "text": "Há há há! Coi cái mặt kìa!"
+  },
+  "taunt7a": {
+   "who": "a",
+   "text": "Chủ quán ơi, cứu tui!"
+  },
+  "taunt7b": {
+   "who": "b",
+   "text": "Chủ quán ơi, cứu em với!"
+  },
+  "taunt7c": {
+   "who": "c",
+   "text": "Chủ quán ơi, giúp ông già này chút."
+  },
+  "taunt7d": {
+   "who": "d",
+   "text": "Chủ quán đâu rồi, cứu với!"
+  },
+  "liar": {
+   "who": "host",
+   "text": "Nói xạo!"
+  },
+  "truth": {
+   "who": "host",
+   "text": "Thật mà!"
+  },
+  "allTrue": {
+   "who": "host",
+   "text": "Toàn là thật!"
+  },
+  "allLies": {
+   "who": "host",
+   "text": "Toàn là xạo!"
+  },
+  "spot": {
+   "who": "host",
+   "text": "Đúng y chang!"
+  },
+  "missed": {
+   "who": "host",
+   "text": "Trật rồi!"
+  },
+  "allin": {
+   "who": "host",
+   "text": "Tất tay!"
+  },
+  "alive": {
+   "who": "host",
+   "text": "Sống rồi!"
+  },
+  "bomb": {
+   "who": "host",
+   "text": "Trúng ô bom!"
+  },
+  "slam": {
+   "who": "host",
+   "text": "Đập bàn!"
+  },
+  "pot": {
+   "who": "host",
+   "text": "Mở nồi lẩu!"
+  },
+  "judge": {
+   "who": "host",
+   "text": "Tới lượt xử!"
+  },
+  "ruler": {
+   "who": "host",
+   "text": "Có trùm mới rồi! Đêm nay quán này là của bạn!"
+  },
+  "lie": {
+   "who": "host",
+   "text": "Xạo rồi!"
+  },
+  "lasta": {
+   "who": "a",
+   "text": "Còn một lá!"
+  },
+  "lastb": {
+   "who": "b",
+   "text": "Lá cuối nè!"
+  },
+  "lastc": {
+   "who": "c",
+   "text": "Còn đúng một lá thôi."
+  },
+  "lastd": {
+   "who": "d",
+   "text": "Lá cuối nha mấy cưng!"
+  },
+  "night": {
+   "who": "tale",
+   "text": "Đêm buông xuống. Cả làng nhắm mắt lại."
+  },
+  "news": {
+   "who": "tale",
+   "text": "Trong đêm có một lá tin. Đọc lén, đừng để ai thấy."
+  },
+  "dawnBad": {
+   "who": "tale",
+   "text": "Trời sáng rồi. Nhưng đêm qua có chuyện chẳng lành."
+  },
+  "dawnGood": {
+   "who": "tale",
+   "text": "Một đêm bình yên. Không ai bị gì cả."
+  },
+  "talk": {
+   "who": "tale",
+   "text": "Ai là sói? Nói ra đi!"
+  },
+  "name": {
+   "who": "tale",
+   "text": "Chọn người đưa ra xử."
+  },
+  "defend": {
+   "who": "tale",
+   "text": "Bạn bị đưa ra xử. Có gì để nói không?"
+  },
+  "verdict": {
+   "who": "tale",
+   "text": "Treo hay tha? Bỏ phiếu ngay."
+  },
+  "spared": {
+   "who": "tale",
+   "text": "Hôm nay không ai bị treo."
+  },
+  "wolves": {
+   "who": "tale",
+   "text": "Bầy sói đã chiếm được làng."
+  },
+  "village": {
+   "who": "tale",
+   "text": "Làng đã bình yên trở lại."
+  },
+  "planted": {
+   "who": "radio",
+   "text": "Bom đã được đặt."
+  },
+  "defused": {
+   "who": "radio",
+   "text": "Đã gỡ bom."
+  },
+  "detonated": {
+   "who": "radio",
+   "text": "Bom đã nổ."
+  },
+  "timeout": {
+   "who": "radio",
+   "text": "Hết giờ."
+  },
+  "double": {
+   "who": "radio",
+   "text": "Hạ đôi!"
+  },
+  "triple": {
+   "who": "radio",
+   "text": "Hạ ba!"
+  },
+  "quad": {
+   "who": "radio",
+   "text": "Hạ bốn!"
+  },
+  "rampage": {
+   "who": "radio",
+   "text": "Không ai cản nổi!"
+  },
+  "go": {
+   "who": "radio",
+   "text": "Xông lên!"
+  },
+  "moved": {
+   "who": "radio",
+   "text": "Vòng chiếm đã đổi chỗ."
+  },
+  "victory": {
+   "who": "radio",
+   "text": "Chiến thắng!"
+  },
+  "defeat": {
+   "who": "radio",
+   "text": "Thua mất rồi."
+  },
+  "shrink": {
+   "who": "radio",
+   "text": "Chú ý. Vòng an toàn đang thu hẹp."
+  },
+  "supply": {
+   "who": "radio",
+   "text": "Có thùng tiếp tế đang rơi xuống."
+  },
+  "survivor": {
+   "who": "radio",
+   "text": "Chiến thắng! Bạn là người sống sót cuối cùng!"
+  }
+ }
+}

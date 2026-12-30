@@ -53,7 +53,7 @@ export class FightSim implements GameHost<FightGame> {
     const layers = mode === 'train' ? 1 : ctx.options.layers === '3' ? 3 : ctx.options.layers === '2' ? 2 : 1
     const regen = mode === 'train' ? 0 : ctx.options.regen === '5' ? 5 : ctx.options.regen === '2' ? 2 : 0
     const s: FightGame = this.state = { layers, regen, mode, phase: 'pick', t: 0, clock: 0, arena: this.arenaOf(0), floor: mode === 'tower' ? clamp(Number(ctx.options.floor) || 1, 1, FLOORS) : 0, floors: FLOORS, round: 1, rounds: [0, 0], need: mode === 'team' ? (ctx.options.sets === '2' ? 2 : 1) : mode === 'versus' && P.length === 2 ? 2 : 1, goal: Number(ctx.options.goal) || 3, f: [], bolts: [], queue, wins: Object.fromEntries(P.map((p) => [p.id, 0])), pick: Object.fromEntries(P.map((p) => [p.id, PET.indexOf(p.slot % 8)])), ok: P.filter((p) => p.bot).map((p) => p.id), freeze: 0, note: 'Chọn võ sĩ', foe: '', ev: this.ev.list, skin: {}, xp: FIGHTERS.map((_, c) => this.val('x' + c)), team: null, act: [0, 0], cd: [0, 0], as: [0, 0], help: [], picks: {}, size: 1, dummy: DUMMIES.includes(ctx.options.dummy as Dummy) ? ctx.options.dummy as Dummy : 'stand', done: [], seq: [], dmg: 0, cine: -1, cineD: 1 }
-    for (const p of P) if (p.bot) s.pick[p.id] = Math.floor(this.r() * 8)
+    for (const p of P) if (p.bot) s.pick[p.id] = Math.floor(this.r() * FIGHTERS.length)
     if (mode === 'team') this.makeTeams()
     // Không có người thật (cảnh nền menu) thì vào đánh luôn
     if (P.every((p) => p.bot)) s.t = 99
@@ -79,7 +79,7 @@ export class FightSim implements GameHost<FightGame> {
       const id = !own.length ? `#s${side}m${j}` : most === 1 || own.length === most ? own[j % own.length] : own[j] ?? `#s${side}m${j}`
       return { id, c: 0, hp: 1, max: 1, red: 1, sn: 0 }
     }))
-    for (const m of s.team.flat()) if (m.id[0] === '#') s.pick[m.id] = Math.floor(this.r() * 8)
+    for (const m of s.team.flat()) if (m.id[0] === '#') s.pick[m.id] = Math.floor(this.r() * FIGHTERS.length)
     for (const p of P) s.picks[p.id] = p.bot ? this.draft(p.id) : []
   }
   /** Máy chọn đủ số con, cố không trùng nhau. */
@@ -108,13 +108,13 @@ export class FightSim implements GameHost<FightGame> {
       s.f = [0, 1].map((i) => this.fighter(s.team![i][0].id, i, s.team![i][0].c, this.skill))
       s.note = s.need > 1 ? msg('Hiệp {0}', s.rounds[0] + s.rounds[1] + 1) : msg('Đấu đội {0} chọi {0}', s.size)
     } else if (s.mode === 'train') {
-      const c = s.pick[q[0]], dc = (c + 1 + Math.floor(this.r() * 7)) % 8
+      const c = s.pick[q[0]], dc = (c + 1 + Math.floor(this.r() * (FIGHTERS.length - 1))) % FIGHTERS.length
       s.f = [this.fighter(q[0], 0, c, this.skill), this.fighter('#dummy', 1, dc, this.skill)]
       s.f[0].en = s.f[1].en = 100; s.f[0].x = -1.6; s.f[1].x = 1.6
       s.done = COMBOS[c].map((_, k) => k).filter((k) => this.val(`k${c}_${k}`)); s.seq = []; s.dmg = 0; s.note = 'Luyện tập'; this.trainC = c
     } else {
       // Chỉ một người và không thêm máy thì vẫn phải có đối thủ
-      if (q.length < 2) { s.pick['#cpu'] ??= Math.floor(this.r() * 8); s.wins['#cpu'] ??= 0; q.push('#cpu') }
+      if (q.length < 2) { s.pick['#cpu'] ??= Math.floor(this.r() * FIGHTERS.length); s.wins['#cpu'] ??= 0; q.push('#cpu') }
       s.f = [q[0], q[1]].map((id, i) => this.fighter(id, i, s.pick[id], this.skill)); s.note = s.need > 1 ? msg('Hiệp {0}', s.rounds[0] + s.rounds[1] + 1) : msg('{0} đấu {1}', this.label(0), this.label(1))
     }
     s.bolts = []; s.help = []; this.bx.clear(); s.phase = 'intro'; s.t = 0; s.clock = s.mode === 'train' ? 99 : (s.team ? 120 : 60) * (1 + (s.layers - 1) * 0.5); s.freeze = 0; s.cine = -1; if (s.round < 2) this.supN = []; this.slow = 0; this.ev.push('bell')
@@ -144,7 +144,7 @@ export class FightSim implements GameHost<FightGame> {
     if (s.f[0]?.id !== id) return
     const [k, v] = cmd.split(':')
     if (k === 'dummy' && DUMMIES.includes(v as Dummy)) { s.dummy = v as Dummy; const x = this.xs[1]; x.plan = blank() }
-    else if (k === 'c' && FIGHTERS[Number(v)] && /^[0-7]$/.test(v)) { s.pick[id] = Number(v); this.bout() }
+    else if (k === 'c' && FIGHTERS[Number(v)] && /^\d+$/.test(v)) { s.pick[id] = Number(v); this.bout() }
     else if (k === 'reset') this.bout()
     else if (k === 'pass') { const i = s.queue.findIndex((q, j) => j > 0 && !this.isBot(q)); if (i > 0) { const next = s.queue.splice(i, 1)[0]; s.queue.unshift(next); this.bout() } }
     else if (k === 'end') this.over(true)
@@ -372,6 +372,7 @@ export class FightSim implements GameHost<FightGame> {
       x.air |= 1; x.vx = dir * 14; x.vy = 3; this.ev.push('dash', { x: f.x, y: f.y + 0.6, a: '#ffd23f' }); return
     }
     f.st = 'dash'; f.cr = false; f.gd = false; x.stun = fwd ? 0.2 : 0.24; x.vx = dir * F.sp * (fwd ? 2.1 : 1.85)
+    if (fwd && F.trait === 'sneak') f.dz = 0.2
     // Lùi nhanh né được đòn trong chốc lát
     if (!fwd) f.dz = F.trait === 'mirage' ? 0.26 : 0.1
     this.ev.push(F.trait === 'mirage' && !fwd ? 'blink' : 'dash', { x: f.x, y: 0.8, a: F.moves.a.col })
@@ -440,6 +441,8 @@ export class FightSim implements GameHost<FightGame> {
       x.vx = damp(x.vx, q.mx * F.sp, 2, dt)
       if (want2) this.dash(i, want2 as 1 | -1)
       if (upEdge && F.trait === 'double' && !(x.air & 2)) { x.air |= 2; x.vy = F.jump * 0.8; x.vx = q.mx * F.sp * 1.1; this.ev.push('jump', { x: f.x, y: f.y }) }
+      if (upEdge && F.trait === 'wall' && Math.abs(f.x) > WALL - 0.4) { const k = f.x > 0 ? -1 : 1; x.vy = F.jump * 0.85; x.vx = k * 10; this.ev.push('jump', { x: f.x, y: f.y }) }
+      if (F.trait === 'glide' && q.my < -0.55 && x.vy < -2.6) x.vy = -2.6
       const g = x.buf; if (g) { x.buf = ''; this.start(i, special(g) ? g : 'air', x.bufEx) }
     } else if (f.st === 'move' && x.hits > 0 && f.mv) {
       // Đòn trúng thì nối được: đấm, đấm, hất, rồi chiêu, rồi tuyệt chiêu
@@ -519,6 +522,7 @@ export class FightSim implements GameHost<FightGame> {
     if (m.kind === 'slam') this.ev.push('slam', { x: f.x + f.f * 0.8, y: 0, a: m.col, b: m.range + f.ch * 1.6 })
     if (m.kind === 'bolt' || m.kind === 'fan' || m.kind === 'carrot' || m.kind === 'trap' || m.kind === 'pillar') this.spawn(i, this.power(f, m), f.x, f.y + 0.95, f.f)
     if (f.c === 1 && id === 'c') this.ev.push('roar', { x: f.x + f.f, y: 1, a: m.col })
+    if (f.c === 9 && id === 'c') this.ev.push('roar', { x: f.x + f.f, y: 1, a: m.col })
     if (f.c === 3 && id === 'c') this.ev.push('jet', { x: f.x + f.f * 0.8, y: 1.1, a: f.f })
   }
   /** Đòn sau khi tính gồng và cường hoá. */
@@ -537,7 +541,8 @@ export class FightSim implements GameHost<FightGame> {
   }
   private apart() {
     const [a, b] = this.state.f, w = 0.42 * (a.big + b.big), d = b.x - a.x
-    if (Math.abs(a.y - b.y) > 1.3 || a.st === 'down' || b.st === 'down' || a.hp <= 0 || b.hp <= 0 || Math.abs(d) >= w) return
+    const slip = (f: F) => f.st === 'dash' && f.dz > 0 && FIGHTERS[f.c].trait === 'sneak'
+    if (slip(a) || slip(b) || Math.abs(a.y - b.y) > 1.3 || a.st === 'down' || b.st === 'down' || a.hp <= 0 || b.hp <= 0 || Math.abs(d) >= w) return
     const p = (w - Math.abs(d)) / 2 + 0.001, g = d >= 0 ? 1 : -1
     a.x = clamp(a.x - p * g, -WALL, WALL); b.x = clamp(b.x + p * g, -WALL, WALL)
   }
@@ -580,7 +585,7 @@ export class FightSim implements GameHost<FightGame> {
       if (by === 0 && s.mode === 'train' && ax.seq.length) this.endCombo(0)
       s.freeze = just ? 0.11 : 0.045
       if (just) { this.ev.push('just', { x: hx, y: hy }); this.ctx.vibrate(f.id, [15, 30, 15]); return true }
-      f.gm -= (m.dmg * 1.7 + (m.crush ?? 0) / (m.hits ?? 1)) * (s.mode === 'train' ? 0.5 : 1)
+      f.gm -= (m.dmg * 1.7 + (m.crush ?? 0) / (m.hits ?? 1)) * (s.mode === 'train' ? 0.5 : 1) * (FIGHTERS[f.c].trait === 'belly' ? 0.55 : 1)
       if (f.gm <= 0) {
         f.gm = 100; f.st = 'stun'; f.gd = false; f.cr = false; x.stun = 1.25; x.broke = true; x.vx = dir * 3; s.freeze = 0.16
         this.ev.push('break', { x: f.x, y: f.y + 1.2 }); this.ctx.vibrate(f.id, [120, 40, 120])

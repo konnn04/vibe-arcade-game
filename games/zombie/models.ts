@@ -1,11 +1,13 @@
-import { Builder, loadParts } from '@arcade/kit3d'
+import { Builder, loadParts, tint } from '@arcade/kit3d'
 import type { BufferGeometry } from 'three'
 import type { Item, Prop } from './campaign'
 import url from './assets/models.glb?url'
+import arms from '../fps/assets/models.glb?url'
+import own from '../survival/assets/models.glb?url'
+import { GUNS } from '../fps/kit'
 /** Gói game chỉ sẵn sàng khi mẫu 3D đã tải xong, nên màn hình chờ hiện đúng. */
-export const parts = await loadParts(url)
+export const [parts, gear, kit] = await Promise.all([loadParts(url), loadParts(arms), loadParts(own)])
 const X: [number, number, number] = [Math.PI / 2, 0, 0]
-parts.rifle ??= new Builder().box(0.07, 0.1, 0.5, '#5a4030', [0, 0, -0.12]).cyl(0.025, 0.03, 0.85, '#39364a', [0, 0.03, 0.5], X, 8).cyl(0.045, 0.045, 0.3, '#22202e', [0, 0.13, 0.05], X, 10).box(0.06, 0.16, 0.24, '#5a4030', [0, -0.05, -0.42]).box(0.05, 0.14, 0.08, '#39364a', [0, -0.1, 0.05]).build()
 parts.flame ??= new Builder().cyl(0.09, 0.09, 0.45, '#d8452f', [0, -0.1, -0.1], X, 12).cyl(0.035, 0.035, 0.7, '#6a6678', [0, 0.04, 0.35], X, 8).cone(0.09, 0.16, '#39364a', [0, 0.04, 0.72], [-Math.PI / 2, 0, 0], 10).box(0.06, 0.08, 0.5, '#39364a', [0, 0.02, 0]).ball(0.03, '#ffb61e', [0, -0.02, 0.76]).build()
 
 export function itemGeo(k: Item): BufferGeometry {
@@ -26,6 +28,13 @@ export function propGeo(k: Prop): BufferGeometry {
   if (k === 'heli') b.ball(1.2, '#e0a020', [0, 1.6, 0.6], [1, 0.95, 1.45]).ball(1, '#8fc6d8', [0, 1.7, 1.35], [0.95, 0.85, 1.05]).box(0.4, 0.45, 3.4, '#e0a020', [0, 1.9, -2.3]).box(0.1, 1.1, 0.7, '#c2452f', [0, 2.4, -3.9]).cyl(0.12, 0.12, 0.6, I, [0, 2.9, 0.4]).box(8, 0.06, 0.32, I, [0, 3.2, 0.4], [0, 0.5, 0]).box(8, 0.06, 0.32, I, [0, 3.2, 0.4], [0, 2.07, 0]).box(0.12, 0.12, 3.6, I, [-0.9, 0.12, 0.4]).box(0.12, 0.12, 3.6, I, [0.9, 0.12, 0.4]).box(0.1, 0.7, 0.1, I, [-0.8, 0.45, 1.2]).box(0.1, 0.7, 0.1, I, [0.8, 0.45, 1.2]).box(0.1, 0.7, 0.1, I, [-0.8, 0.45, -0.4]).box(0.1, 0.7, 0.1, I, [0.8, 0.45, -0.4])
   if (k === 'seal') b.cyl(0.8, 0.95, 0.5, '#6f787c', [0, 0.25, 0], undefined, 8).cyl(0.45, 0.6, 1.1, '#9aa3a8', [0, 0.95, 0], undefined, 8).ball(0.34, '#b06cf0', [0, 1.75, 0]).torus(0.55, 0.07, '#c9a23a', [0, 1.4, 0], X)
   if (k === 'core') { b.cyl(1.3, 1.5, 0.6, I, [0, 0.3, 0], undefined, 20).cyl(1.3, 1.3, 0.4, I, [0, 3.8, 0], undefined, 20).cyl(0.62, 0.62, 3, '#ff6a3a', [0, 2, 0], undefined, 20); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; b.cyl(0.09, 0.09, 3.2, '#aab2c0', [Math.cos(a) * 1.15, 2, Math.sin(a) * 1.15]) } for (const y of [1.2, 2, 2.8]) b.torus(0.85, 0.07, '#ffb61e', [0, y, 0], X) }
-  if (k === 'barn') b.bevel(1.2, 1.2, 1.2, 0.1, '#8a5f36', [0, 0.6, 0])
   return b.build()
 }
+/** Ổ thây ma: khối thịt phập phồng bám dưới sàn. */
+export const nestGeo = () => { const b = new Builder().ball(0.9, '#8a3f5c', [0, 0.35, 0], [1, 0.6, 1], 18).ball(0.55, '#b0567a', [0, 0.8, 0], [1, 1, 1], 16); for (let i = 0; i < 7; i++) { const a = i * 0.9; b.ball(0.26 + (i % 3) * 0.05, i % 2 ? '#c8e04a' : '#a04a6a', [Math.cos(a) * 0.72, 0.42 + (i % 2) * 0.2, Math.sin(a) * 0.72], undefined, 10).cyl(0.05, 0.16, 0.9, '#6a2f48', [Math.cos(a + 0.4) * 1.05, 0.1, Math.sin(a + 0.4) * 1.05], [Math.sin(a + 0.4) * 1.2, 0, -Math.cos(a + 0.4) * 1.2], 7) } return b.build() }
+/** Hình khẩu súng, nòng hướng +z. 11 là súng phun lửa. */
+export const gunGeo = (g: number, c = '#ff8a3a') => (g === 11 ? parts.flame : tint(gear[GUNS[g].geo], c))
+/** Tay trái đỡ ở đâu và đầu nòng ở đâu, dọc theo nòng. */
+export const HOLD = [0.24, 0.36, 0.36, 0.36, 0.3, 0.03, 0.18, 0.36, 0.2, 0.31, 0.03, 0.2], TIP = [0.42, 0.72, 0.65, 1, 0.76, 0.24, 0.42, 0.79, 0.45, 0.53, 0.36, 0.78]
+export const bombGeo = (k: number) => tint(k === 1 ? gear.molo : k === 2 ? gear.fog : gear.nade, k === 1 ? '#d8452e' : k === 2 ? '#5a8f6a' : '#5a7a45')
+export const lootGeo = { ammo: tint(kit.dan1), med: tint(gear.med ?? kit.quat), drink: tint(kit.lon), crate: tint(kit.thung) }

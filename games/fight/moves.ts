@@ -23,8 +23,8 @@ export const B: Record<Normal, Move> = {
   in: { kind: 'hit', pose: 'kick', dur: 0.6, on: 0.12, off: 0.46, range: 1.6, dmg: 9, stun: 0.55, push: 4, up: 6, vx: 10 },
 }
 /** Mỗi võ sĩ là con thú nào trong bộ mẫu chung. */
-export const PET = [0, 1, 3, 6, 2, 5, 4, 7]
-export type Trait = 'airdash' | 'armor' | 'double' | 'reflect' | 'mirage' | 'grappler' | 'scholar' | 'shock'
+export const PET = [0, 1, 3, 6, 2, 5, 4, 7, 8, 9, 10, 11]
+export type Trait = 'airdash' | 'armor' | 'double' | 'reflect' | 'mirage' | 'grappler' | 'scholar' | 'shock' | 'sneak' | 'belly' | 'wall' | 'glide'
 export interface Fighter { name: string; style: string; hp: number; sp: number; jump: number; pow: number; trait: Trait; tname: string; tdesc: string; moves: { a: Move; b: Move; c: Move; sup: Move } }
 const m = (o: Partial<Move> & { kind: Kind; pose: Pose; name: string; col: string }): Move => ({ dur: 0.6, on: 0.15, off: 0.35, range: 1.5, dmg: 13, stun: 0.45, push: 6, cost: 25, ...o })
 const sup = (o: Partial<Move> & { kind: Kind; pose: Pose; name: string; col: string }) => m({ cost: 100, dmg: 36, stun: 0.8, push: 10, up: 9, dur: 0.95, crush: 20, ...o })
@@ -61,6 +61,22 @@ export const FIGHTERS: Fighter[] = [
     a: m({ kind: 'bolt', pose: 'cross', name: 'Tia Xanh', col: '#5ad8ff', v: 20, size: 0.24, on: 0.26, off: 0.28, dur: 0.6, dmg: 10, hold: true, shock: true }), b: m({ kind: 'slam', pose: 'smash', name: 'Nổ Tĩnh Điện', col: '#fff06a', range: 2.3, on: 0.22, off: 0.4, dur: 0.7, up: 10, shock: true, ground: true }),
     c: m({ kind: 'pillar', pose: 'cheer', name: 'Cột Sét', col: '#c8f0ff', size: 0.55, on: 0.2, off: 0.22, dur: 0.62, dmg: 11, stun: 0.6, up: 6, shock: true }),
     sup: sup({ kind: 'bolt', pose: 'cross', name: 'Pháo Quá Tải', col: '#ff5a5a', v: 26, size: 0.9, on: 0.5, off: 0.52, dur: 1.1, shock: true }) } },
+  { name: 'Chuột Xẹt', style: 'Nhỏ, luồn lách, gài bẫy', hp: 96, sp: 6.8, jump: 14.5, pow: 0.98, trait: 'sneak', tname: 'Luồn lách', tdesc: 'Lướt tới thì chui qua chân đối thủ ra sau lưng', moves: {
+    a: m({ kind: 'dash', pose: 'jab', name: 'Cắn Trộm', col: '#ffd86a', vx: 14, on: 0.07, off: 0.34, dur: 0.5, hits: 3, dmg: 13 }), b: m({ kind: 'leap', pose: 'kick', name: 'Nhảy Bàn', col: '#ffe9a0', vy: 10, vx: 9, on: 0.1, off: 0.6, dur: 0.68, lv: 'high', dmg: 11 }),
+    c: m({ kind: 'trap', pose: 'sweep', name: 'Bẫy Phô Mai', col: '#ffc12e', size: 0.36, on: 0.14, off: 0.16, dur: 0.38, dmg: 10, stun: 0.9, up: 5, lv: 'low', ground: true }),
+    sup: sup({ kind: 'dash', pose: 'cross', name: 'Bầy Chuột Tràn Qua', col: '#ffd23f', vx: 12, on: 0.2, off: 0.95, dur: 1.1, hits: 8 }) } },
+  { name: 'Heo Ú', style: 'Tròn, lì, đỡ rất lâu vỡ', hp: 112, sp: 4.9, jump: 12.5, pow: 0.98, trait: 'belly', tname: 'Bụng mỡ', tdesc: 'Thế đỡ mòn chậm gần một nửa', moves: {
+    a: m({ kind: 'spin', pose: 'dive', name: 'Lăn Tròn', col: '#ff9ab8', vx: 10, on: 0.12, off: 0.55, dur: 0.72, hits: 3, dmg: 14, range: 1.35, push: 8, ground: true }), b: m({ kind: 'leap', pose: 'smash', name: 'Nhảy Đè', col: '#ffb8c8', vy: 13, vx: 6, on: 0.16, off: 0.78, dur: 0.86, lv: 'high', dmg: 15, crush: 20 }),
+    c: m({ kind: 'hit', pose: 'cheer', name: 'Ợ Hơi', col: '#a8e06a', range: 2.7, on: 0.2, off: 0.5, dur: 0.74, hits: 3, dmg: 10, push: 11, crush: 24 }),
+    sup: sup({ kind: 'slam', pose: 'smash', name: 'Thiên Thạch Heo', col: '#ff7a4a', range: 6.5, on: 0.45, off: 0.62, up: 13, armor: true, ground: true }) } },
+  { name: 'Khỉ Gậy', style: 'Tầm với dài, nhảy nhót khắp sân', hp: 103, sp: 6.1, jump: 15.2, pow: 1, trait: 'wall', tname: 'Bật tường', tdesc: 'Đang nhảy sát mép sân, gạt lên để bật tường', moves: {
+    a: m({ kind: 'hit', pose: 'cross', name: 'Gậy Như Ý', col: '#ffc12e', range: 3.3, on: 0.2, off: 0.32, dur: 0.6, dmg: 12, push: 7 }), b: m({ kind: 'rise', pose: 'upper', name: 'Cân Đẩu Vân', col: '#fff0a8', vy: 15, vx: 4, on: 0.05, off: 0.36, up: 11 }),
+    c: m({ kind: 'carrot', pose: 'throwIt', name: 'Vỏ Chuối', col: '#ffe14a', v: 6.5, size: 0.28, on: 0.14, off: 0.16, dur: 0.44, dmg: 7, lv: 'low', stun: 0.75, up: 5 }),
+    sup: sup({ kind: 'spin', pose: 'throwIt', name: 'Đại Náo Võ Đài', col: '#ffb01e', vx: 6, on: 0.2, off: 1, dur: 1.15, hits: 8, range: 2.4 }) } },
+  { name: 'Gà Chọi', style: 'Đá liên tục, lơ lửng trên không', hp: 100, sp: 6.3, jump: 15, pow: 1, trait: 'glide', tname: 'Vỗ cánh', tdesc: 'Giữ cần lên khi đang rơi để đáp thật chậm', moves: {
+    a: m({ kind: 'dash', pose: 'kick', name: 'Cựa Sắt', col: '#ff5a3a', vx: 14, on: 0.1, off: 0.36, dur: 0.54, hits: 2, dmg: 14 }), b: m({ kind: 'rise', pose: 'kick', name: 'Đá Song Phi', col: '#ffb46a', vy: 14, vx: 3, on: 0.05, off: 0.4, hits: 2, up: 10 }),
+    c: m({ kind: 'bolt', pose: 'cheer', name: 'Tiếng Gáy', col: '#ffe27a', v: 9, size: 0.5, on: 0.2, off: 0.22, dur: 0.56, dmg: 9, push: 10, crush: 26 }),
+    sup: sup({ kind: 'fan', pose: 'cheer', name: 'Bình Minh Rực Lửa', col: '#ff8a2a', v: 13, size: 0.4, on: 0.35, off: 0.37, n: 6, dmg: 10, up: 5 }) } },
 ]
 export const moveOf = (f: number, id: MoveId): Move => (id === 'a' || id === 'b' || id === 'c' || id === 'sup' ? FIGHTERS[f].moves[id] : B[id])
 /** Thử thách liên hoàn của từng con: đánh đúng thứ tự trong một chuỗi. */
@@ -73,6 +89,10 @@ export const COMBOS: MoveId[][][] = [
   [['l1', 'l2', 'l3'], ['l1', 'l2', 'a'], ['l1', 'heavy', 'a'], ['l1', 'l2', 'l3', 'sup']],
   [['l1', 'l2', 'l3'], ['l1', 'l2', 'a'], ['l1', 'l2', 'l3', 'b'], ['l1', 'l2', 'l3', 'sup']],
   [['l1', 'l2', 'l3'], ['l1', 'heavy', 'a'], ['l1', 'l2', 'a'], ['l1', 'l2', 'l3', 'sup']],
+  [['l1', 'l2', 'l3'], ['l1', 'l2', 'a'], ['l1', 'heavy', 'a'], ['l1', 'l2', 'l3', 'sup']],
+  [['l1', 'l2', 'l3'], ['l1', 'l2', 'c'], ['l1', 'heavy', 'c'], ['l1', 'l2', 'l3', 'sup']],
+  [['l1', 'l2', 'l3'], ['l1', 'heavy', 'a'], ['l1', 'l2', 'l3', 'b'], ['l1', 'l2', 'l3', 'sup']],
+  [['l1', 'l2', 'l3'], ['l1', 'l2', 'a'], ['l1', 'l2', 'l3', 'b'], ['l1', 'l2', 'l3', 'sup']],
 ]
 export const INPUT: Record<MoveId, string> = { l1: 'Đấm', l2: 'Đấm', l3: 'Đấm', heavy: 'Đá', low: 'Xuống + Đá', over: 'Tiến + Đá', air: 'Đá trên không', grab: 'Đỡ + Đấm', in: 'Đổi', a: 'Chiêu', b: 'Tiến + Chiêu', c: 'Lùi + Chiêu', sup: 'Xuống + Chiêu' }
 /** Danh hiệu theo độ thành thạo từng con, và màu lông mở dần. */

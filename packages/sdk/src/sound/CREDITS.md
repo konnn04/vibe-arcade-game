@@ -28,7 +28,7 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 
 ## Voices
 
-Voices: AI speech, made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). The lines are in `tools/sound/voice/`, packed by `node tools/sound/voice.mjs`.
+Voices: AI speech, made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). Vietnamese lines use the [Piper](https://github.com/OHF-Voice/piper1-gpl) voice vi_VN-vais1000-medium, trained on [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (CC BY 4.0). The lines are in `tools/sound/voice/`, packed by `node tools/sound/voice.mjs`.
 
 ## Freesound recordings (CC0)
 

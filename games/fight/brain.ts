@@ -81,7 +81,7 @@ export function think(sim: FightSim, i: number, dt: number) {
   // Đối thủ thủ thế: vật, quét, bổ, hoặc chiêu phá đỡ
   if (o.gd && d < 2.2 && r() < 0.35 + lv * 0.45) {
     const q = r()
-    if ((f.c === 1 || f.c === 5) && f.en >= 25 && q < 0.35) return special('c')
+    if ((f.c === 1 || f.c === 5 || f.c === 9) && f.en >= 25 && q < 0.35) return special('c')
     if (d < 1.3 && q < 0.6) return tap('l', 0, 0, true)
     if (d < 1.8) return tap('h', o.cr ? 1 : 0, o.cr ? 0 : 1)
   }

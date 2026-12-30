@@ -2,13 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
+	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -106,7 +110,58 @@ func (h *Hub) reserveFeedback(f feedbackForm) *Member {
 	return nil
 }
 
-var feedbackClient = &http.Client{Timeout: 7 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+// Android không có /etc/resolv.conf nên Go không biết hỏi tên miền ở đâu, phải chỉ thẳng máy chủ DNS.
+var feedbackDialer = func() *net.Dialer {
+	d := &net.Dialer{Timeout: 5 * time.Second}
+	if runtime.GOOS == "android" {
+		d.Resolver = &net.Resolver{PreferGo: true, Dial: publicDNS}
+	}
+	return d
+}()
+
+func publicDNS(ctx context.Context, network, _ string) (net.Conn, error) {
+	var d net.Dialer
+	c, err := d.DialContext(ctx, network, "1.1.1.1:53")
+	if err != nil {
+		c, err = d.DialContext(ctx, network, "8.8.8.8:53")
+	}
+	return c, err
+}
+
+var feedbackClient = &http.Client{Timeout: 9 * time.Second, Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, DialContext: feedbackDialer.DialContext, ForceAttemptHTTP2: true, TLSHandshakeTimeout: 6 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+// Gửi một tin lên Discord. why: "net" là không ra được internet, "limit" là gửi quá nhanh, "hook" là Discord từ chối link.
+// Không bao giờ in link ra log.
+func (sv *Server) postFeedback(ctx context.Context, body map[string]any) (code int, why string) {
+	b, _ := json.Marshal(body)
+	req, err := http.NewRequestWithContext(ctx, "POST", sv.feedback.Webhook, bytes.NewReader(b))
+	if err != nil {
+		return 0, "hook"
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "DiscordBot (arcade-lan, "+version+")")
+	res, err := feedbackClient.Do(req)
+	if err != nil {
+		var u *url.Error
+		if errors.As(err, &u) {
+			err = u.Err
+		}
+		log.Printf("Đánh giá: không nối được tới Discord / Rating: cannot reach Discord: %v", err)
+		return 0, "net"
+	}
+	defer res.Body.Close()
+	if res.StatusCode/100 == 2 {
+		return res.StatusCode, ""
+	}
+	log.Printf("Đánh giá: Discord trả lỗi %d / Rating: Discord answered %d", res.StatusCode, res.StatusCode)
+	if res.StatusCode == http.StatusTooManyRequests {
+		return res.StatusCode, "limit"
+	}
+	if res.StatusCode >= 500 {
+		return res.StatusCode, "net"
+	}
+	return res.StatusCode, "hook"
+}
 
 func (sv *Server) submitFeedback(w http.ResponseWriter, r *http.Request) {
 	if sv.feedback.Webhook == "" || !sameOrigin(r) {
@@ -120,25 +175,23 @@ func (sv *Server) submitFeedback(w http.ResponseWriter, r *http.Request) {
 	}
 	m := sv.hub.reserveFeedback(f)
 	if m == nil {
-		w.WriteHeader(http.StatusForbidden)
+		http.Error(w, "round", http.StatusForbidden)
 		return
 	}
 	kind := "Trải nghiệm"
 	if f.Bug {
 		kind = "Báo lỗi"
 	}
-	b, _ := json.Marshal(map[string]any{"content": kind + " · " + f.Game + " · " + version + " · " + strings.Repeat("★", f.Stars) + strings.Repeat("☆", 5-f.Stars) + "\n" + strings.TrimSpace(f.Note), "allowed_mentions": map[string][]string{"parse": {}}})
-	req, err := http.NewRequestWithContext(r.Context(), "POST", sv.feedback.Webhook, bytes.NewReader(b))
-	if err == nil {
-		req.Header.Set("Content-Type", "application/json")
-		res, err := feedbackClient.Do(req)
-		if err == nil {
-			defer res.Body.Close()
-			if res.StatusCode/100 == 2 {
-				w.WriteHeader(http.StatusNoContent)
-				return
-			}
-		}
+	body := map[string]any{"content": kind + " · " + f.Game + " · " + version + " · " + strings.Repeat("★", f.Stars) + strings.Repeat("☆", 5-f.Stars) + "\n" + strings.TrimSpace(f.Note), "allowed_mentions": map[string][]string{"parse": {}}}
+	code, why := sv.postFeedback(r.Context(), body)
+	if code == http.StatusBadRequest {
+		// Kênh dạng diễn đàn bắt mỗi tin phải có tên bài.
+		body["thread_name"] = kind + " · " + f.Game + " · " + version
+		_, why = sv.postFeedback(r.Context(), body)
+	}
+	if why == "" {
+		w.WriteHeader(http.StatusNoContent)
+		return
 	}
 	sv.hub.mu.Lock()
 	if m.feedbackRound == f.Round {
@@ -146,5 +199,5 @@ func (sv *Server) submitFeedback(w http.ResponseWriter, r *http.Request) {
 		m.lastFeedback = time.Time{}
 	}
 	sv.hub.mu.Unlock()
-	w.WriteHeader(http.StatusBadGateway)
+	http.Error(w, why, http.StatusBadGateway)
 }

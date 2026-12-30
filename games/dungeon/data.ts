@@ -10,7 +10,7 @@ export const THEMES: Theme[] = [
 export interface Skill { name: string; note: string; ico: string; cd: number }
 export interface Pet { name: string; note: string; hp: number; ar: number; en: number; sp: number; crit: number; /** Hợp với loại vũ khí nào, máy chọn theo. */ love: 'gun' | 'melee' | 'magic'; sk: [Skill, Skill]; cost: number }
 const k = (name: string, note: string, ico: string, cd: number): Skill => ({ name, note, ico, cd })
-/** Thứ tự khớp tám con thú trong kit3d. */
+/** Thứ tự khớp mười hai con thú trong kit3d. */
 export const PETS: Pet[] = [
   { name: 'Mèo Mướp', note: 'Nhanh, chí mạng cao. Hạ quái bằng chí mạng thì chiêu hồi nhanh hơn', hp: 6, ar: 5, en: 150, sp: 6.5, crit: 0.15, love: 'melee', cost: 0, sk: [k('Bóng Mèo', 'Để lại một cái bóng dụ quái, bản thân tàng hình ba giây, đòn đầu tiên đau gấp ba', 'cat', 11), k('Vồ Chớp', 'Lướt xuyên quái, cào mọi kẻ trên đường. Hạ được con nào thì dùng lại ngay', 'claw', 7)] },
   { name: 'Gấu Trúc', note: 'Trâu bò, hồi máu cho cả đội', hp: 8, ar: 6, en: 150, sp: 5.7, crit: 0.05, love: 'magic', cost: 0, sk: [k('Vườn Trúc', 'Trồng một khóm trúc: đứng trong thì hồi giáp, mỗi hai giây thêm một máu', 'leaf', 17), k('Mo Nang', 'Úp mo nang lên cả nhóm đứng gần: bốn giây đạn quái dội ngược lại', 'dome', 15)] },
@@ -20,6 +20,10 @@ export const PETS: Pet[] = [
   { name: 'Trâu Mộng', note: 'Giáp dày nhất, đi chậm. Vỡ giáp thì hồi sớm hơn', hp: 8, ar: 8, en: 140, sp: 5.4, crit: 0.03, love: 'melee', cost: 220, sk: [k('Húc', 'Lao thẳng, bất tử khi lao, hất văng và làm choáng', 'horns', 8), k('Giậm Đất', 'Giậm nứt đất: choáng cả vùng rộng và hồi ba giáp', 'quake', 13)] },
   { name: 'Voi Con', note: 'Quái bị ướt chậm hơn, dính điện đau hơn', hp: 8, ar: 5, en: 190, sp: 5.6, crit: 0.05, love: 'magic', cost: 260, sk: [k('Vòi Rồng', 'Phun nước mạnh theo hướng ngắm, đẩy lùi và xoá đạn', 'wave', 9), k('Mưa Rào', 'Gọi mưa: đồng đội trong mưa hồi năng lượng, quái thì ướt sũng', 'rain', 16)] },
   { name: 'Cọp Rằn', note: 'Càng ít máu càng đánh đau', hp: 6, ar: 6, en: 160, sp: 6.2, crit: 0.08, love: 'gun', cost: 300, sk: [k('Chúa Rừng', 'Nổi cơn thịnh nộ năm giây: bắn nhanh gấp rưỡi, không tốn năng lượng', 'crown', 15), k('Tiếng Gầm', 'Đánh dấu mọi con quái trong phòng: sáu giây tới chúng chịu thêm bốn phần mười sát thương', 'mark', 14)] },
+  { name: 'Chuột Nhắt', note: 'Nhỏ xíu: cứ sáu đòn thì có một đòn trượt qua người', hp: 5, ar: 5, en: 170, sp: 6.8, crit: 0.1, love: 'gun', cost: 320, sk: [k('Rải Bẫy', 'Rải bốn cái bẫy gai quanh mình, quái lại gần là nổ gai', 'mark', 11), k('Chui Hang', 'Chui vụt qua chân quái, biến mất hai giây và hồi hai giáp', 'roll', 9)] },
+  { name: 'Heo Đất', note: 'Nhặt thêm một phần tư xu', hp: 9, ar: 6, en: 140, sp: 5.6, crit: 0.04, love: 'melee', cost: 340, sk: [k('Lăn Ú', 'Cuộn tròn lăn rất xa, bất tử khi lăn, tông văng cả đám', 'ring', 9), k('Đập Heo', 'Nổ tung một vòng tiền xu, đồng đội đứng gần hồi ba giáp', 'coin', 13)] },
+  { name: 'Khỉ Gậy', note: 'Bắn và chém nhanh hơn một phần tám', hp: 6, ar: 6, en: 160, sp: 6.4, crit: 0.07, love: 'melee', cost: 360, sk: [k('Múa Gậy', 'Quay gậy ba giây: đánh mọi con quanh mình và gạt hết đạn, vẫn chạy được', 'sword', 11), k('Mưa Chuối', 'Mười hai quả chuối bay toả ra, nảy tường ba lần', 'bounce', 10)] },
+  { name: 'Gà Trống', note: 'Chiêu hồi nhanh hơn một phần bảy', hp: 6, ar: 5, en: 200, sp: 6.1, crit: 0.05, love: 'magic', cost: 380, sk: [k('Bầy Gà', 'Gọi ba chú gà chạy ra mổ quái', 'paw', 14), k('Gáy Sáng', 'Gáy một tiếng: xoá đạn, đốt cháy quái quanh mình, đồng đội gần hồi năng lượng', 'horn', 13)] },
 ]
 export const VARIANT_COST = 160
 

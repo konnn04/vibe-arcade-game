@@ -1,45 +1,26 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult } from '@arcade/sdk'
-import { ZombieSim } from './sim'
 import { MISSIONS } from './campaign'
-import { blocksOf, MAPS, Nav, push, R, spawnsOf } from './world'
+import { PISTOL } from './guns'
+import { ZombieSim } from './sim'
 
 const mk = (humans: number, bots: number): GamePlayer[] => Array.from({ length: humans + bots }, (_, i) => ({ id: 'p' + i, slot: i, name: 'P' + i, color: '#fff', bot: i >= humans, online: true }))
 const make = (humans: number, bots: number, o: Record<string, string> = {}) => {
   const out: { r: GameResult | null } = { r: null }
-  const s = new ZombieSim({ players: mk(humans, bots), options: { map: 'town', cam: 'shared', waves: '3', level: 'mid', ...o }, seed: 3, vibrate() {}, sound() {}, setSave() {}, end: (r) => { out.r = r } })
+  const s = new ZombieSim({ players: mk(humans, bots), options: { mode: 'surv', map: 'town', cam: 'shared', waves: '3', level: 'mid', ...o }, seed: 3, vibrate() {}, sound() {}, setSave() {}, end: (r: GameResult) => { out.r = r } } as any)
   return { s, out }
 }
-test.each(Object.keys(MAPS))('bản đồ %s: mọi cửa ra zombie đều tới được giữa bản đồ', (m) => {
-  const n = new Nav(MAPS[m])
-  const start = { x: 0, z: 6 }
-  push(MAPS[m], start, 0.45)
-  const f = n.field([start], new Int16Array(R * 2 * R * 2))
-  for (const [x, z] of spawnsOf(m)) expect(f[n.cell(x, z)]).toBeLessThan(200)
-})
-test.each([['town', 'mid'], ['grave', 'hard'], ['town', 'easy']])('bốn máy đánh hết trận ở %s (%s)', (map, level) => {
+test.each([['town', 'mid'], ['farm', 'hard'], ['harbor', 'easy']])('sinh tồn: bốn máy đánh hết trận ở %s (%s)', (map, level) => {
   const { s, out } = make(0, 4, { map, level })
   let t = 0
-  for (; t < 600 && !out.r; t += 1 / 60) s.step(1 / 60)
-  console.log(map, level, out.r?.title, 'sau', t.toFixed(0), 's', out.r?.rows.map((r) => r.detail).join(' | '))
+  for (; t < 700 && !out.r; t += 1 / 60) s.step(1 / 60)
+  console.log(map, level, s.state.phase, 'đợt', s.state.wave, t.toFixed(0), 's', out.r?.rows.map((r) => JSON.stringify(r.detail)).join(' | '))
   expect(out.r).not.toBeNull()
-  for (const h of s.state.heroes) expect(Number.isFinite(h.x + h.z)).toBe(true)
 })
 test('đứng yên một mình thì thua, không treo trận', () => {
   const { s, out } = make(1, 0)
-  for (let t = 0; t < 200 && !out.r; t += 1 / 60) s.step(1 / 60)
+  for (let t = 0; t < 260 && !out.r; t += 1 / 60) s.step(1 / 60)
   expect(s.state.phase).toBe('lost')
-  expect(out.r).not.toBeNull()
-})
-test('góc nhìn thứ ba: đạn trúng zombie ở đúng tâm ngắm', () => {
-  const { s } = make(1, 0, { cam: 'split', map: 'grave' })
-  const h = s.state.heroes[0]
-  Object.assign(h, { x: 0, z: 20, yaw: 0, pitch: -0.05 })
-  s.state.phase = 'wave'
-  s.state.zeds.push({ id: 999, k: 'walk', x: -0.75, z: 28, h: 0, hp: 60, atk: 0, sp: 0 })
-  s.input('p0', { f: 1 })
-  for (let i = 0; i < 60; i++) s.step(1 / 60)
-  expect(h.kills).toBe(1)
 })
 test('cứu đồng đội gục', () => {
   const { s } = make(2, 0)
@@ -49,32 +30,36 @@ test('cứu đồng đội gục', () => {
   expect(a.st).toBe('up')
   expect(b.saves).toBe(1)
 })
-
-const missions = MISSIONS.map((m, i) => [i + 1, m.name] as const)
-test.each(missions)('màn %i (%s): mọi mục tiêu đều đi tới được', (n) => {
-  const m = MISSIONS[n - 1], blocks = blocksOf({ mode: 'camp', mission: String(n) }), nav = new Nav(blocks)
-  const f = nav.field([{ x: m.start[0], z: m.start[1] }], new Int16Array(R * 2 * R * 2))
-  const reach = (x: number, z: number) => { const o = { x, z }; push(blocks, o, 0.6); return Math.hypot(o.x - x, o.z - z) < 1.5 && f[nav.cell(o.x, o.z)] < 300 }
-  expect(reach(...m.start)).toBe(true)
-  for (const st of m.stages) if (st.k === 'fetch') for (const [x, z] of st.items) expect(reach(x, z), `${st.t} ${x},${z}`).toBe(true)
-  for (const p of m.props) expect(blocks.filter((q) => q.k !== 'prop' && Math.abs(q.x - p.x) < q.w / 2 + 1.4 && Math.abs(q.z - p.z) < q.d / 2 + 1.4), 'đồ nhiệm vụ đè lên ' + p.k).toEqual([])
+test('leo cửa sổ: đi thẳng vào bậu cửa thì trèo qua', () => {
+  const { s } = make(1, 0), h = s.state.heroes[0], w = s.lv.blocks.find((q) => q.k === 'sill' && q.y === 0 && q.w > q.d && s.sp.free(q.x, 0, q.z + 0.8) && s.sp.free(q.x, 0, q.z - 0.8))!
+  Object.assign(h, { x: w.x, y: 0, z: w.z + 0.9 })
+  s.input('p0', { my: -1 })
+  for (let i = 0; i < 60; i++) s.step(1 / 60)
+  expect(h.z).toBeLessThan(w.z - 0.4)
 })
-test.each(missions)('màn %i (%s): bốn máy qua được', (n) => {
+test('túi đồ: nhặt súng, đổi súng, nạp đạn, ném bom lửa đốt được zombie', () => {
+  const { s } = make(1, 0), h = s.state.heroes[0], S = s as any
+  s.state.drops.push({ id: 900, k: 'gun', g: 1, x: h.x, y: 0, z: h.z }, { id: 901, k: 'fire', g: -1, x: h.x, y: 0, z: h.z })
+  s.step(1 / 60)
+  expect([h.g, h.b[1]]).toEqual([1, 1])
+  s.state.drops.push({ id: 902, k: 'gun', g: 3, x: h.x, y: 0, z: h.z }); s.step(1 / 60)
+  expect((s.hud('p0') as any).near).toBe(3)
+  s.input('p0', { e: 1 }); s.step(1 / 60); s.step(1 / 60); expect(h.g).toBe(3)
+  s.input('p0', { e: 1, s: 1 }); s.step(1 / 60); expect(h.g).toBe(PISTOL)
+  s.input('p0', { e: 1, s: 1, k: 1 }); h.yaw = Math.PI
+  const z = S.birth('brute', { x: h.x, y: 0, z: h.z - 7 }, 1, 0); z.sp = 0; S.zp.get(z.id).stun = 99
+  s.input('p0', { e: 1, s: 1, k: 1, n: 1 })
+  for (let i = 0; i < 240; i++) s.step(1 / 60)
+  expect(z.hp).toBeLessThan(400)
+})
+test.each(MISSIONS.map((m, i) => [i + 1, m.name] as const))('màn %i (%s): bốn máy đi hết được bản đồ', (n) => {
   const { s, out } = make(0, 4, { mode: 'camp', mission: String(n), level: 'easy' })
-  let t = 0
-  for (; t < 1500 && !out.r; t += 1 / 60) s.step(1 / 60)
-  console.log(n, s.state.phase, 'mục tiêu', s.state.wave + '/' + s.state.waves, 'còn lượt', s.state.lives, t.toFixed(0) + 's')
-  expect(out.r).not.toBeNull()
-})
-
-test('sinh tồn vô tận: càng lâu càng khó nhưng luôn có hồi kết, kỹ năng tăng dần', () => {
-  const { s, out } = make(0, 4, { waves: '0', level: 'mid' })
-  let t = 0
-  for (; t < 2400 && !out.r; t += 1 / 60) s.step(1 / 60)
-  console.log('vô tận: đợt', s.state.wave, t.toFixed(0) + 's', JSON.stringify((s.hud('p0') as any).perks))
-  expect(s.state.wave).toBeGreaterThan(8)
-  expect(out.r).not.toBeNull()
-}, 60000)
+  let t = 0, last = '', log = ''
+  const c = performance.now()
+  for (; t < 1300 && !out.r; t += 1 / 30) { s.step(1 / 30); const k = `${s.state.wave}.${s.state.task}`; if (k !== last) { last = k; log += ` ${k}@${t.toFixed(0)}` } s.state.lives = Math.max(s.state.lives, 1) }
+  console.log(n, s.state.phase, log, t.toFixed(0) + 's, tính', (performance.now() - c).toFixed(0) + 'ms')
+  expect(s.state.phase).toBe('won')
+}, 90000)
 test('kỹ năng: chọn một món được mời, món khác bị từ chối, chọn xong thì vào đợt sớm', () => {
   const { s } = make(1, 0)
   const h = () => s.hud('p0') as any

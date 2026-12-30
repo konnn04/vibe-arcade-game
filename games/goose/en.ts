@@ -1,6 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 
 addEnglish({
+  'Sân Đình': 'Shrine Yard',
   'Vai trong ván': 'Roles in play',
   '18 giây': '18 seconds', '45 giây': '45 seconds', '75 giây': '75 seconds', '30 giây': '30 seconds', '2 phút': '2 minutes',
   'Ai cũng có một bí mật': 'Everyone has a secret',

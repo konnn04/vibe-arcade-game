@@ -1,6 +1,6 @@
 .zc { background: #24452a; color: var(--cream); } .pad-glass .zc { background: none; }
 
-.zc-info { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 10px; width: 40%; font-weight: 800; line-height: 1.15; } .zc-hp { height: 20px; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: rgba(27,21,48,.6); } .zc-hp i { display: block; height: 100%; background: #22c36b; transition: width .15s; } .zc-hp.low i { background: var(--red); }
+.zc-info { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 10px; width: min(38%, 300px); font-weight: 800; line-height: 1.15; } .zc-hp { height: 14px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: rgba(27,21,48,.6); } .zc-hp i { display: block; height: 100%; background: #22c36b; transition: width .15s; } .zc-hp.low i { background: var(--red); }
 
 
 .zc-gyro { position: absolute; right: 24%; top: 10px; font-size: 13px; padding: 4px 10px; z-index: 2; }
@@ -15,4 +15,8 @@
 .zc-pick i { display: flex; gap: 5px; } .zc-pick u { width: 18px; height: 10px; border-radius: 4px; border: 2px solid var(--ink); } .zc-pick u.on { background: var(--ink); } .zc-pick u.new { background: var(--gold); }
 .zc-pick footer { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; font-weight: 700; min-height: 18px; max-height: 36px; overflow: hidden; }
 @media (orientation: portrait) { .zc-pick > div { grid-template-columns: 1fr; } }
-.zc-nade { --btn: #ff9a3a; } .zc-look { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; } .zc-look .pad-stick-base { opacity: 0; } .zc-look .pad-stick-hint { bottom: auto; top: 4px; left: 45%; font-size: 12px; } .pad-glass .zc .pad-item { opacity: .72; } .zc-gyro { right: 8px; top: 34px; }
+.zc-look { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; } .zc-look .pad-stick-base { opacity: 0; } .zc-look .pad-stick-hint { bottom: auto; top: 4px; left: 45%; font-size: 12px; } .pad-glass .zc .pad-item { opacity: .72; } .zc-gyro { right: 8px; top: 34px; }
+.zc-gun { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-variant-numeric: tabular-nums; } .zc-gun .pad-ico { width: 34px; height: 24px; } .zc-gun b { font-size: 22px; } .zc-gun small { opacity: .8; } .zc-gun span { opacity: .75; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.zc-ico, .zc-ico .pad-ico { display: block; width: 100%; height: 100%; } .zc-ico { width: 58%; height: 58%; position: relative; z-index: 1; }
+.zc-fill { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255, 210, 63, .55); } .zc-load, .zc-heal { overflow: hidden; } .zc-heal .zc-ico { color: #1fae62; } .zc-heal em { position: absolute; right: 18%; bottom: 8%; font: 800 11px/1 'Baloo 2', sans-serif; font-style: normal; z-index: 2; }
+.zc-take { --btn: #ffd23f; animation: zc-take .7s infinite alternate; } .zc-take small { font-size: 10px; line-height: 1; } @keyframes zc-take { to { filter: brightness(1.15); } }

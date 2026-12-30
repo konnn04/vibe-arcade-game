@@ -88,13 +88,13 @@ export function drive(s: DungeonSim, h: HP, dt: number) {
     }
     a = pickA; go = 1
     if (best > 5.5 && h.rcd <= 0 && s.r() < 0.6) { h.qR = true }
-    if (now > 4 && h.ch > 0 && ((h.k === 1 && h.v) || (h.k === 4 && !h.v) || (h.k === 6 && !h.v))) h.qSk = true
+    if (now > 4 && h.ch > 0 && ((h.k === 1 && h.v) || (h.k === 4 && !h.v) || (h.k === 6 && !h.v) || (h.k === 9 && h.v) || (h.k === 11 && h.v))) h.qSk = true
   }
   if (a === null || !go) { h.mx = h.my = 0 } else { h.mx = cos(a) * go; h.my = sin(a) * go }
 }
 function skillOk(s: DungeonSim, h: HP, d: number) {
   const n = s.foes.filter((f) => hypot(f.x - h.x, f.y - h.y) < 5).length, boss = !!s.boss, team = s.hs.some((o) => !o.st && o.hp < o.mh * 0.7)
-  switch (h.k * 2 + h.v) { case 0: return h.ar < 2 || boss; case 1: case 10: return d < 5; case 2: return team; case 3: return s.fb.length > 14; case 5: case 11: return n > 1 || (boss && d < 4); case 8: return n > 2; case 12: return d < 7; case 13: return h.en < h.me * 0.6 || n > 2; default: return n > 1 || boss }
+  switch (h.k * 2 + h.v) { case 0: return h.ar < 2 || boss; case 1: case 10: case 17: case 18: return d < 5; case 20: return d < 3.5; case 23: return n > 1 || (boss && d < 6); case 2: return team; case 3: return s.fb.length > 14; case 5: case 11: return n > 1 || (boss && d < 4); case 8: return n > 2; case 12: return d < 7; case 13: return h.en < h.me * 0.6 || n > 2; default: return n > 1 || boss }
 }
 interface Job { x: number; y: number; d: number; use?: boolean; it?: Item }
 /** Việc lúc rảnh: nhặt đồ hợp tay, mua sắm, lên lò, mở rương, rồi đi tiếp. */

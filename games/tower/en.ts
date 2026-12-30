@@ -1,6 +1,8 @@
 import { addEnglish } from '@arcade/sdk'
 // Bản tiếng Anh của mọi chữ trong game.
 addEnglish({
+  'Đồng đội gục thì đứng cạnh để cứu': 'Stand next to a downed teammate to revive them',
+  'Trống Đồng': 'Bronze Drums',
   'Chọn tướng': 'Pick your hero',
   'Đợi mọi người chọn xong': 'Waiting for the others',
   'Chọn {0}': 'Pick {0}',

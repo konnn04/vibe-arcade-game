@@ -68,6 +68,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
       g.add(bar); for (const x of [-0.36, 0.36]) for (const z of [-0.09, 0.09]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), m); k.position.set(x, 0, z); g.add(k) }
       return g
     }
+    if (b.t === 'carrot' && b.c === '#ffe14a') {
+      // Vỏ chuối: ba mảnh vỏ xoè quanh cuống
+      const g = new THREE.Group(), m = std('#ffd83a', 0.3); for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 8, 12, 1.9), m); p.rotation.set(0, (i * Math.PI * 2) / 3, 0); g.add(p) }
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.07, 0.16, 8), std('#7a5a1e')); top.position.y = 0.28; g.add(top); return g
+    }
     if (b.t === 'carrot') {
       const g = new THREE.Group(), body = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 12).rotateZ(Math.PI / 2), std('#ff8a2a')), leaf = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 6).rotateZ(-Math.PI / 2), std('#4ac05a'))
       leaf.position.x = -0.48; g.add(body, leaf); return g
@@ -78,6 +83,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
     }
     return new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, transparent: true, opacity: 0.8, roughness: 0.1 }))
   }
+  /** Gậy Như Ý của Khỉ: đâm dài ra khi đánh, quay tít khi tung nộ. */
+  const staff = (() => { const g = new THREE.Group(), a = new THREE.MeshStandardMaterial({ color: '#c8281e', emissive: '#c8281e', emissiveIntensity: 0.25, roughness: 0.35 }), b = new THREE.MeshStandardMaterial({ color: '#ffc12e', emissive: '#ffc12e', emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.25 }), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 14), a); g.add(rod); for (const y of [-0.5, 0.5]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.09, 14), b); c.position.y = y; g.add(c) } g.visible = false; scene.add(g); return g })()
   const drop = (o: THREE.Object3D) => { scene.remove(o); o.traverse((m: any) => { if (m.geometry && m.geometry !== bg) m.geometry.dispose(); m.material?.dispose() }) }
   const call = (side: number, text: string, color: string) => { const e = $$('.fi-call')[side]; e.textContent = text; e.style.color = color; callT[side] = 1.1; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '' }
   return {
@@ -96,7 +103,9 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<FightGame> {
         })
       }
       const cine = !picking && s.cine >= 0 && s.freeze > 0, pu = cine && cu < 1 ? cu : 0; cu = cine ? 1 - s.freeze / s.cineD : 1; const solo = cine && cn.covers(cu); if (!cine && pu !== cu) cn.hide(); A!.g.visible = !solo
+      staff.visible = false
       s.f.forEach((f, i) => {
+        if (f.c === 10 && !solo && !picking && (f.mv === 'a' || f.mv === 'sup')) { const M = moveOf(10, f.mv), at = f.k * M.dur, q = at < M.on ? 0 : at < M.off + 0.12 ? 1 : 0; staff.visible = q > 0; if (f.mv === 'a') { const L = 3.1 * clamp((at - M.on) / 0.07, 0.2, 1); staff.position.set(f.x + f.f * (0.35 + L / 2), f.y + 1.05, 0.15); staff.rotation.set(0, 0, Math.PI / 2); staff.scale.set(1.2, L, 1.2) } else { staff.position.set(f.x, f.y + 1.1, 0.4); staff.rotation.set(0.25, 0, -time * 24 * f.f); staff.scale.set(1.3, 4.2, 1.3) } }
         const own = colorOf(f), col = SKINS[f.sn]?.[2] || own, key = f.c + col + own + f.id
         let v = hv[i]
         if (!v || v.key !== key) { if (v) { drop(v.mark); scene.remove(v.g, v.sh) } v = mk(f.c, col, own); v.key = key; v.ry = f.f * 1.25; scene.add(v.g, v.sh, v.mark); hv[i] = v }

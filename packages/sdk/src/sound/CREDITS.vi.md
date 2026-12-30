@@ -29,7 +29,7 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 
 ## Giọng nói
 
-Giọng nói do máy đọc, làm bằng [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). Lời thoại nằm trong `tools/sound/voice/`, gom bằng `node tools/sound/voice.mjs`.
+Giọng nói do máy đọc, làm bằng [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). Lời tiếng Việt dùng giọng [Piper](https://github.com/OHF-Voice/piper1-gpl) vi_VN-vais1000-medium, luyện từ bộ [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (CC BY 4.0). Lời thoại nằm trong `tools/sound/voice/`, gom bằng `node tools/sound/voice.mjs`.
 
 ## Tiếng thu từ Freesound (CC0)
 

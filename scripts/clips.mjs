@@ -8,9 +8,9 @@ import { run, sleep } from './lab.mjs'
 const AT = {
   survival: { warm: 2.5, bots: 0, o: { size: '100' } },
   duck: { warm: 14, bots: 3, o: { mode: 'duel' } },
-  party: { warm: 60, o: { board: 'nui' }, when: "s.phase === 'board' && s.board.sub === 'aim' && s.board.aim.k !== 0" }, moba: { warm: 70, bots: 7 }, dungeon: { warm: 45 }, zombie: { warm: 25 }, net: { warm: 16, bots: 5, o: { sport: 'vol', team: '3', venue: '2' } }, hide: { warm: 32, bots: 7, o: { screen: 'all' } },
+  party: { warm: 60, o: { board: 'nui' }, when: "s.phase === 'board' && s.board.sub === 'aim' && s.board.aim.k !== 0" }, moba: { warm: 70, bots: 7 }, dungeon: { warm: 45 }, zombie: { warm: 40, o: { mission: '1' } }, net: { warm: 16, bots: 5, o: { sport: 'vol', team: '3', venue: '2' } }, hide: { warm: 32, bots: 7, o: { screen: 'all' } },
   bluff: { warm: 20 }, buckshot: { warm: 22 }, poker: { warm: 25 }, cook: { warm: 25 }, ball: { warm: 14 }, band: { warm: 12 }, kart: { warm: 8 }, fps: { warm: 25, bots: 7 }, goose: { warm: 30, bots: 7 }, wolf: { warm: 75, bots: 7 },
-  tycoon: { warm: 60 }, ludo: { warm: 60 }, tuong: { warm: 40 }, caro: { warm: 30 }, uno: { warm: 25 }, tienlen: { warm: 25 }, movers: { warm: 25 }, tower: { warm: 40 }, golf: { warm: 14 }, draw: { warm: 26, bots: 4, o: { mode: 'doan' } }, duo: { warm: 12, bots: 1 }, fight: { warm: 12, bots: 1 }, pool: { warm: 16, bots: 1 },
+  tycoon: { warm: 150, o: { map: '24', rules: 'festival', speed: 'fast' } }, ludo: { warm: 60 }, tuong: { warm: 40 }, caro: { warm: 30 }, uno: { warm: 25 }, tienlen: { warm: 25 }, movers: { warm: 25 }, tower: { warm: 40 }, golf: { warm: 14 }, draw: { warm: 26, bots: 4, o: { mode: 'doan' } }, duo: { warm: 12, bots: 1 }, fight: { warm: 12, bots: 1 }, pool: { warm: 16, bots: 1 },
 }
 const SEC = 7, LANES = 3, only = process.argv[2]?.split(','), root = join(import.meta.dirname, '..'), work = join(root, 'artifacts/tmp/clips'), ids = readdirSync(join(root, 'games')).filter((g) => !only || only.includes(g))
 mkdirSync(work, { recursive: true })

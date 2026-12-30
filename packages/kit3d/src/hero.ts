@@ -101,7 +101,8 @@ export class Hero {
     up.quaternion.slerp(Q, w); lo.rotation.x += (bend - lo.rotation.x) * w; lo.position.y = -a; lo.scale.y = k; b[9 + s * 3].rotation.x *= 1 - w
     return max(0, d0 - a - c)
   }
-  private eye(shut: boolean) { this.shut += ((shut ? 1 : 0) - this.shut) * 0.55; this.eyes.scale.y = max(0.1, 1 - this.shut) }
+  /** Nhắm hoặc mở mắt; gọi sau set() để giữ mắt nhắm. */
+  eye(shut: boolean) { this.shut += ((shut ? 1 : 0) - this.shut) * 0.55; this.eyes.scale.y = max(0.1, 1 - this.shut) }
   private sway(dt: number) {
     if (dt <= 0) return
     const b = this.b, d = min(dt, 1 / 30), w = V.setFromMatrixPosition(this.root.matrixWorld), jump = this.first || w.distanceToSquared(this.last) > 9, vx = jump ? 0 : (w.x - this.last.x) / dt, vy = jump ? 0 : (w.y - this.last.y) / dt, vz = jump ? 0 : (w.z - this.last.z) / dt, e = this.root.matrixWorld.elements

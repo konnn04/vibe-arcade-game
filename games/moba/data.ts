@@ -4,7 +4,7 @@ export type Aim = 'dir' | 'point' | 'self'
 export interface Skill { name: string; note: string; ico: string; aim: Aim; range: number; /** Bán kính hoặc bề ngang vùng trúng. */ r: number; cd: number; d: number; up: number }
 export interface HeroDef { name: string; role: string; note: string; hp: number; atk: number; range: number; as: number; spd: number; arm: number; col: string; sk: [Skill, Skill, Skill]; buy: number[]; /** Vai để máy chọn cho đủ đội. */ kind: 'tank' | 'fight' | 'mage' | 'shoot' | 'help' }
 const s = (name: string, note: string, ico: string, aim: Aim, range: number, r: number, cd: number, d: number, up: number): Skill => ({ name, note, ico, aim, range, r, cd, d, up })
-/** Thứ tự khớp tám con thú trong kit3d. */
+/** Thứ tự khớp mười hai con thú trong kit3d. */
 export const HEROES: HeroDef[] = [
   { name: 'Mèo Mun', role: 'Sát thủ', note: 'Lẻn sau lưng, hạ mục tiêu yếu máu', kind: 'fight', col: '#6a5a8c', hp: 590, atk: 57, range: 1.9, as: 1.12, spd: 6.7, arm: 0.12, buy: [0, 4, 1, 6, 8, 9], sk: [
     s('Vồ Mồi', 'Lao tới, cào mọi kẻ trên đường', 'pounce', 'dir', 5.6, 1.1, 7, 78, 32), s('Nấp Bóng', 'Tàng hình, chạy nhanh, đòn kế tiếp rất đau', 'ghost', 'self', 0, 0, 13, 70, 32), s('Chín Mạng', 'Áp sát một tướng địch rồi chém ba nhát liền', 'claws', 'dir', 7.5, 1.6, 42, 74, 44)] },
@@ -22,6 +22,14 @@ export const HEROES: HeroDef[] = [
     s('Phun Nước', 'Tia nước đẩy lùi và làm chậm', 'jet', 'dir', 8, 1.1, 7, 78, 34), s('Vũng Bùn', 'Vũng bùn làm chậm, gây sát thương dần', 'mud', 'point', 7.5, 2.9, 11, 30, 14), s('Vòi Rồng', 'Cột nước xoáy hút địch vào giữa', 'spout', 'point', 8, 3.7, 48, 62, 34)] },
   { name: 'Cọp Rằn', role: 'Đấu sĩ', note: 'Đánh gần lì lợm, càng đánh càng hồi máu', kind: 'fight', col: '#ff9a3a', hp: 720, atk: 58, range: 2, as: 0.98, spd: 6.3, arm: 0.16, buy: [0, 6, 3, 1, 2, 8], sk: [
     s('Cào Ba Nhát', 'Ba nhát cào trước mặt, hồi máu theo sát thương', 'slash', 'dir', 3.3, 0, 7, 36, 16), s('Nhảy Chụp', 'Nhảy tới chỗ chọn, làm chậm kẻ đứng gần', 'leap', 'point', 6.6, 2.3, 11, 66, 30), s('Chúa Sơn Lâm', 'Hoá to trong bảy giây: máu nhiều, đánh nhanh, hút máu', 'crown', 'self', 0, 0, 50, 260, 160)] },
+  { name: 'Chuột Nhắt', role: 'Gài bẫy', note: 'Đặt bẫy giữ đường, chạy trốn rất giỏi', kind: 'shoot', col: '#b8a890', hp: 520, atk: 51, range: 6.6, as: 1.04, spd: 6.5, arm: 0.08, buy: [0, 1, 6, 5, 8, 4], sk: [
+    s('Bẫy Chuột', 'Đặt một cái bẫy: ai giẫm phải bị kẹp đứng yên', 'trap', 'point', 7, 1.2, 9, 86, 38), s('Chui Hang', 'Vụt đi một đoạn rồi tàng hình trong chốc lát', 'burrow', 'dir', 5.6, 0, 12, 0, 0), s('Bầy Chuột', 'Chín con chuột ùa theo hướng chọn, gặm mọi kẻ trên đường', 'swarm', 'dir', 15, 0.7, 42, 46, 22)] },
+  { name: 'Heo Đất', role: 'Đỡ đòn', note: 'Lăn vào giữa đám đông, che chắn cả nhóm', kind: 'tank', col: '#ff8aa8', hp: 840, atk: 46, range: 2, as: 0.85, spd: 5.9, arm: 0.21, buy: [3, 2, 7, 4, 9, 5], sk: [
+    s('Lăn Tròn', 'Lăn xuyên qua mọi kẻ trên đường và làm chậm', 'roll', 'dir', 7.2, 1.3, 9, 68, 30), s('Heo Vàng', 'Khiên cho mình và đồng đội đứng gần', 'piggy', 'self', 5, 5, 13, 85, 42), s('Đập Heo', 'Nhún một nhịp rồi nổ tung: hất choáng địch, hồi máu cả nhóm', 'burst', 'self', 5, 5, 48, 150, 80)] },
+  { name: 'Khỉ Gậy', role: 'Đấu sĩ', note: 'Nhảy vào nhảy ra, gậy với tới rất xa', kind: 'fight', col: '#c88a4a', hp: 670, atk: 56, range: 2.5, as: 1.02, spd: 6.4, arm: 0.14, buy: [0, 6, 1, 3, 8, 4], sk: [
+    s('Gậy Như Ý', 'Gậy dài vụt ra, đâm xuyên và đẩy lùi', 'staff', 'dir', 6, 0.8, 7, 80, 34), s('Đu Dây', 'Đu tới chỗ chọn, rồi đánh nhanh hơn trong bốn giây', 'vine', 'point', 6.4, 2.1, 11, 58, 26), s('Múa Gậy', 'Vừa chạy vừa quay gậy hơn ba giây, đánh mọi kẻ xung quanh', 'whirl', 'self', 3.4, 3.4, 44, 38, 19)] },
+  { name: 'Gà Trống', role: 'Pháp sư', note: 'Trứng thối, tiếng gáy và tia nắng xa', kind: 'mage', col: '#ff6a3a', hp: 560, atk: 46, range: 6, as: 0.88, spd: 6.2, arm: 0.09, buy: [5, 7, 4, 9, 2, 6], sk: [
+    s('Trứng Thối', 'Ném trứng vỡ tung toé, làm chậm kẻ dính phải', 'egg', 'point', 8, 2.3, 6, 82, 36), s('Gáy Vang', 'Địch quanh mình bị chậm, đồng đội chạy nhanh', 'crow', 'self', 5, 5, 12, 58, 26), s('Tia Bình Minh', 'Sáu vệt nắng lần lượt giáng xuống theo hướng chọn', 'sun', 'dir', 16, 2.1, 42, 118, 62)] },
 ]
 export interface Item { name: string; note: string; ico: string; cost: number; atk?: number; as?: number; arm?: number; hp?: number; spd?: number; pow?: number; cdr?: number; ls?: number; save?: number }
 export const ITEMS: Item[] = [

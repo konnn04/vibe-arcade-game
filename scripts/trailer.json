@@ -2,7 +2,7 @@
   {"id":"kart","t":"Kart Race","d":"Drift through an 18-stage tour","s":2,"warm":5},
   {"id":"moba","t":"Bronze Drum Brawl","d":"Four against four on the phones","s":2.3,"warm":70,"phone":"L","y":190},
   {"id":"dungeon","t":"Plushie Dungeon","d":"Fight monsters and collect weapons together","s":2.3,"warm":25,"y":150},
-  {"id":"zombie","t":"Zombie Night","d":"Survive a 12-stage campaign","s":2,"warm":25,"y":150},
+  {"id":"zombie","t":"Zombie Night","d":"Fight through six long maps","s":2,"warm":25,"y":150},
   {"id":"net","t":"Over the Net","d":"Badminton, pickleball and volleyball","s":2.3,"warm":16,"y":110,"o":{"sport":"vol","team":"3","venue":"2"},"bots":5},
   {"id":"hide","t":"Object Hideaway","d":"Hide in plain sight on a Vietnamese street","s":2.3,"warm":32,"y":110,"o":{"screen":"all","map":"0"},"bots":7},
   {"id":"bluff","t":"Tall Tale Diner","d":"Ten ways to bluff","s":2,"warm":20,"phone":"P","y":34},

@@ -19,6 +19,9 @@ const go = (out, env) => {
   sh('go', ['build', '-trimpath', '-ldflags', `-s -w -X main.version=${version}${hookOk ? ' -X main.builtHook=' + hook : ''}`, '-o', out, '.'], { cwd: join(root, 'host'), env: { CGO_ENABLED: '0', ...env } })
   console.log('✓', out.replace(root, '.'), (statSync(out).size / 1e6).toFixed(1) + ' MB')
 }
+// Mỗi lần dựng thêm khoảng 200 MB cache vì cả trang web nằm trong host. Quá 3 GB thì dọn, lần sau chỉ chậm hơn chút.
+const tidy = () => { try { const dir = execFileSync('go', ['env', 'GOCACHE'], { encoding: 'utf8' }).trim(); let n = 0; for (const f of readdirSync(dir, { recursive: true, withFileTypes: true })) if (f.isFile()) n += statSync(join(f.parentPath, f.name)).size; if (n > 3e9) sh('go', ['clean', '-cache']) } catch { /* không dọn được thì thôi */ } }
+if (!process.env.CI) tidy()
 if (on('lab')) go(join(rel, process.platform === 'win32' ? 'arcade-lab.exe' : 'arcade-lab'), {})
 if (on('windows')) go(join(rel, `arcade-lan-${version}-windows-x64.exe`), { GOOS: 'windows', GOARCH: 'amd64' })
 if (on('linux')) { go(join(rel, `arcade-lan-${version}-linux-x64`), { GOOS: 'linux', GOARCH: 'amd64' }); go(join(rel, `arcade-lan-${version}-linux-arm64`), { GOOS: 'linux', GOARCH: 'arm64' }) }

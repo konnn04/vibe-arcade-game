@@ -76,10 +76,14 @@ export class Bot {
       case 5: if (this.ready(2) && l < 4) S.cast(h, 2, 0, 0); else if (this.ready(0) && inn(0, 0.9)) this.at(0, t, 17); else if (this.ready(1) && l < 4) S.cast(h, 1, 0, 0); break
       case 6: if (this.ready(2) && inn(2) && many) this.at(2, t); else if (this.ready(1) && inn(1)) this.at(1, t); else if (this.ready(0) && inn(0, 0.85)) this.at(0, t, 60); break
       case 7: if (this.ready(2) && l < 4 && (many || h.hp < h.mhp * 0.6)) S.cast(h, 2, 0, 0); else if (this.ready(1) && inn(1) && l > 2.2) this.at(1, t); else if (this.ready(0) && l < 3) this.at(0, t, 99); break
+      case 8: if (this.ready(2) && l < 9 && many) this.at(2, t, 11); else if (this.ready(0) && inn(0, 0.8)) this.at(0, t); else if (this.ready(1) && l < 3) this.escape(t); break
+      case 9: if (this.ready(2) && l < 4.2) S.cast(h, 2, 0, 0); else if (this.ready(0) && inn(0, 0.85)) this.at(0, t, 14); else if (this.ready(1) && l < 5) S.cast(h, 1, 0, 0); break
+      case 10: if (this.ready(2) && l < 3) S.cast(h, 2, 0, 0); else if (this.ready(0) && inn(0, 0.9)) this.at(0, t, 60); else if (this.ready(1) && inn(1) && l > 2.6 && (many || h.hp > h.mhp * 0.5)) this.at(1, t); break
+      case 11: if (this.ready(2) && l < 13 && (many || t.stun > 0 || t.slow > 0)) this.at(2, t, 22); else if (this.ready(1) && l < 4.4) S.cast(h, 1, 0, 0); else if (this.ready(0) && inn(0)) this.at(0, t); break
     }
   }
   /** Dùng chiêu nhỏ dọn lính, thú. */
-  private farm(u: Unit) { const h = this.h, use = [[0], [0], [0, 1], [0], [1], [0], [1, 0], [0]][h.h]; for (const i of use) if (this.ready(i) && this.dist(u, h) < HEROES[h.h].sk[i].range * 0.9 + 0.5) { if (HEROES[h.h].sk[i].aim === 'self') this.S.cast(h, i, 0, 0); else this.at(i, u); return } }
-  private escape(t: Hero) { const h = this.h, d = h.t ? -1 : 1, S = this.S; if (S.r() > 0.2 + this.lv * 0.7) return; this.castT = 0.6; if (h.h === 3 && this.ready(1)) S.cast(h, 1, -d, 0); else if (h.h === 0 && this.ready(1)) S.cast(h, 1, 0, 0); else if ((h.h === 1 || h.h === 5 || h.h === 4) && this.ready(1)) S.cast(h, 1, 0, 0); else if (h.h === 6 && this.ready(0) && this.dist(t, h) < 6) this.at(0, t, 60); else if (h.h === 2 && this.ready(1) && this.dist(t, h) < 7) this.at(1, t) }
+  private farm(u: Unit) { const h = this.h, use = [[0], [0], [0, 1], [0], [1], [0], [1, 0], [0], [0], [0], [0, 1], [0, 1]][h.h]; for (const i of use) if (this.ready(i) && this.dist(u, h) < HEROES[h.h].sk[i].range * 0.9 + 0.5) { if (HEROES[h.h].sk[i].aim === 'self') this.S.cast(h, i, 0, 0); else this.at(i, u); return } }
+  private escape(t: Hero) { const h = this.h, d = h.t ? -1 : 1, S = this.S; if (S.r() > 0.2 + this.lv * 0.7) return; this.castT = 0.6; if ((h.h === 3 || h.h === 8 || h.h === 10) && this.ready(1)) S.cast(h, 1, -d, 0); else if (h.h === 0 && this.ready(1)) S.cast(h, 1, 0, 0); else if ((h.h === 1 || h.h === 5 || h.h === 4 || h.h === 9 || h.h === 11) && this.ready(1)) S.cast(h, 1, 0, 0); else if (h.h === 6 && this.ready(0) && this.dist(t, h) < 6) this.at(0, t, 60); else if (h.h === 2 && this.ready(1) && this.dist(t, h) < 7) this.at(1, t) }
 }
 const clampY = (y: number, r: number) => max(-r, min(r, y))

@@ -39,7 +39,7 @@
   "tank": {"warm": 12, "head": 1, "h": 0, "az": 25, "el": 48, "d": 5.5, "up": -0.1},
   "tower": {"warm": 60, "at": "(h=>[h.x+1,.6,h.z,1.7])(s.heroes[0])", "cam": 1, "el": 27, "d": 7, "az": 20},
   "tuong": {"warm": 40, "el": 24, "d": 0.72, "az": 6},
-  "tycoon": {"warm": 60, "h": 0, "d": 3.8, "el": 18, "az": 20},
+  "tycoon": null,
   "wolf": {"warm": 75, "bots": 7, "h": [0, 1], "d": 3.6, "el": 8},
-  "zombie": {"warm": 25, "h": 1, "az": 25, "el": 16, "d": 4.2}
+  "zombie": {"warm": 22, "o": {"mode": "surv", "map": "grave", "level": "hard"}, "h": 1, "az": 25, "el": 24, "d": 6.2, "when": "s.zeds.filter((z) => Math.hypot(z.x - s.heroes[1].x, z.z - s.heroes[1].z) < 4.5).length > 3"}
 }

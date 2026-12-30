@@ -18,7 +18,7 @@ for (const id of ids) {
 await vite.close(); console.log(jobs.map((j) => `${j.id}.${j.o}×${j.vals.length}`).join(' '))
 await run({ phones: 1, port: 25940 + (process.pid % 40), bin: process.env.LAB_BIN }, async (l) => {
   // Mở khoá hết màn để chụp đủ
-  await l.tv.evaluate((g) => { for (const id of g) localStorage.setItem('save-' + id, JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['s' + (i + 1), 1])))) }, ids)
+  await l.tv.evaluate((g) => { for (const id of g) localStorage.setItem('save-' + id, JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, i) => [['s' + (i + 1), 1], ['c' + (i + 1), 1]]).flat())) ) }, ids)
   await l.tv.addStyleTag({ content: 'body.shot *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } body.shot canvas { visibility: visible !important; }' })
   let at = ''
   for (const j of jobs) {
@@ -26,7 +26,7 @@ await run({ phones: 1, port: 25940 + (process.pid % 40), bin: process.env.LAB_BI
     for (const [id, value] of Object.entries(j.set)) await l.nav('option', { id, value })
     mkdirSync(`games/${j.id}/pics`, { recursive: true })
     for (const value of j.vals) {
-      await l.nav('option', { id: j.o, value }); await sleep(900); const { w, h } = await l.tv.evaluate(() => { document.body.classList.add('shot'); return { w: innerWidth, h: innerHeight } })
+      await l.nav('option', { id: j.o, value }); await sleep(j.id === 'tycoon' ? 3500 : 900); const { w, h } = await l.tv.evaluate(() => { document.body.classList.add('shot'); return { w: innerWidth, h: innerHeight } })
       const b = await l.tv.screenshot({ type: 'webp', quality: 68, clip: { x: w * 0.12, y: h * 0.06, width: w * 0.76, height: h * 0.76, scale: 264 / (w * 0.76) } }); await l.tv.evaluate(() => document.body.classList.remove('shot')); writeFileSync(`games/${j.id}/pics/${j.o}-${value}.webp`, b)
     }
   }

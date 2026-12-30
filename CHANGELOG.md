@@ -2,6 +2,16 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.20.0
+
+- **Zombie Night is rebuilt around six long maps.** Each mission is one map you fight through leg by leg, from safe room to safe room. Go inside houses, climb through windows and up stairs to the roof; walls and roofs above you are cut away so you can still see. Missions ask you to find fuel, hold a position, clear nests and beat a boss.
+- Zombie Night also has more guns, frag, fire and smoke bombs, supply drops, special zombies that pin you until a teammate shoves them off, and a smaller HUD. Difficulty now adapts to crews of one to eight.
+- **Four new characters in three games**: Mouse, Pig, Monkey and Rooster join Beast Ring, Plushie Dungeon and Bronze Drum Brawl, each with their own moves and skills. That makes twelve per game, and 48 combo challenges in Beast Ring.
+- **Vietnam Tycoon replaces the old market trading game.** A classic buy-and-build board across Vietnam with 24, 32 or 40 tiles, played by the platform's own animals. Your phone vibrates on your turn, and pop-ups on the TV are outlined in the colour of the player who has to decide.
+- **Spoken lines now have Vietnamese voices**, male and female. Any line not recorded in Vietnamese plays in English.
+- **Rating a game works again**, and if it cannot be sent the form now says why.
+- The Bronze Drum Brawl score no longer hides behind the pause buttons on phones.
+
 ## 0.19.1
 
 - **Survival: one button for medkits, water and the bag.** Hold it to use what you need, tap it to choose. Drinking and bandaging are now animated.

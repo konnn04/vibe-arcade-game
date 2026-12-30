@@ -107,7 +107,7 @@ export function fire(s: DungeonSim, h: HP, G: Gun, m: number, a: number, c: numb
   }
 }
 
-/** Chiêu của tám con thú, mỗi con hai kiểu. */
+/** Chiêu của mười hai con thú, mỗi con hai kiểu. */
 export function cast(s: DungeonSim, h: HP) {
   const m = (s.has(h, 'manh') ? 1.5 : 1) * s.power(h) * s.scale() ** 0.85, a = h.a, L = hypot(h.mx, h.my), run = L > 0.2 ? atan2(h.my, h.mx) : a, long = s.has(h, 'manh') ? 1.35 : 1, id = h.k * 2 + h.v
   s.say('cast', h, id, [h.i, Math.round(a * 100) / 100])
@@ -128,6 +128,14 @@ export function cast(s: DungeonSim, h: HP) {
     case 13: s.zone(8, h.x, h.y, 4.8, 6.5 * long, h); break
     case 14: h.rage = 5 * long; break
     case 15: for (const f of s.foes) { f.mark = 6 * long; if (!f.D.boss) { f.stun = max(f.stun, 0.5); const q = atan2(h.y - f.y, h.x - f.x); f.vx += cos(q) * 5; f.vy += sin(q) * 5 } } break
+    case 16: for (let i = 0; i < 4; i++) { const q = a + PI / 4 + (i * TAU) / 4, l = min(2.4, s.ray(h.x, h.y, q, 2.4) - 0.3); s.proj(12, h.x + cos(q) * l, h.y + sin(q) * l, q, h, 26 * m, { sp: 0, life: 20 * long, boom: 1.8, h: 0.1 }) } break
+    case 17: h.hide = 2 * long; h.ar = min(h.ma, h.ar + 2); h.dash = 0.42; h.dashA = L < 0.2 ? a : run; h.dashHit = new Set(); break
+    case 18: h.dash = 0.72; h.dashA = h.aimOk && L < 0.2 ? a : run; h.dashHit = new Set(); break
+    case 19: s.wipe(h.x, h.y, 4.4, h); s.boom(h.x, h.y, 4.2, 22 * m, h, '', 10); s.vol('spark', h.x, h.y, a, 16, TAU * (15 / 16), 13, 0.7, 0, h.i, 8 * m, { who: h, pierce: 1 }); for (const o of s.hs) if (!o.st && hypot(o.x - h.x, o.y - h.y) < 5.5) o.ar = min(o.ma, o.ar + 3); break
+    case 20: h.spin = 3 * long; h.spinT = 0; h.spinD = 10 * m; break
+    case 21: s.vol('paw', h.x, h.y, a, 12, TAU * (11 / 12), 12, 1.6 * long, 0, h.i, 11 * m, { who: h, pierce: 2, bounce: 3, push: 3 }); break
+    case 22: for (let i = 0; i < 3; i++) { const q = s.clear(h.x + cos(a + i * 2.1), h.y + sin(a + i * 2.1), 0.5); s.allies.push({ id: s.id(), k: 0, x: q.x, y: q.y, a, who: h, t: i, life: 9 * long * (s.has(h, 'bay') ? 1.4 : 1), hp: 9, d: 7 * m * (s.set(h, 'ban') ? 1.5 : 1), cd: 0.3, tgt: 0 }) } break
+    case 23: s.wipe(h.x, h.y, 7, h); for (const f of [...s.foes]) if (hypot(f.x - h.x, f.y - h.y) < 6.5) s.harm(f, 16 * m, { who: h, el: 'fire', push: 6, a: atan2(f.y - h.y, f.x - h.x) }); for (const o of s.hs) if (!o.st && hypot(o.x - h.x, o.y - h.y) < 7) o.en = min(o.me, o.en + 35); s.ev.push('pulse', { x: h.x, y: h.y, a: 6.5, b: h.i }); break
   }
 }
 
