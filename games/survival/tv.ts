@@ -1,7 +1,7 @@
 import { tr } from '@arcade/sdk'
-import { GUNICON } from '../fps/icons'
+import { weaponIcon, weaponName } from './arms'
 import { GUNS } from '../fps/kit'
-import { DOWN, OUT, PLATED, type Actor, type Match } from './sim'
+import { DOWN, OUT, PLATED, type Actor, type Match, held } from './sim'
 import { pan } from './look'
 import './tv.css'
 
@@ -70,9 +70,9 @@ export function booth(root: HTMLElement, canvas: HTMLElement, tag: (i: number) =
       const p = here; card.hidden = spec.mode === 'free' || !p || p.f === OUT || !!s.over
       if (p && !card.hidden) {
         card.style.setProperty('--c', tone(i))
-        card.innerHTML = '<strong></strong><em></em><svg viewBox="0 0 24 18"><path d="' + GUNICON[p.g] + '"/></svg><s><u style="width:' + p.hp + '%"></u></s>'
+        card.innerHTML = '<strong></strong><em></em><svg viewBox="0 0 24 18"><path d="' + weaponIcon(held(p.m, p.g)) + '"/></svg><s><u style="width:' + p.hp + '%"></u></s>'
         card.querySelector('strong')!.textContent = tag(i)
-        card.querySelector('em')!.textContent = [tr('{0} lần hạ', p.k), tr(GUNS[p.g].name), ...(p.m & PLATED ? [tr('Giáp')] : [])].join(' · ')
+        card.querySelector('em')!.textContent = [tr('{0} lần hạ', p.k), tr(weaponName(held(p.m, p.g))), ...(p.m & PLATED ? [tr('Giáp')] : [])].join(' · ')
       }
     },
     dispose() {

@@ -1,4 +1,4 @@
-import { Hero, pets, petNo } from '@arcade/kit3d'
+import { Hero, pets, petNo, POSES } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { DAB, decode, FILL, SC, STANCE, WHITE, type Dab } from './kit'
 
@@ -37,8 +37,8 @@ export class Painted {
     }
   }
   /** Đặt vào chỗ nép với một dáng. */
-  nest(x: number, y: number, z: number, yaw: number, ps: number, dt: number, fast = 14) { const P = STANCE[ps] ?? STANCE[0]; this.root.position.set(x, y, z); this.root.rotation.y = yaw; this.tilt.rotation.set(P.rx, 0, P.rz); this.tilt.position.set(P.dx ?? 0, P.dy, P.dz); this.hero.set(P.pose, dt, fast); for (const o of this.still) o.rotation.set(0, 0, 0); if (this.face) this.face.visible = false }
-  free() { this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0); if (this.face) this.face.visible = true }
+  nest(x: number, y: number, z: number, yaw: number, ps: number, dt: number, fast = 14, go = 0) { const P = STANCE[ps] ?? STANCE[0], t = this.run; this.root.position.set(x, y + Math.abs(Math.sin(t)) * 0.07 * go, z); this.root.rotation.set(0, yaw, Math.sin(t) * 0.12 * go); this.tilt.rotation.set(P.rx, 0, P.rz); this.tilt.position.set(P.dx ?? 0, P.dy, P.dz); let pose = P.pose; if (go && (ps === 0 || ps === 6)) { const r = POSES.run(t, go * 0.8); pose = { ...pose, ll: r.ll, rl: r.rl } } this.hero.set(pose, dt, fast); for (const o of this.still) o.rotation.set(0, 0, 0); if (this.face) this.face.visible = false }
+  free() { this.root.rotation.z = 0; this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0); if (this.face) this.face.visible = true }
   set eyes(on: boolean) { if (this.face) this.face.visible = on }
   /** Tia chạm thân ở đâu, trả về điểm ở tư thế dựng. Thân được nướng thành khối đứng yên cho nhanh. */
   hit(ray: THREE.Raycaster, key: string): { p: THREE.Vector3; at: THREE.Vector3; d: number } | null {

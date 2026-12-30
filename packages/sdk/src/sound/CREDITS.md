@@ -26,6 +26,10 @@ Sources listed the recordings as **CC0 1.0** on 27 December 2026. We credit the 
 
 | Fire, ice, earth, shadow, healing, teleport, sword, cannon, explosion, reload | look up the source filenames in `tools/sound/spec.mjs` | [opengameart.org](https://opengameart.org) |
 
+## Voices
+
+Voices: AI speech, made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). The lines are in `tools/sound/voice/`, packed by `node tools/sound/voice.mjs`.
+
 ## Freesound recordings (CC0)
 
 | ID | Title | Recordist |

@@ -1,0 +1,381 @@
+{
+ "out": "../../../artifacts/tmp/voice/en",
+ "cast": {
+  "a": {
+   "voice": "am_puck",
+   "blend": "am_fenrir",
+   "mix": 0.3,
+   "speed": 1.08,
+   "pitch": 0.6,
+   "pause": 0.2,
+   "fx": "none",
+   "lufs": -17
+  },
+  "b": {
+   "voice": "af_heart",
+   "blend": "af_bella",
+   "mix": 0.35,
+   "speed": 1.06,
+   "pitch": 0.8,
+   "pause": 0.2,
+   "fx": "none",
+   "lufs": -17
+  },
+  "c": {
+   "voice": "bm_fable",
+   "blend": "am_onyx",
+   "mix": 0.4,
+   "speed": 0.98,
+   "pitch": -1.6,
+   "pause": 0.25,
+   "fx": "none",
+   "lufs": -17
+  },
+  "d": {
+   "voice": "bf_isabella",
+   "blend": "af_nova",
+   "mix": 0.3,
+   "speed": 1.02,
+   "pitch": 2.6,
+   "pause": 0.2,
+   "fx": "none",
+   "lufs": -17
+  },
+  "host": {
+   "voice": "am_michael",
+   "blend": "am_onyx",
+   "mix": 0.35,
+   "speed": 1.0,
+   "pitch": -1.2,
+   "pause": 0.25,
+   "fx": "room",
+   "lufs": -16
+  },
+  "tale": {
+   "voice": "bm_george",
+   "blend": "bf_emma",
+   "mix": 0.12,
+   "speed": 0.9,
+   "pitch": -1.4,
+   "pause": 0.4,
+   "fx": "room",
+   "lufs": -17
+  },
+  "radio": {
+   "voice": "af_nova",
+   "blend": "bf_emma",
+   "mix": 0.3,
+   "speed": 1.04,
+   "pitch": 0,
+   "pause": 0.2,
+   "fx": "radio",
+   "lufs": -16
+  }
+ },
+ "lines": {
+  "taunt0a": {
+   "who": "a",
+   "text": "I swear! I swear on my noodles!"
+  },
+  "taunt0b": {
+   "who": "b",
+   "text": "Honestly, would I ever lie to you?"
+  },
+  "taunt0c": {
+   "who": "c",
+   "text": "On my life, it's true."
+  },
+  "taunt0d": {
+   "who": "d",
+   "text": "I swear it, darling!"
+  },
+  "taunt1a": {
+   "who": "a",
+   "text": "Liar! Big fat liar!"
+  },
+  "taunt1b": {
+   "who": "b",
+   "text": "Oh, what a lie!"
+  },
+  "taunt1c": {
+   "who": "c",
+   "text": "That is a lie, my friend."
+  },
+  "taunt1d": {
+   "who": "d",
+   "text": "Oh, you naughty little liar!"
+  },
+  "taunt2a": {
+   "who": "a",
+   "text": "Come on, trust me!"
+  },
+  "taunt2b": {
+   "who": "b",
+   "text": "Trust me. I'm sweet."
+  },
+  "taunt2c": {
+   "who": "c",
+   "text": "You can trust an old man."
+  },
+  "taunt2d": {
+   "who": "d",
+   "text": "Don't you trust me?"
+  },
+  "taunt3a": {
+   "who": "a",
+   "text": "You're shaking, buddy!"
+  },
+  "taunt3b": {
+   "who": "b",
+   "text": "Aww, your hands are shaking!"
+  },
+  "taunt3c": {
+   "who": "c",
+   "text": "Look at those hands shake."
+  },
+  "taunt3d": {
+   "who": "d",
+   "text": "Somebody is nervous!"
+  },
+  "taunt4a": {
+   "who": "a",
+   "text": "Go on, call it! I dare you!"
+  },
+  "taunt4b": {
+   "who": "b",
+   "text": "Do you dare to call me?"
+  },
+  "taunt4c": {
+   "who": "c",
+   "text": "Call me. If you dare."
+  },
+  "taunt4d": {
+   "who": "d",
+   "text": "Come on, are you brave enough?"
+  },
+  "taunt5a": {
+   "who": "a",
+   "text": "Oh no! This is bad!"
+  },
+  "taunt5b": {
+   "who": "b",
+   "text": "Oh my goodness!"
+  },
+  "taunt5c": {
+   "who": "c",
+   "text": "Good heavens!"
+  },
+  "taunt5d": {
+   "who": "d",
+   "text": "Oh dear, oh dear!"
+  },
+  "taunt6a": {
+   "who": "a",
+   "text": "Hah! That was too easy!"
+  },
+  "taunt6b": {
+   "who": "b",
+   "text": "Hah! I love this game!"
+  },
+  "taunt6c": {
+   "who": "c",
+   "text": "Hah! Wonderful, wonderful."
+  },
+  "taunt6d": {
+   "who": "d",
+   "text": "Hah! You should see your face!"
+  },
+  "taunt7a": {
+   "who": "a",
+   "text": "Hey boss! Help me out here!"
+  },
+  "taunt7b": {
+   "who": "b",
+   "text": "Boss, please, help me!"
+  },
+  "taunt7c": {
+   "who": "c",
+   "text": "Boss, a little help, please."
+  },
+  "taunt7d": {
+   "who": "d",
+   "text": "Somebody call the boss, please!"
+  },
+  "liar": {
+   "who": "host",
+   "text": "Liar!"
+  },
+  "truth": {
+   "who": "host",
+   "text": "It's the truth!"
+  },
+  "allTrue": {
+   "who": "host",
+   "text": "All true!"
+  },
+  "allLies": {
+   "who": "host",
+   "text": "Every single one is a lie!"
+  },
+  "spot": {
+   "who": "host",
+   "text": "Spot on!"
+  },
+  "missed": {
+   "who": "host",
+   "text": "Missed it!"
+  },
+  "allin": {
+   "who": "host",
+   "text": "All in!"
+  },
+  "alive": {
+   "who": "host",
+   "text": "Still alive!"
+  },
+  "bomb": {
+   "who": "host",
+   "text": "It's the bomb!"
+  },
+  "slam": {
+   "who": "host",
+   "text": "Table slam!"
+  },
+  "pot": {
+   "who": "host",
+   "text": "Open the hotpot!"
+  },
+  "judge": {
+   "who": "host",
+   "text": "Time for judgement."
+  },
+  "ruler": {
+   "who": "host",
+   "text": "We have a winner! The diner is yours!"
+  },
+  "lasta": {
+   "who": "a",
+   "text": "Last card!"
+  },
+  "lastb": {
+   "who": "b",
+   "text": "Last one! Last card!"
+  },
+  "lastc": {
+   "who": "c",
+   "text": "One card left."
+  },
+  "lastd": {
+   "who": "d",
+   "text": "Last card, darlings!"
+  },
+  "night": {
+   "who": "tale",
+   "text": "Night falls. Everyone, close your eyes."
+  },
+  "news": {
+   "who": "tale",
+   "text": "A letter came in the night. Read it in secret."
+  },
+  "dawnBad": {
+   "who": "tale",
+   "text": "The sun rises. But something terrible happened last night."
+  },
+  "dawnGood": {
+   "who": "tale",
+   "text": "A peaceful night. Nobody was harmed."
+  },
+  "talk": {
+   "who": "tale",
+   "text": "Who is the wolf? Speak up!"
+  },
+  "name": {
+   "who": "tale",
+   "text": "Choose who will stand trial."
+  },
+  "defend": {
+   "who": "tale",
+   "text": "You stand accused. What do you have to say?"
+  },
+  "verdict": {
+   "who": "tale",
+   "text": "Hang them, or set them free? Vote now."
+  },
+  "spared": {
+   "who": "tale",
+   "text": "Nobody will hang today."
+  },
+  "wolves": {
+   "who": "tale",
+   "text": "The wolves have taken the village."
+  },
+  "village": {
+   "who": "tale",
+   "text": "The village is safe at last."
+  },
+  "planted": {
+   "who": "radio",
+   "text": "The bomb has been planted."
+  },
+  "defused": {
+   "who": "radio",
+   "text": "Bomb defused."
+  },
+  "detonated": {
+   "who": "radio",
+   "text": "The bomb went off."
+  },
+  "timeout": {
+   "who": "radio",
+   "text": "Time is up."
+  },
+  "double": {
+   "who": "radio",
+   "text": "Double kill!"
+  },
+  "triple": {
+   "who": "radio",
+   "text": "Triple kill!"
+  },
+  "quad": {
+   "who": "radio",
+   "text": "Four down!"
+  },
+  "rampage": {
+   "who": "radio",
+   "text": "Unstoppable!"
+  },
+  "go": {
+   "who": "radio",
+   "text": "Go, go, go!"
+  },
+  "moved": {
+   "who": "radio",
+   "text": "The zone has moved."
+  },
+  "victory": {
+   "who": "radio",
+   "text": "Victory is yours!"
+  },
+  "defeat": {
+   "who": "radio",
+   "text": "You have been defeated."
+  },
+  "shrink": {
+   "who": "radio",
+   "text": "Warning. The safe zone is shrinking."
+  },
+  "supply": {
+   "who": "radio",
+   "text": "Supply drop incoming."
+  },
+  "survivor": {
+   "who": "radio",
+   "text": "Winner, winner! You are the last one standing!"
+  },
+  "lie": {
+   "who": "host",
+   "text": "It's a lie!"
+  }
+ }
+}

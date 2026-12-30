@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tr } from '@arcade/sdk'
-import { buzz } from '@arcade/sdk/controls'
+import { buzz, PadButton } from '@arcade/sdk/controls'
+import { useSlot } from '@arcade/sdk/layout'
 import { BOMBICON, GUNICON } from '../fps/icons'
 import { GUNS, PISTOL } from '../fps/kit'
 import { pad, XHAIR, XKIND, XSIZE } from '../fps/look'
-import { AMMO, AMMOS, ARMOR, DRINK, FEED, FOG, KIT, MOLO, nameOf, PACK } from './items'
+import { AMMO, AMMOS, ARMOR, DRINK, FEED, FOG, KIT, MELEE, MOLO, nameOf, PACK, PAN, PARTS, SIGHT } from './items'
+import { HANDICON } from './arms'
 import { opt, saveOpt } from './look'
 import type { Hud, Near } from './sim'
 
@@ -15,11 +17,48 @@ const PATH: Record<string, string> = {
   pack: 'M8.500 4.500a3.500 3.500 0 0 1 7 0A5.500 5.500 0 0 1 19.500 10v10a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V10a5.500 5.500 0 0 1 4-5.500zm2-.4h3a1.500 1.500 0 0 0-3 0zM8 9v2h8V9zm-.5 5v5h9v-5h-3v1.500h-3V14z',
   ammo: 'M5 3.500c1.600 1.300 2.500 3 2.500 5V10h-5V8.500c0-2 .9-3.700 2.500-5zM2.500 11.500h5v9h-5zM12 3.500c1.600 1.300 2.500 3 2.500 5V10h-5V8.500c0-2 .9-3.700 2.500-5zM9.500 11.500h5v9h-5zM19 3.500c1.600 1.300 2.500 3 2.500 5V10h-5V8.500c0-2 .9-3.700 2.500-5zM16.500 11.500h5v9h-5z',
 }
-const tint = (t: number) => t < ARMOR ? '#fff1cf' : t === ARMOR ? '#7cc8ff' : t === KIT ? '#7dffb9' : t === DRINK ? '#6ff1ff' : t === PACK ? '#cbe886' : t === MOLO ? '#ffa45c' : t === FOG ? '#d5dde4' : AMMOS[t - AMMO].color
+const tint = (t: number) => t < ARMOR ? '#fff1cf' : t === ARMOR ? '#7cc8ff' : t === KIT ? '#7dffb9' : t === DRINK ? '#6ff1ff' : t === PACK ? '#cbe886' : t === MOLO ? '#ffa45c' : t === FOG ? '#d5dde4' : t >= SIGHT ? '#ffb3e4' : t >= PAN ? '#f0bd86' : AMMOS[t - AMMO].color
 export const Item = ({ t }: { t: number }) => t < ARMOR
   ? <svg className="sb-ico" viewBox="0 0 24 18" fill={tint(t)} aria-hidden><path d={GUNICON[t]} /></svg>
+  : t >= PAN ? <svg className="sb-ico" viewBox="0 0 24 18" fill={tint(t)} aria-hidden><path fillRule="evenodd" d={HANDICON[t - PAN + 1]} /></svg>
   : <svg className="sb-ico" viewBox="0 0 24 24" fill={tint(t)} aria-hidden><path fillRule="evenodd" d={t >= MOLO ? BOMBICON[t - MOLO] : PATH[t === ARMOR ? 'armor' : t === KIT ? 'kit' : t === DRINK ? 'drink' : t === PACK ? 'pack' : 'ammo']} /></svg>
-export const BagIcon = () => <svg className="pad-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path fillRule="evenodd" d={PATH.pack} /></svg>
+/** Còn khẩu nào chưa gắn phụ kiện loại này không. */
+const lacks = (h: Hud, t: number) => !(h.at & 1 << t - SIGHT) || h.alt >= 0 && !(h.altAt & 1 << t - SIGHT)
+/**
+ * Một nút cho thuốc, nước và túi đồ: chạm mở ba ô để chọn, giữ thì dùng ngay món đang cần.
+ * Đang dùng dở thì chạm để ngừng.
+ */
+export function Quick({ h, use, open }: { h: Hud; use(k: 'heal' | 'drink'): void; open(): void }) {
+  const at = useSlot('bag'), [show, setShow] = useState(false), timer = useRef(0), held = useRef(false), busy = h.using === 'kit' || h.using === 'drink'
+  const best = h.kits && h.hp < 75 ? 'heal' : h.drinks && h.boost < 6 ? 'drink' : h.kits && h.hp < 100 ? 'heal' : null
+  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => { if (!show) return; const t = window.setTimeout(() => setShow(false), 3500); return () => clearTimeout(t) }, [show])
+  const press = (d: boolean) => {
+    clearTimeout(timer.current)
+    if (d) { held.current = false; if (busy) { held.current = true; setShow(false); use(h.using === 'kit' ? 'heal' : 'drink') } else timer.current = window.setTimeout(() => { held.current = true; if (best) { buzz(16); setShow(false); use(best) } else setShow(true) }, 340) }
+    else if (!held.current) setShow(!show)
+  }
+  const need = !busy && !!h.kits && h.hp < 50, pick = (fn: () => void) => () => { buzz(12); setShow(false); fn() }
+  return <>
+    <PadButton slot="bag" className={'round sr-quick' + (show || h.load > h.room * .9 ? ' sr-gold' : need ? ' need' : '')} label={tr(busy ? 'Ngừng' : 'Thuốc, nước, túi đồ')} onChange={press}>
+      <svg className="pad-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path fillRule="evenodd" d={PATH[busy ? h.using : need ? 'kit' : 'pack']} /></svg>
+      {busy ? <svg className="sr-ring" viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="18.500" pathLength="100" strokeDasharray={`${h.progress * 100} 100`} /></svg> : h.kits + h.drinks > 0 && <i className="sr-two">{h.kits > 0 && <b style={{ background: '#18b887' }}>{h.kits}</b>}{h.drinks > 0 && <b style={{ background: '#1494a8' }}>{h.drinks}</b>}</i>}
+    </PadButton>
+    {show && at && !at.edit && <div className="sr-fan" style={{ left: Math.max(118, Math.min(at.W - 118, at.x)), top: at.y - at.d / 2 - 8 }}>
+      <button disabled={!h.kits || h.hp >= 100} aria-label={tr('Dùng hộp cứu thương')} onClick={pick(() => use('heal'))}><Item t={KIT} /><span>{tr('Cứu thương')}</span><b>{h.kits}</b></button>
+      <button disabled={!h.drinks} aria-label={tr('Uống nước tăng lực')} onClick={pick(() => use('drink'))}><Item t={DRINK} /><span>{tr('Uống nước')}</span><b>{h.drinks}</b></button>
+      <button aria-label={tr('Mở túi đồ')} onClick={pick(open)}><Item t={PACK} /><span>{tr('Túi đồ')}</span></button>
+    </div>}
+  </>
+}
+/** Ba ô vũ khí: hai súng và ô phụ (tay không hoặc đồ đánh gần). */
+export function Weapons({ h, act }: { h: Hud; act: Do }) {
+  const one = h.flip ? h.alt : h.g, two = h.flip ? h.g : h.alt, now = h.fist ? 2 : +h.flip
+  const gun = (g: number, k: number) => { const on = now === k; return <button key={k} className={on ? 'on' : ''} disabled={g < 0} aria-pressed={on} aria-label={g < 0 ? tr('Ô súng trống') : tr(GUNS[g].name)} onPointerDown={() => { if (!on) { buzz(10); act('hold ' + k) } }}>
+    {g >= 0 && <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path d={GUNICON[g]} /></svg>}{on && <span><b className={h.mag ? '' : 'dry'}>{h.mag}</b><i style={{ color: AMMOS[FEED[g]].color }}>{h.ammo}</i></span>}
+  </button> }
+  return <div className="sr-arms">{gun(one, 0)}{gun(two, 1)}<button className={now === 2 ? 'on' : ''} aria-pressed={now === 2} aria-label={tr(MELEE[h.mel].name)} onPointerDown={() => { buzz(10); act('hold ' + (now === 2 ? +h.flip : 2)) }}><svg viewBox="0 0 24 18" fill="currentColor" aria-hidden><path fillRule="evenodd" d={HANDICON[h.mel]} /></svg></button></div>
+}
 const title = (t: number) => tr(t < ARMOR ? GUNS[t].name : nameOf(t))
 type Do = (cmd: string) => void
 
@@ -27,7 +66,7 @@ type Do = (cmd: string) => void
 export function Around({ h, act, tall }: { h: Hud; act: Do; tall?: boolean }) {
   // Lúc đang chạy chỉ gợi ý món dùng được; mở túi mới thấy hết
   const mine = [h.g, h.alt], fits = (t: number) => t >= AMMO && t < PACK && mine.some((g) => g >= 0 && FEED[g] === t - AMMO)
-  const list = tall ? h.near : h.near.filter(([, t, n]) => t < ARMOR ? !mine.includes(t) : t === ARMOR ? n > h.armor : t === PACK ? !h.pack : t < AMMO || t >= MOLO || fits(t))
+  const list = tall ? h.near : h.near.filter(([, t, n]) => t < ARMOR ? !mine.includes(t) : t === ARMOR ? n > h.armor : t >= SIGHT ? lacks(h, t) : t >= PAN ? h.mel !== t - PAN + 1 : t === PACK ? !h.pack : t < AMMO || t >= MOLO || fits(t))
   if (!list.length) return tall ? <p className="sb-none">{tr('Quanh đây không có gì')}</p> : null
   let last = -99
   return <div className={'sb-near' + (tall ? ' tall' : '')}>
@@ -41,14 +80,15 @@ export function Around({ h, act, tall }: { h: Hud; act: Do; tall?: boolean }) {
   </div>
 }
 /** Túi đồ: bên trái là đồ quanh mình, bên phải là đồ đang mang. */
-export function Bag({ h, act, use, close }: { h: Hud; act: Do; use(k: 'heal' | 'drink' | 'swap'): void; close(): void }) {
+export function Bag({ h, act, use, close }: { h: Hud; act: Do; use(k: 'heal' | 'drink'): void; close(): void }) {
   const drop = (cmd: string) => { buzz(10); act('drop ' + cmd) }
-  const guns: [string, number, number][] = [['g', h.g, h.mag], ['alt', h.alt, h.altMag]]
+  const guns: [string, number, number, number][] = [['g', h.g, h.mag, h.at], ['alt', h.alt, h.altMag, h.altAt]]
   return <div className="sb" role="dialog" aria-label={tr('Túi đồ')}>
     <header><h2>{tr('Túi đồ')}</h2><div className={'sb-load' + (h.load > h.room * .9 ? ' full' : '')}><i style={{ width: Math.min(100, h.load / h.room * 100) + '%' }} /><b>{h.load}/{h.room}</b></div><button className="sb-x" aria-label={tr('Đóng túi đồ')} onClick={close}>✕</button></header>
     <section><h3>{tr('Quanh đây')}</h3><Around h={h} act={act} tall /></section>
     <section><h3>{tr('Đang mang')}</h3><div className="sb-rows">
-      {guns.map(([id, g, mag], k) => g >= 0 && <div key={id} className="sb-row gun"><Item t={g} /><span>{tr(GUNS[g].name)}<small style={{ color: AMMOS[FEED[g]].color }}>{mag} / {h.bag[FEED[g]]}</small></span>{k > 0 && <button onClick={() => { buzz(10); use('swap') }}>{tr('Cầm')}</button>}{g !== PISTOL && <button className="off" onClick={() => drop(id)}>{tr('Vứt')}</button>}</div>)}
+      {guns.map(([id, g, mag, at], k) => g >= 0 && <div key={id} className="sb-row gun"><Item t={g} /><span>{tr(GUNS[g].name)}<small style={{ color: AMMOS[FEED[g]].color }}>{mag} / {h.bag[FEED[g]]}</small></span><div className="sb-parts">{PARTS.map((n, i) => { const on = !!(at & 1 << i), move = on && (k ? !(h.at & 1 << i) : h.alt >= 0 && !(h.altAt & 1 << i)); return <button key={n} disabled={!on} className={on ? 'on' : ''} aria-label={on ? tr(move ? 'Chuyển {0} sang súng kia' : 'Tháo {0}', tr(n)) : tr('Chưa có {0}', tr(n))} onClick={() => { buzz(10); act(`mod ${id} ${i}`) }}><Item t={SIGHT + i} />{on && <em>{move ? '⇄' : '×'}</em>}</button> })}</div>{k > 0 && <button onClick={() => { buzz(10); act('hold ' + +!h.flip) }}>{tr('Cầm')}</button>}{g !== PISTOL && <button className="off" onClick={() => drop(id)}>{tr('Vứt')}</button>}</div>)}
+      {h.mel > 0 && <div className="sb-row"><Item t={PAN + h.mel - 1} /><span>{tr(MELEE[h.mel].name)}</span><button className="off" onClick={() => drop('mel')}>{tr('Vứt')}</button></div>}
       {h.kits > 0 && <div className="sb-row"><Item t={KIT} /><span>{tr('Hộp cứu thương')}</span><b>{h.kits}</b><button disabled={h.hp >= 100} onClick={() => { use('heal'); close() }}>{tr('Dùng')}</button><button className="off" onClick={() => drop('kit 1')}>{tr('Vứt')}</button></div>}
       {h.drinks > 0 && <div className="sb-row"><Item t={DRINK} /><span>{tr('Nước tăng lực')}</span><b>{h.drinks}</b><button onClick={() => { use('drink'); close() }}>{tr('Uống')}</button><button className="off" onClick={() => drop('drink 1')}>{tr('Vứt')}</button></div>}
       {h.bombs.map((n, k) => n > 0 && <div key={'m' + k} className="sb-row"><Item t={MOLO + k} /><span>{tr(nameOf(MOLO + k))}</span><b>{n}</b><button className="off" onClick={() => drop(k ? 'fog' : 'burn')}>{tr('Vứt')}</button></div>)}

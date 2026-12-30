@@ -5,12 +5,8 @@
 .sr-pad .pad-btn.sr-fire { --btn: rgba(232,72,48,.72); border: 3px solid #ffd9ab; touch-action: none; }
 .sr-pad .pad-btn.sr-gold { --btn: #ffc451; --btn-ink: #14223a; }
 .sr-pad .pad-btn.sr-gold .pad-ico { filter: none; }
-.sr-pad .pad-btn.sr-med { --btn-ink: #7dffd2; }
-.sr-pad .pad-btn.sr-burn { --btn-ink: #ffa45c; } .sr-pad .pad-btn.sr-fog { --btn-ink: #e3eaf0; }
-.sr-med em, .sr-can em, .sr-burn em, .sr-fog em { position: absolute; right: -3px; top: -3px; min-width: 1.5em; padding: 0 .3em; border-radius: 9px; background: #18b887; color: #fff; font: 800 11px/1.5em 'Baloo 2', sans-serif; }
 .sr-pad .pad-btn.sr-use { --btn: rgba(18,142,112,.88); border-color: #bffff0; overflow: visible; }
 .sr-use span { position: absolute; top: calc(100% + 3px); left: 50%; translate: -50%; white-space: nowrap; font: 800 12px/1.2 'Baloo 2', sans-serif; text-shadow: 0 0 3px #0b1826, 0 1px 2px #0b1826; }
-.sr-gun-ico { display: block; width: calc(var(--d) * .7); height: calc(var(--d) * .5); }
 .sr-ring { position: absolute; inset: -7px; rotate: -90deg; fill: none; stroke: #ffda56; stroke-width: 3; }
 button.sr-map-btn { position: absolute; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; transform: none; }
 .sr-pad .pad-stick-base { background: rgba(12,26,42,.34); border: 2px solid rgba(255,255,255,.5); }
@@ -26,20 +22,12 @@ button.sr-map-btn { position: absolute; background: none; border: 0; border-radi
 .sr-hp i { position: relative; display: block; width: 25vh; height: 6px; border-radius: 4px; background: #0b182690; }
 .sr-hp s { display: block; height: 100%; border-radius: 4px; background: currentColor; }
 .sr-hp u { position: absolute; left: 0; top: -5px; height: 3px; border-radius: 2px; background: #6fc6ff; }
-.sr-guns:disabled { opacity: 1; }
-.sr-arms { position: absolute; z-index: 3; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 20px)); translate: -50%; }
-.sr-arms .sr-guns { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 4px; background: none; border: 0; box-shadow: none; color: #fff; font: 800 15px/1 'Baloo 2', sans-serif; text-shadow: 0 1px 3px #0b1826; }
-.sr-guns b { min-width: 1.2em; text-align: right; font-size: 27px; } .sr-guns b.dry { color: #ff6a55; }
-.sr-guns i { min-width: 1.6em; font-style: normal; font-size: 16px; text-align: left; }
 .sr-boost { font: 800 12px/1 'Baloo 2', sans-serif; color: #5cf0ff; }
-.sr-pad .pad-btn.sr-can { --btn-ink: #6ff1ff; } .sr-can em { background: #1494a8; } .sr-burn em { background: #c8451c; } .sr-fog em { background: #5a6b78; }
 .sr-got { position: absolute; left: 50%; bottom: 27%; translate: -50%; white-space: nowrap; pointer-events: none; font: 800 14px/1 'Baloo 2', sans-serif; color: #ffe9a8; text-shadow: 0 0 3px #0b1826, 0 1px 3px #0b1826; }
 .sr-got.warn { bottom: 34%; color: #ff9a86; }
 .sr-watch { position: absolute; left: 50%; bottom: 5%; translate: -50%; display: flex; align-items: center; gap: 12px; }
 .sr-watch b { padding: .4em 1em; border-radius: 99px; background: #0b2034b8; white-space: nowrap; }
 .sr-watch button { width: 52px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: #0b2034c8; color: #ffdc79; font: 800 28px/1 'Baloo 2', sans-serif; box-shadow: none; }
-.sr-guns svg { width: 38px; height: 26px; filter: drop-shadow(0 1px 2px #0b1826); }
-.sr-guns small svg { width: 24px; height: 17px; opacity: .65; }
 .sr-cross { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .sr-cross::after { content: ''; position: absolute; width: calc(2.5px * var(--k)); height: calc(2.5px * var(--k)); translate: -50% -50%; border-radius: 50%; background: var(--x); box-shadow: 0 0 0 1px #0b182699; }
 .sr-cross.k-dot::after { width: calc(5px * var(--k)); height: calc(5px * var(--k)); }
@@ -87,3 +75,19 @@ button.sr-map-btn { position: absolute; background: none; border: 0; border-radi
 .sr-blow { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 8px; border-radius: 999px; background: #a51f12e0; color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; pointer-events: none; animation: sr-blow .45s ease-out; }
 .sr-blow b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #ffd23f; color: #5a1408; font-size: 24px; }
 @keyframes sr-blow { from { scale: 1.25; } }
+/* Ba ô vũ khí */
+.sr-arms { position: absolute; z-index: 3; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 20px)); translate: -50%; display: flex; gap: 5px; }
+.sr-arms button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 50px; min-height: 40px; height: 40px; padding: 0 7px; border: 1.5px solid #ffffff4a; border-radius: 10px; background: #0b203466; color: #fff; box-shadow: none; opacity: .8; font: 800 14px/1 'Baloo 2', sans-serif; text-shadow: 0 1px 3px #0b1826; }
+.sr-arms button.on { border-color: #ffc451; background: #0b2034c0; opacity: 1; } .sr-arms button:disabled { opacity: .35; }
+.sr-arms svg { flex: none; width: 32px; height: 24px; filter: drop-shadow(0 1px 2px #0b1826); }
+.sr-arms span { display: flex; align-items: baseline; gap: 5px; } .sr-arms b { min-width: 1.15em; text-align: right; font-size: 23px; } .sr-arms b.dry { color: #ff6a55; } .sr-arms i { min-width: 1.5em; font-style: normal; text-align: left; }
+/* Nút gộp thuốc, nước, túi */
+.sr-pad .pad-btn.sr-quick { overflow: visible; } .sr-pad .pad-btn.sr-quick.need { --btn: rgba(24,150,112,.92); animation: sr-need 1s ease-in-out infinite alternate; }
+@keyframes sr-need { to { box-shadow: 0 0 0 6px #7dffd255; } }
+.sr-two { position: absolute; right: -5px; top: -6px; display: flex; gap: 2px; font-style: normal; } .sr-two b { min-width: 17px; padding: 0 3px; border-radius: 9px; color: #fff; font: 800 11px/17px 'Baloo 2', sans-serif; text-align: center; }
+.sr-fan { position: absolute; z-index: 6; translate: -50% -100%; display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: #0b2034ee; animation: sr-fan .14s ease-out; }
+@keyframes sr-fan { from { opacity: 0; scale: .85; } }
+.sr-fan button { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; width: 70px; height: 58px; min-height: 0; padding: 0; border: 0; border-radius: 11px; background: #ffffff1c; color: #fff; box-shadow: none; font: 800 12px/1.1 'Baloo 2', sans-serif; white-space: nowrap; } .sr-fan button:disabled { opacity: .38; }
+.sr-fan .sb-ico { width: 28px; height: 28px; } .sr-fan b { position: absolute; right: 5px; top: 3px; font-size: 14px; }
+.sb-parts { display: flex; gap: 4px; } .sb-row .sb-parts button { position: relative; width: 38px; padding: 0; display: grid; place-items: center; background: #ffffff12; border: 1.5px dashed #ffffff40; } .sb-row .sb-parts button.on { background: #6a3a68; border: 1.5px solid #ffb3e4; } .sb-row .sb-parts .sb-ico { width: 24px; height: 18px; } .sb-parts em { position: absolute; right: 1px; top: 0; color: #fff; font: 800 11px/1 sans-serif; }
+.dot-sight{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#ff3a2e;box-shadow:0 0 6px #ff3a2ecc;pointer-events:none}

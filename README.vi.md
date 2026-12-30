@@ -20,8 +20,8 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 
 | Game | Người | Hình hiện ở |
 |---|---|---|
-| Vua Chài | 1 đến 8: quăng câu, giật cá lên trời rồi bắn rớt; nướng, nấu, bán lấy tiền mua đồ nghề; 30 loài cá, năm vùng biển, năm trùm; ra khơi, câu tự do, đua vua chài | góc nhìn riêng trên từng điện thoại, TV quay cả đảo |
-| Tắc Kè Đổi Màu | 1 đến 8, máy vào chỗ trống: chọn chỗ, tạo dáng, tự tô mình cho tiệp màu nền trước khi thợ săn tới | điện thoại; TV xem toàn cảnh |
+| Vua Chài | 1 đến 8: quăng câu, giật cá lên trời rồi bắn rớt; nướng, nấu, đặt cược, bán lấy tiền mua đồ nghề; 30 loài cá, năm vùng biển, năm trùm; ra khơi, câu tự do, đua vua chài | góc nhìn riêng trên từng điện thoại, TV quay cả đảo |
+| Tắc Kè Đổi Màu | 1 đến 8, máy vào chỗ trống: chọn chỗ, tạo dáng, bám tường, tự tô mình cho tiệp màu nền trước khi thợ săn tới | điện thoại; TV xem toàn cảnh |
 | Vẽ Bậy Đoán Bừa | 1 đến 8, vẽ trên điện thoại rồi chuyền tay nhau đoán: 13 cách chơi như chuyền tay, bịt mắt vẽ, phim hoạt hoạ, đoán nhanh, hoạ sĩ giả; lưu tập tranh thành ảnh hoặc GIF | TV chiếu lại từng nét, giấy vẽ trên điện thoại |
 | Ngỗng Thật Vịt Gian | 1 đến 8, máy vào cho đủ 6: làm việc vặt trên bản đồ, vịt gian phá ngầm, họp và bỏ phiếu; 3 bản đồ, 22 vai, 19 việc, bốn chế độ | góc nhìn riêng trên từng điện thoại, TV hiện tin chung và cuộc họp |
 | Hội Làng Trăm Trò | 1 đến 8: năm bàn hội 3D vừa đi vừa choảng nhau với 16 món đồ nghề, 43 trò nhỏ, 34 trò chớp nhoáng; chơi từng trò, giải đấu hoặc cả làng góp sức | cả làng trên TV, tay cầm đổi theo từng trò |
@@ -45,7 +45,7 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Bom Nước Xóm Nhỏ | 1 đến 8, đặt bom nước, nhốt bong bóng, chia đội, hợp sức 20 ải | TV |
 | Cờ Tướng Sân Đình | 1 đến 8 người, chia hai bên: cờ mở, cờ úp, thế cờ đố, leo bậc với máy | điện thoại hoặc TV |
 | Trống Đồng Đại Chiến | 1 đến 8: đấu tướng hai làng tới 4 đấu 4, 8 tướng, bản đồ hai đường hoặc một đường | điện thoại, TV tường thuật |
-| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống một trong hai hòn đảo ghép từ cảnh đẹp Việt Nam, nhặt súng, đúng loại đạn, bom lửa và bom khói, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
+| Đấu Trường Sơn Màu: Sinh Tồn | 1 đến 8 điện thoại, máy bù đủ 64 hoặc 100 đấu thủ. Nhảy dù xuống một trong hai hòn đảo ghép từ cảnh đẹp Việt Nam, nhặt súng, phụ kiện, chảo và ống sắt, đúng loại đạn, bom lửa và bom khói, lái xe và tránh khí độc. | điện thoại, TV là khán đài |
 | Đấu Trường Sơn Màu | 1 đến 8: bắn súng sơn góc nhìn thứ nhất, 4 sân, đấu đội, giữ vòng, đặt bom sơn, mua súng BO5, cúp 8 trận | điện thoại, TV là khán đài |
 | Bóng Phủi Xóm Mình | 1 đến 8: đá banh mini 3 đến 5 người mỗi đội, Cúp Xóm 8 trận, luân lưu | TV |
 | Bếp Xóm Đỏ Lửa | 1 đến 8: nấu ăn đồng đội qua 20 màn, thi bếp hai đội, ca không nghỉ | TV |

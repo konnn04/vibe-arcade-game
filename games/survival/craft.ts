@@ -64,7 +64,7 @@ export function crateModel() {
 
 /** Tay trái đỡ ở đâu, đầu nòng ở đâu trên từng khẩu (mét, dọc theo nòng). */
 export const HOLD = [.24, .36, .36, .36, .3, .03, .18, .36, .2, .31, .03], TIP = [.42, .72, .65, 1, .76, .24, .42, .79, .45, .53, .36]
-function limb(b: Builder, p: number[], q: number[], r1: number, r2: number, c: T.ColorRepresentation) {
+export function limb(b: Builder, p: number[], q: number[], r1: number, r2: number, c: T.ColorRepresentation) {
   const a = new T.Vector3(...p as [number, number, number]), e = new T.Vector3(...q as [number, number, number]), d = e.clone().sub(a), l = d.length(), u = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())), m = a.add(e).multiplyScalar(.5)
   b.cyl(r2, r1, l, c, [m.x, m.y, m.z], [u.x, u.y, u.z], 12)
 }

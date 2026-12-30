@@ -1,3 +1,4 @@
+import { say as speak, voiceOf } from '@arcade/sdk/speech'
 import { onLadder, placeOf, tableNote, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { sfx } from '@arcade/sdk/audio'
 import { CardTable, TOP, type Card } from '@arcade/cards/table'
@@ -45,7 +46,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
           if (e.k === 'spin') { sfx('deal', 0.7); tell(tr('Số 0: mọi người chuyền bài!'), 2.8) }
           if (e.k === 'draw') sfx('card', 0.6)
           if (e.k === 'punish') { sfx('hurt', 0.8); T.react(i, 'sad'); tell(tr('{0} rút phạt {1} lá', nm(e.a), e.b)) }
-          if (e.k === 'uno') { sfx('go', 0.8); uno = i; unoT = 2.5; T.react(i, 'hop'); tell(tr('{0} hô lá cuối!', nm(e.a))) }
+          if (e.k === 'uno') { sfx('go', 0.5); speak('last' + voiceOf(i), 1, 'p' + i); uno = i; unoT = 2.5; T.react(i, 'hop'); tell(tr('{0} hô lá cuối!', nm(e.a))) }
           if (e.k === 'caught') { sfx('down', 0.7); T.react(i, 'sad'); tell(tr('{0} bắt {1} quên hô, phạt 2 lá', nm(e.b), nm(e.a)), 2.8) }
           if (e.k === 'mix' || e.k === 'deal') sfx('deal', 0.7)
           if (e.k === 'win') { sfx('win'); T.confetti(i) }

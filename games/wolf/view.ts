@@ -1,3 +1,4 @@
+import { say } from '@arcade/sdk/speech'
 import { clamp, EventReader, msg, tr, type GameView, type Text, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Notice } from '@arcade/sdk/notice'
@@ -132,19 +133,19 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
   const enter = (s: WolfState) => {
     const p = s.phase, big = (t: Text, sub: Text, icon: Ic, tone: 'info' | 'good' | 'bad' | 'gold' = 'info', ms = 3600) => nt.big(t, sub, { icon: ICONS[icon], tone, ms }), acc = s.seats[s.accused]
     done = new Set(); counts = [0, 0]; queue = []; ready = 0; tick = 0; nt.clear(); for (const o of people) o.talk = 0
-    if (p === 'dusk') { sfx('bell'); big(msg('ĐÊM {0} BUÔNG XUỐNG', s.day), s.sub || 'Cả làng nhắm mắt. Cầm điện thoại lên và che lại.', 'moon', 'info', 3300) }
-    else if (p === 'n2') { sfx('bell', 0.6); big('TIN TRONG ĐÊM', 'Ai cũng vừa nhận một lá tin. Che máy rồi lật xem.', 'eye') }
-    else if (p === 'dawn') { if (s.fallen.length) big('TRỜI SÁNG', 'Đêm qua có chuyện chẳng lành...', 'sun', 'gold', 2600); else { sfx('ok'); big('ĐÊM BÌNH YÊN', 'Trời sáng, không ai chết cả.', 'sun', 'good', 4200) } }
-    else if (p === 'talk') { sfx('go', 0.7); big('BÀN CÃI', 'Ai là sói? Nói ra đi!', 'talk', 'gold'); if (s.event) big(EVENTS[s.event].name, s.sub, 'star', 'info', 2800) }
-    else if (p === 'name') { sfx('bell', 0.8); big('ĐỀ CỬ', 'Chọn người đưa ra xử trên điện thoại.', 'point', 'gold') }
-    else if (p === 'defend' && acc) { sfx('gasp'); big(msg('{0} BỊ ĐƯA RA XỬ', nameOf(acc)), 'Có gì để nói không?', 'gavel', 'bad', 3800) }
-    else if (p === 'verdict' && acc) { sfx('bell', 0.8); big(msg('TREO HAY THA {0}?', nameOf(acc)), 'Bỏ phiếu trên điện thoại ngay!', 'scale', 'bad') }
+    if (p === 'dusk') { sfx('bell'); say('night'); big(msg('ĐÊM {0} BUÔNG XUỐNG', s.day), s.sub || 'Cả làng nhắm mắt. Cầm điện thoại lên và che lại.', 'moon', 'info', 3300) }
+    else if (p === 'n2') { sfx('bell', 0.6); say('news'); big('TIN TRONG ĐÊM', 'Ai cũng vừa nhận một lá tin. Che máy rồi lật xem.', 'eye') }
+    else if (p === 'dawn') { say(s.fallen.length ? 'dawnBad' : 'dawnGood'); if (s.fallen.length) big('TRỜI SÁNG', 'Đêm qua có chuyện chẳng lành...', 'sun', 'gold', 2600); else { sfx('ok'); big('ĐÊM BÌNH YÊN', 'Trời sáng, không ai chết cả.', 'sun', 'good', 4200) } }
+    else if (p === 'talk') { sfx('go', 0.5); say('talk'); big('BÀN CÃI', 'Ai là sói? Nói ra đi!', 'talk', 'gold'); if (s.event) big(EVENTS[s.event].name, s.sub, 'star', 'info', 2800) }
+    else if (p === 'name') { sfx('bell', 0.8); say('name'); big('ĐỀ CỬ', 'Chọn người đưa ra xử trên điện thoại.', 'point', 'gold') }
+    else if (p === 'defend' && acc) { sfx('gasp'); say('defend'); big(msg('{0} BỊ ĐƯA RA XỬ', nameOf(acc)), 'Có gì để nói không?', 'gavel', 'bad', 3800) }
+    else if (p === 'verdict' && acc) { sfx('bell', 0.8); say('verdict'); big(msg('TREO HAY THA {0}?', nameOf(acc)), 'Bỏ phiếu trên điện thoại ngay!', 'scale', 'bad') }
     else if (p === 'sentence') {
-      if (s.accused < 0) { sfx('ok'); big('KHÔNG AI BỊ XỬ', s.line, 'heart', 'good', 2600) }
+      if (s.accused < 0) { sfx('ok'); say('spared'); big('KHÔNG AI BỊ XỬ', s.line, 'heart', 'good', 2600) }
       else { queue = s.open ? s.picks.flatMap((v, i) => (v >= 0 && s.seats[i].alive && i !== s.accused ? [{ i, v, w: s.seats[i].mayor ? 2 : 1 }] : [])) : [...Array(s.tally[0]).fill({ i: -1, v: 1, w: 1 }), ...Array(s.tally[1]).fill({ i: -1, v: 0, w: 1 })]
         // Xen kẽ phiếu cho hồi hộp tới lá cuối
         const a = queue.filter((x) => x.v), b = queue.filter((x) => !x.v); queue = []; while (a.length || b.length) { if (a.length) queue.push(a.shift()!); if (b.length) queue.push(b.shift()!) } }
-    } else if (p === 'recap' && s.win) { const t = s.win.team; sfx(t === 'soi' ? 'roar' : 'win', 1.1); if (t !== 'soi') sfx('clap', 0.8) }
+    } else if (p === 'recap' && s.win) { const t = s.win.team; sfx(t === 'soi' ? 'roar' : 'win', 1.1); if (t !== 'soi') sfx('clap', 0.8); if (t === 'soi' || t === 'lang') setTimeout(() => land && say(t === 'soi' ? 'wolves' : 'village'), 1200) }
   }
 
   return {

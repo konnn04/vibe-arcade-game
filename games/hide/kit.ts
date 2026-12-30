@@ -16,6 +16,9 @@ export const KINDS: Kind[] = [
   k('duaxiem', 'Dừa xiêm', 0.51, 0.46, 0.46), k('khom', 'Khóm', 0.38, 0.34, 0.4), k('phaotron', 'Phao cứu sinh', 0.61, 0.61, 0.17, ['#e85a2a', '#d8382c']), k('candau', 'Can nhựa', 0.3, 0.21, 0.47, ['#e8b020', '#3f7fd8', '#e8e4d8']), k('luoi', 'Đống lưới', 0.56, 0.46, 0.26, ['#e8842a']), k('lop', 'Lọp tép', 0.4, 0.38, 0.76), k('mia', 'Bó mía', 0.23, 0.23, 1.22), k('cam', 'Thùng cam', 0.48, 0.35, 0.31, ['#f08a2a', '#b8c83a', '#d8503a']), k('lu2', 'Khạp mắm', 0.5, 0.49, 0.55, ['#c83a3a', '#3f7fa8']), k('denbao', 'Đèn bão', 0.24, 0.2, 0.43, ['#c83a30', '#3f7f5a']), k('bongbi', 'Bí đỏ', 0.57, 0.29, 0.44),
   k('banhoc', 'Bàn học', 1, 0.44, 0.74, ['#3f7fb8', '#5a9a6a']), k('ghehoc', 'Ghế học trò', 0.38, 0.36, 0.83, ['#3f7fb8', '#5a9a6a']), k('cap', 'Cặp sách', 0.34, 0.32, 0.45, ['#d8453a', '#3f6fc8', '#e870a0']), k('diacau', 'Quả địa cầu', 0.35, 0.33, 0.44), k('bong', 'Quả bóng', 0.23, 0.23, 0.24), k('trongtruong', 'Trống trường', 0.7, 0.58, 1, ['#c0302a']), k('vo', 'Chồng vở', 0.27, 0.33, 0.23, ['#d8705a', '#8a6ac8']), k('ghedai', 'Ghế đá', 1.3, 0.4, 0.85, ['#d8382c', '#2f7f4a']), k('kebong', 'Kệ bóng', 0.5, 0.34, 1, ['#3f7fb8']), k('bangcon', 'Bảng con', 0.66, 0.36, 0.86),
 ]
+/** Đồ riêng của game khác dùng chung bản đồ, đánh số nối tiếp sau KINDS. */
+export const EXTRA: Kind[] = []
+export const kindAt = (k: number) => KINDS[k] ?? EXTRA[k - KINDS.length]
 export const KNO: Record<string, number> = Object.fromEntries(KINDS.map((q, i) => [q.id, i]))
 
 /** Thợ săn: súng ống thụt bằng tre bắn đạn cà na. Bắn nhầm đồ thật thì mất tiền cọc và nóng ống. */

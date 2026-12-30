@@ -17,7 +17,7 @@ export class Seeker {
     if (hunt) for (const w of s.who) {
       if (!w.ro || w.st) continue; const e = S.me[w.i], y = e.y + e.up + 0.7, d = hypot(e.x - h.x, e.z - h.z), v = this.sus.get(w.i) ?? 0; const see = d < 17 && abs(wrapAngle(atan2(e.x - h.x, e.z - h.z) - h.yaw)) < 0.85 && W.sees(h.x, ey, h.z, e.x, y, e.z)
       if (!see) { this.sus.set(w.i, max(0, v - dt * 0.12)); continue }
-      const run = !e.lk && hypot(e.vx, e.vz) > 0.6, bad = max(0.05, 1.12 - max(0, e.match) / 100), rate = run ? 3.5 : bad ** 1.7 * clamp(5 / max(1, d), 0.25, 1.8) * (0.2 + sk * 0.34) * (this.ear && hypot(this.ear.x - e.x, this.ear.z - e.z) < 3 ? 1.9 : 1); this.sus.set(w.i, min(2, v + rate * dt)); if (v > 1 && this.aim < 0) { this.aim = w.i; this.seen = 0 }
+      const run = e.mv > 0.5, bad = max(0.05, 1.12 - max(0, e.match) / 100), rate = run ? min(3.5, 0.9 + e.mv * 0.6) : bad ** 1.7 * clamp(5 / max(1, d), 0.25, 1.8) * (0.2 + sk * 0.34) * (this.ear && hypot(this.ear.x - e.x, this.ear.z - e.z) < 3 ? 1.9 : 1); this.sus.set(w.i, min(2, v + rate * dt)); if (v > 1 && this.aim < 0) { this.aim = w.i; this.seen = 0 }
     }
     const a = this.aim >= 0 ? s.who[this.aim] : null; if (a && (!a.ro || a.st)) this.aim = -1
     const [bx, bz] = S.map.base

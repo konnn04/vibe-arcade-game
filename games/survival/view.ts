@@ -2,8 +2,8 @@ import * as T from 'three'
 import { clamp, lerp, tr, wrapAngle, type GameView, type ViewCtx } from '@arcade/sdk'
 import { Builder, Hero, label, blobShadow, Particles, POSES, Stage, tint as dye, type Pose } from '@arcade/kit3d'
 import { EngineSound, sfx } from '@arcade/sdk/audio'
+import { say } from '@arcade/sdk/speech'
 import { veiled } from '../fps/bombs'
-import { GUNICON } from '../fps/icons'
 import { slain } from '../fps/slain'
 import { Clouds } from '../fps/clouds'
 import { GUNS } from '../fps/kit'
@@ -11,9 +11,10 @@ import { cars, clear, dist, fences, FLY, ground, houses, INTRO, land, lift, load
 import { flights, GO } from './cine'
 import { ears } from './sounds'
 import { rubble } from './rubble'
-import { has } from './items'
+import { has, MELEE, USE, P_MUTE, P_SIGHT, zoomOf } from './items'
+import { aid, arc, bladeShape, fists, kitShape, topOf, weaponIcon, weaponName } from './arms'
 import { garage } from './rides'
-import { ABOARD, AIMING, CROUCH, DIVE, DOWN, GLIDE, LIVE, LOADING, OUT, PACKED, PLATED, SLIDE, SPRINT, TOUGH, BURN, USING, tilt, type Actor, type Match } from './sim'
+import { ABOARD, AIMING, CROUCH, DIVE, DOWN, GLIDE, LIVE, LOADING, OUT, PACKED, PLATED, SLIDE, SPRINT, TOUGH, BURN, USING, FIST, SWING, SIP, blade, parts, tilt, type Actor, type Match } from './sim'
 import { cabinModel, canShape, crateModel, figure, gunMesh, gunShape, hands, HOLD, material, offer, packShape, parachute, planeModel, plate, TIP } from './craft'
 import { gear } from './models'
 import { booth } from './tv'
@@ -48,16 +49,16 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   // Lớp mây trắng lướt qua ống kính
   const veil=new T.Mesh(new T.PlaneGeometry(4,4),new T.MeshBasicMaterial({color:0xf2f8fb,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));veil.position.z=-.6;veil.renderOrder=99;cam.add(veil)
   const held=new T.Group(), arm=new T.Group(), tint=ctx.players[mine]?.color??palette[0]
-  const mineGun=gunMesh(5,tint);arm.rotation.y=pi;arm.add(mineGun);held.add(arm);cam.add(held)
+  const mineGun=gunMesh(5,tint), extra=new T.Mesh(kitShape(5,1),mineGun.material);mineGun.add(extra);arm.rotation.y=pi;arm.add(mineGun);held.add(arm);cam.add(held)
   let grips:readonly T.Mesh[]=[]
   // Đồ đang dùng cầm trước mặt
-  const cloth=new T.MeshLambertMaterial({vertexColors:true}), can=new T.Mesh(canShape(),cloth), pack=new T.Mesh(gear.med,cloth), item=new T.Group();pack.scale.setScalar(.5);pack.position.y=-.1;can.scale.setScalar(.42);can.position.y=-.1;item.add(can,pack,offer(tint));cam.add(item)
+  const cure=aid(tint,canShape(),dye(gear.med,tint),offer(tint)), item=cure.root;cam.add(item)
+  let useAt=0,useKind=0,swingAt=-9,swung=false,handSide=0,lastBlow=-1
   const glow=new T.MeshBasicMaterial({color:0xffd66a,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}), star=new Builder().cone(.05,.34,'#fff',[0,0,.17],[pi/2,0,0],6).cone(.035,.2,'#fff',[.09,0,.05],[0,0,-pi/2],5).cone(.035,.2,'#fff',[-.09,0,.05],[0,0,pi/2],5).cone(.035,.2,'#fff',[0,.09,.05],undefined,5).ball(.05,'#fff',[0,0,.02],undefined,6).build()
   const flash=new T.Mesh(star,glow);arm.add(flash)
   const fx=new Particles(phone?260:500);sc.add(fx.points)
   const clouds=new Clouds(sc,fx,[dye(gear.molo,'#d8452e'),dye(gear.fog,'#5a8f6a')],1.45,phone), murk=document.createElement('div'), known=new Set<string>()
   murk.style.cssText='position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(#dfe5ea,#a9b2ba)';stage.hud.prepend(murk)
-  const sights=new Map<number,number>(), sight=(g:number)=>{ let h=sights.get(g); if(h===undefined){const q=gunShape(g,tint);q.computeBoundingBox();h=q.boundingBox!.max.y;sights.set(g,h)} return h }
   const wasAt=new T.Vector3(),wasTurn=new T.Quaternion(),eyeAt=new T.Vector3(),eyeTurn=new T.Quaternion()
   let lastShotKind='',lastWho=-1,slid=0,slide=0,boom=9,sat=-1
   let ln=0,eyeY=0,rise=0,dip=0,dipV=0,fallV=0,tip=0
@@ -65,15 +66,17 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   /** Mức chuyển của từng dáng tay: chạy, thay đạn, dùng đồ, ngắm. */
   const mix={run:0,load:0,use:0,aim:0,slide:0}
   const platedMat=new T.MeshLambertMaterial({vertexColors:true})
+  const sipShape=canShape(), rollShape=new Builder().cyl(.16,.16,.2,'#fffaf0',undefined,[0,0,pi/2],14).cyl(.05,.05,.21,'#d8cbb2',undefined,[0,0,pi/2],8).build()
   const rigs=Array.from({length:phone?14:24},(_,i)=>{
     const color=tone(i), hero=new Hero(ctx.players[i]?.slot??i%8,color,{shadow:false}), group=new T.Group(), gun=gunMesh(1,color)
     const shadow=blobShadow(.7), vest=new T.Mesh(plate(color),platedMat), fire=new T.Mesh(star,glow)
-    gun.scale.setScalar(1.5);gun.rotation.order='YXZ';gun.add(fire);hero.body.add(vest);const pack=new T.Mesh(sack,platedMat);pack.position.set(0,-.12,-.33);pack.rotation.y=pi;pack.scale.setScalar(.8);hero.body.add(pack);hero.root.rotation.order='YXZ'
+    const bits=new T.Mesh(kitShape(5,1),gun.material), back=new T.Mesh(bladeShape(1),platedMat), prop=new T.Mesh(sipShape,platedMat);gun.add(bits);back.rotation.set(-pi/2,0,.35);prop.scale.setScalar(.5);
+    gun.scale.setScalar(1.5);gun.rotation.order='YXZ';gun.add(fire);hero.body.add(vest,back);const pack=new T.Mesh(sack,platedMat);pack.position.set(0,-.12,-.33);pack.rotation.y=pi;pack.scale.setScalar(.8);hero.body.add(pack);hero.root.rotation.order='YXZ'
     hero.root.traverse(o=>{o.castShadow=!phone});gun.castShadow=!phone
-    group.add(hero.root,shadow,gun)
+    group.add(hero.root,shadow,gun,prop)
     const ally = label('◆','#50ffe3',.65); ally.position.y=2.4;group.add(ally)
     sc.add(group)
-    return {hero,group,gun,shadow,ally,vest,pack,fire,color,g:1,last:-1,x:0,z:0,v:0,run:0,kick:0,dead:-1,load:-9,m:0,ln:0,at:new T.Vector3(-.13,.9,.3),rot:new T.Vector3(.3,0,0)}
+    return {bits,back,prop,key:'',sw:-9,hand:0,use:0,hero,group,gun,shadow,ally,vest,pack,fire,color,g:1,last:-1,x:0,z:0,v:0,run:0,kick:0,dead:-1,load:-9,m:0,ln:0,at:new T.Vector3(-.13,.9,.3),rot:new T.Vector3(.3,0,0)}
   })
   type Rig=typeof rigs[number]
   const grip=new T.Vector3(),to=new T.Vector3(),turn=new T.Vector3()
@@ -81,6 +84,9 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   function act(o:Rig,q:Actor,t:number,dt:number,near:boolean){
     const k=Math.min(1,o.v/6), low=q.m&CROUCH&&!(q.m&SLIDE), sprint=q.m&SPRINT&&o.v>3, slide=q.m&SLIDE, busy=q.m&USING, load=q.m&LOADING, aim=(q.m&AIMING||o.kick>0)&&!load&&!busy
     if(load&&!(o.m&LOADING))o.load=t
+    if(q.m&SWING&&!(o.m&SWING)){o.sw=t;o.hand^=1}
+    if(busy&&!(o.m&USING))o.use=t
+    const fist=q.m&FIST, k0=blade(q.m), hit=fist?arc((t-o.sw)/(MELEE[k0].rate*.95)):0, sip=q.m&SIP
     o.m=q.m;o.run+=o.v*dt*1.75
     const legs=o.v>.4?POSES.run(o.run,low?.45:.35+k*.6):POSES.idle(t+o.last), sit=POSES.crouch()
     const pose:Pose={b:[legs.b![0]*.6-q.p*.22,aim?.16:0,0,legs.b![3]],h:[-q.p*.5-.04,aim?-.12:0,aim?-.1:0],ll:legs.ll,rl:legs.rl,l:[-1.3,-.4,-.5],r:[-1.1,.05,-.6]}
@@ -89,7 +95,10 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     // Càng nhanh càng đổ người tới, nên đi bộ sang chạy không có bước nhảy dáng
     const lean=Math.min(1,Math.max(0,(o.v-3.2)/3.2));if(!slide&&!low&&!aim)pose.b=[pose.b![0]+(sprint?.3:.16)*lean,Math.sin(o.run)*.16*lean,0,legs.b![3]]
     const drop=slide?-.3:low?-.22:(legs.b![3]??0)*.6, bob=Math.sin(o.run*2)*.02*k
+    if(busy){if(sip){pose.h=[-.42,0,0];pose.b=[-.1,0,0,pose.b![3]]}else{pose.h=[.38,.2,0];pose.b=[.2,.1,0,pose.b![3]]}}
+    if(fist&&!busy){pose.b=[pose.b![0]+Math.max(0,hit)*.18,(o.hand||k0?1:-1)*hit*.55,0,pose.b![3]];pose.h=[-q.p*.5-.04,-(o.hand||k0?1:-1)*hit*.4,0]}
     if(busy){to.set(-.2,.62+drop,.2);turn.set(1.1,.2,0)}
+    else if(fist){to.set(-.24+hit*.2,1.02+drop+bob,.3+Math.max(0,hit)*.24);turn.set(-1.15+Math.max(0,hit)*1.55-q.p*.4,hit*.7,0)}
     else if(load){const u=Math.min(1,(t-o.load)/(GUNS[q.g].load*1.15));to.set(-.1,1.0+drop+Math.sin(u*9)*.015,.3);turn.set(-.42-q.p*.4,.25,.42)}
     else if(sprint){to.set(-.08,.92+drop+bob*2,.36);turn.set(-.45,.95,.15)}
     else if(aim){to.set(-.12,1.1+drop,.42-o.kick*.1);turn.set(-q.p-o.kick*.07,0,0)}
@@ -101,14 +110,28 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     if(!near)return
     // Hai tay bám đúng vào súng; lúc thay đạn tay trái rời súng, xuống thắt lưng lấy băng
     o.group.updateMatrixWorld(true)
-    grip.set(0,-.06,-.03);o.hero.reach(1,busy?o.group.localToWorld(grip.set(-.08,1.16+drop+Math.sin(t*3)*.03,.36)):o.gun.localToWorld(grip))
+    grip.set(0,-.06,-.03)
+    const turnA=(t-o.use)*9
+    if(fist&&!busy){
+      // Đánh tay không thì hai tay thay nhau đấm; cầm đồ thì tay trái giơ thủ
+      const jab=(s:number)=>{const h=!k0&&o.hand===(s<0?1:0)?hit:0;return o.group.localToWorld(grip.set(s*(.2-Math.max(0,h)*.16),1.04+drop+h*.12,.3+h*.34))}
+      o.hero.reach(1,k0?o.gun.localToWorld(grip):jab(-1));o.hero.reach(0,jab(1));return
+    }
+    if(busy){
+      // Uống: lon kề miệng, ngửa đầu. Băng bó: tay trái chìa ra, tay phải quấn vòng quanh
+      const h=sip?Math.min(1,(t-o.use)*3):0
+      if(sip)grip.set(-.07,.95+h*.34+drop,.4-h*.04);else grip.set(.03,.98+drop+Math.cos(turnA)*.09,.4+Math.sin(turnA)*.09)
+      o.prop.geometry=sip?sipShape:rollShape;o.prop.scale.setScalar(sip?.5:.42);o.prop.position.copy(grip);if(sip){o.prop.position.y-=.05;o.prop.rotation.set(-h*1.1,0,0)}else o.prop.rotation.set(turnA,0,0)
+      o.hero.reach(1,o.group.localToWorld(grip));o.hero.reach(0,o.group.localToWorld(grip.set(sip?.2:-.02,sip?.75+drop:.97+drop,sip?.22:.4)));return
+    }
+    o.hero.reach(1,o.gun.localToWorld(grip))
     const u=load?Math.min(1,(t-o.load)/(GUNS[q.g].load*1.15)):0, belt=load?Math.max(0,Math.sin(Math.min(1,u*1.35)*pi)):0
     o.gun.localToWorld(grip.set(.01,-.03-(load?.09:0),load?.14:HOLD[q.g]))
     if(belt>0)grip.lerp(o.group.localToWorld(to.set(.24,.6+drop,.16)),belt)
-    if(busy)o.group.localToWorld(grip.set(.16,.96+drop,.3))
     o.hero.reach(0,grip)
   }
   const canopy=parachute(), chutes=Array.from({length:30},()=>{const o=canopy.clone();sc.add(o);return o})
+  let heard:{t:number;n:number;o:boolean}|null=null
   const crates=Array.from({length:6},()=>{const o=crateModel(),d=canopy.clone(),beam=new T.Mesh(new T.CylinderGeometry(.5,.9,60,10,1,true).translate(0,31,0),new T.MeshBasicMaterial({color:0xff6a4a,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}));sc.add(o,d,beam);return {o,d,beam}})
   const crowd=[true,false].map(armed=>{const m=new T.InstancedMesh(figure(armed),new T.MeshLambertMaterial({vertexColors:true}),100);m.frustumCulled=false;sc.add(m);return m})
   const rocket=new T.Mesh(new Builder().cyl(.52,.52,3,'#e65e30').cone(.55,1.5,'#fff9da',[0,2.2,0]).cone(.42,5,'#ffca3e',[0,-3.9,0],[pi,0,0]).build(),material())
@@ -150,7 +173,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   /** Đoạn phim ngắn khi mình bị loại: 1,2 giây đầu nhìn mình ngã, sau đó cắt sang người hạ. */
   const ks=slain(stage.hud), CUT=3.9, told=new Set<string>()
   let cut:{by:number;t:number;w:number;a:number|null}|null=null, fresh=true, glass=0
-  const howOf=(w:number)=>w>=0?tr(GUNS[w].name):tr(w===-2?'Bom lửa':w===-3?'Xe nổ':w===-4?'Tông xe':'Khí độc')
+  const howOf=(w:number)=>w>=0?tr(weaponName(w)):w<=-5?tr(weaponName(w)):tr(w===-2?'Bom lửa':w===-3?'Xe nổ':w===-4?'Tông xe':'Khí độc')
   function news(s:Match){
     for(const q of s.feed){
       const k=q.b+(q.d?'d':'x')+q.t;if(told.has(k))continue
@@ -164,7 +187,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     fresh=false
     if(cut&&(s.over||s.actors[mine].f!==OUT||s.time-cut.t>CUT))cut=null
     const K=cut&&cut.by>=0?s.actors[cut.by]:null
-    ks.death(cut&&(K||cut.w<0)?{name:K?tag(cut.by):tr('Bão'),color:K?tone(cut.by):'#c6eb33',path:GUNICON[cut.w],how:howOf(cut.w),hp:K&&K.f!==OUT?K.hp:0}:null)
+    ks.death(cut&&(K||cut.w<0&&cut.w>-5)?{name:K?tag(cut.by):tr('Bão'),color:K?tone(cut.by):'#c6eb33',path:weaponIcon(cut.w),how:howOf(cut.w),hp:K&&K.f!==OUT?K.hp:0}:null)
   }
   let observed=0,switchAt=0,last=-1,lastShot=-1,bang=0,bl=0,kick=0,stepped=0
   let pending:Match['missiles']=[], mx=0, mz=0
@@ -228,6 +251,12 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
     env.frame(p,cam.position,time,wide)
     env.boxes(s.piles,p,wide,tone)
     env.signs.forEach((o,i)=>{o.visible=!s.used.includes(i)})
+    // Loa phát thanh: chỉ đọc lúc sự việc vừa xảy ra, vào giữa trận thì im
+    if(heard){
+      if(s.crates.length>heard.n)say('supply',.8);else if(s.time>=s.wait&&heard.t<s.wait&&s.time-heard.t<2&&!s.over)say('shrink',.8)
+      if(s.over&&!heard.o)setTimeout(()=>say(tv||s.winner===s.actors[mine]?.team?'survivor':'defeat'),1500)
+    }
+    heard={t:s.time,n:s.crates.length,o:!!s.over}
     crates.forEach((o,i)=>{
       const k=s.crates[i];o.o.visible=!!k&&!k.open;o.d.visible=o.o.visible&&k.y>ground(k.x,k.z)+1.5;o.beam.visible=o.o.visible&&!o.d.visible
       if(o.o.visible){o.o.position.set(k.x,k.y,k.z);o.d.position.copy(o.o.position);o.beam.position.copy(o.o.position)}
@@ -269,13 +298,21 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
       dir.divideScalar(L);o.visible=tail<L-.1
       o.position.copy(from).addScaledVector(dir,(headAt+tail)/2);o.lookAt(q.x,q.y,q.z);o.scale.z=Math.max(.1,headAt-tail)
       if(q.t>lastShot){
-        const d=dist(p,shooter), r=rigs.find(r=>r.last===q.i&&r.group.visible);if(r)r.kick=1
+        const d=dist(p,shooter), r=rigs.find(r=>r.last===q.i&&r.group.visible);if(r)r.kick=q.q?.55:1
         if(d<130){ fx.emit({x:q.x,y:q.y,z:q.z,n:phone?5:8,spread:1.8,vy:1.4,color:tone(q.i),size:.16,life:.35,gravity:6}) }
-        if(d<95)sfx(GUNS[shooter.g].snd,Math.max(.05,.63-d*.0062))
+        if(q.q){if(d<34)sfx(GUNS[shooter.g].snd,.2*(1-d/36));if(d<20)sfx('swish',.16)}else if(d<95)sfx(GUNS[shooter.g].snd,Math.max(.05,.63-d*.0062))
         if(q.i===mine){kick=Math.min(.12,.045+GUNS[shooter.g].kick*1.6);roll+=(Math.sin(q.t*77)>0?1:-1)*.006}
       }
     })
     if(s.shots.length)lastShot=s.shots.at(-1)!.t
+    for(const b of s.blows)if(b.t>lastBlow){
+      lastBlow=b.t;const v=1-dist(b,p)/40;if(v<=0||last<0||time-b.t>.6)continue
+      if(b.k===9){sfx('bell',v*.7);sfx('metal',v*.8);fx.emit({x:b.x,y:b.y,z:b.z,n:9,spread:3,vy:2,color:'#ffe39a',size:.1,life:.4,glow:1,gravity:8});continue}
+      if(!b.h)continue
+      if(b.k===1){sfx('metal',v);sfx('bell',v*.45)}else sfx(['kick','wood','wood','clash'][b.k],v)
+      if(b.h===1)sfx('hit',v*.8);if(b.i===mine){shake=Math.max(shake,.22+b.k*.05)}
+      fx.emit({x:b.x,y:b.y,z:b.z,n:b.h===1?10:5,spread:2.4,vy:2,color:b.h===1?tone(b.i):'#d9c9a6',size:.15,life:.4,gravity:7})
+    }
     if(s.red && s.red.at>bang){bang=s.red.at;if(dist(s.red,p)<55)sfx('beep')}
   }
   return {
@@ -400,7 +437,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         if(!air&&p.v===-1)where.set(p.x+Math.sin(a)*9-Math.cos(a)*.75,p.y+1.25+Math.sin(pitch)*8,p.z+Math.cos(a)*9+Math.sin(a)*.75)
       }
       const pace=p.v>=0?Math.min(9,Math.abs(s.cars[p.v].s)*.55):0
-      cam.fov+=((shot==='cabin'?50:shot==='jet'?58:shot==='slain'?50:first && aiming ? 72/GUNS[p.g].zoom : 72+mix.run*7+mix.slide*6+pace)-cam.fov)*Math.min(1,dt*(first?13:4))
+      cam.fov+=((shot==='cabin'?50:shot==='jet'?58:shot==='slain'?50:first && aiming ? 72/zoomOf(GUNS[p.g].zoom,parts(p.m)) : 72+mix.run*7+mix.slide*6+pace)-cam.fov)*Math.min(1,dt*(first?13:4))
       look.zoom=72/cam.fov
       cam.lookAt(where)
       // Đổi góc máy (lên xe, nhảy khỏi máy bay, lên trực thăng) thì lướt sang chứ không cắt cảnh
@@ -415,12 +452,13 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
       if(shake>.01){cam.position.x+=Math.sin(t*61)*.16*shake;cam.position.y+=Math.sin(t*53+1)*.16*shake;cam.rotateZ(Math.sin(t*47)*.02*shake);shake*=Math.exp(-dt*3.2)}
       if(first)cam.rotateZ(roll+tip+mix.slide*.05-ln*.2)
       kick=Math.max(0,kick-dt*.75)
-      const scoped=mix.aim>.75&&GUNS[p.g].scope
+      const fist=p.m&FIST, kind=blade(p.m), at=parts(p.m), scoped=mix.aim>.75&&GUNS[p.g].scope&&!fist
       held.visible=first&&!scoped
-      if(holding!==p.g){
-        holding=p.g;raise=1;mineGun.geometry=gunShape(p.g,tint)
+      const hold=fist?-5-kind:p.g*8+at
+      if(holding!==hold){
+        holding=hold;raise=1;mineGun.visible=!fist||kind>0;mineGun.geometry=fist?bladeShape(kind||1):gunShape(p.g,tint);extra.visible=!fist&&at>0;if(extra.visible)extra.geometry=kitShape(p.g,at)
         for(const m of grips){m.geometry.dispose();arm.remove(m)}
-        grips=hands(p.g,tint);arm.add(...grips);flash.position.set(0,.03,TIP[p.g])
+        grips=fist?fists(kind,tint):hands(p.g,tint);arm.add(...grips);flash.position.set(0,.03,TIP[p.g])
       }
       if(first){
         raise=Math.max(0,raise-dt*2.6)
@@ -431,13 +469,20 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         // Thay đạn: nghiêng súng, tay trái rút băng cũ, lấy băng mới, đẩy vào rồi lên đạn
         const out=Math.max(0,Math.sin(Math.min(1,u*1.45)*pi))*l, slap=l*Math.max(0,Math.sin((u-.66)*26))*Math.max(0,1-Math.abs(u-.72)*9)
         const down=raise*raise*.42+q*.4
-        held.position.set(.15*(1-A)-r*.07-l*.045+Math.cos(sway)*amp,(-.2*(1-A)-A*(.02+sight(p.g)))-r*.03+l*.05+slap*.02-down+Math.abs(Math.sin(sway))*amp*1.2,-.4+A*.06+kick*(1-A*.4)-l*.03)
+        held.position.set(.15*(1-A)-r*.07-l*.045+Math.cos(sway)*amp,(-.2*(1-A)-A*(at&P_SIGHT?.038+topOf(p.g):.02+topOf(p.g)))-r*.03+l*.05+slap*.02-down+Math.abs(Math.sin(sway))*amp*1.2,-.4+A*.06+kick*(1-A*.4)-l*.03)
         held.rotation.set(kick*.9-raise*.7-q*.5+l*.32+r*.2,r*.85+l*.24,-l*.5-r*.14+mix.slide*-.25*(1-A))
         const left=grips[1];if(left){left.position.set(-out*.12,-out*.42,-out*.2);left.rotation.z=out*.5}
-        flash.visible=kick>.05&&!scoped;flash.scale.setScalar(.7+kick*7);flash.rotation.z=t*91
-        item.visible=q>.05;can.visible=p.f===LIVE&&look.using==='drink';pack.visible=!can.visible
-        item.position.set(.05,-.55+q*.36+Math.sin(t*3)*.01*q,-.5);item.rotation.set(can.visible?.35*q:.5,can.visible?0:t*.4,0)
-      } else item.visible=false
+        if(p.m&SWING&&!swung){swingAt=t;handSide^=1;if(i===mine)sfx('swish',.55)}swung=!!(p.m&SWING)
+        if(fist){
+          // Vung: lấy đà rồi quất chéo tới trước; tay không thì hai tay đấm thay nhau
+          const w=arc((t-swingAt)/(MELEE[kind].rate*.95)), f=Math.max(0,w), y=-.22-down-r*.04+Math.abs(Math.sin(sway))*amp*1.2
+          if(kind){held.position.set(.2-w*.17+Math.cos(sway)*amp,y+f*.07,-.42-f*.16);held.rotation.set(1.02-f*1.3-Math.min(0,w)*.7-raise*.5+r*.15,w*.95,-w*.35)}
+          else{held.position.set(Math.cos(sway)*amp,y+.02,-.4);held.rotation.set(-raise*.7+r*.2,0,0);grips.forEach((m,n)=>{const h=n===handSide?w:0,s=n?1:-1;m.position.set(-s*Math.max(0,h)*.12,h*.05,h*.3);m.rotation.z=0})}
+        }
+        flash.visible=kick>.05&&!scoped&&!fist&&!(at&P_MUTE);flash.scale.setScalar(.7+kick*7);flash.rotation.z=t*91
+        if(p.m&USING){if(!useAt)useAt=t;useKind=p.m&SIP}else if(q<.1)useAt=0
+        cam.rotateX(cure.show(useAt?Math.min(1,(t-useAt)/USE[useKind?'drink':'kit']):0,q,!!useKind,t,!!(p.m&USING)))
+      } else {item.visible=false;useAt=0}
       mx=p.x;mz=p.z
       if(own&&first){
         // Trợ ngắm: tâm lướt gần địch thì vuốt chậm lại; nằm trên địch thì cho tay cầm biết để tự bắn
@@ -449,7 +494,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
           const side=Math.hypot(x-dir.x*l,z-dir.z*l),rise=Math.abs(y-dir.y*l),d=Math.max(side/.42,rise/.8)
           if(d<near&&side<2.4){near=d;who=q}
         }
-        const seen=!!who&&near<3&&clear(cover,p,who)&&!veiled(s.field,t,p.x,p.y+1.35,p.z,who.x,who.y+1,who.z,1.45);look.slow=!seen?1:near<1.4?.55:.78;look.hot=seen&&near<1&&(!GUNS[p.g].scope||mix.aim>.8)
+        const seen=!!who&&near<3&&clear(cover,p,who)&&!veiled(s.field,t,p.x,p.y+1.35,p.z,who.x,who.y+1,who.z,1.45);look.slow=!seen?1:near<1.4?.55:.78;look.hot=seen&&near<1&&(!fist||dist(p,who!)<MELEE[kind].far)&&(!GUNS[p.g].scope||mix.aim>.8)
       }else{look.hot=false;look.slow=1}
       carsFrame(s,p,wide,dt)
       const order=s.actors.map((q,j)=>({q,j,d:dist(p,q)})).filter(({q,j,d})=>q.f!==OUT&&q.f!==ABOARD&&(!(first||own&&p.v===-2)||i!==j)&&(wide||d<260)).sort((a,b)=>a.d-b.d)
@@ -464,7 +509,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         if(o.dead<0)o.dead=t
         const age=t-o.dead;if(age>2.1||age<0||o.last===i&&first)continue
         const k=Math.min(1,age/.45),g=Math.max(0,(age-1.7)/.4)
-        falling.add(o);o.group.visible=true;o.gun.visible=o.ally.visible=o.fire.visible=false;o.shadow.visible=false
+        falling.add(o);o.group.visible=true;o.gun.visible=o.ally.visible=o.fire.visible=o.prop.visible=false;o.shadow.visible=false
         o.group.scale.setScalar(Math.max(.01,1-g));o.hero.root.rotation.x=-1.45*k*k;o.hero.root.position.y=.18*k+Math.sin(k*pi)*.28
         o.hero.pose(k<1?'flail':'limp',t,dt)
       }
@@ -493,8 +538,10 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
         o.group.visible=true;o.group.position.set(q.x,q.y,q.z);o.group.rotation.set(0,q.a,0);o.group.scale.setScalar(1)
         o.hero.root.position.set(0,0,0);o.hero.root.rotation.set(0,0,0)
         const armed=q.f===LIVE&&q.v===-1
-        if(o.g!==q.g){o.g=q.g;o.gun.geometry=gunShape(q.g,o.color);o.fire.position.set(0,.03,TIP[q.g])}
-        o.gun.visible=armed;o.vest.visible=!!(q.m&PLATED);o.pack.visible=!!(q.m&PACKED)
+        const kk=blade(q.m),fi=q.m&FIST,ats=parts(q.m),key=fi?'m'+kk:q.g+'/'+ats
+        if(o.key!==key){o.key=key;o.gun.geometry=fi?bladeShape(kk||1):gunShape(q.g,o.color);o.bits.visible=!fi&&ats>0;if(o.bits.visible)o.bits.geometry=kitShape(q.g,ats);o.fire.position.set(0,.03,TIP[q.g])}
+        o.back.visible=kk>0&&!fi;if(o.back.visible){o.back.geometry=bladeShape(kk);o.back.position.set(0,.02,q.m&PACKED?-.52:-.3)}o.prop.visible=armed&&!!(q.m&USING)&&d<48
+        o.gun.visible=armed&&(!fi||kk>0)&&!(q.m&USING&&d<48);o.vest.visible=!!(q.m&PLATED);o.pack.visible=!!(q.m&PACKED)
         if(armed)act(o,q,t,dt,d<48)
         else if(q.f===DOWN){
           // Ngã quỵ: bò sấp, tay với lên trước
@@ -513,7 +560,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
           o.hero.root.rotation.x=1.12+k*.42;o.hero.root.rotation.z=m.side*1.8+v*.05
           o.hero.set({b:[-.12,0,0,0],h:[-.75+k*.2,0,0],l:[-1.2+k*1.5+u,1.35-k*.75,-.75+k*.5],r:[-1.2+k*1.5-u,1.35-k*.75,-.75+k*.5],ll:[.3-k*.2+u,.42-k*.3,.75-k*.55],rl:[.3-k*.2-u,.42-k*.3,.75-k*.55]},dt,8)
         }
-        o.fire.visible=armed&&o.kick>.6;o.fire.rotation.z=t*83;o.fire.scale.setScalar(1.2+o.kick)
+        o.fire.visible=armed&&!fi&&o.kick>.6;o.fire.rotation.z=t*83;o.fire.scale.setScalar(1.2+o.kick)
         o.shadow.visible=!air&&q.v===-1
         o.ally.visible=!roam&&q.team===p.team&&i!==j
         o.ally.material.color.set(q.f===DOWN?0xff5030:0xffffff)

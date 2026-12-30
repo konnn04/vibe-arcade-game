@@ -149,6 +149,29 @@ export function sfx(name: string, vol = 1) {
   s.start(now, Math.max(0, at + shift), len)
 }
 
+const talks: Record<string, Promise<{ b: AudioBuffer; late: number }>> = {}, mouths: Record<string, { s: AudioBufferSourceNode; g: GainNode }> = {}
+/** Đọc một câu trong tệp lời thoại; tải lần đầu mà chậm quá một giây rưỡi thì bỏ câu đó. Nhạc nhỏ lại trong lúc nói. */
+export function talk(url: string, [at, len]: Clip, vol: number, by: string) {
+  if (!ac || ac.state !== 'running' || !sfxOn || muted.effects) return
+  const asked = ac.currentTime
+  talks[url] ??= decode(url).then((b) => {
+    const d = b.getChannelData(0); let top = 0, k = 0
+    for (let i = 0; i < b.sampleRate * 0.25; i++) if (Math.abs(d[i]) > top) { top = Math.abs(d[i]); k = i }
+    const late = k / b.sampleRate - 0.1
+    return { b, late: Math.abs(late) > 0.12 ? 0 : late }
+  })
+  talks[url].then(({ b, late }) => {
+    const now = ac!.currentTime, old = mouths[by]
+    if (now - asked > 1.5 || !sfxOn) return
+    if (old) { old.g.gain.setTargetAtTime(0, now, 0.02); old.s.stop(now + 0.12) }
+    const s = ac!.createBufferSource(), g = ac!.createGain(), me = { s, g }
+    s.buffer = b; g.gain.value = vol * 1.5; s.connect(g).connect(outputs.effects); mouths[by] = me
+    s.onended = () => { g.disconnect(); if (mouths[by] === me) delete mouths[by] }
+    if (playing) { const m = playing.g.gain; m.setTargetAtTime(level() * 0.45, now, 0.08); m.setTargetAtTime(level(), now + len, 0.3) }
+    s.start(now, Math.max(0, at + late), len)
+  }).catch(() => { delete talks[url] })
+}
+
 /** Tiếng máy xe chạy liên tục: bản thu máy thật, vòng tua càng cao phát càng nhanh. */
 export class EngineSound {
   private s?: AudioBufferSourceNode

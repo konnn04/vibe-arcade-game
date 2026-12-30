@@ -1,3 +1,4 @@
+import { say, voiceOf } from '@arcade/sdk/speech'
 import { clamp, damp, EventReader, getLang, lerpAngle, onLadder, placeOf, tableNo, tr, type GameView, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { Bandages, Monitor, Builder, Hero, mesh, Particles, POSES, Stage, WRAPS, type Pose } from '@arcade/kit3d'
@@ -59,7 +60,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
   const done = new Set<string>(), shown = new Map<string, number>(), glassAt: number[] = []
   const junk: { m: THREE.Object3D; v: V; w: V; t: number; snd: string }[] = []
   const toss = (m: THREE.Object3D, p: V, v: V, snd: string) => { m.position.copy(p); scene.add(m); junk.push({ m, v, w: v3(Math.random() * 9 - 4, Math.random() * 9 - 4, 6), t: 0, snd }) }
-  const mark = (text: string, how: string, sec = 1.5) => { stamp.textContent = text; stamp.className = 'bl-stamp'; void stamp.offsetWidth; stamp.className = 'bl-stamp go ' + how + (act?.k === 'lift' ? ' mid' : act?.k !== 'deal' && act?.k !== 'boast' ? ' low' : ''); stampT = sec }
+  const HOST: Record<string, string> = { 'SỐNG!': 'alive', 'Ô BOM!': 'bomb', 'MỞ NỒI LẨU!': 'pot', 'ĐÚNG Y!': 'spot', 'NÓI XẠO!': 'liar', 'ĐẬP BÀN!': 'slam', 'TOÀN THẬT!': 'allTrue', 'TOÀN XẠO!': 'allLies', 'THẬT MÀ!': 'truth', 'XẠO!': 'lie', 'TRẬT RỒI!': 'missed', 'TẤT TAY!': 'allin', 'TỚI LƯỢT XỬ!': 'judge' }
+  const mark = (text: string, how: string, sec = 1.5) => { const line = Object.keys(HOST).find((x) => tr(x) === text); if (line) say(HOST[line]); stamp.textContent = text; stamp.className = 'bl-stamp'; void stamp.offsetWidth; stamp.className = 'bl-stamp go ' + how + (act?.k === 'lift' ? ' mid' : act?.k !== 'deal' && act?.k !== 'boast' ? ' low' : ''); stampT = sec }
   const cotton = (h: V, color: string) => { fx.emit({ x: h.x, y: h.y, z: h.z, n: 60, spread: 2.6, vy: 1.4, color: '#e9e2d6', size: 0.13, grow: 0.1, life: 1.6, gravity: 2.4, drag: 2.2 }); fx.emit({ x: h.x, y: h.y, z: h.z, n: 20, spread: 3.4, vy: 2.2, color, size: 0.1, life: 1.1, gravity: 6 }); fx.emit({ x: h.x, y: h.y, z: h.z, n: 6, spread: 1, color: '#ffe9a8', size: 0.35, life: 0.2, glow: 1 }) }
   const once = (k: string, when: number, f: () => void) => { if (t >= when && !done.has(k)) { done.add(k); if (t < when + 0.7) f() } }
   playMusic((song = 'saloon'))
@@ -86,7 +88,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
       }
       /* ----- Sự kiện một lần ----- */
       evs.read(s.ev, (e) => {
-        if (e.k === 'say') { const o = seats[at(e.a)], l = LINES[e.b]; if (o && l) { o.talk = l.t; o.talkT = 2.4; o.mood = l.mood; o.moodT = 1.8; sfx('item', 0.35) } }
+        if (e.k === 'say') { const o = seats[at(e.a)], l = LINES[e.b]; if (o && l) { o.talk = l.t; o.talkT = 2.4; o.mood = l.mood; o.moodT = 1.8; sfx('item', 0.35); const w = at(e.a); say(`taunt${e.b}${voiceOf(w)}`, 1, 'p' + w) } }
         else if (e.k === 'bang') { sfx('pistol', 1.1); sfx('cork', 1.2); wh = 0.8; shake = 0.34; stop = 0.13; const hits = act?.who?.flatMap((w, j) => (act!.hit?.[j] ? [act!.to?.[j] ?? w] : [])) ?? []; for (const b of hits) { const h = headOf(b, 1.62); cotton(h, ctx.players[b].color); seats[b].jolt = 1; flash.position.copy(h).setY(2.1); flash.intensity = 120 } act?.who?.forEach((w, j) => { seats[w].gun.kick = 1; if (act!.hit?.[j] && gunny) { const c = mesh(part('cork'), M.plain); c.scale.setScalar(1.5); toss(c, seats[w].gun.tip(), v3(Math.random() * 3 - 1.5, 2.6, Math.random() * 3 - 1.5), 'drop') } }); seats.forEach((o, i) => { if (!hits.includes(i)) o.flinch = 1 }) }
         else if (e.k === 'click') { sfx('empty', 1.4); act?.who?.forEach((w) => { seats[w].gun.kick = 0.25; if (act!.to?.[0] === w || !act!.to) { const h = headOf(w, 2.05); fx.emit({ x: h.x, y: h.y, z: h.z, n: 6, spread: 0.7, vy: 0.5, color: '#bfe6ff', size: 0.1, life: 0.7, gravity: 3 }) } }) }
         else if (e.k === 'sip') { act?.who?.forEach((w, j) => { const h = headOf(w, 1.7), o = seats[w]; o.hot = 1; if (act!.hit?.[j]) { o.jolt = 1; shake = 0.25; stop = 0.1; sfx('fire', 0.9); sfx('gasp', 1); fx.emit({ x: h.x, y: h.y, z: h.z, n: 34, spread: 1.8, vy: 2.4, color: '#ff7a2a', size: 0.4, grow: 0.5, life: 0.7, glow: 0.9, drag: 2 }) } else sfx('groan', 0.8); for (const x of [0.34, -0.34]) { const e2 = loc(w, v3(x, 1.8, 0.05)); fx.emit({ x: e2.x, y: e2.y, z: e2.z, vx: x * 3 * -cos(o.a), vz: x * 3 * sin(o.a), vy: 1, n: 12, spread: 0.4, color: '#a49c98', size: 0.09, grow: 0.35, life: 0.9, drag: 1.5 }) } }) }
@@ -96,7 +98,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
         else if (e.k === 'good') { sfx('win', 0.8); mark(tr('Cửa {0}!', tr(DISH[doorOf(act?.v ?? 0)])), 'gold', 2) }
         else if (e.k === 'ready') sfx('ok', 0.35)
         else if (e.k === 'swap') sfx('card', 0.8)
-        else if (e.k === 'win') { sfx('win', 1.2); sfx('clap', 0.8); playMusic(null); const h = headOf(s.win >= 0 ? s.win : 0, 2.6); for (const c of ['#ff4b3e', '#ffb61e', '#2fb8ff', '#22c36b']) fx.emit({ x: h.x, y: h.y, z: h.z, n: 22, spread: 2.8, vy: 2.6, color: c, size: 0.13, life: 2, gravity: 3 }) }
+        else if (e.k === 'win') { sfx('win', 1.2); sfx('clap', 0.8); playMusic(null); setTimeout(() => hud.isConnected && say('ruler'), 900); const h = headOf(s.win >= 0 ? s.win : 0, 2.6); for (const c of ['#ff4b3e', '#ffb61e', '#2fb8ff', '#22c36b']) fx.emit({ x: h.x, y: h.y, z: h.z, n: 22, spread: 2.8, vy: 2.6, color: c, size: 0.13, life: 2, gravity: 3 }) }
       })
       if (s.phase !== 'over') { const want = s.seats.filter((x) => x.alive).length === 2 && n > 2 ? 'tense' : 'saloon'; if (want !== song) playMusic((song = want)) }
 

@@ -25,6 +25,6 @@ await run({ phones: 2, port: 18700 + (process.pid % 90), lang: process.env.EN ? 
   if (!only.length || only[0] === 'none') await all('sanh', [...sizes.P, ...sizes.L])
   for (const g of only[0] === 'none' ? [] : only.length ? only : Object.keys(G)) {
     await l.nav('lobby'); await l.nav('game', g); await l.until('menu'); await sleep(300); await all(g + '-menu', [...sizes.P.slice(0, 2), ...sizes.L.slice(0, 2)])
-    await l.play(g, {}, 2); await sleep(2500); await all(g, sizes[G[g]])
+    await l.play(g, {}, 2); await sleep(2500); await all(g, sizes[G[g] ?? 'L'])
   }
 })

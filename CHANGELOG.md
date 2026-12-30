@@ -2,6 +2,16 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.19.1
+
+- **Survival: one button for medkits, water and the bag.** Hold it to use what you need, tap it to choose. Drinking and bandaging are now animated.
+- **Survival: a third slot for bare hands**, or a pan, bamboo stick or steel pipe you find. A pan carried in that slot stops bullets from behind.
+- **Survival: simple gun attachments**: a scope that raises damage, an extended magazine and a suppressor that hides where shots come from. All guns hit harder in this mode.
+- **Chameleon Painters: pose while moving, cling to walls, lock your paint so it stays put, and paint without running out.** Many more human-sized objects to hide among.
+- **Fishing King: caught fish hang from your hand** until you drop them or switch gear, and they flop and run when dropped. Stand near a grill to cook. You start bare-handed with shells to sell, buy up to four slots, and can bet a fish on the red, black and green basin.
+- **Spoken lines** in Tall Tale Diner, the werewolf game, the card game, Paint Arena and Survival, with male and female voices. They play when the interface is in English; Vietnamese voices are not recorded yet.
+- Fixed the revolver cocking sound, which was playing a recordist's spoken introduction.
+
 ## 0.19.0
 
 - **One button for every bomb** in both shooting games: tap to throw, hold and swipe sideways to switch type.

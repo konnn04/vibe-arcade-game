@@ -1,6 +1,6 @@
 import { mesh, tint } from '@arcade/kit3d'
 import * as THREE from 'three'
-import { KINDS } from './kit'
+import { kindAt } from './kit'
 import type { Obj } from './maps'
 import { parts } from './models'
 
@@ -11,8 +11,8 @@ const LIT = new Set(['denlong', 'hoadang', 'denbao']), UP = new THREE.Vector3(0,
 export class Props {
   items = new Map<number, Item>(); private gr = new Map<string, Group>(); private geo = new Map<string, THREE.BufferGeometry>(); private mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 }); private lit: THREE.Material; /** Đổi mỗi khi có gì xê dịch. */ rev = 0
   constructor(private sc: THREE.Scene, night: boolean, private shadow: boolean) { this.lit = night ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.5, 1.25, 1.05) }) : this.mat }
-  geoOf(k: number, c: number) { const n = k + '_' + c; let g = this.geo.get(n); if (!g) this.geo.set(n, (g = tint(parts[KINDS[k].id], KINDS[k].col[c] ?? '#ffffff'))); return g }
-  matOf(k: number) { return LIT.has(KINDS[k].id) ? this.lit : this.mat }
+  geoOf(k: number, c: number) { const n = k + '_' + c; let g = this.geo.get(n); if (!g) this.geo.set(n, (g = tint(parts[kindAt(k).id], kindAt(k).col[c] ?? '#ffffff'))); return g }
+  matOf(k: number) { return LIT.has(kindAt(k).id) ? this.lit : this.mat }
   /** Thay cả danh sách. */
   all(l: Obj[]) { const seen = new Set<number>(); for (const o of l) { seen.add(o.id); this.set(o) } for (const id of this.items.keys()) if (!seen.has(id)) this.del(id) }
   set(o: Obj, snap = false) { const e = this.items.get(o.id), g = o.k + '_' + o.c; if (!e) { this.items.set(o.id, { o: { ...o }, x: o.x, y: o.y, z: o.z, r: o.r, w: 0, hop: 0, hx: 0, hz: 0, g, sx: 0 }); this.join(o.id, o.k, o.c); this.rev++; return } if (e.g !== g) { this.leave(e, o.id); e.g = g; this.join(o.id, o.k, o.c); e.w = 0.5; this.rev++ } if (e.o.x !== o.x || e.o.y !== o.y || e.o.z !== o.z || e.o.r !== o.r) this.rev++; Object.assign(e.o, o); if (snap) { e.x = o.x; e.y = o.y; e.z = o.z; e.r = o.r; this.gr.get(g)!.dirty = true } }
@@ -41,7 +41,7 @@ export class Marks {
     q.m.visible = true; q.m.geometry = this.P.geoOf(e.o.k, e.o.c); q.mat.color.set(col); q.m.matrix.copy(this.P.mtx(id, t)!); q.m.matrixWorldNeedsUpdate = true
   }
   eyes(id: number, t: number) {
-    const e = this.P.items.get(id); if (!e) return; const K = KINDS[e.o.k]; let g = this.eye[this.ne++]; if (!g) { g = new THREE.Group(); for (const s of [-1, 1]) { const w = mesh(EYE, WHITE, false), b = mesh(EYE, BLACK, false); w.position.x = s * 0.062; w.scale.set(0.066, 0.076, 0.04); b.scale.set(0.032, 0.036, 0.02); b.position.set(s * 0.056, -0.006, 0.034); g.add(w, b) } g.matrixAutoUpdate = false; this.sc.add(g); this.eye.push(g) }
+    const e = this.P.items.get(id); if (!e) return; const K = kindAt(e.o.k); let g = this.eye[this.ne++]; if (!g) { g = new THREE.Group(); for (const s of [-1, 1]) { const w = mesh(EYE, WHITE, false), b = mesh(EYE, BLACK, false); w.position.x = s * 0.062; w.scale.set(0.066, 0.076, 0.04); b.scale.set(0.032, 0.036, 0.02); b.position.set(s * 0.056, -0.006, 0.034); g.add(w, b) } g.matrixAutoUpdate = false; this.sc.add(g); this.eye.push(g) }
     g.visible = true; const bl = Math.sin(t * 1.7 + id) > 0.985 ? 0.1 : 1; g.matrix.copy(this.P.mtx(id, t)!).multiply(M.compose(V.set(0, Math.max(0.09, K.h * 0.66), K.d * 0.42), Q.identity(), S.set(1.15, bl * 1.15, 1.15))); g.matrixWorldNeedsUpdate = true
   }
   end() { for (let i = this.no; i < this.out.length; i++) this.out[i].m.visible = false; for (let i = this.ne; i < this.eye.length; i++) this.eye[i].visible = false }

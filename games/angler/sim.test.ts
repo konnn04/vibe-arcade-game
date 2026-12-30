@@ -15,3 +15,11 @@ test('toàn máy chơi hết một chuyến', () => {
   }
   if (process.env.LOG) throw new Error(log.join('\n'))
 }, 120000)
+test('tay không, nhặt sò mua cần, cá treo cần, nướng khi đứng gần, thau cá độ', () => {
+  const { s, run } = make({ mode: 'trip' }, 1, 0), m = s.state.men[0], q = s.me[0]; let c = 0; const send = (d: object) => s.input('p0', { ...q.inp, sp: m.sp, ...d }), at = (x: number, z: number) => { q.x = x; q.z = z; q.y = s.W.floor(x, 2, z); run(0.05) }; send({}); expect(q.gear).toEqual([])
+  for (let i = 0; i < 9; i++) { const d = s.loose.find((o) => o.it.c === 4)!; at(d.x, d.z); expect(s.useAt(m).u).toBe('so'); send({ u: true }); run(0.05); send({ u: false }); run(0.05) } expect(m.sc[0]).toBeGreaterThanOrEqual(9); at(0, -2.6); send({ u: true }); run(0.05); send({ u: false }); run(0.05); expect(s.state.cash).toBeGreaterThanOrEqual(25)
+  send({ w: 0, buy: ++c }); run(0.05); expect(q.gear).toEqual([0]); expect(m.tl).toBe(0); at(0, 3); m.yaw = q.inp.y = 0
+  const b = s.beasts[0]; q.line = { n: b.n, ten: 0.2, d: 1.7, d0: 9, sg: false, t: 5 }; b.st = 2; run(0.05); expect(b.st).toBe(4); run(3); expect(b.st).toBe(4); send({ tl: 7 }); run(0.1); expect(b.st).toBe(3); expect(m.hg).toBe(0); const x = b.x, z = b.z; run(3); expect(Math.hypot(b.x - x, b.z - z)).toBeLessThan(7)
+  m.bag = [{ k: 0, s: 1, c: 0, x: 1, v: 100, b: 100, t: 0 }]; at(-4, 2); run(7); expect(m.bag[0].v).toBe(190); at(0, 2); const t = m.bag[0].t; run(2); expect(m.bag[0].t).toBe(t)
+  at(3, -3.6); send({ gc: 0, g: 1 }); run(0.1); expect(m.bag).toHaveLength(0); expect(s.state.luck.st).toBe(1); run(9); expect(s.state.luck.in[0].w).toBeGreaterThanOrEqual(0)
+})

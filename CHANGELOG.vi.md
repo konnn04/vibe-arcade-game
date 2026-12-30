@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md)
 
+## 0.19.1
+
+- **Sinh Tồn gom nút cứu thương, nước và túi đồ thành một.** Giữ để dùng món đang cần, chạm để chọn. Uống nước và băng bó giờ có động tác.
+- **Sinh Tồn có ô thứ ba cho tay không**, hoặc cái chảo, cây gậy tre, ống sắt nhặt được. Chảo đeo ở ô này đỡ được đạn bắn sau lưng.
+- **Sinh Tồn có phụ kiện súng đơn giản**: ống ngắm tăng sát thương, băng đạn dài và giảm thanh giấu hướng bắn. Súng trong chế độ này cũng mạnh hơn.
+- **Tắc Kè Đổi Màu: vừa đi vừa tạo dáng, bám tường, khoá màu cho khỏi lem, sơn không bao giờ hết.** Thêm nhiều đồ vật cỡ người để trốn lẫn vào.
+- **Vua Chài: cá câu được treo trên tay** tới khi thả hoặc đổi đồ, thả xuống thì giãy và chạy. Đứng gần lò là nướng. Bắt đầu tay không, có vỏ sò để bán, mua được tối đa bốn ô đồ, và đem cá đặt cược ở chậu đỏ, đen, xanh.
+- **Lời thoại có giọng nam và nữ** trong Quán Nói Xạo, ma sói, game bài, Đấu Trường Sơn Màu và Sinh Tồn. Giọng phát khi giao diện là tiếng Anh; giọng tiếng Việt chưa thu.
+- Sửa tiếng lên cò súng lục: trước đó phát nhầm câu người thu tự giới thiệu.
+
 ## 0.19.0
 
 - **Một nút cho mọi loại bom** trong cả hai game bắn súng: chạm để ném, giữ rồi vuốt ngang để đổi loại.

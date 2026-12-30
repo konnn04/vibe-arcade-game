@@ -1,4 +1,5 @@
-import { AMMO, AMMOS, ARMOR, DRINK, FOG, has, KIT, MOLO, PACK } from './items'
+import { AMMO, AMMOS, ARMOR, DRINK, FOG, has, KIT, MOLO, PACK, PAN, SIGHT } from './items'
+import { lootShape } from './arms'
 import type { Pile } from './sim'
 import { GUNS } from '../fps/kit'
 import * as T from 'three'
@@ -345,7 +346,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
 
   const booth = stationShape(), signsUp = stations.map((p, i) => { const m = new T.Mesh(booth, solid); m.position.set(p.x, ground(p.x, p.z) - .12, p.z); m.rotation.y = i * 1.9; m.castShadow = !phone; scene.add(m); return m })
   // Đồ nhặt: súng thật nằm nghiêng, túi thuốc, áo giáp, có vòng sáng dưới chân
-  const kinds = [...new Set(drops.map((d) => d.type))], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k === ARMOR ? vestShape() : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k === MOLO ? tint(gear.molo, '#d8452e') : k === FOG ? tint(gear.fog, '#5a8f6a') : k >= AMMO ? ammoShape(k - AMMO) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
+  const kinds = [...new Set([...drops.map((d) => d.type), PAN, PAN + 1, PAN + 2, SIGHT, SIGHT + 1, SIGHT + 2])], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k >= PAN ? lootShape(k) : k === ARMOR ? vestShape() : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k === MOLO ? tint(gear.molo, '#d8452e') : k === FOG ? tint(gear.fog, '#5a8f6a') : k >= AMMO ? ammoShape(k - AMMO) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
   // Hòm đồ người bị loại và súng vứt xuống đất
   const box = new T.InstancedMesh(boxShape(), lootMat, 60), lamp = new T.InstancedMesh(new T.CylinderGeometry(.05, .3, 2.6, 8, 1, true).translate(0, 1.9, 0), new T.MeshBasicMaterial({ color: '#7dffc8', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }), 60), cast = Array.from({ length: 22 }, () => { const o = gunMesh(0); o.visible = false; o.scale.setScalar(1.35); scene.add(o); return o })
   for (const o of [box, lamp]) { o.frustumCulled = false; o.count = 0; scene.add(o) }
@@ -355,7 +356,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
       const far = q.who === -1 ? 45 : 130; if (wide || Math.abs(q.x - p.x) > far || Math.abs(q.z - p.z) > far) continue
       dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, q.x * 3 + q.z, 0); dummy.scale.setScalar(1)
       if (q.who !== -1) { dummy.updateMatrix(); box.setMatrixAt(n, dummy.matrix); lamp.setMatrixAt(n, dummy.matrix); box.setColorAt(n++, col.set(q.who < 0 ? '#ffc344' : tone(q.who)).lerp(WHITE, .35)) }
-      else if (m < cast.length && q.g >= 0) { const o = cast[m++]; o.visible = true; const gun = q.g < ARMOR; o.geometry = gun ? gunShape(q.g) : loot.get(q.g)!.geometry; o.position.set(q.x, q.y + (gun ? .3 : .06), q.z); o.rotation.set(gun ? -.12 : 0, q.x, gun ? .5 : 0) }
+      else if (m < cast.length && q.g >= 0) { const o = cast[m++]; o.visible = true; const gun = q.g < ARMOR || q.g >= PAN; o.geometry = q.g < ARMOR ? gunShape(q.g) : loot.get(q.g)!.geometry; o.position.set(q.x, q.y + (gun ? .3 : .06), q.z); o.rotation.set(gun ? -.12 : 0, q.x, gun ? .5 : 0) }
     }
     for (; m < cast.length; m++) cast[m].visible = false
     box.count = lamp.count = n; box.instanceMatrix.needsUpdate = lamp.instanceMatrix.needsUpdate = true; if (box.instanceColor) box.instanceColor.needsUpdate = true
@@ -401,9 +402,9 @@ export function scenery(scene: T.Scene, phone: boolean) {
     const R = phone ? 30 : 38
     if (!wide) drops.forEach((d, i) => {
       if (has(taken, i) || Math.abs(d.x - p.x) > 62 || Math.abs(d.z - p.z) > 62) return
-      const y = dropY(d, ruins), gun = d.type < ARMOR, far = Math.hypot(d.x - p.x, d.z - p.z) > R || Math.abs(y - p.y) > 9, o = loot.get(d.type)!, k = count.get(d.type)!
+      const y = dropY(d, ruins), gun = d.type < ARMOR || d.type >= PAN && d.type < SIGHT, far = Math.hypot(d.x - p.x, d.z - p.z) > R || Math.abs(y - p.y) > 9, o = loot.get(d.type)!, k = count.get(d.type)!
       dummy.position.set(d.x, y + (gun ? .3 : d.type >= MOLO ? .27 : .06), d.z); dummy.rotation.set(gun ? -.12 : 0, i * 1.3, gun ? .5 : 0); dummy.scale.setScalar(gun ? 1.35 : d.type >= MOLO ? 2.1 : 1.15); dummy.updateMatrix(); if (!far) { o.setMatrixAt(k, dummy.matrix); count.set(d.type, k + 1) }
-      dummy.position.y = y + .07; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); halo.setMatrixAt(n, dummy.matrix); halo.setColorAt(n++, col.set(d.type === ARMOR ? '#4fb4ff' : d.type === KIT ? '#5dff9a' : d.type === DRINK ? '#3fe6f5' : d.type === PACK ? '#b7d86a' : d.type === MOLO ? '#ff8a3c' : d.type === FOG ? '#cfd8df' : d.type >= AMMO ? AMMOS[d.type - AMMO].color : [3, 4, 7].includes(d.type) ? '#d98aff' : '#ffd23e'))
+      dummy.position.y = y + .07; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); halo.setMatrixAt(n, dummy.matrix); halo.setColorAt(n++, col.set(d.type === ARMOR ? '#4fb4ff' : d.type === KIT ? '#5dff9a' : d.type === DRINK ? '#3fe6f5' : d.type === PACK ? '#b7d86a' : d.type === MOLO ? '#ff8a3c' : d.type === FOG ? '#cfd8df' : d.type >= SIGHT ? '#ff9ade' : d.type >= PAN ? '#e8a25c' : d.type >= AMMO ? AMMOS[d.type - AMMO].color : [3, 4, 7].includes(d.type) ? '#d98aff' : '#ffd23e'))
     })
     loot.forEach((o, k) => { o.count = count.get(k)!; o.instanceMatrix.needsUpdate = true }); halo.count = n; halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true
     if (!wide) meadow(p); for (const l of layers) for (const o of l.list) o.visible = !wide

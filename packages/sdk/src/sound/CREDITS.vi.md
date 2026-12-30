@@ -27,6 +27,10 @@ Dựng lại: `SKILL_SFX=<thư mục sfx> node tools/sound/build.mjs <thư mục
 
 | Phép lửa, băng, đất, bóng tối, hồi máu, dịch chuyển, kiếm, đại bác, nổ lớn, lên đạn | xem trang từng tệp, tìm theo tên gốc trong `tools/sound/spec.mjs` | [opengameart.org](https://opengameart.org) |
 
+## Giọng nói
+
+Giọng nói do máy đọc, làm bằng [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). Lời thoại nằm trong `tools/sound/voice/`, gom bằng `node tools/sound/voice.mjs`.
+
 ## Tiếng thu từ Freesound (CC0)
 
 | Mã | Tên | Người thu |

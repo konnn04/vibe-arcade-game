@@ -22,8 +22,8 @@ The interface supports English and Vietnamese. Each device follows its own langu
 
 | Game | Players | Picture on |
 |---|---|---|
-| Fishing King (Vua Chài) | 1 to 8: cast, hook and yank fish into the sky, then shoot them down; grill, cook, sell and buy gear; 30 species, five waters, five bosses; voyage, free fishing, duel | your own view on each phone, the TV follows the island |
-| Chameleon Painters (Tắc Kè Đổi Màu) | 1 to 8, bots fill in: pick a spot, strike a pose and paint yourself to match the background before the hunters arrive | phones; the TV shows the whole map |
+| Fishing King (Vua Chài) | 1 to 8: cast, hook and yank fish into the sky, then shoot them down; grill, cook, bet, sell and buy gear; 30 species, five waters, five bosses; voyage, free fishing, duel | your own view on each phone, the TV follows the island |
+| Chameleon Painters (Tắc Kè Đổi Màu) | 1 to 8, bots fill in: pick a spot, strike a pose, cling to walls and paint yourself to match the background before the hunters arrive | phones; the TV shows the whole map |
 | Scribble Telephone (Vẽ Bậy Đoán Bừa) | 1 to 8, draw on the phone, pass it on and guess: 13 modes such as pass-around, blind drawing, animation, guess race and fake artist; save albums as pictures or GIFs | TV replays every stroke, the paper is on the phone |
 | Moving Day Madness (Chuyển Nhà Cấp Tốc) | 1 to 8 haul furniture to the truck: 24 stages in 8 regions, 56 items, team versus team, moving in, endless shift, 4 mini games | TV |
 | Giong Village Defence (Thủ Thành Làng Gióng) | 1 to 8 defend the village together: 20 stages in 5 regions, 8 heroes, 12 towers, 10 bosses; endless, daily challenge, village versus village | TV |
@@ -48,7 +48,7 @@ The interface supports English and Vietnamese. Each device follows its own langu
 | Cờ Tướng Sân Đình (Chinese chess) | 1 to 8 players in two camps: open chess, hidden chess, puzzles, a ladder of computer rivals | phone or TV |
 | Trống Đồng Đại Chiến (MOBA) | 1 to 8: up to 4v4, 8 heroes, two-lane or one-lane map | phone, the TV is a live broadcast |
 | [Duck Boss](https://konnn04.is-a.dev/vibe-arcade-game/games/duck/) | 1 to 8, aim the phone at the TV or swipe to shoot through 12 stages and three bosses | TV |
-| Paintball Arena: Survival | 1 to 8 phones, 64 or 100 contestants with bots. Drop onto one of two islands built from Vietnamese landmarks, solo or in squads. Loot guns, matching ammo, fire and smoke bombs, drive, outrun toxic gas and leave by helicopter if you win. | phone, with auto and free spectator cameras on TV |
+| Paintball Arena: Survival | 1 to 8 phones, 64 or 100 contestants with bots. Drop onto one of two islands built from Vietnamese landmarks, solo or in squads. Loot guns, attachments, pans and pipes, matching ammo, fire and smoke bombs, drive, outrun toxic gas and leave by helicopter if you win. | phone, with auto and free spectator cameras on TV |
 | [Paint Arena](https://konnn04.is-a.dev/vibe-arcade-game/games/fps/) | 1 to 8: first-person paint shooter, 4 maps, team matches, zone control, paint bombs, best-of-five weapon purchases and an eight-round cup | phone, the TV is the grandstand |
 | Bóng Phủi Xóm Mình (mini football) | 1 to 8: 3 to 5 a side, an 8-match cup, penalty shoot-outs | TV |
 | Bếp Xóm Đỏ Lửa (co-op cooking) | 1 to 8: 20 co-op levels, two-team cook-off, endless shift | TV |

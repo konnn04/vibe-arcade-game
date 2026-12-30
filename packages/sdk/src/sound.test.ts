@@ -15,3 +15,12 @@ test('mọi tiếng động và bài nhạc game gọi tới đều có bản th
   }
   expect(miss).toEqual([])
 })
+test('mọi câu thoại game gọi tới đều có trong bộ lời của từng ngôn ngữ', () => {
+  const book = JSON.parse(readFileSync(join(__dirname, 'sound/say.json'), 'utf8')), miss: string[] = []
+  for (const [l, map] of Object.entries<Record<string, unknown>>(book)) {
+    expect(existsSync(join(__dirname, `sound/say_${l}.mp3`))).toBe(true)
+    for (const f of files) { const t = readFileSync(f, 'utf8'); if (t.includes('sdk/speech')) for (const [, n] of t.matchAll(/\bsay\('([a-zA-Z]+)'/g)) if (!map[n]) miss.push(l + ' ' + f + ' ' + n) }
+    for (const w of 'abcd') for (const k of ['last', ...Array.from({ length: 8 }, (_, i) => 'taunt' + i)]) if (!map[k + w]) miss.push(l + ' ' + k + w)
+  }
+  expect(miss).toEqual([])
+})

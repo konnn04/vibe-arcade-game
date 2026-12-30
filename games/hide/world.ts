@@ -1,5 +1,5 @@
 import { clamp } from '@arcade/sdk'
-import { KINDS } from './kit'
+import { kindAt, KINDS } from './kit'
 import { layout, MAPS, type Box, type GameMap, type Obj } from './maps'
 
 export const R = 0.32, TALL = 1.65, EYE = 1.42, STEP = 0.43, G = 20, JUMP = 7
@@ -10,7 +10,7 @@ export class World {
   dyn: Box[] = []; skip = -1
   constructor(public map: GameMap) { this.box = map.box; for (const b of map.box) for (let i = Math.floor((b.x0 - 1) / CELL); i <= Math.floor((b.x1 + 1) / CELL); i++) for (let j = Math.floor((b.z0 - 1) / CELL); j <= Math.floor((b.z1 + 1) / CELL); j++) { const k = i * 1000 + j; let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); l.push(b) } }
   near(x: number, z: number) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? [] }
-  put(l: Iterable<Obj>) { const d: Box[] = []; for (const o of l) { const K = KINDS[o.k]; d.push({ x0: o.x - K.r, x1: o.x + K.r, z0: o.z - K.r, z1: o.z + K.r, y0: o.y, y1: o.y + K.h * 0.94, m: '', c: '', id: o.id }) } this.dyn = d }
+  put(l: Iterable<Obj>) { const d: Box[] = []; for (const o of l) { const K = kindAt(o.k); d.push({ x0: o.x - K.r, x1: o.x + K.r, z0: o.z - K.r, z1: o.z + K.r, y0: o.y, y1: o.y + K.h * 0.94, m: '', c: '', id: o.id }) } this.dyn = d }
   /** Chạm vật nào không; trả về vật có đỉnh cao nhất. */
   hit(x: number, y: number, z: number, h: number, r = R, solid = false): Box | null {
     let o: Box | null = null; const t = (b: Box) => { if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && y < b.y1 - 1e-4 && y + h > b.y0 + 1e-4 && (!o || b.y1 > o.y1)) o = b }
@@ -85,5 +85,7 @@ export const MAPS_AT = (i: number) => MAPS[i]
 export const worldOf = (i: number) => new World(MAPS[i])
 export const navOf = (i: number) => (navs[i] ??= new Nav((base[i] ??= new World(MAPS[i]))))
 export const mapNo = (v: unknown) => clamp(Math.floor(Number(v)) || 0, 0, MAPS.length - 1)
+/** Bản đồ trống, chưa bày đồ. */
+export const baseOf = (i: number) => (base[i] ??= new World(MAPS[i]))
 /** Bày đồ cho một hiệp. Chỗ nào vướng tường thì bỏ. */
 export function deal(i: number, seed: number) { const w = (base[i] ??= new World(MAPS[i])); return layout(MAPS[i], seed, (o) => { const K = KINDS[o.k], f = w.floor(o.x, o.y + 0.12, o.z, K.r * 0.55, true); return f < o.y - 0.5 || w.hit(o.x, f + 0.02, o.z, K.h * 0.9, K.r * 0.92, true) ? null : f }) }
