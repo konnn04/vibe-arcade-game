@@ -1,5 +1,5 @@
 {
-  "version": "0.16.0",
+  "version": "0.17.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -31,7 +31,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/wolf/cover.svg",
+      "cover": "games/wolf/cover.webp",
       "video": "games/wolf/clip.mp4",
       "images": [],
       "en": {
@@ -186,7 +186,7 @@
       "orientation": "landscape",
       "usesTilt": true,
       "phoneView": true,
-      "cover": "games/goose/cover.svg",
+      "cover": "games/goose/cover.webp",
       "video": "games/goose/clip.mp4",
       "images": [
         "games/goose/pics/map-0.webp",
@@ -351,7 +351,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/draw/cover.svg",
+      "cover": "games/draw/cover.webp",
       "video": "games/draw/clip.mp4",
       "images": [],
       "en": {
@@ -486,7 +486,7 @@
       "orientation": "landscape",
       "usesTilt": true,
       "phoneView": false,
-      "cover": "games/party/cover.svg",
+      "cover": "games/party/cover.webp",
       "video": "games/party/clip.mp4",
       "images": [
         "games/party/pics/board-lang.webp",
@@ -633,7 +633,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": true,
-      "cover": "games/golf/cover.svg",
+      "cover": "games/golf/cover.webp",
       "video": "games/golf/clip.mp4",
       "images": [
         "games/golf/pics/course-fair.webp",
@@ -761,7 +761,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/tower/cover.svg",
+      "cover": "games/tower/cover.webp",
       "video": "games/tower/clip.mp4",
       "images": [
         "games/tower/pics/duel-1.webp",
@@ -918,7 +918,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/movers/cover.svg",
+      "cover": "games/movers/cover.webp",
       "video": "games/movers/clip.mp4",
       "images": [
         "games/movers/pics/arena-0.webp",
@@ -1079,7 +1079,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": true,
-      "cover": "games/hide/cover.svg",
+      "cover": "games/hide/cover.webp",
       "video": "games/hide/clip.mp4",
       "images": [
         "games/hide/pics/map-0.webp",
@@ -1231,7 +1231,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/dungeon/cover.svg",
+      "cover": "games/dungeon/cover.webp",
       "video": "games/dungeon/clip.mp4",
       "images": [],
       "en": {
@@ -1360,7 +1360,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/net/cover.svg",
+      "cover": "games/net/cover.webp",
       "video": "games/net/clip.mp4",
       "images": [
         "games/net/pics/venue-0.webp",
@@ -1505,7 +1505,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/band/cover.svg",
+      "cover": "games/band/cover.webp",
       "video": "games/band/clip.mp4",
       "images": [
         "games/band/pics/place-cafe.webp",
@@ -1618,7 +1618,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/bluff/cover.svg",
+      "cover": "games/bluff/cover.webp",
       "video": "games/bluff/clip.mp4",
       "images": [],
       "en": {
@@ -1767,7 +1767,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/poker/cover.svg",
+      "cover": "games/poker/cover.webp",
       "video": "games/poker/clip.mp4",
       "images": [],
       "en": {
@@ -1892,7 +1892,7 @@
       "orientation": "landscape",
       "usesTilt": true,
       "phoneView": true,
-      "cover": "games/fps/cover.svg",
+      "cover": "games/fps/cover.webp",
       "video": "games/fps/clip.mp4",
       "images": [
         "games/fps/pics/map-0.webp",
@@ -1942,6 +1942,7 @@
             "lines": [
               "Dragonfly is quick and close range, Red Crane works at any range, Buffalo has a big magazine but is heavy.",
               "Owl finishes anyone up close. Scope in before firing the Eagle.",
+              "Fire bombs shatter on landing and burn for 7 seconds, hurting the thrower too. Smoke blocks sight for 15 seconds, even for bots, and puts out fire.",
               "The Red Toad on the field launches paint bombs with a wide blast. Health kits and paint bombs can be picked up too."
             ]
           },
@@ -1949,6 +1950,7 @@
             "title": "Tips",
             "lines": [
               "Stay out of fire for a few seconds and your health comes back.",
+              "Hold Aim and drag left or right to lean. You stay leaning after you let go. Drag back or stop aiming to straighten up. Lean from behind a wall to show only your head.",
               "Crouching and aiming tightens your spread.",
               "Headshots hurt more."
             ]
@@ -2004,6 +2006,7 @@
             "lines": [
               "Chuồn Chuồn chạy nhanh đánh gần, Sếu Đỏ tầm nào cũng ổn, Trâu Rừng băng to nhưng nặng.",
               "Cú Mèo sát mặt là xong. Đại Bàng nên mở ngắm rồi hãy bắn.",
+              "Bom lửa vỡ khi chạm đất và cháy 7 giây, bỏng cả người ném. Bom khói che tầm nhìn 15 giây, máy cũng không thấy bạn, và dập được lửa.",
               "Cóc Tía trên sân là súng phóng bom sơn, nổ rộng. Hộp cứu thương và bom sơn cũng nhặt được trên sân."
             ]
           },
@@ -2011,6 +2014,7 @@
             "title": "Mẹo",
             "lines": [
               "Núp vài giây không trúng đạn là máu tự hồi.",
+              "Giữ nút Ngắm rồi kéo sang trái hoặc phải để nghiêng đầu, buông tay vẫn nghiêng. Kéo ngược lại hoặc tắt ngắm thì đứng thẳng. Nép sau tường mà nghiêng thì chỉ ló đầu ra.",
               "Ngồi xuống và bấm Ngắm thì đạn chụm hơn.",
               "Bắn trúng đầu đau hơn."
             ]
@@ -2041,7 +2045,7 @@
       "orientation": "landscape",
       "usesTilt": true,
       "phoneView": true,
-      "cover": "games/survival/cover.svg",
+      "cover": "games/survival/cover.webp",
       "video": "games/survival/clip.mp4",
       "images": [],
       "en": {
@@ -2051,7 +2055,7 @@
           "The Storm Eye yacht runs the hunt, releasing gas and launching missiles at the island.",
           "Pick your jump, steer with the stick and alternate between freefall and gliding. Land on a roof for high ground.",
           "Move with the left stick. Drag on the right to look around or drag Fire to aim while shooting.",
-          "The island brings together Hanoi, Saigon, Hoi An, Sa Pa, Ha Long and the Mekong. Enter any house to loot it.",
+          "Two islands: Storm Eye with Hanoi, Saigon, Hoi An and Ha Long, and Sunwind with Hue, Da Nang, Da Lat and Mui Ne. Enter any house to loot it.",
           "Carry two guns and tap the gun slot to swap. A list appears near loot; tap the items you want.",
           "Loot the box an eliminated rival leaves behind. Medkits heal at once; energy drinks heal over time and make you faster.",
           "Push the stick fully forward to sprint. Crouch while sprinting to slide.",
@@ -2073,7 +2077,14 @@
               "You start with a pistol and a little ammo. Ammo boxes are colour coded: yellow for SMGs and pistols, green for rifles, red for shotguns, blue for snipers.",
               "Walk up to loot or a loot box to see a list, then tap what you want. Take what I need grabs only matching ammo, medkits, drinks, better armor and a backpack.",
               "The backpack button opens your bag to use items, swap guns or drop things. It holds 100, or 80 more with a backpack.",
+              "Fire bombs shatter on landing and burn for 7 seconds, hurting the thrower too. Smoke blocks sight for 15 seconds, even for bots, and puts out fire.",
               "A medkit takes almost 4 seconds and heals 65. An energy drink takes over 2 seconds, then heals slowly for 45 seconds and speeds you up. Firing, jumping or getting hit cancels it."
+            ]
+          },
+          {
+            "title": "Leaning",
+            "lines": [
+              "Hold Aim and drag left or right to lean. You stay leaning after you let go. Drag back or stop aiming to straighten up. Lean from behind a wall to show only your head."
             ]
           },
           {
@@ -2090,9 +2101,17 @@
             ]
           },
           {
+            "title": "Vehicles",
+            "lines": [
+              "A damaged vehicle smokes, then burns and keeps losing health. At zero it explodes after 5 seconds, so jump out and run.",
+              "Ram opponents to hurt them. Vehicles also smash through fences."
+            ]
+          },
+          {
             "title": "Map",
             "lines": [
-              "The north has Hoan Kiem Lake, Khue Van Cac, the Flag Tower and Long Bien Bridge. The south has Ben Thanh Market, Notre-Dame, Bitexco and Landmark 81.",
+              "Sunwind Island: the open Mui Ne dunes suit snipers. The lighthouse and Da Nang towers are the highest spots. Cham towers and the communal house hold loot.",
+              "Storm Eye Island: the north has Hoan Kiem Lake, Khue Van Cac, the Flag Tower and Long Bien Bridge. The south has Ben Thanh Market, Notre-Dame, Bitexco and Landmark 81.",
               "Around the edges are Hoi An old town, the Sa Pa rice terraces, Ha Long Bay and the Mekong floating market.",
               "Tap the minimap for the full map. Supply crates parachute in regularly with a beam of light everyone can see."
             ]
@@ -2119,7 +2138,7 @@
           "Du thuyền Mắt Bão tổ chức cuộc săn, phun khí độc và bắn tên lửa vào đảo.",
           "Chọn lúc nhảy, kéo cần để lượn. Bung và cắt dù nhiều lần, đáp xuống mái nhà để lấy lợi thế.",
           "Cần trái di chuyển, kéo bên phải để nhìn. Giữ Bắn và kéo để ngắm.",
-          "Đảo ghép từ Hà Nội, Sài Gòn, Hội An, Sa Pa, Hạ Long và Miền Tây. Nhà nào cũng vào được để nhặt đồ.",
+          "Có hai đảo: Mắt Bão với Hà Nội, Sài Gòn, Hội An, Hạ Long, và Nắng Gió với Huế, Đà Nẵng, Đà Lạt, Mũi Né. Nhà nào cũng vào được để nhặt đồ.",
           "Mang được hai súng, chạm ô súng để đổi. Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó.",
           "Hạ đối thủ thì lục hòm đồ họ để lại. Hộp cứu thương hồi máu ngay, nước tăng lực hồi dần và chạy nhanh hơn.",
           "Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.",
@@ -2141,7 +2160,14 @@
               "Vào trận chỉ có súng lục và vài băng đạn. Hộp đạn có màu theo cỡ: vàng cho tiểu liên và súng lục, xanh lá cho súng trường, đỏ cho hoa cải, xanh dương cho súng ngắm.",
               "Lại gần đồ hay hòm đồ thì hiện danh sách, chạm món nào lấy món đó. Lấy đồ cần chỉ lấy đạn hợp súng, thuốc, nước, giáp tốt hơn và ba lô.",
               "Nút ba lô mở túi đồ để dùng, đổi súng hoặc vứt bớt. Túi chứa 100, nhặt ba lô được thêm 80.",
+              "Bom lửa vỡ khi chạm đất và cháy 7 giây, bỏng cả người ném. Bom khói che tầm nhìn 15 giây, máy cũng không thấy bạn, và dập được lửa.",
               "Hộp cứu thương mất gần 4 giây, hồi 65 máu. Nước tăng lực mất hơn 2 giây, hồi dần trong 45 giây và chạy nhanh hơn. Bắn, nhảy hoặc trúng đạn thì hỏng."
+            ]
+          },
+          {
+            "title": "Nghiêng đầu",
+            "lines": [
+              "Giữ nút Ngắm rồi kéo sang trái hoặc phải để nghiêng đầu, buông tay vẫn nghiêng. Kéo ngược lại hoặc tắt ngắm thì đứng thẳng. Nép sau tường mà nghiêng thì chỉ ló đầu ra."
             ]
           },
           {
@@ -2158,9 +2184,17 @@
             ]
           },
           {
+            "title": "Xe cộ",
+            "lines": [
+              "Xe trúng đạn sẽ bốc khói rồi cháy, máu xe tự hao dần. Hết máu thì đếm ngược 5 giây rồi nổ, kịp nhảy ra và chạy xa là sống.",
+              "Tông xe vào đối thủ để gây sát thương. Hàng rào thì xe ủi gãy được."
+            ]
+          },
+          {
             "title": "Bản đồ",
             "lines": [
-              "Phía bắc có Hồ Gươm, Khuê Văn Các, Cột cờ và cầu Long Biên. Phía nam có chợ Bến Thành, nhà thờ Đức Bà, Bitexco và Landmark 81.",
+              "Đảo Nắng Gió: đồi cát Mũi Né trống trải, hợp súng ngắm. Hải đăng và cao ốc Đà Nẵng là chỗ cao nhất. Tháp Chăm và nhà rông có đồ bên trong.",
+              "Đảo Mắt Bão: phía bắc có Hồ Gươm, Khuê Văn Các, Cột cờ và cầu Long Biên. Phía nam có chợ Bến Thành, nhà thờ Đức Bà, Bitexco và Landmark 81.",
               "Bên rìa đảo là phố cổ Hội An, ruộng bậc thang Sa Pa, vịnh Hạ Long và chợ nổi Miền Tây.",
               "Chạm bản đồ nhỏ để mở bản đồ lớn. Thùng tiếp tế thả dù đều đặn và có cột sáng, ai cũng thấy."
             ]
@@ -2198,7 +2232,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": true,
-      "cover": "games/moba/cover.svg",
+      "cover": "games/moba/cover.webp",
       "video": "games/moba/clip.mp4",
       "images": [],
       "en": {
@@ -2337,7 +2371,7 @@
       "orientation": "portrait",
       "usesTilt": true,
       "phoneView": false,
-      "cover": "games/duck/cover.svg",
+      "cover": "games/duck/cover.webp",
       "video": "games/duck/clip.mp4",
       "images": [
         "games/duck/pics/stage-1.webp",
@@ -2475,7 +2509,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/dance/cover.svg",
+      "cover": "games/dance/cover.webp",
       "video": "games/dance/clip.mp4",
       "images": [],
       "en": {
@@ -2598,7 +2632,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/raid/cover.svg",
+      "cover": "games/raid/cover.webp",
       "video": "games/raid/clip.mp4",
       "images": [
         "games/raid/pics/mission-1.webp",
@@ -2746,7 +2780,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/dash/cover.svg",
+      "cover": "games/dash/cover.webp",
       "video": "games/dash/clip.mp4",
       "images": [
         "games/dash/pics/map-bao.webp",
@@ -2897,7 +2931,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/snake/cover.svg",
+      "cover": "games/snake/cover.webp",
       "video": "games/snake/clip.mp4",
       "images": [
         "games/snake/pics/garden-cross.webp",
@@ -3023,7 +3057,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/tycoon/cover.svg",
+      "cover": "games/tycoon/cover.webp",
       "video": "games/tycoon/clip.mp4",
       "images": [
         "games/tycoon/pics/map-cho.webp",
@@ -3148,7 +3182,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/tuong/cover.svg",
+      "cover": "games/tuong/cover.webp",
       "video": "games/tuong/clip.mp4",
       "images": [],
       "en": {
@@ -3265,7 +3299,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/caro/cover.svg",
+      "cover": "games/caro/cover.webp",
       "video": "games/caro/clip.mp4",
       "images": [],
       "en": {
@@ -3384,7 +3418,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/cook/cover.svg",
+      "cover": "games/cook/cover.webp",
       "video": "games/cook/clip.mp4",
       "images": [
         "games/cook/pics/map-0.webp",
@@ -3505,7 +3539,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/ball/cover.svg",
+      "cover": "games/ball/cover.webp",
       "video": "games/ball/clip.mp4",
       "images": [
         "games/ball/pics/pitch-0.webp",
@@ -3625,7 +3659,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/ludo/cover.svg",
+      "cover": "games/ludo/cover.webp",
       "video": "games/ludo/clip.mp4",
       "images": [],
       "en": {
@@ -3742,7 +3776,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/stick/cover.svg",
+      "cover": "games/stick/cover.webp",
       "video": "games/stick/clip.mp4",
       "images": [],
       "en": {
@@ -3861,7 +3895,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/bomb/cover.svg",
+      "cover": "games/bomb/cover.webp",
       "video": "games/bomb/clip.mp4",
       "images": [
         "games/bomb/pics/map-0.webp",
@@ -3987,7 +4021,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/fish/cover.svg",
+      "cover": "games/fish/cover.webp",
       "video": "games/fish/clip.mp4",
       "images": [
         "games/fish/pics/reg-0.webp",
@@ -4107,7 +4141,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/fight/cover.svg",
+      "cover": "games/fight/cover.webp",
       "video": "games/fight/clip.mp4",
       "images": [
         "games/fight/pics/arena-dock.webp",
@@ -4233,7 +4267,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/brawl/cover.svg",
+      "cover": "games/brawl/cover.webp",
       "video": "games/brawl/clip.mp4",
       "images": [
         "games/brawl/pics/map-berg.webp",
@@ -4363,7 +4397,7 @@
       "orientation": "landscape",
       "usesTilt": true,
       "phoneView": false,
-      "cover": "games/kart/cover.svg",
+      "cover": "games/kart/cover.webp",
       "video": "games/kart/clip.mp4",
       "images": [
         "games/kart/pics/track-aurora.webp",
@@ -4502,7 +4536,7 @@
       "orientation": "landscape",
       "usesTilt": true,
       "phoneView": false,
-      "cover": "games/zombie/cover.svg",
+      "cover": "games/zombie/cover.webp",
       "video": "games/zombie/clip.mp4",
       "images": [
         "games/zombie/pics/map-bridge.webp",
@@ -4629,7 +4663,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/duo/cover.svg",
+      "cover": "games/duo/cover.webp",
       "video": "games/duo/clip.mp4",
       "images": [],
       "en": {
@@ -4794,7 +4828,7 @@
       "orientation": "landscape",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/tank/cover.svg",
+      "cover": "games/tank/cover.webp",
       "video": "games/tank/clip.mp4",
       "images": [
         "games/tank/pics/map-desert.webp",
@@ -4910,7 +4944,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/pool/cover.svg",
+      "cover": "games/pool/cover.webp",
       "video": "games/pool/clip.mp4",
       "images": [],
       "en": {
@@ -5009,7 +5043,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/buckshot/cover.svg",
+      "cover": "games/buckshot/cover.webp",
       "video": "games/buckshot/clip.mp4",
       "images": [],
       "en": {
@@ -5142,7 +5176,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/uno/cover.svg",
+      "cover": "games/uno/cover.webp",
       "video": "games/uno/clip.mp4",
       "images": [],
       "en": {
@@ -5249,7 +5283,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/tienlen/cover.svg",
+      "cover": "games/tienlen/cover.webp",
       "video": "games/tienlen/clip.mp4",
       "images": [],
       "en": {
@@ -5360,7 +5394,7 @@
       "orientation": "portrait",
       "usesTilt": false,
       "phoneView": false,
-      "cover": "games/xidach/cover.svg",
+      "cover": "games/xidach/cover.webp",
       "video": "games/xidach/clip.mp4",
       "images": [],
       "en": {
