@@ -1,12 +1,12 @@
 {
-  "version": "0.21.1",
+  "version": "0.21.2",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
       "type": "github",
       "name": "Konnn04",
-      "url": "https://github.com/Konnn04",
-      "avatar": "https://github.com/Konnn04.png?size=96"
+      "url": "https://github.com/konnn04",
+      "avatar": "https://avatars.githubusercontent.com/u/85620049?v=4&s=96"
     },
     "ai:Claude": {
       "type": "ai",
