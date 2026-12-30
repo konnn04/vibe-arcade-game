@@ -13,8 +13,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Chỉ đưa trạng thái bật/tắt và đường dẫn ủng hộ vào /api/info.
@@ -81,9 +83,25 @@ type feedbackForm struct {
 	Room, Token, Game, Note string
 	Round, Stars            int
 	Bug                     bool
+	// Máy của người đánh giá, ô đánh giá có ghi rõ là gửi kèm
+	Browser, Device, Screen string
 }
 
-// Chỉ nhận một lần mỗi ván từ người đang tham gia. Không gửi danh tính hoặc mã phòng lên Discord.
+// Chuỗi do trình duyệt gửi lên: bỏ ký tự điều khiển và dấu định dạng của Discord, cắt ngắn.
+func plain(s string, n int) string {
+	r := []rune(strings.TrimSpace(strings.Map(func(c rune) rune {
+		if !unicode.IsPrint(c) || strings.ContainsRune("*_~|`<>[]()\\#", c) {
+			return -1
+		}
+		return c
+	}, s)))
+	if len(r) > n {
+		r = r[:n]
+	}
+	return string(r)
+}
+
+// Chỉ nhận một lần mỗi ván từ người đang tham gia. Không gửi mã phòng hay token lên Discord.
 func (h *Hub) reserveFeedback(f feedbackForm) *Member {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -182,7 +200,14 @@ func (sv *Server) submitFeedback(w http.ResponseWriter, r *http.Request) {
 	if f.Bug {
 		kind = "Báo lỗi"
 	}
-	body := map[string]any{"content": kind + " · " + f.Game + " · " + version + " · " + strings.Repeat("★", f.Stars) + strings.Repeat("☆", 5-f.Stars) + "\n" + strings.TrimSpace(f.Note), "allowed_mentions": map[string][]string{"parse": {}}}
+	sv.hub.mu.Lock()
+	who := []string{plain(m.Name, 32)}
+	sv.hub.mu.Unlock()
+	for _, s := range []string{f.Device, f.Browser, f.Screen} {
+		who = append(who, plain(s, 48))
+	}
+	who = slices.DeleteFunc(who, func(s string) bool { return s == "" })
+	body := map[string]any{"content": kind + " · " + f.Game + " · " + version + " · " + strings.Repeat("★", f.Stars) + strings.Repeat("☆", 5-f.Stars) + "\n" + strings.Join(who, " · ") + "\n" + strings.TrimSpace(f.Note), "allowed_mentions": map[string][]string{"parse": {}}}
 	code, why := sv.postFeedback(r.Context(), body)
 	if code == http.StatusBadRequest {
 		// Kênh dạng diễn đàn bắt mỗi tin phải có tên bài.

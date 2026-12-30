@@ -2,6 +2,20 @@
 
 [English](CHANGELOG.md)
 
+## 0.21.0
+
+- **Sinh Tồn: giáp theo mảnh.** Ai cũng mặc sẵn giáp lắp được hai mảnh, nhặt đồ nâng cấp thì lắp được tối đa bốn. Lắp mảnh có động tác nhét trước ngực và ngắt giữa chừng được.
+- **Sinh Tồn: nằm xuống** bằng cách giữ nút Ngồi, khi chạy thì hạ súng thấp để không che màn hình, và nhà cao có thang, cầu thang nhìn thấy rõ.
+- **Bảy khẩu súng mới** trong cả Sinh Tồn và Đấu Trường Sơn Màu: Bói Cá, Gõ Kiến, Nỏ Thần, Phượng Hoàng, Voi Chiến, Hỏa Long và Kim Quy.
+- **Đấu Trường Sơn Màu: chạy nhanh, trượt và nằm.** Bốn khẩu xịn chỉ mở cuối trận và cần vé, hoặc bán từ hiệp 4 nếu chơi luật mua súng.
+- **Ném bom xa hơn** ở cả hai game bắn súng.
+- Sinh Tồn: khoang máy bay và trực thăng đón người thắng làm lại, có nhạc chiến thắng, tiếng trúng đầu, tiếng gió thu thật. Thắng thì khói độc tan.
+- Sinh Tồn: chọn được nút Bắn bên phải, bên trái hoặc cả hai. Đạn vừa vứt không tự nhặt lại, khi xem người khác thì thấy máu và trang bị của họ, bảng thông tin nhỏ gọn hơn.
+- **Bóng đổ có ở nhiều game 3D hơn**, cả trên điện thoại. Mức đồ họa Siêu cao dành cho máy mạnh làm màn hình; thêm cài đặt khoảng cách nhìn và cỡ giao diện.
+- Quán Nói Xạo chọn được từ một tới năm mạng.
+- Máy điền chỗ trống dùng đủ mười hai con thú. Bảng đánh giá cho biết sẽ gửi kèm loại máy và trình duyệt.
+- Sửa lỗi Sân Lưới: chữ hiện chồng lên nhau khi bốn con thú mới tung chiêu. Sửa ba lô Sinh Tồn không cuộn được, và tâm ngắm lệch với đường đạn trên điện thoại tai thỏ.
+
 ## 0.20.0
 
 - **Đêm Zombie làm lại với sáu bản đồ dài.** Mỗi màn là một bản đồ, đi từng chặng từ nhà an toàn này sang nhà an toàn kia. Vào được trong nhà, leo cửa sổ, lên cầu thang ra mái; tường và mái che phía trên tự cắt đi để vẫn nhìn thấy mình. Có chặng tìm xăng, giữ vị trí, phá ổ và đánh trùm.

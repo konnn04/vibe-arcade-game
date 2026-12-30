@@ -15,7 +15,7 @@ export default {
     'Lại gần đồ thì hiện danh sách, chạm món nào lấy món đó. Ống ngắm, băng đạn dài và giảm thanh tự gắn vào súng.',
     'Nút ba lô gộp thuốc, nước và túi đồ. Chạm để chọn, giữ để dùng ngay món đang cần.',
     'Đẩy cần hết cỡ về trước để chạy nhanh, đang chạy mà bấm Ngồi thì trượt.',
-    'Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.',
+    'Leo cầu thang lên mái hoặc lái xe chạy bo, xe qua được cầu.',
     'Tránh vùng đỏ, vào vòng trắng trước khi khí độc tràn tới. Đội cuối cùng còn đứng thắng.',
     'Giữ nút cứu bên cạnh đồng đội ngã hoặc gọi họ trở lại tại trạm dấu cộng.',
   ],

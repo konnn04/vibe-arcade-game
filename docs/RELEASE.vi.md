@@ -42,7 +42,7 @@ Nếu không, máy chủ đọc hai biến môi trường khi khởi động. Bi
 - `DISCORD_WEBHOOK_URL` hoặc `discordWebhookUrl` trong JSON nhận URL webhook HTTPS đầy đủ từ Discord. Không đưa vào kho mã hay tệp chia sẻ. Đặt rỗng để tắt cả link gắn sẵn.
 - `DONATE_URL` hoặc `donateUrl` trong JSON nhận liên kết HTTPS công khai. Mặc định lấy từ `donate` trong `host/about.json` nếu chưa đặt.
 
-Sau 5 phút chơi, điện thoại hiện nút góp ý. Cuối ván, nếu chưa góp ý hoặc bỏ qua, bảng đánh giá 1–5 sao tự mở. Khi chưa cấu hình Discord, số sao gần nhất của từng game chỉ lưu trên trình duyệt đó. Nếu đã cấu hình, máy chủ gửi số sao, loại góp ý, nội dung, mã game và phiên bản khi người chơi bấm gửi. Cần Internet để gửi hoặc mở liên kết ủng hộ. Chơi trong LAN vẫn hoạt động ngoại tuyến.
+Sau 5 phút chơi, điện thoại hiện nút góp ý. Cuối ván, nếu chưa góp ý hoặc bỏ qua, bảng đánh giá 1–5 sao tự mở. Khi chưa cấu hình Discord, số sao gần nhất của từng game chỉ lưu trên trình duyệt đó. Nếu đã cấu hình, máy chủ gửi số sao, loại góp ý, nội dung, mã game, phiên bản, tên trong game, trình duyệt, loại máy và cỡ màn hình khi người chơi bấm gửi. Cần Internet để gửi hoặc mở liên kết ủng hộ. Chơi trong LAN vẫn hoạt động ngoại tuyến.
 
 ## Khoá ký APK
 

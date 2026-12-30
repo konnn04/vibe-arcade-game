@@ -45,7 +45,7 @@ The host also reads environment variables at startup. An environment value overr
 | `DISCORD_WEBHOOK_URL` | `discordWebhookUrl` | Full HTTPS Discord webhook URL. Never put it in source control, the static site or a shared config. Set it empty to turn off the built-in link too. |
 | `DONATE_URL` | `donateUrl` | Public HTTPS donation URL. The default comes from `donate` in `host/about.json`. The public site uses this committed default. |
 
-A feedback button appears after five minutes of play. At the end of the match the phone opens the 1–5 star form unless the player already responded or dismissed it. Without a webhook, only the latest rating for each game is stored in that browser. When a player chooses to submit to Discord, the host sends the rating, category, comment, game ID and version. Feedback submission and donation links need internet. Gameplay works offline.
+A feedback button appears after five minutes of play. At the end of the match the phone opens the 1–5 star form unless the player already responded or dismissed it. Without a webhook, only the latest rating for each game is stored in that browser. When a player chooses to submit to Discord, the host sends the rating, category, comment, game ID, version, in-game name, browser, device type and screen size. The form says so. Feedback submission and donation links need internet. Gameplay works offline.
 
 ## Android signing
 

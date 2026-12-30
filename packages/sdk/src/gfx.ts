@@ -1,6 +1,6 @@
 /** Cài đặt đồ hoạ, lưu riêng trên từng máy vì TV và mỗi điện thoại mạnh yếu khác nhau. */
 export interface Gfx {
-  preset: 'auto' | 'low' | 'high' | 'cine' | 'own'
+  preset: 'auto' | 'low' | 'high' | 'cine' | 'ultra' | 'own'
   /** Tỉ lệ số điểm ảnh vẽ thật so với mức chuẩn của game. */
   scale: number
   /** Tự hạ khi máy vẽ không kịp. */
@@ -9,7 +9,7 @@ export interface Gfx {
   /** 0 là chạy theo tần số màn hình. */
   fps: number
   meter: boolean
-  /** 0 tắt, 1 thấp, 2 như game đặt, 3 nét. */
+  /** 0 tắt, 1 thấp, 2 như game đặt, 3 nét, 4 nét và mép mềm dần. */
   shadow: number
   /** Ánh sáng toả quanh chỗ sáng. */
   bloom: number
@@ -17,26 +17,35 @@ export interface Gfx {
   ao: boolean
   /** Mặt bóng soi cảnh xung quanh. */
   mirror: boolean
+  /** Tia nắng xuyên qua mây, tán cây, khung cửa. */
+  rays: boolean
+  /** Xoá phông ở cảnh phim, game tự đặt điểm nét. */
+  dof: boolean
+  /** Tầm nhìn xa so với mức game đặt. */
+  far: number
+  /** Cỡ chữ, thanh máu, bản đồ nhỏ và nút bấm. */
+  ui: number
   blur: number
   grain: number
   bright: number
 }
-const base: Omit<Gfx, 'preset'> = { scale: 1, adapt: true, aa: 'msaa', fps: 0, meter: false, shadow: 2, bloom: 0, ao: false, mirror: false, blur: 0, grain: 0, bright: 1 }
+const base: Omit<Gfx, 'preset'> = { scale: 1, adapt: true, aa: 'msaa', fps: 0, meter: false, shadow: 2, bloom: 0, ao: false, mirror: false, rays: false, dof: false, far: 1, ui: 1, blur: 0, grain: 0, bright: 1 }
 export const PRESETS: Record<Exclude<Gfx['preset'], 'own'>, typeof base> = {
   auto: base,
-  low: { ...base, scale: 0.65, aa: 'off', shadow: 0 },
+  low: { ...base, scale: 0.65, aa: 'off', shadow: 0, far: 0.7 },
   high: { ...base, scale: 1.25, shadow: 3, bloom: 1, ao: true },
-  cine: { ...base, scale: 1.25, shadow: 3, bloom: 2, ao: true, mirror: true, blur: 1, grain: 1 },
+  cine: { ...base, scale: 1.25, shadow: 3, bloom: 2, ao: true, mirror: true, rays: true, dof: true, far: 1.5, blur: 1, grain: 1 },
+  ultra: { ...base, scale: 1.5, adapt: false, shadow: 4, bloom: 2, ao: true, mirror: true, rays: true, dof: true, far: 2 },
 }
-const LIM: Record<string, unknown[]> = { scale: [0.5, 0.65, 0.8, 1, 1.25, 1.5, 2], aa: ['off', 'fxaa', 'msaa'], fps: [0, 30, 45, 60, 90, 120], shadow: [0, 1, 2, 3], bloom: [0, 1, 2], blur: [0, 1, 2], grain: [0, 1, 2], bright: [0.8, 0.9, 1, 1.1, 1.2, 1.3] }
+const LIM: Record<string, unknown[]> = { scale: [0.5, 0.65, 0.8, 1, 1.25, 1.5, 2], aa: ['off', 'fxaa', 'msaa'], fps: [0, 30, 45, 60, 90, 120], shadow: [0, 1, 2, 3, 4], far: [0.5, 0.7, 1, 1.5, 2, 3], ui: [0.7, 0.8, 0.9, 1, 1.15, 1.3], bloom: [0, 1, 2], blur: [0, 1, 2], grain: [0, 1, 2], bright: [0.8, 0.9, 1, 1.1, 1.2, 1.3] }
 export const gfxChoices = (k: keyof Gfx) => LIM[k] ?? [false, true]
 
 /** Nhận dữ liệu từ bộ nhớ hoặc từ điện thoại trưởng phòng: giá trị lạ thì bỏ. */
 export function mixGfx(old: Gfx, d: any): Gfx {
   if (!d || typeof d !== 'object') return old
-  if (d.preset && d.preset !== 'own') return Object.hasOwn(PRESETS, d.preset) ? { ...PRESETS[d.preset as 'auto'], meter: old.meter, fps: old.fps, bright: old.bright, preset: d.preset } : old
+  if (d.preset && d.preset !== 'own') return Object.hasOwn(PRESETS, d.preset) ? { ...PRESETS[d.preset as 'auto'], meter: old.meter, ui: old.ui, fps: old.fps, bright: old.bright, preset: d.preset } : old
   const g: any = { ...old }
-  for (const k of Object.keys(base)) if (k in d && gfxChoices(k as keyof Gfx).includes(d[k]) && d[k] !== g[k]) { g[k] = d[k]; if (!['meter', 'fps', 'bright'].includes(k)) g.preset = 'own' }
+  for (const k of Object.keys(base)) if (k in d && gfxChoices(k as keyof Gfx).includes(d[k]) && d[k] !== g[k]) { g[k] = d[k]; if (!['meter', 'ui', 'fps', 'bright'].includes(k)) g.preset = 'own' }
   if (d.preset === 'own') g.preset = 'own'
   return g
 }

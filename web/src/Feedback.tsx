@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { tr } from '@arcade/sdk'
 import type { Info, Net, RoomState } from './net'
+import { thisDevice } from './device'
 import './feedback.css'
 
 export const HostInfo = createContext<Info | null>(null)
@@ -39,7 +40,7 @@ export function Feedback({ net, st }: { net: Net; st: RoomState }) {
     try {
       if (info?.feedback) {
         const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ room: net.snap.room, token: net.token, game: st.game, round: st.round, stars, bug, note }) })
+          body: JSON.stringify({ room: net.snap.room, token: net.token, game: st.game, round: st.round, stars, bug, note, ...thisDevice() }) })
         if (!r.ok) throw Error((await r.text().catch(() => '')).trim())
       } else localStorage.setItem('rating-' + st.game, String(stars))
       setStatus('sent')
@@ -62,7 +63,7 @@ export function Feedback({ net, st }: { net: Net; st: RoomState }) {
             <button aria-pressed={bug} onClick={() => setBug(true)}>{tr('Báo lỗi')}</button>
           </div>
           <textarea maxLength={700} rows={2} value={note} onChange={e => setNote(e.target.value)} placeholder={tr(bug ? 'Bạn gặp lỗi gì?' : 'Bạn muốn cải thiện điều gì?')} />
-          <small>{tr('Gửi sao và nội dung lên Discord của tác giả. Đừng ghi thông tin riêng tư.')}</small>
+          <small>{tr('Gửi lên Discord của tác giả: số sao, nội dung, tên trong game, trình duyệt, loại máy và cỡ màn hình. Đừng ghi thông tin riêng tư.')}</small>
         </>}
         {!info.feedback && <small>{tr('Số sao chỉ lưu trên máy này.')}</small>}
         {status === 'error' && <small role="alert">{tr(WHY[why] ?? 'Chưa lưu được, hãy thử lại.')}</small>}

@@ -59,7 +59,8 @@ export class EventReader {
   read(list: GameEvent[], fn: (e: GameEvent) => void) {
     const last = list.length ? list[list.length - 1].i : 0
     if (this.seen < 0) { this.seen = last > 6 ? last : 0 }
-    for (const e of list) if (e.i > this.seen) fn(e)
+    // Ghi nhận trước khi xử lý: một sự kiện bị lỗi thì mất đúng nó, không lặp lại mỗi khung hình
+    for (const e of list) if (e.i > this.seen) { this.seen = e.i; fn(e) }
     this.seen = Math.max(this.seen, last)
   }
 }

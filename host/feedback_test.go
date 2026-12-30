@@ -72,7 +72,7 @@ func TestFeedbackSubmit(t *testing.T) {
 	}))
 	defer mock.Close()
 	sv := Server{hub: h, feedback: FeedbackConfig{Webhook: mock.URL}}
-	f := feedbackForm{Room: room, Token: p.member.Token, Game: "golf", Round: 1, Stars: 0, Note: "@everyone", Bug: true}
+	f := feedbackForm{Room: room, Token: p.member.Token, Game: "golf", Round: 1, Stars: 0, Note: "@everyone", Bug: true, Browser: "Chrome 131", Device: "điện thoại **Android** 14\n", Screen: strings.Repeat("9", 90)}
 	check := func(code int) {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -93,7 +93,7 @@ func TestFeedbackSubmit(t *testing.T) {
 		t.Fatal("invalid number of requests")
 	}
 	body := <-payloads
-	if !strings.Contains(body, "★★★★☆") || !strings.Contains(body, `"parse":[]`) || strings.Contains(body, f.Token) || strings.Contains(body, `"room"`) {
+	if !strings.Contains(body, "★★★★☆") || !strings.Contains(body, `"parse":[]`) || !strings.Contains(body, " · điện thoại Android 14 · Chrome 131 · "+strings.Repeat("9", 48)+`\n`) || strings.Contains(body, f.Token) || strings.Contains(body, `"room"`) {
 		t.Fatal("invalid feedback body")
 	}
 }

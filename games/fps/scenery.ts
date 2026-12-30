@@ -103,8 +103,7 @@ function rim(m: GameMap): { box: Box[]; prop: Prop[] } {
 export function buildWorld(stage: Stage, m: GameMap, phone: boolean) {
   const L = LOOK[m.look], sc = stage.scene, R = rim(m); sc.add(sky(L.sky[0], L.sky[1], L.sky[2], m.look === 'pho')); stage.ambient(L.sky[0], L.sky[1], L.sky[2], L.low, L.env); sc.fog = new THREE.Fog(L.fog, 49, 160); sc.add(new THREE.HemisphereLight(L.amb, L.low, L.ambK))
   const sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(L.at[0], L.at[1], L.at[2]).multiplyScalar(2.6); sun.castShadow = true; const s = sun.shadow; s.mapSize.set(2048, 2048); Object.assign(s.camera, { left: -59, right: 59, top: 52, bottom: -52, near: 1, far: 175 }); s.bias = -0.0006; s.normalBias = 0.04; sc.add(sun)
-  // Sân đứng yên nên trên điện thoại chỉ đổ bóng một lần
-  if (phone) { stage.renderer.shadowMap.autoUpdate = false; stage.renderer.shadowMap.needsUpdate = true }
+  if (phone) stage.beat = 3
   const by = new Map<Mat, Box[]>(); for (const b of [...m.box, ...R.box]) if (b.m) { const l = by.get(b.m); l ? l.push(b) : by.set(b.m, [b]) }
   for (const [k, l] of by) { if (!k) continue; const [t, draw] = TEX[k], tex = canvasTex(256, 256, draw, true); sc.add(mesh(boxes(l, t), new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: k === 'ton' ? 0.55 : 0.88, metalness: k === 'ton' ? 0.15 : 0 }))) }
   // Đồ bày gộp theo từng ô sân để phần ngoài khung hình khỏi vẽ

@@ -99,7 +99,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
   /** Một lá phiếu bay từ chỗ người bỏ phiếu tới đích. */
   const fly = (from: { x: number; y: number }, to: HTMLElement, inner: string, color: string) => {
     const e = document.createElement('div'); e.className = 'wv-vote'; e.innerHTML = inner; e.style.setProperty('--c', color); flyEl.append(e)
-    const b = hud.getBoundingClientRect(), r = to.getBoundingClientRect(), x = r.left - b.left + r.width / 2, y = r.top - b.top + r.height / 2, mx = (from.x + x) / 2, my = min(from.y, y) - stage.H * 0.08
+    const b = hud.getBoundingClientRect(), r = to.getBoundingClientRect(), z = b.width / stage.W || 1, x = (r.left - b.left + r.width / 2) / z, y = (r.top - b.top + r.height / 2) / z, mx = (from.x + x) / 2, my = min(from.y, y) - stage.H * 0.08
     e.animate([{ transform: `translate(${from.x}px,${from.y}px) scale(.4)`, opacity: 0 }, { transform: `translate(${from.x}px,${from.y}px) scale(1.2)`, opacity: 1, offset: 0.2 }, { transform: `translate(${mx}px,${my}px) scale(1.2) rotate(8deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${x}px,${y}px) scale(.7)`, opacity: 0.9 }], { duration: 620, easing: 'ease-in-out' }).onfinish = () => e.remove()
   }
   const tagAt = (i: number) => { const e = people[i]?.tag; return { x: parseFloat(e?.style.left || '0') || stage.W / 2, y: (parseFloat(e?.style.top || '0') || stage.H / 2) - 14 } }

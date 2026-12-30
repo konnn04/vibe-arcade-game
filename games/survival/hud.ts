@@ -1,4 +1,4 @@
-import { tr, wrapAngle } from '@arcade/sdk'
+import { getGfx, tr, wrapAngle } from '@arcade/sdk'
 import { ARRIVE, AREAS, clock, dist, FLY, INTRO, ground, place, stations, yacht } from './island'
 import { chartMap } from './paper'
 import { ABOARD, DOWN, GLIDE, LIVE, OUT, type Actor, type Match } from './sim'
@@ -18,16 +18,19 @@ const MATE=['#ffd24a','#5fd0ff','#ff9ad8']
 export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => boolean) {
   const canvas=document.createElement('canvas'), map=chartMap()
   canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%'
-  root.append(canvas)
+  // Bản đồ nhỏ và các ô số né tai thỏ, nốt ruồi; tâm và khung ngắm thì vẫn theo đúng giữa hình
+  const edge=document.createElement('i');edge.style.cssText='position:absolute;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)'
+  let L=0,R=0,T=0
+  root.append(canvas,edge)
   const g=canvas.getContext('2d')!
   let area='', since=-9
   return (s: Match, p: Actor, tag: (i: number) => string, me: number, yaw: number, scoped: boolean, roam: boolean, chart: boolean, seen: (q: Actor) => [number, number] | null) => {
     const W=root.clientWidth,H=root.clientHeight
     if(!W || !H)return
-    if(canvas.width!==W || canvas.height!==H){canvas.width=W;canvas.height=H}
+    if(canvas.width!==W || canvas.height!==H){canvas.width=W;canvas.height=H;if(phone){const e=getComputedStyle(edge);L=parseFloat(e.paddingLeft)||0;R=parseFloat(e.paddingRight)||0;T=parseFloat(e.paddingTop)||0}}
     g.clearRect(0,0,W,H)
-    const h=H/390, big=phone ? look.map : chart, size=big?H*.91:Math.min(H*(phone?.23:.26),W*.19)
-    const zone=s.zone, danger=dist(p,zone)>zone.r, red=s.red && dist(p,s.red)<42
+    const z=getGfx().ui, h=H/390*z, big=phone ? look.map : chart, size=big?H*.91:Math.min(H*.2,W*.17)*z
+    const zone=s.zone, danger=!s.over&&dist(p,zone)>zone.r, red=s.red && dist(p,s.red)<42
     if (danger && p.f>=LIVE && !roam){g.fillStyle='#9cb82a40';g.fillRect(0,0,W,H)}
     const label=(text:string,x:number,y:number,font:number,color='#fff7de',bg='#0d2033dd')=>{
       g.font='800 '+font+'px "Baloo 2",sans-serif'
@@ -51,7 +54,7 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
       g.fillStyle='#ff4b3a';g.beginPath();g.arc(W/2,H/2,2.4,0,7);g.fill()
     }
     // Góc phải: còn mấy người, hạ mấy. Giờ bo nằm ngay dưới bản đồ nhỏ
-    const f=Math.max(11,12.5*h), top=H*.03+f*.85, moving=t>=s.wait
+    const f=Math.max(10,(phone?11:9.5)*h), top=T+H*.03+f*.85, moving=t>=s.wait
     const pill=(cells:[string,string,string][],right:number,y:number)=>{
       g.font='800 '+f+'px "Baloo 2",sans-serif';g.textAlign='left';g.textBaseline='middle'
       const w=cells.reduce((n,q)=>n+g.measureText(q[1]).width+f*2.25,0)+f*.5
@@ -61,17 +64,17 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
       for(const [k,v,col] of cells){glyph(g,k,cx+f*.45,y,f*.95,col);g.fillStyle=col;g.fillText(v,cx+f*1.2,y+1);cx+=g.measureText(v).width+f*2.25}
     }
     const cells:[string,string,string][]=[['m',String(s.alive),'#fff7de']];if(!roam)cells.push(['x',String(p.k),'#ffb09a'])
-    if(phone)pill(cells,W-Math.max(8,H*.03),top)
+    if(phone)pill(cells,W-R-Math.max(8,H*.03),top)
     // Trên TV góc phải là chỗ của nút hệ thống, nên số người nằm dưới bản đồ nhỏ cùng giờ bo
     const timer:[string,string,string][]=t>INTRO?[[moving?'z':'c',clock((moving?s.close:s.wait)-t)+'s',moving?'#ffdc79':'#a9e8ff']]:[]
-    if(!big && (timer.length||!phone))pill(phone?timer:[...timer,...cells],-.02*H,.02*H+size+f*1.25)
+    if(!big && (timer.length||!phone))pill(phone?timer:[...timer,...cells],-(.02*H+L),T+.02*H+size+f*1.25)
     // Đồng đội: tên, máu và khoảng cách cạnh bản đồ nhỏ, thêm tên nổi trên đầu từng người
     const mates=p.team<0||roam?[]:s.actors.flatMap((q,i)=>q.team===p.team&&q!==p?[{q,i}]:[]).slice(0,3)
     if(phone&&!big&&mates.length&&p.f!==ABOARD){
-      const fs=Math.max(10,11.5*h),rh=fs*1.95,bw=Math.min(W*.17,150*h),x=.02*H+size+Math.max(50,54*h)
+      const fs=Math.max(9,9.5*h),rh=fs*1.85,bw=Math.min(W*.14,112*h),x=L+.02*H+size+Math.max(42,44*h)
       g.textBaseline='middle'
       mates.forEach(({q,i},k)=>{
-        const y=.02*H+k*(rh+3),c=MATE[k],out=q.f===OUT,down=q.f===DOWN,hp=out?0:Math.max(0,Math.min(100,q.hp))/100
+        const y=T+.02*H+k*(rh+3),c=MATE[k],out=q.f===OUT,down=q.f===DOWN,hp=out?0:Math.max(0,Math.min(100,q.hp))/100
         g.globalAlpha=out?.55:1;g.fillStyle=down?'#8a2029d0':'#0d2033a8';g.beginPath();g.roundRect(x,y,bw,rh,6);g.fill()
         g.fillStyle=c;g.beginPath();g.roundRect(x,y,4,rh,2);g.fill()
         const note=out?tr('Loại'):down?tr('Ngã'):Math.round(dist(p,q))+'m'
@@ -103,8 +106,8 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     if(p.f>=LIVE && p.f!==OUT && !roam && (red||danger))label(red?tr('Tên lửa · {0}s',clock(s.red!.at-t)):tr('Khí độc! Vào bo'),W*.5,H*.255,14*h,'#fff',red?'#bf3730e6':'#5f7d1ee6')
     // Ai vừa hạ ai
     s.feed.filter(q=>t-q.t<6&&!q.d).slice(-3).forEach((q,i)=>{
-      const who=(k:number)=>k<0?tr('Bão'):tag(k), hot=q.a===me||q.b===me, font=Math.max(9,10.5*h), text=who(q.a)+'  ›  '+who(q.b)
-      if(phone)line(text,W-Math.max(8,H*(look.out?.03:.235)),H*(.145+i*.055),font,hot)
+      const who=(k:number)=>k<0?tr('Bão'):tag(k), hot=q.a===me||q.b===me, font=Math.max(9,10.5*h), text=who(q.a)+(q.h?'  ◉›  ':'  ›  ')+who(q.b)
+      if(phone)line(text,W-R-Math.max(8,H*(look.out?.03:.235)),H*(.145+i*.055),font,hot)
       else{g.font='800 '+font+'px "Baloo 2",sans-serif';line(text,.02*H+g.measureText(text).width,.02*H+size+f*3.6+i*font*1.5,font,hot)}
     })
     if(p.f>=LIVE && p.f!==OUT && !big && !roam){
@@ -116,13 +119,12 @@ export function overlay(root: HTMLElement, phone: boolean, real: (i: number) => 
     if(t<INTRO)label(tr('Chuẩn bị nhảy · {0}s',clock(INTRO-t)),W*.5,H*(phone?.24:.12),15*h)
     else if (p.f===ABOARD) label(tr('Cửa đã mở · Tự nhảy sau {0}s',clock(INTRO+FLY-t)),W*.5,H*.29,16*h)
     else if(p.f<LIVE) label(tr('Độ cao {0} m', Math.max(0,Math.round(p.y-ground(p.x,p.z)))),W*.5,H*.8,15*h)
-    if(phone && !big && look.out)label(tag(me)+'  ·  '+tr('{0} lần hạ',p.k),W*.5,H*.79,13*h)
     if(phone && !big && p.f===LIVE){
       const down=s.actors.find(v=>v.team===p.team&&v.f===DOWN)
       if(down)label(tr('Đồng đội cần cứu · {0} m',Math.round(dist(p,down))),W*.5,H*.33,14*h,'#fff','#a72d37')
     }
     if(big){g.fillStyle='#041a32ab';g.fillRect(0,0,W,H)}
-    const x=big?(W-size)/2:.02*H,y=big?(H-size)/2:.02*H
+    const x=big?(W-size)/2:L+.02*H,y=big?(H-size)/2:T+.02*H
     g.save();g.translate(x+size/2,y+size/2);g.beginPath();g.roundRect(-size/2,-size/2,size,size,12);g.clip()
     const local=!big && p.f>=LIVE && phone
     const k=size/(local?210:1000)*(big?look.mk:1)

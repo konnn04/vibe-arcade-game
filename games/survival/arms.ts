@@ -1,9 +1,8 @@
 import * as T from 'three'
 import { Builder, furOf } from '@arcade/kit3d'
-import { GUNS } from '../fps/kit'
-import { GUNICON } from '../fps/icons'
+import { GUNICON, GUNS } from './guns'
 import { sfx } from '@arcade/sdk/audio'
-import { gunShape, hands, limb, TIP } from './craft'
+import { gunShape, hands, limb, plateShape, TIP } from './craft'
 import { MELEE, P_LONG, P_MUTE, P_SIGHT, PAN, SIGHT } from './items'
 
 /** Bóng nghiêng của tay không, chảo, gậy, ống tuýp rồi ống ngắm, băng dài, giảm thanh, khung 24×18 như súng. */
@@ -69,16 +68,30 @@ export function aid(color: string, can: T.BufferGeometry, box: T.BufferGeometry,
   const roll = new T.Group(); roll.add(new T.Mesh(new Builder().cyl(.034, .034, .05, '#fffaf0', undefined, [0, 0, pi / 2], 16).cyl(.012, .012, .054, '#d8cbb2', undefined, [0, 0, pi / 2], 10).build(), mat))
   const grab = new Builder().ball(.05, fur, [.035, -.035, .03], [1, 1.1, 1]); for (const d of [-.02, 0, .02]) grab.ball(.016, fur, [d, .012, .036]); limb(grab, [.05, -.06, .05], [.16, -.24, .2], .042, .056, fur); limb(grab, [.15, -.22, .18], [.27, -.42, .36], .068, .095, cloth); roll.add(new T.Mesh(grab.build(), mat))
   const kit = new T.Mesh(box, mat); kit.scale.setScalar(.42); kit.position.set(-.02, -.27, -.12); kit.rotation.set(.35, .3, 0)
-  wrap.add(left, roll, kit, ...turns); root.add(sip, wrap)
+  wrap.add(left, roll, kit, ...turns)
+  // Thay giáp: áo giáp ở mép dưới khung, tay trái kéo cổ áo, tay phải nhét mảnh giáp xuống
+  const tuck = new T.Group(), chest = new Builder().cyl(.3, .34, .34, '#39414f', [0, -.17, .1], undefined, 20).box(.46, .3, .07, '#4d586a', [0, -.17, -.2]).box(.4, .035, .09, '#222833', [0, -.01, -.19]).box(.13, .05, .03, color, [.12, -.1, -.245]); for (const x of [-.13, .13]) chest.box(.09, .06, .3, '#2b313c', [x, .02, -.05])
+  const vest = new T.Mesh(chest.build(), mat), tile = new T.Mesh(plateShape(), mat), hold = new T.Group(), pull = new T.Mesh((() => { const b = new Builder().ball(.055, '#2b2f3a', [0, 0, 0], [1.2, .85, 1]); for (const d of [-.035, -.012, .012, .035]) b.ball(.018, '#3d4350', [d, -.02, .045], [1, 1.5, 1]); limb(b, [-.02, -.01, -.02], [-.2, -.16, .12], .044, .058, fur); limb(b, [-.18, -.145, .1], [-.42, -.36, .3], .07, .1, cloth); return b.build() })(), mat)
+  const grip = new Builder().ball(.055, '#2b2f3a', [.1, .02, .03], [.8, 1.1, 1.1]); for (const d of [-.036, -.012, .012, .036]) grip.ball(.017, '#3d4350', [.075, .02 + d, -.03], [1.5, .9, .9]); limb(grip, [.11, 0, .05], [.24, -.16, .22], .044, .058, fur); limb(grip, [.225, -.14, .2], [.42, -.36, .44], .07, .1, cloth)
+  tile.scale.setScalar(.95); hold.add(tile, new T.Mesh(grip.build(), mat)); tuck.add(vest, hold, pull); root.add(sip, wrap, tuck)
   let beat = -1
   return {
     root,
     /** u: đã dùng bao nhiêu phần; q: mức hiện lên. Trả về độ ngửa đầu. */
-    show(u: number, q: number, drink: boolean, t: number, loud: boolean) {
+    show(u: number, q: number, kind: number, t: number, loud: boolean) {
+      const drink = kind === 1
       root.visible = q > .04; if (!root.visible) { beat = -1; return 0 }
-      sip.visible = drink; wrap.visible = !drink
-      const step = Math.floor(u * (drink ? 5 : 6)); if (loud && step > beat && u < .97) { beat = step; if (drink) { if (!step) sfx('can', .8); else sfx('gulp', .75) } else sfx(step ? 'wrap' : 'tape', .7) }
+      sip.visible = drink; wrap.visible = !kind; tuck.visible = kind === 2
       const ease = (a: number, b: number) => { const k = Math.min(1, Math.max(0, (u - a) / (b - a))); return k * k * (3 - 2 * k) }
+      if (kind === 2) {
+        // Rút mảnh giáp lên, đưa qua miệng áo, ấn xuống rồi vỗ một cái
+        const n = u < .06 ? 0 : u < .5 ? 1 : u < .8 ? 2 : 3; if (n < beat) beat = -1; if (loud && n > beat) { beat = n; if (n === 1) sfx('cuff', .45); if (n === 2) sfx('insert', .8); if (n === 3) sfx('lock', .8) }
+        const up = ease(.04, .34), over = ease(.3, .5), down = ease(.52, .74), pat = Math.sin(Math.min(1, Math.max(0, (u - .78) / .16)) * pi), out = ease(.92, 1)
+        tuck.position.set(0, -.62 + q * .22 - pat * .012, -.52); tuck.rotation.x = .34
+        hold.position.set(.34 - up * .16 - over * .18, -.42 + up * .5 + over * .06 - down * .34 + pat * .05 - out * .3, .06 - over * .24 - pat * .05); hold.rotation.set(-.2 + over * .2, 0, -.7 + up * .5 + over * .2); tile.visible = u < .76
+        pull.position.set(-.13, .04 - (1 - up) * .3 - out * .3, -.2 - over * .05 * (1 - down)); pull.rotation.z = .1; return -.16 * q * (1 - out)
+      }
+      const step = Math.floor(u * (drink ? 5 : 6)); if (loud && step > beat && u < .97) { beat = step; if (drink) { if (!step) sfx('can', .8); else sfx('gulp', .75) } else sfx(step ? 'wrap' : 'tape', .7) }
       if (drink) {
         const up = ease(.1, .26) * (1 - ease(.86, .98)), gulp = Math.sin(u * 5 * pi * 2) * .012 * up
         sip.position.set(.1 - up * .085, -.5 + q * .24 + up * .13 + gulp, -.46 + up * .1); sip.rotation.set(up * (1.05 + u * .35), -up * .2, -.12 * (1 - up)); return up * (.16 + u * .1)

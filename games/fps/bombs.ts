@@ -4,7 +4,7 @@ export const BOMB = ['Bom lửa', 'Bom khói']
 export interface Lob { id: number; k: number; o: number; x: number; y: number; z: number }
 /** Đám lửa hoặc màn khói đang có trên sân; t là lúc bắt đầu, theo đồng hồ của trận. */
 export interface Field extends Lob { t: number }
-interface Fly extends Lob { vx: number; vy: number; vz: number; age: number }
+interface Fly extends Lob { vx: number; vy: number; vz: number; age: number; /** Đã chạm đất. */ hit?: boolean }
 interface Ground {
   ray(x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number): { n: number; t: number; nx: number; ny: number; nz: number }
   /** Mặt đứng được cao nhất không vượt quá y. */
@@ -47,8 +47,8 @@ export class Bombs {
       const y = G.floor(f.x, f.y + .25, f.z); if (f.y <= y + .08 && f.vy < 0) { f.y = y + .08; down = true }
       if (f.y < -8) return false
       // Chai lửa chạm đất là vỡ; lon khói nảy vài cái rồi mới xì
-      if (down) { if (f.k === FIRE) { this.burst(f, now); return false } if (l > 3) this.on('bounce', f); f.vy = abs(f.vy) < 1.5 ? 0 : -f.vy * .36; f.vx *= .6; f.vz *= .6 }
-      if (f.age > (f.k === FIRE ? 4 : 1.5)) { this.burst(f, now); return false }
+      if (down) { if (f.k === FIRE) { this.burst(f, now); return false } f.hit = true; if (l > 3) this.on('bounce', f); f.vy = abs(f.vy) < 1.5 ? 0 : -f.vy * .36; f.vx *= .6; f.vz *= .6 }
+      if (f.age > (f.k === FIRE || !f.hit ? 4 : 1.5)) { this.burst(f, now); return false }
       return true
     })
   }

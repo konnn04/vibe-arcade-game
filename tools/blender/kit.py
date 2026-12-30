@@ -69,6 +69,12 @@ def prim(kind, at, size, rot=(0, 0, 0), seg=16, opt=None):
         # Tấm cắt theo dáng nhìn nghiêng: opt là các điểm (y, z), dày theo x
         a, b = ([bm.verts.new((s, y, z)) for y, z in opt] for s in (-1, 1)); bm.faces.new(a); bm.faces.new(b[::-1])
         for i in range(len(opt)): j = (i + 1) % len(opt); bm.faces.new([a[i], b[i], b[j], a[j]])
+    elif kind == "loft":
+        # Vỏ hở: opt = (các vòng điểm nối tiếp nhau, hàm bỏ ô (vòng, cạnh), có khép vòng không). size là 1, có mặt trong lẫn mặt ngoài do người dựng tự lo
+        rs = [[bm.verts.new(p) for p in ring] for ring in opt[0]]; n = len(rs[0]); shut = len(opt) < 3 or opt[2]
+        for i in range(len(rs) - 1):
+            for j in range(n if shut else n - 1):
+                if not (opt[1] and opt[1](i, j)): k = (j + 1) % n; bm.faces.new([rs[i][j], rs[i][k], rs[i + 1][k], rs[i + 1][j]])
     elif kind == "torus":
         r = opt or 0.25; m = 8 if seg > 10 else 5; lathe(bm, [(1 + r * math.cos(k / m * 2 * PI), r * math.sin(k / m * 2 * PI)) for k in range(m + 1)], seg)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
@@ -83,7 +89,7 @@ def prim(kind, at, size, rot=(0, 0, 0), seg=16, opt=None):
     if kind in ("box", "soft") and opt:
         for v in bm.verts:
             t = (1 - v.co.y) / 2; v.co.x *= 1 + (opt[0] - 1) * t; v.co.z = -1 + (v.co.z + 1) * (1 + (opt[1] - 1) * t)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if kind != "loft": bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     M = Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((*size, 1))
     bm.transform(M)
     if M.determinant() < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
@@ -133,10 +139,10 @@ def flesh(name, parts, voxel=0.035, tris=900, lumps=0.012, mott=0.24, smooth=4):
 
 def hard(name, parts, bevel=0.0, seg=0, sharp=0.7, lod=0):
     """Chi tiết rời: cạnh có vát, mặt cong thì mịn. lod: món càng nhỏ so với cả mẫu càng ít cạnh, khỏi vát."""
-    n0 = seg or 14; span = max((max(abs(at[i]) + (max(size) if k not in ("tube", "slab") else 0) for i in range(3)) for k, at, size, *_ in parts), default=1) or 1
+    n0 = seg or 14; span = max((max(abs(at[i]) + (max(size) if k not in ("tube", "slab", "loft") else 0) for i in range(3)) for k, at, size, *_ in parts), default=1) or 1
     objs = []
     for k, at, size, rot, col, *opt in parts:
-        big = (sorted(size)[1] if k not in ("tube", "slab") else max(opt[0][1]) if k == "tube" and isinstance(opt[0][1], (list, tuple)) else opt[0][1] if k == "tube" else 9) / span
+        big = (sorted(size)[1] if k not in ("tube", "slab", "loft") else max(opt[0][1]) if k == "tube" and isinstance(opt[0][1], (list, tuple)) else opt[0][1] if k == "tube" else 9) / span
         few = lod and (6 if big < 0.02 else 8 if big < 0.035 else 10 if big < 0.06 else 0)
         bm, _ = prim(k, at, size, rot, min(few or 99, seg or (10 if k == "ball" else 14)), *opt)
         if bevel and not (lod and k != "slab" and sorted(size)[0] / span < 0.012) and k in ("box", "cyl", "slab"):

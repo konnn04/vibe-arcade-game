@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { GameResult } from '@arcade/sdk'
-import { AMMO, FEED, has, KIT } from './items'
+import { AMMO, ARMOR, FEED, has, KIT, LONG, SIGHT } from './items'
 import { drops, houses, land, route, stations } from './island'
 import { ABOARD, DIVE, DOWN, GLIDE, LIVE, neutral, OUT, Survival } from './sim'
 const make = (humans = 0, mode = 'solo', size = '64', level = 'mid') => {
@@ -54,7 +54,8 @@ test.each([['64','solo','easy'],['100','squad','hard']])('máy chơi hết %s ng
   for(let i=0;i<60&&!result.value;i++)run(10)
   expect(result.value).toBeTruthy()
   expect(sim.units.some(u=>u.k>0)).toBe(true)
-  expect(sim.state.zone.r).toBeLessThan(435)
+  // Có đội thắng thì vòng bo và khói biến mất
+  expect(sim.state.zone.r).toBe(9999);expect(sim.state.field).toEqual([])
   expect(sim.state.teams).toBe(1)
   expect(sim.units.every(u=>Number.isFinite(u.x + u.z + u.y))).toBe(true)
 }, 120000) // cả trận 100 người, máy CI chạy chậm hơn máy thường vài lần
@@ -63,7 +64,7 @@ test.each([['64','solo','easy'],['100','squad','hard']])('máy chơi hết %s ng
 test('bấm nhanh vẫn bắn, có vật chắn thì sơn không xuyên qua nhà', () => {
   const {sim,run}=make(2), [a,b]=sim.units, h=houses.find(h=>h.kind==='ong'&&h.r===0)!
   for (const p of [a,b]) Object.assign(p,{x:h.x-1.2,y:h.y+.12,z:h.z+1,f:LIVE})
-  b.x=h.x+4.2
+  b.x=h.x+4.2;b.armor=0
   sim.input('p0',{...neutral(),fire:true,aim:true})
   sim.input('p0',{...neutral(),fire:false,aim:true})
   run(.05)
@@ -76,14 +77,28 @@ test('bấm nhanh vẫn bắn, có vật chắn thì sơn không xuyên qua nhà
 })
 test('nhặt đồ, leo từng tầng rồi trở về tầng trệt', () => {
   const {sim,run}=make(1), p=sim.units[0], n=houses.findIndex(h=>h.kind==='ong'&&h.levels>=3), h=houses[n]
-  const i=drops.findIndex(d=>d.house===n&&d.type<=10)
+  const i=drops.findIndex(d=>d.house===n&&d.type<ARMOR)
   Object.assign(p,{x:drops[i].x,z:drops[i].z,y:drops[i].y,f:LIVE})
   const use=()=>{sim.input('p0',{use:true});sim.input('p0',{use:false});run(.1)}
   run(.1);const list=(sim.hud('p0') as any).near,mine=list.find((q:any)=>q[0]==='d'+i);expect(mine).toBeTruthy()
   sim.input('p0',{ask:1,cmd:'take '+mine[0]});run(.1);sim.input('p0',{ask:1})
   expect(has(sim.state.taken,i)).toBe(true);expect(p.g).toBe(drops[i].type)
-  Object.assign(p,h.stops[0])
-  for(const q of [...h.stops.slice(1),h.stops[0]]) {use();expect(p.y).toBeCloseTo(q.y,1)}
+  // Tháp cao thì dùng thang, bấm lần lượt qua từng chặng rồi về chỗ cũ
+  const tall=houses.find(h=>h.stops.length>2)!
+  Object.assign(p,tall.stops[0])
+  for(const q of [...tall.stops.slice(1),tall.stops[0]]) {use();expect(p.y).toBeCloseTo(q.y,1)}
+})
+test('cầu thang trong nhà đi bộ được từ tầng trệt lên tới nơi', () => {
+  // [kiểu, chỗ bắt đầu, hướng đi (dx, dz), cao mỗi tầng, đi tới đâu]
+  for (const [kind,x,y,z,dx,dz,H,L] of [['ong',1.78,.12,2.6,0,-1,3.6,4.4],['chungcu',-6.05,.15,3,0,-1,3.6,4.4],['hoian',3.05,.12,2.4,0,-1,3.4,4.4],['haidang',6.15,.3,1.5,0,-1,3.5,4.4],['buudien',23,.3,-7.5,-1,0,10.4,12.4]] as const) {
+    const h=houses.find(h=>h.kind===kind&&(kind!=='hoian'||h.levels>1)); if(!h) continue
+    const {sim,run}=make(1), u=sim.units[0], put=(a:number,b:number)=>h.r%4===1?{x:b,z:-a}:h.r%4===2?{x:-a,z:-b}:h.r%4===3?{x:-b,z:a}:{x:a,z:b}, s=put(x,z), g=put(dx,dz)
+    Object.assign(u,{x:h.x+s.x,z:h.z+s.z,y:h.y+y,f:LIVE,vx:0,vy:0,vz:0})
+    expect(sim.world.hit(u.x,u.y+.05,u.z,1.6),kind+' chỗ bắt đầu').toBeNull()
+    sim.input('p0',{z:-1,a:Math.atan2(g.x,g.z)})
+    for(let i=0;i<140&&Math.hypot(u.x-h.x-s.x,u.z-h.z-s.z)<L;i++) run(.05)
+    expect(u.y,kind+' lên tới tầng trên').toBeCloseTo(h.y+y+H,1)
+  }
 })
 test('đổi từ đi bộ sang lái xe và xuống xe an toàn', () => {
   const {sim,run}=make(1), u=sim.units[0], c=sim.state.cars[0]
@@ -118,9 +133,9 @@ test('lái xe qua cầu Long Biên và nhặt thùng tiếp tế', () => {
   expect(c.y).toBeCloseTo(b.y+.15,1);for(let i=0;i<60&&c.z>=b.z-31;i++)run(.1);expect(c.z).toBeLessThan(b.z-31)
   sim.input('p0',{use:true});run(.1)
   sim.state.crates.push({x:u.x,z:u.z,y:u.y+3,open:false});sim.input('p0',{use:false});run(1);sim.input('p0',{use:true});run(.1)
-  expect(sim.state.crates[0].open).toBe(true);expect(u.armor).toBe(0)
+  expect(sim.state.crates[0].open).toBe(true);expect(u.slots).toBe(2)
   const near=()=>(sim.hud('p0') as any).near as any[]
-  sim.input('p0',{ask:1,cmd:'take '+near().find(q=>q[1]===11&&q[3]===-2)[0]});expect(u.armor).toBe(100);expect(u.g).toBe(5)
+  sim.input('p0',{ask:1,cmd:'take '+near().find(q=>q[1]===ARMOR&&q[3]===-2)[0]});expect(u.slots).toBe(4);expect(u.g).toBe(5)
 })
 test('súng ăn đạn dự trữ, hết đạn thì phải nhặt hộp đạn', () => {
   const {sim,run}=make(1), u=sim.units[0], i=drops.findIndex(d=>d.type===AMMO+FEED[1]&&d.house===undefined), d=drops[i]
@@ -192,14 +207,27 @@ test('đổi bản đồ ngay trận đầu thì va chạm phải theo đúng b�
 })
 test('tay không, chảo đỡ đạn sau lưng, phụ kiện tăng đam, thêm đạn, chuyển súng', () => {
   const {sim,run}=make(2), [u,v]=sim.units, at={x:-290,z:150,y:land(-290,150)}; let n=0;const act=(cmd:string)=>sim.input('p0',{...neutral(),a:0,ask:++n,cmd})
-  sim.units.slice(2).forEach(o=>o.f=OUT);v.bot=false;Object.assign(u,{...at,f:LIVE,hp:1e6,g:1,mag:26,ammo:[0,90,0,0]});Object.assign(v,{...at,z:at.z+1.4,f:LIVE,a:0,hp:1e6})
+  sim.units.slice(2).forEach(o=>o.f=OUT);v.bot=false;Object.assign(u,{...at,f:LIVE,hp:1e6,g:1,mag:26,ammo:[0,90,0,0]});Object.assign(v,{...at,z:at.z+1.4,f:LIVE,a:0,hp:1e6,armor:0})
   const hurt=(f:()=>void)=>{const h=v.hp;f();return h-v.hp}, hit=()=>hurt(()=>{sim.input('p0',{...neutral(),a:0,p:Math.atan2(v.y-u.y-.45,v.z-u.z),ask:n,fire:true});run(.05);sim.input('p0',{...neutral(),a:0,ask:n});run(1)})
   act('hold 2');expect(sim.hud('p0')!.fist).toBe(true);run(.5);expect(hit()).toBeCloseTo(17,0);expect(u.mag).toBe(26)
   u.mel=3;expect(hit()).toBeCloseTo(48,0);u.mel=0;act('hold 0');expect(u.fist).toBe(false);run(.5)
   v.z=at.z+4;run(.2);const shot=()=>{let s=0;for(let i=0;i<8;i++){u.mag=20;s=Math.max(s,hit())}return s}, plain=shot();expect(plain).toBeGreaterThan(10)
-  ;(sim as any).equip(u,24);expect(shot()).toBeCloseTo(plain*1.18,0)
+  ;(sim as any).equip(u,SIGHT);expect(shot()).toBeCloseTo(plain*1.18,0)
   v.mel=1;v.input={...v.input,a:0};run(.1);expect(shot()).toBe(0);expect(sim.state.blows.at(-1)!.k).toBe(9);v.input={...v.input,a:Math.PI};run(.1);expect(shot()).toBeGreaterThan(10)
-  ;(sim as any).equip(u,25);u.mag=39;expect(sim.hud('p0')!.cap).toBe(39);u.alt=3;u.altMag=5;act('mod g 1');expect([u.at,u.altAt,u.mag]).toEqual([1,2,26])
+  ;(sim as any).equip(u,LONG);u.mag=39;expect(sim.hud('p0')!.cap).toBe(39);u.alt=3;u.altMag=5;act('mod g 1');expect([u.at,u.altAt,u.mag]).toEqual([1,2,26])
   act('hold 1');expect([u.g,u.at,u.alt,u.altAt]).toEqual([3,2,1,1]);act('mod alt 0');expect([u.at,u.altAt]).toEqual([3,0]);act('mod g 0');act('mod alt 0');act('drop g');run(.1)
   expect(sim.hud('p0')!.near.some(q=>q[1]===3)).toBe(true)
+})
+test('giáp chia mảnh: vỡ dần, thay được, nâng ngăn; đạn vừa vứt không tự nhặt lại', () => {
+  const {sim,run}=make(1), u=sim.units[0];let n=0;const act=(cmd:string)=>sim.input('p0',{...neutral(),ask:++n,cmd})
+  sim.units.slice(1).forEach(v=>v.f=OUT)
+  Object.assign(u,{x:-290,z:150,y:land(-290,150),f:LIVE,armor:60,slots:2,plates:3,ammo:[0,90,0,0],g:1,mag:9,protection:0})
+  ;(sim as any).damage(u,40,2);expect([u.armor,u.hp]).toEqual([20,100]);(sim as any).damage(u,30,2);expect([u.armor,u.hp]).toEqual([0,90])
+  sim.input('p0',{...neutral(),plate:1});run(.5);expect(u.using).toBe('plate')
+  sim.input('p0',{...neutral(),plate:1,fire:true});run(.1);expect(u.using).toBe('');expect(u.armor).toBe(0)
+  sim.input('p0',{...neutral(),plate:2});run(4);expect(u.armor).toBe(60);expect(u.plates).toBe(1)
+  u.slots=4;sim.input('p0',{...neutral(),plate:3});run(2);expect(u.armor).toBe(90)
+  sim.input('p0',{...neutral(),auto:1});act('drop a1 30');sim.input('p0',{auto:1});run(1);expect(u.ammo[1]).toBe(60)
+  u.shun={};run(1);expect(u.ammo[1]).toBe(60)
+  sim.input('p0',{...neutral(),prone:true,auto:1});run(1);expect(sim.state.actors[0].m&262144).toBeTruthy()
 })

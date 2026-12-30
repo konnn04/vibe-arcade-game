@@ -4,17 +4,21 @@ import { getGfx, gfxChoices, onGfx, Pace, setGfx, tr, type Gfx } from '@arcade/s
 import { IconButton } from '@arcade/sdk/controls'
 
 const pc = (v: number) => Math.round(v * 100) + '%', step = (v: number) => tr(['Tắt', 'Vừa', 'Mạnh'][v])
-const PRE: [Gfx['preset'], string, string][] = [['auto', 'Tự động', 'Đẹp vừa đủ, máy yếu thì tự hạ'], ['low', 'Nhẹ máy', 'Mượt và đỡ nóng máy nhất'], ['high', 'Đẹp', 'Nét hơn, có ánh sáng toả'], ['cine', 'Điện ảnh', 'Bật hết, cần máy có card rời']]
+const PRE: [Gfx['preset'], string, string][] = [['auto', 'Tự động', 'Đẹp vừa đủ, máy yếu thì tự hạ'], ['low', 'Nhẹ máy', 'Mượt và đỡ nóng máy nhất'], ['high', 'Đẹp', 'Nét hơn, có ánh sáng toả'], ['cine', 'Điện ảnh', 'Như xem phim, cần card rời'], ['ultra', 'Siêu cao', 'Nét nhất, cho máy chơi game mạnh']]
 const ROWS: { k: keyof Gfx; t: string; d: string; f?(v: any): string }[] = [
+  { k: 'ui', t: 'Quy mô giao diện', d: 'Cỡ chữ, thanh máu, bản đồ nhỏ, nút bấm', f: pc },
+  { k: 'far', t: 'Khoảng cách render', d: 'Xa thì thấy nhà, cây, người ở xa hơn, nặng máy hơn', f: pc },
   { k: 'scale', t: 'Tỉ lệ render', d: 'Cao thì nét, thấp thì nhẹ', f: pc },
   { k: 'adapt', t: 'Tự hạ khi giật', d: 'Máy vẽ không kịp thì giảm độ nét' },
   { k: 'aa', t: 'Khử răng cưa', d: 'MSAA đẹp hơn, FXAA nhẹ hơn', f: (v) => (v === 'off' ? tr('Tắt') : v.toUpperCase()) },
   { k: 'fps', t: 'Giới hạn FPS', d: '30 đỡ tốn pin điện thoại', f: (v) => (v ? String(v) : tr('Không')) },
   { k: 'meter', t: 'Hiện FPS', d: 'Số khung hình mỗi giây ở góc màn' },
-  { k: 'shadow', t: 'Bóng đổ', d: 'Tốn máy nhất, tắt đầu tiên nếu giật', f: (v) => tr(['Tắt', 'Thấp', 'Vừa', 'Nét'][v]) },
+  { k: 'shadow', t: 'Bóng đổ', d: 'Tốn máy nhất, tắt đầu tiên nếu giật', f: (v) => tr(['Tắt', 'Thấp', 'Vừa', 'Nét', 'Siêu nét'][v]) },
   { k: 'bloom', t: 'Ánh sáng toả', d: 'Đèn, lửa, nắng loé nhẹ ra quanh', f: step },
   { k: 'ao', t: 'Bóng khe', d: 'Góc tường và chân đồ vật tối lại' },
   { k: 'mirror', t: 'Phản chiếu', d: 'Kim loại, sàn bóng soi cảnh quanh nó' },
+  { k: 'rays', t: 'Tia nắng', d: 'Nắng rọi thành tia qua mây và tán cây' },
+  { k: 'dof', t: 'Xoá phông', d: 'Chỉ làm mờ nền ở cảnh phim, lúc chơi vẫn nét' },
   { k: 'blur', t: 'Nhoè chuyển động', d: 'Xoay nhanh thì cảnh nhoè đi', f: step },
   { k: 'grain', t: 'Hạt phim', d: 'Lấm tấm và tối góc như phim', f: step },
   { k: 'bright', t: 'Độ sáng', d: 'Tăng khi chơi trong phòng sáng', f: pc },

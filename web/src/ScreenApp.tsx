@@ -6,7 +6,7 @@ import { Progress } from './ProgressFiles'
 import QRCode from 'qrcode'
 import { FullButton, LangButton, toggleFull } from '@arcade/sdk/controls'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { tr } from '@arcade/sdk'
+import { setGfx, tr } from '@arcade/sdk'
 import { duckMusic, playMusic, sfx, unlockAudio } from '@arcade/sdk/audio'
 import { HostSession } from './host'
 import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net'
@@ -72,7 +72,7 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
     if (!isHost) return
     const h = new HostSession(net)
     setHost(h)
-    if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) (window as any).__host = h
+    if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { __host: h, __gfx: setGfx })
     return () => { h.dispose(); setHost(null) }
   }, [isHost])
   useEffect(() => { if (host && box.current) box.current.replaceChildren(host.stage) }, [host])

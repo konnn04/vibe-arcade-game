@@ -20,12 +20,13 @@ const { hypot, atan2, min, max, abs, cos, sin, PI, tan } = Math
 type Live = { m: BirdModel; tag: THREE.Sprite; x: number; z: number; a: number; mv: boolean; on: boolean; ghost: boolean; /** Vừa gục được bao lâu, để ngã từ từ. */ down: number; fall?: THREE.Mesh }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GooseGame> {
-  const phone = ctx.mode === 'phone', st = new Stage(el, { maxDpr: phone ? 1.6 : 1.5, shadows: !phone }), sc = st.scene, fx = new Particles(phone ? 300 : 500), read = new EventReader()
+  const phone = ctx.mode === 'phone', st = new Stage(el, { maxDpr: phone ? 1.6 : 1.5 }), sc = st.scene, fx = new Particles(phone ? 300 : 500), read = new EventReader()
   sc.add(fx.points)
   const cam = new THREE.PerspectiveCamera(phone ? 40 : 30, 1, 0.5, 300)
   const sun = new THREE.DirectionalLight('#fff0d8', 2), hemi = new THREE.HemisphereLight('#dfeaff', '#6a5040', 1.25)
   sun.position.set(W / 2 - 14, 30, H / 2 - 10); sun.target.position.set(W / 2, 0, H / 2); sc.add(sun, sun.target, hemi)
-  if (!phone) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 24, bottom: -24, near: 1, far: 80 }); sun.shadow.camera.updateProjectionMatrix() }
+  if (phone) st.beat = 3
+  { const z = phone ? 1024 : 2048; sun.castShadow = true; sun.shadow.mapSize.set(z, z); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 24, bottom: -24, near: 1, far: 80 }); sun.shadow.camera.updateProjectionMatrix() }
   const mask = fogMask(phone ? 8 : 4), mat = mask.fog(paint({ roughness: 0.6 })), ghostMat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.45, depthWrite: false })
   let M: GameMap, G: Grid, built: ReturnType<typeof buildMap> | null = null, mapNo = -1, time = 0, S: GooseGame, shut = '', panelKey = '', music = '?', W0 = 0, H0 = 0
   const birds = new Map<string, Live>(), me = { x: 0, y: 0, a: 0, sp: -1 }

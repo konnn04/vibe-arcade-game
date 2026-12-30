@@ -2,6 +2,20 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.21.0
+
+- **Survival: plate armour.** Everyone starts with a vest that holds two plates, and upgrades you find raise that to four. Plates are slotted in at the chest with an animation you can interrupt.
+- **Survival: lie down** by holding Crouch. Your gun drops low while you run so it no longer blocks the view, and tall buildings have ladders and stairs you can see.
+- **Seven new guns** in both Survival and Paint Arena: Kingfisher, Woodpecker, Magic Crossbow, Phoenix, War Elephant, Fire Dragon and Golden Turtle.
+- **Paint Arena: sprint, slide and lie down.** Four elite guns unlock only late in the match and cost a ticket, or go on sale from round 4 with the buying rules.
+- **Bombs fly further** in both shooters.
+- Survival: rebuilt plane cabin and winners' helicopter, victory music, a headshot sound and recorded wind. The gas clears when you win.
+- Survival: put the Fire button on the right, the left or both sides. Ammo you drop is not picked straight back up, spectating shows the player's health and gear, and the HUD is smaller.
+- **Shadows in more 3D games**, on phones too. A new Ultra graphics level is there for powerful computers used as the screen, along with render distance and interface size settings.
+- Tall Tale Diner can be played with one to five lives.
+- Bots now use all twelve animals. The rating form tells you that it also sends your device type and browser.
+- Fixed Over the Net stacking text on screen when the four newest animals used their special. Fixed the Survival bag not scrolling, and the crosshair not matching the bullet path on phones with a notch.
+
 ## 0.20.0
 
 - **Zombie Night is rebuilt around six long maps.** Each mission is one map you fight through leg by leg, from safe room to safe room. Go inside houses, climb through windows and up stairs to the roof; walls and roofs above you are cut away so you can still see. Missions ask you to find fuel, hold a position, clear nests and beat a boss.

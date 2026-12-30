@@ -1,16 +1,16 @@
-import { AMMO, AMMOS, ARMOR, DRINK, FOG, has, KIT, MOLO, PACK, PAN, SIGHT } from './items'
+import { AMMO, AMMOS, ARMOR, DRINK, FOG, has, KIT, MOLO, PACK, PAN, PLATE, SIGHT } from './items'
 import { lootShape } from './arms'
 import type { Pile } from './sim'
-import { GUNS } from '../fps/kit'
+import { GUNS } from './guns'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Builder, canvasTex, scatter, tint } from '@arcade/kit3d'
-import { rng } from '@arcade/sdk'
+import { getGfx, rng } from '@arcade/sdk'
 import { boats, mapId, sandy, drops, STALLS, COVER, shelters, dropY, fences, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
 import { BAMBOO, FL, MODELS, type Kind } from './plans'
 import { gear, green, stuff } from './models'
 import { paper } from './paper'
-import { ammoShape, boxShape, canShape, gunMesh, gunShape, packShape, shipModel, stationShape, vestShape } from './craft'
+import { ammoShape, boxShape, canShape, gunMesh, gunShape, packShape, plateShape, shipModel, stationShape, vestShape } from './craft'
 
 const pi = Math.PI, ink = '#202941', white = '#fff7dd', gold = '#ffc344', tileC = '#b9543c'
 type V3 = [number, number, number]
@@ -62,7 +62,7 @@ const DECOR: Partial<Record<Kind, (b: Builder, h: House, v: number) => void>> = 
     // Tầng trệt: cửa cuốn, mái hiên bạt
     b.box(4.4, .5, .34, '#a8b0b6', [0, 3.05, 6.05]); const a = ['#d94b3a', '#2f8f7a', '#e2a02c'][v]
     for (let i = 0; i < 8; i++) b.box(.6, .06, 1.7, i % 2 ? '#fbf3dc' : a, [-2.1 + i * .6, 2.72, 6.75], [.32, 0, 0]).box(.6, .24, .05, i % 2 ? '#fbf3dc' : a, [-2.1 + i * .6, 2.33, 7.55])
-    b.box(1.1, .85, .6, '#9a6a42', [-1.7, .55, 3.6]).box(1.2, .08, .7, '#d9b27a', [-1.7, 1, 3.6]).box(.4, 2, 2.4, '#8a5f3e', [2.25, 1.12, 1.4]); for (let i = 0; i < 3; i++) b.box(.36, .3, 2, ['#ffcf5a', '#6ec1d8', '#ef8a6a'][i], [2.1, .75 + i * .6, 1.4])
+    b.box(1.1, .85, .6, '#9a6a42', [-1.7, .55, 3.6]).box(1.2, .08, .7, '#d9b27a', [-1.7, 1, 3.6]).box(.4, 2, 2.4, '#8a5f3e', [-2.25, 1.12, .6]); for (let i = 0; i < 3; i++) b.box(.36, .3, 2, ['#ffcf5a', '#6ec1d8', '#ef8a6a'][i], [-2.1, .75 + i * .6, .6])
     const top = .12 + n * FL
     b.box(2.6, .5, .3, cream, [0, top + .95, 5.86]).cyl(.75, .75, .28, cream, [0, top + 1.2, 5.86], [pi / 2, 0, 0], 14).cyl(.4, .4, .32, h.color, [0, top + 1.25, 5.88], [pi / 2, 0, 0], 12)
     for (const s of [-1, 1]) b.box(.4, 1.1, .4, cream, [s * 2.4, top + .55, 5.86]).ball(.24, cream, [s * 2.4, top + 1.25, 5.86], undefined, 7)
@@ -346,7 +346,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
 
   const booth = stationShape(), signsUp = stations.map((p, i) => { const m = new T.Mesh(booth, solid); m.position.set(p.x, ground(p.x, p.z) - .12, p.z); m.rotation.y = i * 1.9; m.castShadow = !phone; scene.add(m); return m })
   // Đồ nhặt: súng thật nằm nghiêng, túi thuốc, áo giáp, có vòng sáng dưới chân
-  const kinds = [...new Set([...drops.map((d) => d.type), PAN, PAN + 1, PAN + 2, SIGHT, SIGHT + 1, SIGHT + 2])], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k >= PAN ? lootShape(k) : k === ARMOR ? vestShape() : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k === MOLO ? tint(gear.molo, '#d8452e') : k === FOG ? tint(gear.fog, '#5a8f6a') : k >= AMMO ? ammoShape(k - AMMO) : tint(gear[GUNS[k].geo], '#ff8a3a'), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
+  const kinds = [...new Set([...drops.map((d) => d.type), PAN, PAN + 1, PAN + 2, SIGHT, SIGHT + 1, SIGHT + 2])], lootMat = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: .08 }), loot = new Map(kinds.map((k) => { const g = k >= PAN ? lootShape(k) : k === ARMOR ? vestShape() : k === PLATE ? plateShape().scale(1.1, 1.1, 1.1).translate(0, .2, 0) : k === KIT ? tint(gear.med) : k === DRINK ? canShape() : k === PACK ? packShape() : k === MOLO ? tint(gear.molo, '#d8452e') : k === FOG ? tint(gear.fog, '#5a8f6a') : k >= AMMO ? ammoShape(k - AMMO) : gunShape(k), o = new T.InstancedMesh(g, lootMat, drops.filter((d) => d.type === k).length); o.frustumCulled = false; scene.add(o); return [k, o] as const }))
   // Hòm đồ người bị loại và súng vứt xuống đất
   const box = new T.InstancedMesh(boxShape(), lootMat, 60), lamp = new T.InstancedMesh(new T.CylinderGeometry(.05, .3, 2.6, 8, 1, true).translate(0, 1.9, 0), new T.MeshBasicMaterial({ color: '#7dffc8', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }), 60), cast = Array.from({ length: 22 }, () => { const o = gunMesh(0); o.visible = false; o.scale.setScalar(1.35); scene.add(o); return o })
   for (const o of [box, lamp]) { o.frustumCulled = false; o.count = 0; scene.add(o) }
@@ -365,12 +365,12 @@ export function scenery(scene: T.Scene, phone: boolean) {
   // Thảm cỏ quanh chân: cỏ dày theo mảng, xen hoa, bụi cây, đá và nấm
   const herb = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); herb.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;') }
   const lush = new Map<number, number>()
-  const layer = (names: string[], cap: number, R: number, step: number, bare: number, size: number, shadow = false) => ({ R, step, bare, size, key: step * 1e7, list: names.map((n) => { const g = tint(green[n]); if (n.startsWith('co')) { const N = g.getAttribute('normal'); for (let i = 0; i < N.count; i++) N.setXYZ(i, N.getX(i) * .25, 1, N.getZ(i) * .25) } const o = new T.InstancedMesh(g, n.startsWith('co') ? herb : solid, cap); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = shadow; o.count = 0; scene.add(o); return o }) })
+  const layer = (names: string[], many: number, R: number, step: number, bare: number, size: number, shadow = false) => ({ R, step, bare, size, key: step * 1e7, list: names.map((n) => { const g = tint(green[n]); if (n.startsWith('co')) { const N = g.getAttribute('normal'); for (let i = 0; i < N.count; i++) N.setXYZ(i, N.getX(i) * .25, 1, N.getZ(i) * .25) } const o = new T.InstancedMesh(g, n.startsWith('co') ? herb : solid, Math.ceil(many * (phone ? 1 : 2.2))); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = shadow; o.count = 0; scene.add(o); return o }) })
   const layers = [layer(['co0', 'co1'], phone ? 700 : 1700, phone ? 22 : 36, phone ? 1.12 : 1.02, .16, 1.15), layer(['co2', 'co3'], phone ? 70 : 170, phone ? 26 : 42, 3.3, .45, 1.1), layer(['bui0', 'da0', 'bui1', 'nam0', 'bui2'], phone ? 26 : 60, phone ? 48 : 80, 7.2, .42, 1, !phone)]
   const rough = (x: number, z: number) => .5 + .25 * Math.sin(x * .11 + Math.sin(z * .07) * 2) + .25 * Math.sin(z * .13 + Math.cos(x * .05) * 2)
   function meadow(p: Point) {
     for (const l of layers) {
-      const { R, step } = l, count = l.list.map(() => 0)
+      const { step } = l, R = l.R * Math.max(.5, Math.min(phone ? 1 : 1.5, reach)), count = l.list.map(() => 0)
       for (let i = Math.floor((p.x - R) / step); i <= (p.x + R) / step; i++) for (let j = Math.floor((p.z - R) / step); j <= (p.z + R) / step; j++) {
         const q = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5) % 1, x = (i + q) * step, z = (j + (q * 7) % 1) * step, d = Math.hypot(x - p.x, z - p.z)
         if (d > R) continue
@@ -383,21 +383,21 @@ export function scenery(scene: T.Scene, phone: boolean) {
       l.list.forEach((o, v) => { o.count = count[v]; o.instanceMatrix.needsUpdate = true })
     }
   }
-  const zero = new T.Matrix4().makeScale(0, 0, 0), near = houses.map(() => 2), col = new T.Color(); let clock = -1, lastWide = false, fallen = 0, cracked = ''
+  const zero = new T.Matrix4().makeScale(0, 0, 0), near = houses.map(() => 2), col = new T.Color(); let reach = 1, clock = -1, lastWide = false, fallen = 0, cracked = ''
   /** Chọn những gì cần vẽ quanh người xem; vài lần mỗi giây là đủ. */
   function refresh(p: Point & { y: number }, wide: boolean, taken: string, ruins: number[], time: number, broken: string) {
     if (wide === lastWide && Math.abs(time - clock) < .3 && ruins.length === fallen && broken === cracked) return
     if (broken !== cracked) { cracked = broken; for (const q of pens) q.list = q.all.filter((e) => !has(broken, e.i!)) }
     clock = time; lastWide = wide
-    const down = new Set(ruins)
+    const down = new Set(ruins); reach = getGfx().far
     if (ruins.length !== fallen) { fallen = ruins.length; ruins.forEach((i) => board.drop(i)) }
     houses.forEach((h, i) => {
-      const d = Math.hypot(h.x - p.x, h.z - p.z), show = down.has(i) ? 0 : h.solid || d < (wide ? 230 : phone ? 118 : 160) ? 1 : 2; detail[i].visible = show === 1
+      const d = Math.hypot(h.x - p.x, h.z - p.z), show = down.has(i) ? 0 : h.solid || d < (wide ? 230 : (phone ? 118 : 160) * reach) ? 1 : 2; detail[i].visible = show === 1
       if (near[i] === show && clock > 1) return
       near[i] = show; if (show === 2) { const H = tall(h); dummy.rotation.set(0, 0, 0); dummy.position.set(h.x, h.y, h.z); dummy.scale.set(h.w - .4, H, h.d - 1.6); dummy.updateMatrix(); far.setMatrixAt(i, dummy.matrix); dummy.position.y += H; dummy.scale.set(h.w + .3, roofed(h) ? 2.5 : .3, h.d - .8); dummy.updateMatrix(); cap.setMatrixAt(i, dummy.matrix) } else { far.setMatrixAt(i, zero); cap.setMatrixAt(i, zero) }
     })
     far.instanceMatrix.needsUpdate = cap.instanceMatrix.needsUpdate = true
-    for (const q of pools) { let n = 0; const r = q.far === CLOSE ? wide ? 0 : CLOSE : wide ? 900 : q.far * (phone ? .75 : 1), least = wide ? 0 : q.from; for (const e of q.list) { const d = Math.max(Math.abs(e.x - p.x), Math.abs(e.z - p.z)); if (d < r && d >= least) q.o.setMatrixAt(n++, e.m) } q.o.count = n; q.o.instanceMatrix.needsUpdate = true }
+    for (const q of pools) { let n = 0; const r = q.far === CLOSE ? wide ? 0 : CLOSE : wide ? 900 : q.far * (phone ? .75 : 1) * reach, least = wide ? 0 : q.from; for (const e of q.list) { const d = Math.max(Math.abs(e.x - p.x), Math.abs(e.z - p.z)); if (d < r && d >= least) q.o.setMatrixAt(n++, e.m) } q.o.count = n; q.o.instanceMatrix.needsUpdate = true }
     const count = new Map(kinds.map((k) => [k, 0])); let n = 0
     const R = phone ? 30 : 38
     if (!wide) drops.forEach((d, i) => {
@@ -424,8 +424,16 @@ export function scenery(scene: T.Scene, phone: boolean) {
   const fumes = new T.InstancedMesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ color: '#b9d345', transparent: true, opacity: .3, depthWrite: false, map: canvasTex(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#fff8'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) }) }), 36); fumes.frustumCulled = false; scene.add(fumes)
   function frame(p: Point & { y: number }, cam: T.Vector3, time: number, wide: boolean) {
     dome.position.copy(cam); sea.material.uniforms.t.value = time; aim.position.set(p.x, p.y, p.z); const g = 116 / M * 4; aim.position.x = Math.round(aim.position.x / g) * g; aim.position.z = Math.round(aim.position.z / g) * g; sun.position.copy(aim.position).addScaledVector(RAY, 1.2); sun.shadow.autoUpdate = !wide
+    arrows.position.y = Math.sin(time * 3) * .09
     for (let i = 0; i < flagP.count; i++) { const x = flagP.getX(i); flagP.setZ(i, Math.sin(x * 1.3 - time * 5) * .09 * x) } flagP.needsUpdate = true
   }
+  // Chỗ dùng thang ở nhà cao: vòng sáng dưới chân và mũi tên lên xuống lơ lửng, đứng xa vẫn thấy
+  const lifts = houses.flatMap((h, i) => h.stops.length > 1 ? h.stops.map((q, k) => ({ ...q, i, up: k + 1 < h.stops.length })) : []), arrow = new Builder(), GOLD = '#ffd23f'
+  for (const s of [-1, 1]) arrow.cone(.17, .24, GOLD, [0, s * .3, 0], s > 0 ? undefined : [pi, 0, 0], 4).box(.11, .16, .11, GOLD, [0, s * .13, 0])
+  const pad = new Builder().add(new T.TorusGeometry(.72, .05, 6, 28).rotateX(pi / 2), GOLD, { at: [0, .05, 0] }), glow = new T.MeshBasicMaterial({ vertexColors: true, fog: false }), pads = new T.InstancedMesh(pad.build(), glow, Math.max(1, lifts.length)), arrows = new T.InstancedMesh(arrow.build(), glow, Math.max(1, lifts.length))
+  const beam = new T.InstancedMesh(new T.CylinderGeometry(.7, .7, 1.5, 24, 1, true).translate(0, .8, 0), new T.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false }), Math.max(1, lifts.length))
+  lifts.forEach((q, k) => { dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); pads.setMatrixAt(k, dummy.matrix); beam.setMatrixAt(k, dummy.matrix); dummy.position.y += 2.05; dummy.updateMatrix(); arrows.setMatrixAt(k, dummy.matrix) })
+  for (const o of [pads, arrows, beam]) { o.count = lifts.length; o.frustumCulled = false; scene.add(o) }
   return { gas, fumes, signs: signsUp, refresh, frame, boxes }
 }
 /** Tối dần xuống chân tường, màu dịu lại và ngả ấm cho đỡ chói. */

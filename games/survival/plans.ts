@@ -27,7 +27,24 @@ class Make {
   }
   /** Bậc thềm đi lên theo -z, bắt đầu ở mặt trước z. */
   steps(x: number, z: number, w: number, n: number, y: number, c: string, rise = .42, run = .5) { for (let i = 0; i < n; i++) this.b(x, y, z + (n - i - .5) * run, w, rise * (i + 1), run, c); return this }
+  /** Cầu thang đi bộ thật: bắt đầu ở (x, z) trên sàn y, lên cao H theo hướng dx, dz; trả về ô phải khoét ở sàn trên. */
+  stair(x: number, y: number, z: number, H: number, dx: number, dz: number, w: number, c: string): Hole {
+    const n = Math.ceil(H / .46), run = .5, L = (n - 1) * run
+    for (let i = 0; i < n - 1; i++) { const at = (i + .5) * run; this.b(x + dx * at, y + H * (i + 1) / n - .34, z + dz * at, dx ? run + .03 : w, .34, dx ? w : run + .03, c) }
+    // Lan can quanh lỗ sàn, chừa đầu trên để bước ra
+    const s = Math.sign(dx ? -z : -x) || 1, m = L / 2
+    if (dx) this.b(x + dx * m, y + H, z + s * (w / 2 + .05), L, .95, .08, dark); else this.b(x + s * (w / 2 + .05), y + H, z + dz * m, .08, .95, L, dark)
+    return dx ? [Math.min(x, x + dx * L), Math.max(x, x + dx * L), z - w / 2, z + w / 2] : [x - w / 2, x + w / 2, Math.min(z, z + dz * L), Math.max(z, z + dz * L)]
+  }
+  /** Tấm sàn khoét một ô cho cầu thang. */
+  slab(x: number, y: number, z: number, w: number, h: number, d: number, c: string, o?: Hole) {
+    if (!o) return this.b(x, y, z, w, h, d, c)
+    const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, [a, e, f, g] = o
+    const put = (p: number, q: number, r: number, s: number) => { if (q - p > .02 && s - r > .02) this.b((p + q) / 2, y, (r + s) / 2, q - p, h, s - r, c) }
+    put(x0, x1, z0, f); put(x0, x1, g, z1); put(x0, a, f, g); put(e, x1, f, g); return this
+  }
 }
+type Hole = [x0: number, x1: number, z0: number, z1: number]
 type P4 = [number, number, number, number]
 const cream = '#fbf3dc', stone = '#bdb6a8', tile = '#b4503a', dark = '#3d4a58'
 /** Mái dốc đi được: vài lớp hộp ẩn nhỏ dần, mỗi lớp không cao quá một bước chân. */
@@ -37,7 +54,7 @@ function roof(k: Make, w: number, d: number, y: number, h: number, along: 'x' | 
 }
 
 function tube(levels: number, c: string): Plan {
-  const k = new Make(), w = 5.3, d = 12, s = w / 2 - .14, stops: P3[] = [[1.5, .12, -3.9]], loot: P3[] = []
+  const k = new Make(), w = 5.3, d = 12, s = w / 2 - .14, loot: P3[] = []
   k.b(0, -2, 0, w, 2.12, d + .5, stone)
   for (let l = 0; l < levels; l++) {
     const y = .12 + l * FL
@@ -49,16 +66,15 @@ function tube(levels: number, c: string): Plan {
       for (const i of [-1, 1]) k.b(i * (s - .1), y, 6.55, .1, .92, 1.2, dark, true)
       loot.push([-.9, y, -.5])
     } else k.wallX(5.86, -s, s, y, FL, c, [[0, w - 1.1, 0, 2.9]])
-    k.b(0, y + FL - .22, 0, w - .3, .22, d - .3, '#8f8a80')
-    stops.push([1.5, y + FL, -3.9])
+    k.slab(0, y + FL - .22, 0, w - .3, .22, d - .3, '#8f8a80', k.stair(1.78, y, 2, FL, 0, -1, 1.18, '#c9a06a'))
   }
   loot.unshift([-.9, .12, 1.5])
   const top = .12 + levels * FL
-  k.b(0, top, 5.86, w, .7, .25, cream).b(0, top, -5.86, w, .7, .25, c).b(-1.2, top, -4.4, 2.2, 2.3, 2.4, c)
-  return { w, d: 14, boxes: k.boxes, stops, loot }
+  k.b(1.78, top, 2.05, 1.26, .95, .08, dark).b(0, top, 5.86, w, .7, .25, cream).b(0, top, -5.86, w, .7, .25, c).b(-1.2, top, -4.4, 2.2, 2.3, 2.4, c)
+  return { w, d: 14, boxes: k.boxes, stops: [], loot }
 }
 function flats(levels: number, c: string): Plan {
-  const k = new Make(), stops: P3[] = [[-5.6, .15, -3]], loot: P3[] = []
+  const k = new Make(), loot: P3[] = []
   k.b(0, -2, 0, 14.6, 2.15, 11.6, stone)
   for (let l = 0; l < levels; l++) {
     const y = .15 + l * FL
@@ -67,12 +83,12 @@ function flats(levels: number, c: string): Plan {
       k.wallX(s * 5.35, -6.85, 6.85, y, FL, c, [[-4, 2.2, .9, 2.5], [0, 2.6, l ? .95 : 0, 2.6], [4, 2.2, .9, 2.5]])
       if (l) k.b(0, y - .2, s * 6, 12.6, .2, 1.1, cream)
     }
-    k.b(0, y + FL - .22, 0, 13.7, .22, 10.7, '#8f8a80'); stops.push([-5.6, y + FL, -3]); loot.push([3, y, 0])
+    k.slab(0, y + FL - .22, 0, 13.7, .22, 10.7, '#8f8a80', k.stair(-6.05, y, 2.4, FL, 0, -1, 1.25, '#c9a06a')); loot.push([3, y, 0])
   }
   const top = .15 + levels * FL
   for (const s of [-1, 1]) k.b(0, top, s * 5.4, 14, .75, .25, cream).b(s * 6.9, top, 0, .25, .75, 11, cream)
-  k.b(3, top, -2, 4, 2.6, 3.4, c)
-  return { w: 14.6, d: 13, boxes: k.boxes, stops, loot }
+  k.b(-6.05, top, 2.45, 1.3, .95, .08, dark).b(3, top, -2, 4, 2.6, 3.4, c)
+  return { w: 14.6, d: 13, boxes: k.boxes, stops: [], loot }
 }
 function rural(_: number, c: string): Plan {
   const k = new Make()
@@ -84,16 +100,16 @@ function rural(_: number, c: string): Plan {
   return { w: 11.6, d: 10, boxes: k.boxes, stops: [], loot: [[-2.5, .15, -1], [3, .15, 3.2]] }
 }
 function oldTown(levels: number, c: string): Plan {
-  const k = new Make(), w = 7.9, d = 10, s = 3.8, stops: P3[] = [[2.7, .12, -3.4]], loot: P3[] = []
+  const k = new Make(), w = 7.9, d = 10, s = 3.8, loot: P3[] = []
   k.b(0, -2, 0, w, 2.12, d + .4, stone)
   for (let l = 0; l < levels; l++) {
     const y = .12 + l * 3.4
     k.b(-s, y, 0, .28, 3.4, d - .3, c).b(s, y, 0, .28, 3.4, d - .3, c)
     k.wallX(-4.8, -s, s, y, 3.4, c, [[0, 1.6, l ? .9 : 0, 2.4]]).wallX(l ? 4.4 : 4.8, -s, s, y, 3.4, c, l ? [[-2.2, 1.2, .5, 2.5], [0, 1.4, .1, 2.5], [2.2, 1.2, .5, 2.5]] : [[-2.3, 1.7, .8, 2.5], [0, 1.9, 0, 2.6], [2.3, 1.7, .8, 2.5]])
-    k.b(0, y + 3.18, 0, w, .22, d, '#7a5236'); loot.push([-1.8, y, 0]); if (l + 1 < levels) stops.push([2.7, y + 3.4, -3.4])
+    k.slab(0, y + 3.18, 0, w, .22, d, '#7a5236', l + 1 < levels ? k.stair(3.05, y, 1.8, 3.4, 0, -1, 1.2, '#9a6a45') : undefined); loot.push([-1.8, y, 0])
   }
   roof(k, w + .6, d + .8, .12 + levels * 3.4, 2, 'x')
-  return { w: w + .2, d: 11, boxes: k.boxes, stops: stops.length > 1 ? stops : [], loot }
+  return { w: w + .2, d: 11, boxes: k.boxes, stops: [], loot }
 }
 function stilt(_: number, c: string): Plan {
   const k = new Make()
@@ -161,10 +177,10 @@ function haidang(_: number, c: string): Plan {
   const k = new Make()
   k.b(0, -2, 0, 17, 2.3, 15, stone).steps(0, 7.5, 4, 1, -.05, stone, .3)
   k.wallX(5, -7, 7, .3, 3.2, c, [[-4.4, 1.6, .9, 2.3], [0, 2.2, 0, 2.6], [4.4, 1.6, .9, 2.3]]).wallX(-5, -7, 7, .3, 3.2, c, [[4.4, 1.6, .9, 2.3], [-4.4, 1.6, .9, 2.3]]).wallZ(-7, -5, 5, .3, 3.2, c, [[2.4, 1.6, 0, 2.4]]).wallZ(7, -5, 5, .3, 3.2, c, [[2.4, 1.6, .9, 2.3]])
-  k.b(0, 3.5, 0, 14.6, .3, 10.6, '#b9b2a2').b(0, .3, -1.6, 4.4, 22, 4.4, c, true).b(0, 22.3, -1.6, 7.4, .4, 7.4, '#d8d2c2')
+  k.slab(0, 3.5, 0, 14.6, .3, 10.6, '#b9b2a2', k.stair(6.15, .3, .9, 3.5, 0, -1, 1.25, '#c9a06a')).b(6.15, 3.8, .95, 1.3, .95, .08, dark).b(0, .3, -1.6, 4.4, 22, 4.4, c, true).b(0, 22.3, -1.6, 7.4, .4, 7.4, '#d8d2c2')
   for (const s of [-1, 1]) k.b(s * 3.6, 22.7, -1.6, .15, .9, 7.3, '#c23a2c', true).b(0, 22.7, -1.6 + s * 3.6, 7.3, .9, .15, '#c23a2c', true)
   k.b(0, 22.7, -1.6, 2.6, 3.6, 2.6, '#ffe9a8', true)
-  return { w: 17, d: 15, boxes: k.boxes, stops: [[-4.4, .3, -2.6], [-4.4, 3.8, -2.6], [-2.6, 22.7, 1]], loot: [[4.6, .3, 2.6], [-4.6, .3, 2.8], [5, 3.8, 2], [2.6, 22.7, 1], [2.6, 22.7, -4]], solid: true }
+  return { w: 17, d: 15, boxes: k.boxes, stops: [[-4.4, 3.8, -2.6], [-2.6, 22.7, 1]], loot: [[4.6, .3, 2.6], [-4.6, .3, 2.8], [5, 3.8, 2], [2.6, 22.7, 1], [2.6, 22.7, -4]], solid: true }
 }
 function chuacau(): Plan {
   const k = new Make()
@@ -263,11 +279,11 @@ function buudien(_: number, c: string): Plan {
   k.b(0, -2, 0, 52, 2.3, 18.6, stone).steps(0, 9.3, 9, 1, -.1, stone, .4)
   k.wallX(D, -W, W, .3, 10, c, [...up, [0, 5.4, 0, 6]], .5).wallX(-D, -W, W, .3, 10, c, [...up, [0, 3, 0, 3.6]], .5)
   k.wallZ(-W, -D, D, .3, 10, c, [[0, 3, 0, 3.6]], .5).wallZ(W, -D, D, .3, 10, c, [[0, 3, 0, 3.6]], .5)
-  k.b(0, 10.3, 0, 51, .4, 18.2, cream)
+  k.slab(0, 10.3, 0, 51, .4, 18.2, cream, k.stair(22.4, .3, -7.5, 10.4, -1, 0, 1.4, '#c9a06a')).b(22.45, 10.7, -7.5, .08, .95, 1.5, dark)
   for (const s of [-1, 1]) k.b(0, 10.7, s * 8.9, 51, .9, .3, cream).b(s * 25.3, 10.7, 0, .3, .9, 18, cream).b(s * 5.4, .3, 8.9, 2.2, 13, 1.4, c)
   k.b(0, 10.7, 7.4, 13, 3.2, 3.4, c)
   for (const x of [-15, -5, 5, 15]) k.b(x, .3, -2, 5.4, 1.1, 1, '#7a4a30')
-  return { w: 52, d: 18.6, boxes: k.boxes, stops: [[23, .3, -7], [23, 10.7, -7]], loot: [...loot, [-12, 10.7, 0], [10, 10.7, 2]], solid: true }
+  return { w: 52, d: 18.6, boxes: k.boxes, stops: [], loot: [...loot, [-12, 10.7, 0], [10, 10.7, 2]], solid: true }
 }
 /** Tháp cánh sen với sân bay trực thăng nhô ra lưng chừng. */
 function bitexco(): Plan {

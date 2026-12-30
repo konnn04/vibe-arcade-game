@@ -63,7 +63,7 @@ export class WolfSim implements GameHost<WolfState> {
     const want = Number(o.size) || Math.max(8, humans), n = Math.min(16, Math.max(5, humans, Math.floor(want)))
     this.opt = { talk: Number(o.talk) || 90, open: o.vote !== 'secret', tie: o.tie ?? 'none', reveal: o.reveal !== 'off', events: o.events === 'on', matches: Math.max(1, Number(o.series) || 1) }
     const names = shuffle(r, [...NPC]), seats: Seat[] = ctx.players.map((p) => ({ name: p.name, npc: false, bot: p.bot, color: p.color, slot: p.slot, alive: true, role: null, mayor: false }))
-    for (let i = seats.length; i < n; i++) seats.push({ name: names[i % names.length], npc: true, bot: true, color: NPC_COLORS[i % NPC_COLORS.length], slot: i % 8, alive: true, role: null, mayor: false })
+    for (let i = seats.length; i < n; i++) seats.push({ name: names[i % names.length], npc: true, bot: true, color: NPC_COLORS[i % NPC_COLORS.length], slot: (i * 5) % 12, alive: true, role: null, mayor: false })
     this.roles = deal(o, n, r); this.first = [...this.roles]
     this.carried = readPoints(ctx.carry)
     this.m = seats.map((s) => ({ bot: s.bot, auto: false, think: 0, told: new Set<number>(), claimed: null, lines: [], talkAt: 0, said: 0, shout: -9, spoke: 0 }))

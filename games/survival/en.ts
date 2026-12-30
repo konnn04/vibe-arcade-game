@@ -2,9 +2,12 @@ import { addEnglish } from '@arcade/sdk'
 import '../fps/en'
 addEnglish({
   'Chuẩn bị nhảy · {0}s': 'Get ready · {0}s', 'Chiến thắng! Trực thăng tới sau {0}s': 'Victory! Pickup in {0}s', 'Ra trực thăng · {0} m': 'Get to the helicopter · {0} m', 'Chờ đồng đội lên': 'Waiting for your squad', '{0} chiến thắng': '{0} wins',
+  'Nút Bắn': 'Fire button', 'Bên phải': 'Right', 'Cả hai bên': 'Both sides', 'Bên trái': 'Left',
   'Ba lô': 'Backpack', 'Túi đồ': 'Bag', 'Mở túi đồ': 'Open bag', 'Đóng túi đồ': 'Close bag', 'Quanh đây': 'Nearby', 'Đang mang': 'Carrying', 'Quanh đây không có gì': 'Nothing nearby', 'Lấy đồ cần': 'Take what I need', 'Túi đầy, vứt bớt đồ': 'Bag full, drop something',
   'Tay không': 'Bare hands', 'Chảo': 'Frying pan', 'Gậy': 'Stick', 'Ống tuýp': 'Steel pipe', 'Ống ngắm': 'Scope', 'Băng đạn dài': 'Extended mag', 'Giảm thanh': 'Suppressor', 'Súng đã gắn món này': 'Your guns already have this',
   'Thuốc, nước, túi đồ': 'Medkit, drink, bag', 'Ngừng': 'Stop', 'Cứu thương': 'Medkit', 'Uống nước': 'Drink', 'Ô súng trống': 'Empty gun slot', 'Đấm': 'Punch', 'Đập': 'Swing', 'Chuyển {0} sang súng kia': 'Move {0} to the other gun', 'Tháo {0}': 'Remove {0}', 'Chưa có {0}': 'No {0} fitted',
+  '{0} ngăn': '{0} slots', 'Thay giáp': 'Plate up', 'Lắp': 'Insert', 'Chạm một món để dùng hoặc vứt': 'Tap an item to use or drop it', 'Ngồi, giữ để nằm': 'Crouch, hold to lie down', 'Áo giáp': 'Armor vest', 'Mảnh giáp': 'Armor plate',
+  
   'Cầm': 'Equip', 'Vứt': 'Drop', 'Vứt hết': 'Drop all', 'Dùng': 'Use', 'Uống': 'Drink',
   'Cài đặt bắn súng': 'Shooting settings', 'Đóng cài đặt': 'Close settings', 'Tâm ngắm': 'Crosshair', 'Độ nhạy': 'Sensitivity', 'Nghiêng máy': 'Gyro', 'Cách bắn': 'Shooting', 'Khi đang ngắm': 'While aiming', 'Vuốt lên thì': 'Swipe up to', 'Nhìn lên': 'Look up', 'Nhìn xuống': 'Look down', 'Trợ ngắm': 'Aim assist',
   'Ngắm bằng nghiêng máy': 'Gyro aiming', 'Luôn luôn': 'Always', 'Độ nhạy nghiêng': 'Gyro sensitivity', 'Trình duyệt này không cho đọc cảm biến nghiêng': 'This browser does not allow access to the motion sensor', 'Giữ Bắn để mở ngắm': 'Hold Fire to aim', 'Tự bắn khi đúng tâm': 'Auto-fire on target', 'Tự nhặt đồ': 'Auto-pickup', 'Đạn đúng súng': 'Matching ammo', 'Đạn và đồ dùng': 'Ammo and supplies', 'Bật': 'On',
@@ -21,7 +24,7 @@ addEnglish({
   'Tự động': 'Auto', 'Bám người': 'Follow', 'Tự do': 'Free cam', 'Bản đồ': 'Map', 'Còn {0} người · {1} đội': '{0} alive · {1} teams', '{0} lần hạ': 'Tags: {0}',
   'Lăn chuột để phóng, kéo để di chuyển, M để đóng': 'Scroll to zoom, drag to move, M to close',
   'W A S D bay · kéo chuột để nhìn · Q E xuống, lên · Shift nhanh': 'WASD to fly · drag to look · Q E down, up · Shift for speed', '← → đổi người · C tự do · M bản đồ': '← → switch player · C free cam · M map',
-  'Dùng thang lên mái hoặc lái xe chạy bo, xe qua được cầu.': 'Climb ladders to rooftops or drive ahead of the gas. Vehicles can cross bridges.',
+  'Leo cầu thang lên mái hoặc lái xe chạy bo, xe qua được cầu.': 'Take the stairs to rooftops or drive ahead of the gas. Vehicles can cross bridges.',
   'Đồng đội cần cứu · {0} m': 'Ally down · {0} m',
   'Đấu Trường Sơn Màu: Sinh Tồn': 'Paintball Arena: Survival',
   'Đổ bộ Đảo Mắt Bão, thoát màn khí độc từ du thuyền': 'Drop onto Storm Eye Island and escape the gas released by the yacht',

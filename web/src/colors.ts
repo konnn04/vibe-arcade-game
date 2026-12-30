@@ -19,3 +19,9 @@ export function changeLook(looks: Record<string, Look>, id: string, v: Partial<L
   if ((n.p === me.p && n.c === me.c) || Object.entries(looks).some(([k, l]) => k !== id && (l.p === n.p || l.c === n.c))) return null
   return { ...looks, [id]: n }
 }
+/** Thú cho máy: bốc ngẫu nhiên trong đủ các con, không trùng con người chơi đang giữ. */
+export function botPets(taken: number[], rnd = Math.random): number[] {
+  const l = PETS.map((_, i) => i).filter((i) => !taken.includes(i))
+  for (let i = l.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [l[i], l[k]] = [l[k], l[i]] }
+  return l
+}

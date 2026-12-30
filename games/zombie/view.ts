@@ -37,6 +37,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
   const { scene } = stage
   const env = buildWorld(scene, ctx.options, sp, !tps)
   stage.renderer.shadowMap.autoUpdate = false
+  let odd = false
   stage.renderer.toneMappingExposure = 1.15
   const fx = new Particles(1800)
   scene.add(fx.points)
@@ -45,7 +46,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
 
   // Zombie: mỗi loại ba bộ phận, vẽ theo lô
   const sets = KINDS.map((k) => {
-    const mk = (n: string, m = 1) => { const im = new THREE.InstancedMesh(parts[`${k.tag}_${n}`], fleshM, CAP * m); im.frustumCulled = false; im.count = 0; scene.add(im); return im }
+    const mk = (n: string, m = 1) => { const im = new THREE.InstancedMesh(parts[`${k.tag}_${n}`], fleshM, CAP * m); im.frustumCulled = false; im.count = 0; im.castShadow = !phone; scene.add(im); return im }
     return { ...k, body: mk('body'), armM: mk('arm', 2), leg: mk('leg', 2), n: 0 }
   })
   const setOf = Object.fromEntries(sets.flatMap((s) => s.kinds.map((k) => [k, s]))) as Record<ZKind, (typeof sets)[number]>
@@ -86,8 +87,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
     gun.position.set(-0.2, 0.95, 0.34)
     const bomb = mesh(bombGeo(0), vc, false); bomb.scale.setScalar(1.3); bomb.position.set(0.24, 0.62, -0.18)
     body.add(hero.root, gun, bomb)
-    root.traverse((o) => { o.castShadow = false })
-    body.traverse((o) => { o.castShadow = false })
+    root.traverse((o) => { o.castShadow = !phone })
+    body.traverse((o) => { o.castShadow = !phone })
     const tag = label(p.name, p.color, 0.72)
     tag.position.y = 2.35
     const laser = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 9).rotateX(-Math.PI / 2).translate(-0.24, 1, 5.2), new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }))
@@ -147,7 +148,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
 
   // Đèn pin, chỉ cho góc nhìn thứ ba
   const watch = phone ? [ctx.focus!] : tps ? humans.map((p) => p.id) : []
-  const torches = watch.map(() => { const l = new THREE.SpotLight('#fff1d0', 46, 32, 0.5, 0.65, 1.35); scene.add(l, l.target); return l })
+  const torches = watch.map(() => { const l = new THREE.SpotLight('#fff1d0', 32, 32, 0.5, 0.65, 1.35); scene.add(l, l.target); return l })
 
   const nView = tps ? (watch.length === 3 ? 4 : watch.length) : 1
   let rects: Rect[] = []
@@ -406,7 +407,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<ZombieGame> 
       const eye = tps ? at(watch[0]) ?? s.heroes[0] : look
       if (env.focus(eye.x, eye.z)) dirty = true
       if (s.cart) dirty = true
-      if (dirty) stage.renderer.shadowMap.needsUpdate = true
+      // TV đủ sức đổ bóng cả bầy, hai khung hình một lần
+      if (dirty || (!phone && (odd = !odd))) stage.renderer.shadowMap.needsUpdate = true
 
       // HUD
       const boss = s.zeds.find((z) => z.k === 'boss')

@@ -1,6 +1,6 @@
 import type { HostCtx, Options } from '@arcade/sdk'
 import { expect, test } from 'vitest'
-import { CUP, GUNS, PISTOL, PRICE, TOAD } from './kit'
+import { CUP, ELITE, GUNS, PISTOL, PRICE, TOAD } from './kit'
 import { FpsSim } from './sim'
 import { MAPS, navOf, starts, walk, World, worldOf } from './world'
 
@@ -215,4 +215,20 @@ test('máy mua đúng ngân sách và chơi hết BO5', () => {
   expect(out.end).toBeTruthy()
   expect(Math.max(...s.state.score)).toBe(3)
   expect(s.state.bomb!.round).toBeLessThanOrEqual(5)
+})
+test('đẩy hết cần là chạy nhanh, bấm ngồi lúc đó thì trượt, giữ nằm thì thấp và chụm hơn', () => {
+  const { s, a, run } = duel(), q = s.me[0]; s.me[1].x -= 40; const go = (d: object) => s.input('p0', { sp: a.sp, y: Math.PI / 2, p: 0, ...d })
+  go({ my: -1 }); run(0.5); expect(a.mo).toBe(1); expect(a.mv).toBeGreaterThan(6)
+  go({ my: -1, c: true }); run(0.1); expect(a.mo).toBe(2); expect(a.mv).toBeGreaterThan(7); run(1); expect(a.mo).toBe(0); expect(a.cr).toBe(1)
+  go({}); run(0.4); const up = s.spread(a, q); go({ l: true }); run(0.4); expect(a.cr).toBe(2); expect(s.spread(a, q)).toBeLessThan(up * 0.6)
+})
+test('súng xịn chỉ lấy được cuối trận và phải có vé', () => {
+  const { s, a, run } = duel(), q = s.me[0], pick = (e: number) => s.input('p0', { sp: a.sp, y: 0, p: 0, m: 17, e }); expect(ELITE).toContain(17)
+  q.tix = 1; pick(1); run(0.1); expect(a.w).toBe(1); s.state.left = 20; run(0.1); expect(s.state.rich).toBe(true)
+  pick(2); run(0.1); expect(a.w).toBe(17); expect(q.tix).toBe(0)
+  a.w = 1; q.paid = false; q.next = q.base; pick(3); run(0.1); expect(a.w).toBe(1)
+})
+test('chế độ mua: súng xịn bán từ hiệp 4', () => {
+  const { s } = make({ rules: 'buy' }, 2), buy = () => s.input('p0', { m: 17, buyRound: s.state.bomb!.round }); s.me[0].cash = 4000; buy(); expect(s.me[0].main).toBe(PISTOL)
+  s.state.rich = true; buy(); expect(s.me[0].main).toBe(17); expect(s.me[0].cash).toBe(4000 - PRICE[17])
 })

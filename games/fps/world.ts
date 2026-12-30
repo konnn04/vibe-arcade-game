@@ -13,7 +13,7 @@ export function starts(m: GameMap, side: number): [number, number][] {
 }
 const sites = (x: number, z: number, r = 2.2): [Zone, Zone] => [{ x, z, y: 0, r }, { x: -x, z: -z, y: 0, r }]
 
-export const R = 0.34, TALL = 1.7, LOW = 1.15, EYE = 1.42, EYELOW = 0.92, STEP = 0.52, G = 20, JUMP = 7.3
+export const R = 0.34, TALL = 1.7, LOW = 1.15, EYE = 1.42, EYELOW = 0.92, EYELIE = 0.44, STEP = 0.52, G = 20, JUMP = 7.3
 class Make {
   box: Box[] = []; prop: Prop[] = []; item: Item[] = []
   b(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, m: Mat, c = '#ffffff', r = 0) { this.box.push({ x0, x1, y0, y1, z0, z1, m, c, r }); return this }

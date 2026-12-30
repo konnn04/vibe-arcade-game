@@ -17,7 +17,7 @@ test('mười trò, 2 tới 8 máy, đều chơi hết trận', () => {
   for (const { id } of PLAYS) {
     let sum = 0, k = 0
     for (let seed = 1; seed <= 14; seed++) {
-      const { s, out } = make(0, 2 + (seed % 7), seed, { mode: id, house: ['std', 'fast', 'hard'][seed % 3], lives: String(3 + (seed % 3)), level: ['easy', 'mid', 'hard'][seed % 3] })
+      const { s, out } = make(0, 2 + (seed % 7), seed, { mode: id, house: ['std', 'fast', 'hard'][seed % 3], lives: String(1 + (seed % 5)), level: ['easy', 'mid', 'hard'][seed % 3] })
       let t = 0; for (; t < 6000 && !out.r; t += 1 / 20) s.step(1 / 20)
       expect(out.r, id + ' seed ' + seed).not.toBeNull(); expect(new Set(out.r!.rows.map((x) => x.id)).size).toBe(s.state.seats.length); sum += t; k++
     }

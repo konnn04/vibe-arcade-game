@@ -1,7 +1,6 @@
 import { tr } from '@arcade/sdk'
-import { weaponIcon, weaponName } from './arms'
-import { GUNS } from '../fps/kit'
-import { DOWN, OUT, PLATED, type Actor, type Match, held } from './sim'
+import { dossier } from './dossier'
+import { DOWN, OUT, type Actor, type Match } from './sim'
 import { pan } from './look'
 import './tv.css'
 
@@ -11,7 +10,7 @@ export function booth(root: HTMLElement, canvas: HTMLElement, tag: (i: number) =
   const box = document.createElement('div'); box.className = 'sr-tv'
   box.innerHTML = '<div class="sr-tools"></div><div class="sr-list"><header></header><ol></ol></div><div class="sr-card"></div><div class="sr-keys"></div>'
   root.append(box)
-  const q = <T extends HTMLElement>(s: string) => box.querySelector(s) as T, tools = q('.sr-tools'), list = q('ol'), head = q('header'), card = q('.sr-card'), keys = q('.sr-keys')
+  const q = <T extends HTMLElement>(s: string) => box.querySelector(s) as T, tools = q('.sr-tools'), list = q('ol'), head = q('header'), file = dossier(q('.sr-card'), tag, tone), keys = q('.sr-keys')
   const down = new Set<string>(), gone = new Map<number, number>()
   let order: number[] = [], at = -9, here: Actor | undefined, drag = -1, px = 0, py = 0
   const button = (id: string, text: string, fn: () => void) => { const b = document.createElement('button'); b.dataset.id = id; b.textContent = text; b.onclick = () => { fn(); b.blur(); paint() }; tools.append(b); return b }
@@ -52,13 +51,13 @@ export function booth(root: HTMLElement, canvas: HTMLElement, tag: (i: number) =
       spec.y = Math.max(floor(spec.x, spec.z) + 1, Math.min(330, spec.y + (Math.sin(spec.p) * f + has('KeyE', 'Space') - has('KeyQ')) * v))
     },
     draw(s: Match, i: number) {
-      here = s.actors[i]
+      here = s.actors[i]; file(s, i, spec.mode !== 'free' && !s.over)
       s.actors.forEach((p, k) => { if (p.f === OUT) { if (!gone.has(k)) gone.set(k, s.time) } else gone.delete(k) })
       if (Math.abs(s.time - at) < .3) return
       at = s.time
       order = s.actors.map((_, k) => k).sort((a, b) => +gone.has(a) - +gone.has(b) || s.actors[b].k - s.actors[a].k || (gone.get(b) ?? 0) - (gone.get(a) ?? 0) || +real(b) - +real(a) || a - b)
       // Người thật luôn có mặt trong danh sách, dù đứng dưới xa
-      const show = order.filter((k, n) => n < 40 || real(k))
+      const show = order.filter((k, n) => n < 10 || real(k) || k === i)
       while (list.children.length < show.length) { const li = document.createElement('li'); li.innerHTML = '<i></i><span></span><s><u></u></s><b></b>'; list.append(li) }
       while (list.children.length > show.length) list.lastChild!.remove()
       show.forEach((k, n) => {
@@ -67,13 +66,6 @@ export function booth(root: HTMLElement, canvas: HTMLElement, tag: (i: number) =
         dot.style.background = tone(k); name.textContent = tag(k); (bar.firstChild as HTMLElement).style.width = p.hp + '%'; kills.textContent = String(p.k)
       })
       head.textContent = tr('Còn {0} người · {1} đội', s.alive, s.teams)
-      const p = here; card.hidden = spec.mode === 'free' || !p || p.f === OUT || !!s.over
-      if (p && !card.hidden) {
-        card.style.setProperty('--c', tone(i))
-        card.innerHTML = '<strong></strong><em></em><svg viewBox="0 0 24 18"><path d="' + weaponIcon(held(p.m, p.g)) + '"/></svg><s><u style="width:' + p.hp + '%"></u></s>'
-        card.querySelector('strong')!.textContent = tag(i)
-        card.querySelector('em')!.textContent = [tr('{0} lần hạ', p.k), tr(weaponName(held(p.m, p.g))), ...(p.m & PLATED ? [tr('Giáp')] : [])].join(' · ')
-      }
     },
     dispose() {
       removeEventListener('keydown', key); removeEventListener('keyup', key); removeEventListener('blur', blur)

@@ -1,4 +1,4 @@
-import { AMMO, FOG, MOLO, PACK, ARMOR, DRINK, FEED, has, KIT, PAN, SIGHT } from './items'
+import { AMMO, FOG, MOLO, PACK, PLATE, ARMOR, DRINK, FEED, has, KIT, PAN, SIGHT } from './items'
 import { clamp, lerp, rng } from '@arcade/sdk'
 import { World, type Box, type GameMap } from '../fps/world'
 import { MODELS, type Kind, type Plan } from './plans'
@@ -228,7 +228,7 @@ function build() {
   } else coast(add, row, pick)
 
   // Cứ mười món có ba bốn khẩu súng, còn lại là đạn, giáp, hộp cứu thương và nước tăng lực
-  const item = () => { const q = random(); return q < .33 ? pick([0, 0, 1, 1, 8, 8, 2, 9, 4, 7, 10, 3]) : q < .4 ? SIGHT + pick([0, 0, 1, 1, 2]) : q < .43 ? PAN + pick([0, 1, 2]) : q < .64 ? AMMO + pick([0, 1, 1, 2, 3]) : q < .74 ? ARMOR : q < .84 ? KIT : q < .9 ? DRINK : q < .94 ? PACK : q < .97 ? MOLO : FOG }
+  const item = () => { const q = random(); return q < .33 ? pick([0, 0, 1, 1, 8, 8, 11, 11, 12, 12, 2, 9, 4, 7, 10, 3, 13]) : q < .4 ? SIGHT + pick([0, 0, 1, 1, 2]) : q < .43 ? PAN + pick([0, 1, 2]) : q < .64 ? AMMO + pick([0, 1, 1, 2, 3]) : q < .68 ? ARMOR : q < .76 ? PLATE : q < .84 ? KIT : q < .9 ? DRINK : q < .94 ? PACK : q < .97 ? MOLO : FOG }
   for (const l of found) drops.push({ ...l, type: item() })
   for (const r of rocks) { r.h = Math.max(r.h, 1); for (const [k, u] of [[1, .45], [.74, .8], [.44, 1]]) fixed.push(box(r.x, ground(r.x, r.z) - 2, r.z, r.r * 1.5 * k, r.h * u + 2, r.r * 1.5 * k, '#8c9488')) }
   const free = (x: number, z: number, m: number) => ground(x, z) > .8 && !houses.some((h) => Math.abs(x - h.x) < h.w / 2 + m && Math.abs(z - h.z) < h.d / 2 + m) && !rocks.some((r) => dist(r, { x, z }) < r.r + m)
@@ -367,7 +367,7 @@ export function loadMap(id: string) {
   drops.splice(0, drops.length, ...ok)
   // Súng nằm cùng một hai hộp đạn đúng cỡ
   ok.forEach((d, i) => {
-    if (d.type > 10) return
+    if (d.type >= ARMOR) return
     for (let k = 0, n = 0; k < 8 && n < (i % 3 ? 1 : 2); k++) {
       const a = i * 2.4 + k * .8, q = { ...d, x: d.x + Math.sin(a) * .85, z: d.z + Math.cos(a) * .85, type: AMMO + FEED[d.type] }
       if (d.house === undefined) q.y = ground(q.x, q.z)

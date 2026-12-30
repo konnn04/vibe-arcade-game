@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
+import { getGfx, onGfx } from './gfx'
 import { tr } from './i18n'
 import { clamp } from './math'
 
@@ -28,7 +29,7 @@ const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } 
 
 /** Khác null: đang chỉnh nút, gọi để xong. */
 export const LayoutEdit = createContext<(() => void) | null>(null)
-interface Area { slots: Slots; a: number; W: number; H: number; u: number; edit: boolean; sel: string; pick(id: string): void; put(id: string, s: Slot): void; hold(on: boolean): void }
+interface Area { slots: Slots; a: number; W: number; H: number; u: number; /** Quy mô giao diện. */ ui: number; edit: boolean; sel: string; pick(id: string): void; put(id: string, s: Slot): void; hold(on: boolean): void }
 const Ctx = createContext<Area | null>(null)
 
 /** Bốn nút hình thoi như tay cầm máy chơi game: dưới, phải, trái, trên. */
@@ -55,12 +56,12 @@ export function PadArea({ id, slots, className = '', style, children }: { id: st
   useLayoutEffect(() => { const e = box.current!, f = () => setWh([e.clientWidth, e.clientHeight]); f(); const o = new ResizeObserver(f); o.observe(e); return () => o.disconnect() }, [])
   const all = useMemo(() => Object.fromEntries(Object.entries(slots).map(([k, v]) => [k, sv.s[k] ?? v])), [slots, sv])
   const put = (k: string, s: Slot) => write(id, { ...read(id), s: { ...read(id).s, [k]: s } })
-  const [W, H] = wh, cur = all[sel]
+  const [W, H] = wh, cur = all[sel], ui = useSyncExternalStore(onGfx, () => getGfx().ui)
   const grow = (n: number) => { const l = cur ? [sel] : Object.keys(all); write(id, { ...sv, s: { ...sv.s, ...Object.fromEntries(l.map((k) => [k, { ...all[k], s: clamp(all[k].s + n, 12, 70) }])) } }) }
   return (
-    <div className={`pad ${className} ${done ? 'pad-edit' : ''}`} style={style}>
+    <div className={`pad ${className} ${done ? 'pad-edit' : ''}`} style={{ ...style, ['--ui' as any]: ui }}>
       <div className="pad-area" ref={box}>
-        {W > 0 && <Ctx value={{ slots: all, a: sv.a, W, H, u: unitOf(W, H), edit: !!done, sel, pick, put, hold }}>{children}</Ctx>}
+        {W > 0 && <Ctx value={{ slots: all, a: sv.a, W, H, u: unitOf(W, H), ui, edit: !!done, sel, pick, put, hold }}>{children}</Ctx>}
       </div>
       {done && <div className={`pad-tool ${held ? 'away' : ''}`}>
         <p>{tr(cur ? 'Kéo để dời, bấm + − để đổi cỡ' : 'Chạm một nút rồi kéo tới chỗ dễ bấm')}</p>
@@ -77,7 +78,7 @@ export function useSlot(id?: string): Placed | null {
   const c = useContext(Ctx), drag = useRef<{ id: number; dx: number; dy: number } | null>(null)
   useEffect(() => { if (id && c && !c.slots[id]) console.error('Thiếu chỗ đặt nút ' + id) }, [id])
   if (!id || !c || !c.slots[id]) return null
-  const q = c.slots[id], { x, y, d } = place(q, c.W, c.H), up = () => { drag.current = null; c.hold(false) }
+  const q = c.slots[id], { x, y, d } = place(c.ui === 1 ? q : { ...q, s: q.s * c.ui }, c.W, c.H), up = () => { drag.current = null; c.hold(false) }
   return {
     q, d, x, y, W: c.W, H: c.H,
     style: { position: 'absolute', left: x, top: y, width: d, height: d, translate: '-50% -50%', opacity: c.a < 1 ? c.a : undefined, ['--d' as any]: d + 'px' },

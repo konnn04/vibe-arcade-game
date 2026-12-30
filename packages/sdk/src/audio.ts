@@ -246,7 +246,9 @@ export class SoundPack {
 /** Tên bài → [mốc quay về, mốc hết vòng], giây. Một không khí có thể có vài bài: action, action1… */
 const loops = songs as unknown as Record<string, [from: number, to: number]>
 const files = import.meta.glob('./sound/m_*.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const mood = (name: string) => Object.keys(loops).filter((k) => k.replace(/\d+$/, '') === name)
+/** Bài dùng riêng cho một lúc, mượn trong kho: khúc hùng tráng khi thắng trận. */
+export const CUES: Record<string, string[]> = { victory: ['battle'] }
+const mood = (name: string) => CUES[name] ?? Object.keys(loops).filter((k) => k.replace(/\d+$/, '') === name)
 let song = ''
 const heard: Record<string, string> = {}
 const queues: Record<string, string[]> = {}

@@ -1,6 +1,8 @@
 .pad { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
 .pad * { touch-action: none; }
+/* Máy có tai thỏ hoặc nốt ruồi: vùng nút thụt vào nhưng hình 3D vẫn tràn màn. Tâm thật của hình lệch khỏi tâm vùng nút chừng này */
+.pad-area { --mid-x: calc(50% + (env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px)) / 2); --mid-y: calc(50% + (env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)) / 2); }
 .pad-btn { display: grid; place-items: center; text-align: center; border: 3px solid var(--ink); border-radius: 22px; background: var(--btn, var(--cream)); color: var(--btn-ink, var(--ink));
   font-weight: 700; line-height: 1.05; box-shadow: 0 6px 0 var(--ink); transition: transform .04s, box-shadow .04s; cursor: pointer; }
 .pad-btn.is-down { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); filter: brightness(1.12); }

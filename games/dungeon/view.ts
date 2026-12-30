@@ -43,11 +43,12 @@ class Actor {
 let gunM: THREE.MeshStandardMaterial
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
-  const phone = ctx.mode === 'phone', stage = new Stage(el, { maxDpr: phone ? 1.35 : 1.6, shadows: !phone }), { scene, hud } = stage; stage.fit = phone ? 1.5 : 1.6; resetTex()
+  const phone = ctx.mode === 'phone', stage = new Stage(el, { maxDpr: phone ? 1.35 : 1.6 }), { scene, hud } = stage; stage.fit = phone ? 1.5 : 1.6; resetTex()
   gunM = paint({ roughness: 0.55 }) as THREE.MeshStandardMaterial; const batM = paint({ roughness: 0.62 }), softM = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.42, roughness: 0.1, depthWrite: false })
   stage.renderer.toneMappingExposure = 1.12; const fx = new Particles(phone ? 700 : 1600); scene.add(fx.points)
   const hemi = new THREE.HemisphereLight('#ffffff', '#606080', 1.5), sun = new THREE.DirectionalLight('#ffffff', 2.4); scene.add(hemi, sun, sun.target); scene.fog = new THREE.Fog('#000000', 40, 70)
-  if (!phone) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 70 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3 }
+  if (phone) stage.beat = 3
+  { const z = phone ? 1024 : 2048; sun.castShadow = true; sun.shadow.mapSize.set(z, z); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 70 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3 }
   const cam = new THREE.PerspectiveCamera(36, 1, 0.5, 120), full = [{ x: 0, y: 0, w: 1, h: 1 }], eye = new THREE.Vector3(18, 0, 15), look = new THREE.Vector3(18, 0, 15); let dist = phone ? 17 : 26, shake = 0, fresh = true
   const bul = new Bullets(phone ? 900 : 1500), dec = new Decals(phone ? 220 : 340), top = new Decals(140, true), bars = new Bars(60); scene.add(bul.mesh, dec.mesh, top.mesh, bars.mesh)
 
@@ -167,7 +168,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
   }
 
   function setFloor(g: Game) {
-    world?.dispose(); world = buildWorld(g.fl, { big: !phone, shadows: !phone }); scene.add(world.group); th = THEMES[g.fl.ch]; scene.background = col(th.dark); (scene.fog as THREE.Fog).color.set(th.dark)
+    world?.dispose(); world = buildWorld(g.fl, { big: !phone, shadows: true }); scene.add(world.group); th = THEMES[g.fl.ch]; scene.background = col(th.dark); (scene.fog as THREE.Fog).color.set(th.dark)
     hemi.color.set(th.sky).lerp(WHITE, 0.62); hemi.groundColor.set(th.floor[0]).lerp(BLACK, 0.3); sun.color.set(th.sun); corpses.length = orbs.length = fxs.length = 0; foeMem.clear(); lid.clear(); props.key = ''; fresh = true
     if (!phone) stage.ambient(th.sky, th.sun, th.fog, th.dark, 0.35)
   }
@@ -319,7 +320,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<Game> {
   function drawHeroes(g: Game, dt: number) {
     g.h.forEach((h0, i) => {
       let h = h0; if (i === mine && world) { raw = { x: h0.x, y: h0.y }; h = ahead(h0, g, world.f, (c) => world!.shut(c), dt, local.mx, local.my, local.r) as HV; me = h } else if (i === mine) me = h
-      const G = GUNS[h.g], c = slotCol(h.id); let a = acts.get(h.id); if (!a || a.k !== h.k) { a?.dispose(); a = new Actor(h.k, c, !phone, i === mine ? '' : nameOf(h.id)); acts.set(h.id, a); scene.add(a.g); a.px = h.x; a.py = h.y }
+      const G = GUNS[h.g], c = slotCol(h.id); let a = acts.get(h.id); if (!a || a.k !== h.k) { a?.dispose(); a = new Actor(h.k, c, true, i === mine ? '' : nameOf(h.id)); acts.set(h.id, a); scene.add(a.g); a.px = h.x; a.py = h.y }
       a.g.visible = h.st !== 2; if (h.st === 2) return
       const air = h.f & 8 ? 1 : 0, dx = h.x - a.px, dy = h.y - a.py, v = dt > 0 ? min(12, hypot(dx, dy) / dt) : 0; a.px = h.x; a.py = h.y; const run = damp(a.seen, h.mv > 0.1 || v > 1.2 ? 1 : 0, 14, dt); a.seen = run; a.run += dt * (6 + 8 * run); a.face = v > 0.6 ? atan2(sin(atan2(dy, dx) - h.a), cos(atan2(dy, dx) - h.a)) : 0
       a.g.position.set(h.x, damp(a.g.position.y, air ? 5 : 0, air ? 7 : 12, dt), h.y); a.g.rotation.y = H2 - h.a

@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { Rect } from './stage'
 
 /** Hậu kỳ: ánh sáng toả, bóng khe, mặt bóng, nhoè chuyển động, hạt phim. Chỉ chạy khi có mục nào được bật. */
-export const wantsPost = (g: Gfx) => g.aa === 'fxaa' || g.bloom > 0 || g.ao || g.mirror || g.blur > 0 || g.grain > 0 || g.bright !== 1
+export const wantsPost = (g: Gfx) => g.aa === 'fxaa' || g.bloom > 0 || g.ao || g.mirror || g.rays || g.dof || g.blur > 0 || g.grain > 0 || g.bright !== 1
 
 const STOCK = THREE.ShaderLib.physical.fragmentShader
 /** Vật liệu bóng ghi độ bóng vào kênh alpha để bước soi gương biết chỗ nào phản chiếu. */
@@ -27,7 +27,7 @@ void main(){ vec3 c = vec3(0.0);
  gl_FragColor = vec4(c / 12.0 + texture2D(u, vUv).rgb, 1.0); }`
 /** Toạ độ vUv chạy 0..1 trong khung của từng người; box đổi sang chỗ của khung đó trên cả màn. */
 const MIX = `#include <packing>
-varying vec2 vUv; uniform sampler2D t, d, b; uniform vec4 box; uniform vec2 px; uniform mat4 P, Q, R; uniform vec2 nf; uniform float kFxaa, kBloom, kAo, kMir, kBlur, kGrain, kBright, time;
+varying vec2 vUv; uniform sampler2D t, d, b; uniform vec4 box; uniform vec2 px; uniform mat4 P, Q, R; uniform vec2 nf; uniform float kFxaa, kBloom, kAo, kMir, kBlur, kGrain, kBright, kRay, kDof, time; uniform vec3 sun, glow;
 vec2 at(vec2 u){ return box.xy + clamp(u, 0.001, 0.999) * box.zw; }
 float dep(vec2 u){ return texture2D(d, at(u)).r; }
 vec3 pos(vec2 u){ vec4 q = Q * vec4(vec3(u, dep(u)) * 2.0 - 1.0, 1.0); return q.xyz / q.w; }
@@ -50,9 +50,9 @@ void main(){
   vec3 p = pos(u); vec2 e = px / box.zw; vec3 r1 = pos(u + vec2(e.x, 0.)) - p, l1 = p - pos(u - vec2(e.x, 0.)), t1 = pos(u + vec2(0., e.y)) - p, b1 = p - pos(u - vec2(0., e.y));
   vec3 N = normalize(cross(abs(r1.z) < abs(l1.z) ? r1 : l1, abs(t1.z) < abs(b1.z) ? t1 : b1));
   if (kAo > 0.0) {
-   float R0 = clamp(-p.z * .035, .12, 1.1), occ = 0.0, asp = P[1][1] / P[0][0];
+   float R0 = clamp(-p.z * .026, .1, .6), occ = 0.0, asp = P[1][1] / P[0][0];
    for (int i = 0; i < 14; i++) { float k = (float(i) + .35 + n0 * .3) / 14.0, g = float(i) * 2.399963 + n0 * 6.2832; vec2 w = vec2(cos(g), sin(g)) * sqrt(k) * R0 * P[1][1] * .5 / -p.z; w.x /= asp; vec3 q = pos(u + w) - p; float dd = dot(q, q); occ += max(0.0, dot(N, q) - .02 * R0 - .0012 * -p.z) / (dd + .02 * R0) * R0 * max(0.0, 1.0 - dd / (R0 * R0 * 2.2)); }
-   c *= mix(1.0, clamp(1.0 - occ * .21, .4, 1.0), kAo * smoothstep(140., 60., -p.z));
+   c *= mix(1.0, clamp(1.0 - occ * .15, .58, 1.0), kAo * smoothstep(140., 60., -p.z));
   }
   float gl = (1.0 - raw.a) * kMir;
   if (gl > .04) {
@@ -63,7 +63,19 @@ void main(){
    c = mix(c, hit, clamp(gl * F * far, 0.0, .85));
   }
  }
- c += texture2D(b, at(u)).rgb * kBloom * (1.0 - c * c);
+ // Xoá phông: càng xa điểm nét càng nhoè, chỗ nét không loang vào nền
+ if (kDof > 0.0) {
+  float me = z < 1.0 ? -pos(u).z : 400.0, R0 = clamp(abs(me - kDof) / max(me, .1) - .12, 0.0, 1.0) * .016;
+  if (R0 > .0006) { vec3 s = c; float n = 1.0, asp = P[1][1] / P[0][0]; for (int i = 0; i < 28; i++) { float g = float(i) * 2.399963 + n0 * 6.2832; vec2 w = vec2(cos(g), sin(g)) * sqrt((float(i) + .5) / 28.0) * R0; w.x /= asp; float q = dep(u + w), far = q < 1.0 ? -pos(u + w).z : 400.0, k = far < me - .5 ? clamp(abs(far - kDof) / max(far, .1) - .12, 0.0, 1.0) * 1.2 : 1.0; vec3 t0 = texture2D(t, at(u + w)).rgb; k *= .6 + luma(t0); s += t0 * k; n += k; } c = s / n; }
+ }
+ // Tia nắng: đi dần về phía mặt trời, gặp trời trống thì sáng thêm, gặp vật chắn thì không
+ if (kRay > 0.0 && sun.z > 0.0) {
+  vec2 v = (sun.xy - u) / 40.0; float a = 0.0, w = 1.0; vec2 q = u + v * n0;
+  for (int i = 0; i < 40; i++) { q += v; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) break; if (dep(q) >= .99999) a += w * (.35 + .65 * smoothstep(.55, .95, luma(texture2D(t, at(q)).rgb))); w *= .955; }
+  float asp = P[1][1] / P[0][0]; vec2 e = (u - sun.xy) * vec2(asp, 1.0);
+  c += glow * a / 18.5 * kRay * sun.z * exp(-dot(e, e) * 1.5) * (z < 1.0 ? .15 : .04) * (1.0 - c * .85);
+ }
+ c += texture2D(b, at(u)).rgb * kBloom * (1.0 - c * c) * (z < 1.0 ? 1.0 : .3);
  c *= kBright;
  if (kGrain > 0.0) { vec2 q = u - .5; c *= 1.0 - dot(q, q) * .55 * min(1.0, kGrain); c += (hash(gl_FragCoord.xy + fract(time * 7.13) * 911.0) - .5) * .075 * kGrain * (1.15 - luma(c)); }
  gl_FragColor = vec4(c, 1.0);
@@ -75,7 +87,7 @@ export class Post {
   private ups: THREE.WebGLRenderTarget[] = []
   private down = quad(DOWN, { t: tex(), px: v2(), cut: { value: 0 } })
   private up = quad(UP, { t: tex(), u: tex(), px: v2() })
-  private mix = quad(MIX, { t: tex(), d: tex(), b: tex(), box: { value: new THREE.Vector4() }, px: v2(), P: { value: new THREE.Matrix4() }, Q: { value: new THREE.Matrix4() }, R: { value: new THREE.Matrix4() }, nf: v2(), time: { value: 0 }, ...Object.fromEntries(['kFxaa', 'kBloom', 'kAo', 'kMir', 'kBlur', 'kGrain', 'kBright'].map((k) => [k, { value: 0 }])) })
+  private mix = quad(MIX, { t: tex(), d: tex(), b: tex(), box: { value: new THREE.Vector4() }, px: v2(), P: { value: new THREE.Matrix4() }, Q: { value: new THREE.Matrix4() }, R: { value: new THREE.Matrix4() }, nf: v2(), sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color('#ffd9a0').convertLinearToSRGB() }, time: { value: 0 }, ...Object.fromEntries(['kFxaa', 'kBloom', 'kAo', 'kMir', 'kBlur', 'kGrain', 'kBright', 'kRay', 'kDof'].map((k) => [k, { value: 0 }])) })
   private mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mix)
   private scene = new THREE.Scene()
   private cam = new THREE.OrthographicCamera()
@@ -83,6 +95,7 @@ export class Post {
   private was = new WeakMap<THREE.Camera, { m: THREE.Matrix4; p: THREE.Vector3; q: THREE.Quaternion }>()
   private black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1)
   private key = ''
+  private v = new THREE.Vector3()
   constructor(private r: THREE.WebGLRenderer) { this.mesh.frustumCulled = false; this.scene.add(this.mesh); this.black.needsUpdate = true }
 
   private size(w: number, h: number, ms: number) {
@@ -97,7 +110,7 @@ export class Post {
   }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.mesh.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam) }
 
-  render(scene: THREE.Scene, cams: THREE.PerspectiveCamera[], rects: Rect[], W: number, H: number, dt: number, g: Gfx, ms: number, before?: (i: number) => void) {
+  render(scene: THREE.Scene, cams: THREE.PerspectiveCamera[], rects: Rect[], W: number, H: number, dt: number, g: Gfx, ms: number, before?: (i: number) => void, sun: THREE.Vector3 | null = null, focus = 0) {
     const r = this.r, pr = r.getPixelRatio(), w = Math.max(2, Math.floor(W * pr)), h = Math.max(2, Math.floor(H * pr))
     this.size(w, h, ms)
     const rt = this.rt!, U = this.mix.uniforms, many = cams.length > 1, auto = r.info.autoReset
@@ -113,11 +126,16 @@ export class Post {
       for (let i = 2; i >= 0; i--) { const u = this.up.uniforms, s = i === 2 ? this.mips[3] : this.ups[i + 1]; u.t.value = s.texture; u.u.value = this.mips[i].texture; u.px.value.set(1 / s.width, 1 / s.height); this.pass(this.up, this.ups[i]) }
     }
     U.t.value = rt.texture; U.d.value = rt.depthTexture; U.b.value = g.bloom ? this.ups[0].texture : this.black; U.px.value.set(1 / w, 1 / h); U.time.value = (U.time.value + dt) % 60
-    U.kFxaa.value = g.aa === 'fxaa' ? 1 : 0; U.kBloom.value = [0, 0.11, 0.21][g.bloom]; U.kAo.value = g.ao ? 1 : 0; U.kMir.value = g.mirror ? 1 : 0; U.kGrain.value = [0, 0.7, 1.4][g.grain]; U.kBright.value = g.bright
+    U.kFxaa.value = g.aa === 'fxaa' ? 1 : 0; U.kBloom.value = [0, 0.11, 0.21][g.bloom]; U.kAo.value = g.ao ? 1 : 0; U.kMir.value = g.mirror ? 1 : 0; U.kGrain.value = [0, 0.7, 1.4][g.grain]; U.kBright.value = g.bright; U.kRay.value = g.rays && sun ? 1 : 0; U.kDof.value = g.dof ? focus : 0
     r.setRenderTarget(null); r.setScissorTest(many)
     cams.forEach((c, i) => {
       const v = rects[i], y = H - v.y - v.h; r.setViewport(v.x, y, v.w, v.h); r.setScissor(v.x, y, v.w, v.h)
       U.box.value.set(v.x / W, y / H, v.w / W, v.h / H); U.P.value.copy(c.projectionMatrix); U.Q.value.copy(c.projectionMatrixInverse); U.nf.value.set(c.near, c.far)
+      if (g.rays && sun) {
+        // Mặt trời ở sau lưng hoặc quá lệch khung thì tắt dần
+        const d = this.v.copy(sun).transformDirection(c.matrixWorldInverse), a = -d.z; this.v.set(d.x / Math.max(a, 1e-3) * c.projectionMatrix.elements[0], d.y / Math.max(a, 1e-3) * c.projectionMatrix.elements[5], 0)
+        const off = Math.max(Math.abs(this.v.x), Math.abs(this.v.y)); U.sun.value.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, a <= 0.05 ? 0 : THREE.MathUtils.smoothstep(2.4 - off, 0, 1.2))
+      }
       const cur = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), p = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), q = new THREE.Quaternion().setFromRotationMatrix(c.matrixWorld), old = this.was.get(c)
       // Máy quay nhảy sang chỗ khác thì đó là cắt cảnh, không phải chuyển động
       const ok = g.blur > 0 && dt > 0 && old && old.p.distanceTo(p) < 40 * dt + 0.5 && old.q.angleTo(q) < 0.5

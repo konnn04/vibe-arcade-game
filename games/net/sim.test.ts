@@ -1,4 +1,5 @@
 import type { GameResult } from '@arcade/sdk'
+import { SPECIAL } from './data'
 import { expect, test } from 'vitest'
 import { Board, ruleOf } from './rules'
 import { bracket, NetSim, sdOf } from './sim'
@@ -32,3 +33,6 @@ test('cúp: ba vòng, thắng chung kết thì lưu; thùng và loạt dài gi�
   const f = make('h', { sport: 'bad', mode: 'cup', leg: '2', tier: '1' }); f.s.bd.sc = [14, 0]; until(f.s, () => f.s.state.phase === 'serve', 10); (f.s as any).point(0, 'in'); until(f.s, () => !!f.out.r, 20); expect(f.save.cup_bad).toBe(1); const c = make('b', { sport: 'bad', mode: 'crate' }); until(c.s, () => !!c.out.r, 200); expect(c.s.state.tr!.score).toBeGreaterThan(0)
 })
 test('dữ liệu lạ, rớt mạng không làm hỏng', () => { const { s } = make('hh', { sport: 'vol' }); for (const d of [null, 5, {}, { x: 'a', y: NaN, b: 9, e: [] }, { b: 'abcd' }]) s.input('p0', d); s.input('zz', { b: 'a' }); until(s, () => false, 20); expect(s.hud('zz')).toBeNull(); expect(s.hud('p0')).toBeTruthy(); s.setOnline('p0', false); until(s, () => false, 20); s.setOnline('p0', true); expect(s.state.m.every((m) => Number.isFinite(m.x + m.y))).toBe(true) })
+test('mười hai con thú đều có chiêu hiện được', () => {
+  for (let i = 0; i < 12; i++) { const { s } = make('hb'), m = s.state.m[0]; m.slot = i; m.en = 1; s.special(m); const e = s.state.ev.find((q) => q.k === 'arm')!; expect(SPECIAL[e.b]).toBeTruthy() }
+})

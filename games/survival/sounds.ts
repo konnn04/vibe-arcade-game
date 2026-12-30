@@ -8,7 +8,7 @@ import { ABOARD, CROUCH, DIVE, DOWN, GLIDE, LIVE, OUT, SLIDE, type Match } from 
 /** Tiếng của cả trận nghe từ chỗ người đang xem: gió, dù, bước chân, đáp đất, xe, trực thăng, nhà sập. */
 export function ears() {
   const pack = new SoundPack(url, map as unknown as PackMap), was = new Map<number, { f: number; m: number; x: number; y: number; z: number; go: number; vy: number }>()
-  const drove: number[] = []; let last = -1, rams = 0
+  const drove: number[] = []; let last = -1, rams = 0, gale = 0
   return {
     pack,
     hear(s: Match, i: number, dt: number, heli: number) {
@@ -46,7 +46,11 @@ export function ears() {
       })
       for (const q of s.rams) if (q.t > rams) { rams = q.t; if (!fresh) { const v = near(q, 60); pack.play('bump', v); pack.play('thud', v) } }
       const inside = p.f === ABOARD, ground0 = p.f >= LIVE && p.y < 60
-      pack.loop('plane', inside ? t < INTRO ? .75 : .4 : 0); pack.loop('wind', inside ? t > 6 ? .55 : .1 : p.f < LIVE ? fall : p.v >= 0 ? clamp(Math.abs(s.cars[p.v]?.s ?? 0) / 40, 0, .4) : 0, p.f === DIVE ? 1.15 : .9)
+      pack.loop('plane', inside ? t < INTRO ? .75 : .4 : 0); 
+      // Gió: đứng yên thì vi vu khẽ, rơi càng nhanh thì tiếng rít càng dày. Mạnh nhẹ đổi chậm như gió thật chứ không đều đều
+      const blow = inside ? t > 6 && t < INTRO ? .7 : .12 : p.f < LIVE ? fall : p.v >= 0 ? clamp(Math.abs(s.cars[p.v]?.s ?? 0) / 30, 0, .6) : 0, sway = .84 + .1 * Math.sin(t * .83) + .06 * Math.sin(t * 2.17 + 1)
+      gale += (blow - gale) * Math.min(1, dt * 3)
+      pack.loop('wind', Math.min(1, gale * 1.3) * sway, .92 + gale * .16); pack.loop('rush', Math.max(0, gale - .18) * 1.25 * (1.9 - sway), .82 + gale * .42 + .03 * Math.sin(t * 1.3))
       pack.loop('flap', p.f === GLIDE ? .8 : 0); pack.loop('field', ground0 ? .22 : 0); pack.loop('moto', moto * .8, .85 + rev * 1.25); pack.loop('heli', heli)
       last = t
     },

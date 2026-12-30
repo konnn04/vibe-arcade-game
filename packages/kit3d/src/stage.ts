@@ -20,6 +20,10 @@ export class Stage {
   H = 1
   /** Tỉ lệ màn mà game dựng cảnh theo. Màn vuông hoặc hẹp hơn thì mở rộng góc nhìn để hai bên không bị cắt; 0 là game tự lo. */
   fit = 0
+  /** Khoảng cách tới điểm cần nét trong cảnh phim; 0 là nét cả khung. Game đặt lại mỗi khung hình. */
+  focus = 0
+  /** Hướng về phía mặt trời, lấy từ đèn đổ bóng của cảnh. */
+  private sun: THREE.Vector3 | null = null
   private dpr: number
   private maxDpr: number
   private baseDpr: number
@@ -27,6 +31,15 @@ export class Stage {
   private post: Post | null = null
   private shT = 0
   private off = onGfx(() => this.retune())
+  /** Mức phóng giao diện đang dùng. */
+  zoom = 1
+  /** Game tự lo tầm nhìn xa thì tắt, để sương không bị đẩy hai lần. */
+  reach = true
+  /** Vẽ lại bóng đổ mỗi mấy khung hình. Điện thoại để 3 cho nhẹ, bóng người vẫn chạy theo. */
+  beat = 1
+  private lag = 1
+  private thin = false
+  private tick = 0
   private slow = 0
   private fast = 0
 
@@ -46,23 +59,29 @@ export class Stage {
     this.resize()
   }
   resize() {
-    this.W = this.el.clientWidth || innerWidth
-    this.H = this.el.clientHeight || innerHeight
+    // W, H là cỡ khung giao diện: phóng to 130% thì khung hẹp lại 1,3 lần, nên tên bay theo người vẫn đúng chỗ
+    const z = this.zoom = typeof CSS !== 'undefined' && CSS.supports?.('zoom', '1.2') ? this.g.ui : 1, w = this.el.clientWidth || innerWidth, h = this.el.clientHeight || innerHeight
+    this.W = w / z
+    this.H = h / z
+    this.hud.style.zoom = String(z)
     this.renderer.setPixelRatio(this.dpr)
-    this.renderer.setSize(this.W, this.H)
+    this.renderer.setSize(w, h)
   }
   /** Người chơi vừa đổi cài đặt đồ hoạ. */
-  private retune() { this.g = getGfx(); this.dpr = this.maxDpr = Math.min(3, this.baseDpr * this.g.scale); this.slow = this.fast = this.shT = 0; this.scene.traverse((o) => { if (o.userData.sh) o.userData.sh.weak = false }); this.resize() }
+  private retune() { const ui = this.g.ui; this.g = getGfx(); if (ui !== this.g.ui) queueMicrotask(() => dispatchEvent(new Event('resize'))); this.dpr = this.maxDpr = Math.min(3, this.baseDpr * this.g.scale); this.slow = this.fast = this.shT = 0; this.lag = 1; this.scene.traverse((o) => { if (o.userData.sh) o.userData.sh.weak = false }); this.resize() }
   /** Chỉnh bóng đổ theo cài đặt. Đèn có thể được dựng lại giữa trận nên cứ một giây rà một lần. */
   private shade(dt: number) {
     if ((this.shT -= dt) > 0) return
-    this.shT = 1; const lv = this.g.shadow
+    this.shT = 1; const lv = this.g.shadow; let sun: any = null
     this.scene.traverse((o: any) => {
+      if (o.isDirectionalLight && !sun) sun = o
       if (!o.isLight || !o.shadow || (!o.castShadow && !o.userData.sh)) return
-      const u = (o.userData.sh ??= { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y }), k = lv === 1 ? 0.5 : lv === 3 ? 2 : 1, w = Math.min(4096, u.w * k), h = Math.min(4096, u.h * k)
+      const u = (o.userData.sh ??= { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y }), k = lv === 1 ? 0.5 : lv === 3 ? 2 : lv === 4 ? 3 : 1* (this.lag > 1 ? 0.5 : 1), w = Math.min(lv === 4 ? 8192 : 4096, this.renderer.capabilities.maxTextureSize, u.w * k), h = Math.min(lv === 4 ? 8192 : 4096, this.renderer.capabilities.maxTextureSize, u.h * k)
       if (o.castShadow !== lv > 0 && !u.weak) { o.castShadow = lv > 0; this.renderer.shadowMap.needsUpdate = true }
       if (lv && o.shadow.mapSize.x !== w) { o.shadow.mapSize.set(w, h); o.shadow.map?.dispose(); o.shadow.map = null; this.renderer.shadowMap.needsUpdate = true }
+      o.shadow.radius = lv === 4 ? 2.6 : 1
     })
+    if (sun) (this.sun ??= new THREE.Vector3()).subVectors(sun.position, sun.target.position).normalize(); else this.sun = null
   }
   /** Tự hạ độ phân giải khi máy yếu, nâng lại khi máy rảnh. */
   private adapt(dt: number) {
@@ -70,27 +89,40 @@ export class Stage {
     // Khoá 30 hình thì mỗi khung dài là đúng ý người chơi, không phải máy yếu
     if (dt > (this.g.fps ? Math.max(1 / 42, 1.35 / this.g.fps) : 1 / 42)) { this.slow += dt; this.fast = 0 } else { this.fast += dt; this.slow = Math.max(0, this.slow - dt * 0.5) }
     if (this.slow > 1.5 && this.dpr > 0.6) { this.dpr = Math.max(0.6, this.dpr * 0.8); this.slow = 0; this.resize() }
-    // Đã hạ hết cỡ mà vẫn chậm thì bỏ bóng đổ, thứ tốn nhất trên điện thoại
+    // Đã hạ hết cỡ mà vẫn chậm thì vẽ bóng thưa và thô hơn; vẫn chậm nữa mới bỏ hẳn
+    if (this.slow > 3 && this.lag < 4) { this.slow = 0; this.lag *= 2; this.shT = 0 }
     if (this.slow > 3) { this.slow = 0; this.scene.traverse((o: any) => { if (o.isLight && o.castShadow) { o.castShadow = false; o.userData.sh = { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y, weak: true } } }) }
     if (this.fast > 20 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr * 1.12); this.fast = 0; this.resize() }
   }
   render(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {
-    const r = this.renderer
+    const f = this.scene.fog as (THREE.Fog & THREE.FogExp2) | null, k = this.reach ? Math.max(1, this.g.far) : 1, z = this.zoom
+    if (z !== 1) rects = rects.map((v) => ({ ...v, x: v.x * z, y: v.y * z, w: v.w * z, h: v.h * z }))
+    if (!f || k === 1) return this.paint(cams, rects, dt, before)
+    // Nhìn xa hơn: đẩy sương lùi ra đúng trong lúc vẽ, vì vài game tự đổi sương mỗi khung hình
+    const { near, far, density } = f
+    if (density !== undefined) f.density = density / k; else { f.near = near * k; f.far = far * k }
+    this.paint(cams, rects, dt, before)
+    if (density !== undefined) f.density = density; else { f.near = near; f.far = far }
+  }
+  private paint(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {
+    const r = this.renderer, W = this.W * this.zoom, H = this.H * this.zoom
     this.adapt(dt); this.shade(dt || 0.016)
-    const zoom = this.fit ? Math.min(1, (this.W / this.H / this.fit) ** 0.85) : 1
+    const sm = r.shadowMap, every = this.beat * this.lag
+    if (every > 1 && (sm.autoUpdate || this.thin)) { this.thin = true; sm.autoUpdate = false; if (this.tick++ % every === 0) sm.needsUpdate = true } else if (this.thin) { this.thin = false; sm.autoUpdate = true }
+    const lensZoom = this.fit ? Math.min(1, (this.W / this.H / this.fit) ** 0.85) : 1
     const lens = (i: number) => {
       const c = cams[i], v = rects[i], asp = v.w / v.h
       if (Math.abs(c.aspect - asp) > 1e-3) c.aspect = asp
-      if (this.fit) c.zoom = zoom
+      if (this.fit) c.zoom = lensZoom
       c.updateProjectionMatrix()
     }
-    if (wantsPost(this.g)) { cams.forEach((_, i) => lens(i)); (this.post ??= new Post(r)).render(this.scene, cams, rects, this.W, this.H, dt, this.g, this.g.aa === 'msaa' ? 4 : 0, before); return }
+    if (wantsPost(this.g)) { cams.forEach((_, i) => lens(i)); (this.post ??= new Post(r)).render(this.scene, cams, rects, W, H, dt, this.g, this.g.aa === 'msaa' ? 4 : 0, before, this.sun, this.focus); return }
     if (this.post) { this.post.dispose(); this.post = null; r.setRenderTarget(null) }
     r.setScissorTest(cams.length > 1)
     cams.forEach((c, i) => {
       before?.(i); lens(i)
       const v = rects[i]
-      const y = this.H - v.y - v.h
+      const y = H - v.y - v.h
       r.setViewport(v.x, y, v.w, v.h)
       r.setScissor(v.x, y, v.w, v.h)
       r.render(this.scene, c)

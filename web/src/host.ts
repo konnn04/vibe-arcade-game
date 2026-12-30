@@ -2,7 +2,7 @@ import type { GameHost, GameManifest, GamePlayer, GameView, Options, ScreenModul
 import { clamp, getGfx, gfxBuild, msg, onGfx, Pace, setGfx } from '@arcade/sdk'
 import { setSfx } from '@arcade/sdk/audio'
 import { readSave, writeSave } from './progress'
-import { assignLooks, changeLook } from './colors'
+import { botPets, assignLooks, changeLook } from './colors'
 import { COLORS, type Member, type Net, type RoomState } from './net'
 import { join, planOf, roomy, seat, shuffle, trade, type Sides } from './teams'
 import { controlOption, defaults, gameById, learn, loadScreen } from './registry'
@@ -231,7 +231,8 @@ export class HostSession {
       this.teardown()
       const { options } = this.st
       const cast = g.cast?.(options)
-      const players = Array.from({ length: cast ? cast.length + 1 : Math.min(4, g.maxSeats(options)) }, (_, i): GamePlayer => ({ id: 'bot' + i, slot: i, name: (i && cast?.[i - 1]) || BOT_NAMES[i], color: COLORS[i], bot: true, online: true }))
+      const pets = botPets([])
+      const players = Array.from({ length: cast ? cast.length + 1 : Math.min(4, g.maxSeats(options)) }, (_, i): GamePlayer => ({ id: 'bot' + i, slot: pets[i], name: (i && cast?.[i - 1]) || BOT_NAMES[i], color: COLORS[i], bot: true, online: true }))
       try {
         this.demo = true
         setSfx(false)
@@ -257,8 +258,9 @@ export class HostSession {
     const option = controlOption(g, o)
     const players: GamePlayer[] = hs.map((m) => { const l = this.st.looks[m.id]; return { id: m.id, slot: l.p, name: m.name || `P${m.slot + 1}`, color: COLORS[l.c], bot: false, online: true } })
     if (option) for (const p of players) p.control = this.st.controls?.[p.id] ?? option.default
-    const all = COLORS.map((_, i) => i), free = all.filter((i) => !players.some((p) => p.slot === i)), hue = all.filter((i) => !players.some((p) => p.color === COLORS[i]))
-    for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: free[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[hue[i]], bot: true, online: true })
+    const all = COLORS.map((_, i) => i), hue = all.filter((i) => !players.some((p) => p.color === COLORS[i]))
+    const pets = botPets(players.map((p) => p.slot))
+    for (let i = 0; i < bots; i++) players.push({ id: 'bot' + i, slot: pets[i], name: cast?.[i] ?? BOT_NAMES[i], color: COLORS[hue[i]], bot: true, online: true })
     const plan = planOf(g, o)
     if (plan) {
       const sides = seat(hs.map((m) => m.id), plan, this.sides)
