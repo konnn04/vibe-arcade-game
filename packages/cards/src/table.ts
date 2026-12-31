@@ -222,7 +222,13 @@ export class CardTable {
       const t = f.tags[i] ?? {}, kk = [t.tag, t.hot, t.off, f.turn === i].join('|')
       if (kk !== o.key) { o.key = kk; o.tag.textContent = t.tag ?? ''; o.el.className = `c-seat ${f.turn === i ? 'on' : ''} ${t.hot ? 'hot' : ''} ${t.off ? 'off' : ''}` }
       this.v.copy(o.root.position).setY(2.72).project(c)
-      o.el.style.left = ((this.v.x + 1) / 2) * stage.W + 'px'; o.el.style.top = Math.max(((1 - this.v.y) / 2) * stage.H, stage.H * 0.165) + 'px'
+      // The back seat sits directly under the timer. Put its tag beside
+      // the head to keep the eyes visible.
+      const x = (this.v.x + 1) * .5 * stage.W, y = (1 - this.v.y) * .5 * stage.H
+      const beside = y < stage.H*.205 && Math.abs(this.v.x) < .22 && stage.W > stage.H
+      o.el.style.translate = beside ? '0 -100%' : ''
+      o.el.style.left = (beside ? x + stage.H*.087 : x) + 'px'
+      o.el.style.top = Math.max(y, stage.H * .205) + 'px'
     })
     stage.render([c], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
   }

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## 0.22.0
+
+- **Nâng cấp đồ hoạ Siêu cao cho cả 43 game.** Bề mặt có vân, cạnh vật thể bắt sáng, bóng đổ mềm hơn. Bầu trời, cỏ và mặt nước trông tự nhiên hơn. Game vẽ có thêm sổ phác thảo với vân giấy.
+- Có thể bật tắt riêng **Chi tiết cảnh**. Điện thoại và TV vẫn mặc định ở mức **Trung bình**.
+- Sửa chữ Riikon tràn khỏi cổng đường đua. Tên người chơi, bảng điểm và nhãn trên bàn bài dễ đọc hơn.
+
 ## 0.21.2
 
 - **Sinh Tồn: giáp trên điện thoại hiện thành từng mảnh rời** ở hàng riêng phía trên thanh máu. Trước đây các mảnh bị chồng thành một khối và lấn lên thanh máu.

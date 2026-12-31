@@ -2,8 +2,8 @@
 .sr-tools { position: absolute; right: 1.6vh; bottom: 1.6vh; display: flex; gap: .4em; pointer-events: auto; }
 .sr-tools button { padding: .4em .9em; border: 0; border-radius: .5em; background: #0d2033b8; color: #eaf4f6; font: inherit; box-shadow: none; cursor: pointer; }
 .sr-tools button[aria-pressed=true] { background: #ffc451; color: #14223a; }
-.sr-keys { position: absolute; right: 1.6vh; bottom: 6.4vh; font-size: .82em; text-shadow: 0 1px 3px #0b1826; opacity: .85; }
-.sr-list { position: absolute; right: 1.6vh; top: max(8vh, 60px); width: min(23vh, 26vw); font-size: .88em; max-height: 46vh; display: flex; flex-direction: column; border-radius: .6em; background: #0d20339c; overflow: hidden; pointer-events: auto; }
+.sr-keys { position: absolute; right: 1.6vh; bottom: max(6.4vh, 3.6em); font-size: .82em; text-shadow: 0 1px 3px #0b1826; opacity: .85; }
+.sr-list { position: absolute; right: 1.6vh; top: max(8vh, 60px); width: min(max(14em, 23vh), 29vw); font-size: .88em; max-height: 46vh; display: flex; flex-direction: column; border-radius: .6em; background: #0d20339c; overflow: hidden; pointer-events: auto; }
 .sr-list header { padding: .45em .7em; color: #ffdc79; background: #0d2033b0; }
 .sr-list ol { margin: 0; padding: .2em 0; list-style: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff50 transparent; }
 .sr-list li { display: grid; grid-template-columns: .7em 1fr 3.4em 1.6em; align-items: center; gap: .5em; padding: .16em .7em; cursor: pointer; }

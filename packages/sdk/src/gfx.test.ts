@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { getGfx, mixGfx, Pace, PRESETS, setGfx } from './gfx'
+import { gfxBuild, getGfx, mixGfx, Pace, PRESETS, setGfx } from './gfx'
 
 test('cài đặt đồ hoạ: mức có sẵn, chỉnh tay và giá trị lạ', () => {
   const a = getGfx(), cine = mixGfx({ ...a, meter: true }, { preset: 'cine' })
@@ -14,4 +14,18 @@ test('chặn khung hình: đúng số lần vẽ và không mất thời gian', 
     expect(Math.abs(n / 4 - want)).toBeLessThan(want * 0.12); expect(sum).toBeGreaterThan(3.9)
   }
   setGfx({ fps: 0 })
+})
+
+test('mặc định trung bình, chi tiết cảnh chỉ tự bật ở siêu cao và đổi được độc lập', () => {
+  const normal = getGfx()
+  expect(normal).toMatchObject({ preset: 'auto', detail: false, scale: 1, adapt: true })
+  for (const [key, preset] of Object.entries(PRESETS)) expect(preset.detail).toBe(key === 'ultra')
+  const cinema = mixGfx(normal, { preset: 'cine' })
+  const ultra = mixGfx(cinema, { preset: 'ultra' })
+  expect(gfxBuild(cinema)).not.toBe(gfxBuild(ultra))
+  const own = mixGfx(ultra, { detail: false })
+  expect(own).toEqual({ ...ultra, detail: false, preset: 'own' })
+  expect(gfxBuild(own)).not.toBe(gfxBuild(ultra))
+  expect(mixGfx(own, { detail: 'yes' })).toEqual(own)
+  expect(mixGfx(ultra, { preset: 'auto' })).toEqual(normal)
 })

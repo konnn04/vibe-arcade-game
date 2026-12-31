@@ -4,7 +4,7 @@ import type { Pile } from './sim'
 import { GUNS } from './guns'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { Builder, canvasTex, scatter, tint } from '@arcade/kit3d'
+import { Builder, canvasTex, scatter, tint, swayGrass, waterLight } from '@arcade/kit3d'
 import { getGfx, rng } from '@arcade/sdk'
 import { boats, mapId, sandy, drops, STALLS, COVER, shelters, dropY, fences, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
 import { BAMBOO, FL, MODELS, type Kind } from './plans'
@@ -242,6 +242,7 @@ function ocean() {
       c=mix(c,vec3(.50,.76,.90),fr*.62); c+=(k-.5)*.16*(1.-far*.7);
       c+=vec3(1.,.93,.75)*smoothstep(.74,.9,k)*(1.-far)*.5;
       float edge=smoothstep(.16,.0,d+.05*sin(t*.9+a*6.)); c=mix(c,vec3(.95,.98,.94),edge*.55*smoothstep(.35,.6,b+.2));
+      ${waterLight('w', 'vec3(-58.,62.,50.)', '1.-d', '1.-smoothstep(.01,.24,d+.04*sin(a*8.+t))')}
       gl_FragColor=vec4(c,mix(.62,.97,smoothstep(0.,.4,d)+fr*.4));
       float f=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,f); gl_FragColor.a=mix(min(gl_FragColor.a,1.),1.,f);
       #include <tonemapping_fragment>
@@ -296,7 +297,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
   const pools: { list: { m: T.Matrix4; x: number; z: number; i?: number }[]; o: T.InstancedMesh; far: number; from: number }[] = []
   const pool = (g: T.BufferGeometry, list: { x: number; y: number; z: number; s?: number; r?: number; h?: number }[], far: number, mat: T.Material = solid, shadow = true, from = 0) => { if (!list.length) return; const o = scatter(g, mat, list, shadow); o.frustumCulled = false; scene.add(o); pools.push({ o, far, from, list: list.map((p) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, p.r ?? 0, 0); dummy.scale.setScalar(p.s ?? 1); dummy.scale.y *= p.h ?? 1; dummy.updateMatrix(); return { m: dummy.matrix.clone(), x: p.x, z: p.z } }) }) }
   // Gần thì tán lá đầy đủ, xa đổi sang bản nhẹ cùng dáng
-  const KINDS: Record<string, number> = { dua: 3, bang: 3, phuong: 2, thong: 3, chuoi: 2, tre: 2, dao: 2 }, CLOSE = phone ? 34 : 60
+  const KINDS: Record<string, number> = { dua: 3, bang: 3, phuong: 2, thong: 3, chuoi: 2, tre: 2, dao: 2 }, CLOSE = getGfx().detail ? (phone ? 52 : 82) : phone ? 34 : 60
   for (const k in KINDS) for (let v = 0; v < KINDS[k]; v++) {
     const list = trees.filter((t, i) => t.k === k && (i * 7 + Math.floor(i / 3)) % KINDS[k] === v).map((t, i) => ({ x: t.x, y: ground(t.x, t.z) - .06, z: t.z, s: t.s * 1.12, h: .88 + (i * 37 % 10) * .03, r: i * 1.7 }))
     pool(tint(green[k + v]), list, CLOSE); pool(tint(green[k + v + '_x']), list, 200, solid, true, CLOSE)
@@ -363,7 +364,8 @@ export function scenery(scene: T.Scene, phone: boolean) {
   }
   const halo = new T.InstancedMesh(new T.RingGeometry(.52, .74, 22).rotateX(-pi / 2), new T.MeshBasicMaterial({ transparent: true, opacity: .75, depthWrite: false }), drops.length); halo.frustumCulled = false; scene.add(halo)
   // Thảm cỏ quanh chân: cỏ dày theo mảng, xen hoa, bụi cây, đá và nấm
-  const herb = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); herb.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;') }
+  const wind = { value: 0 }, rich = getGfx().detail
+  const herb = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); herb.onBeforeCompile = (s) => { if (rich) swayGrass(s, wind); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;') }
   const lush = new Map<number, number>()
   const layer = (names: string[], many: number, R: number, step: number, bare: number, size: number, shadow = false) => ({ R, step, bare, size, key: step * 1e7, list: names.map((n) => { const g = tint(green[n]); if (n.startsWith('co')) { const N = g.getAttribute('normal'); for (let i = 0; i < N.count; i++) N.setXYZ(i, N.getX(i) * .25, 1, N.getZ(i) * .25) } const o = new T.InstancedMesh(g, n.startsWith('co') ? herb : solid, Math.ceil(many * (phone ? 1 : 2.2))); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = shadow; o.count = 0; scene.add(o); return o }) })
   const layers = [layer(['co0', 'co1'], phone ? 700 : 1700, phone ? 22 : 36, phone ? 1.12 : 1.02, .16, 1.15), layer(['co2', 'co3'], phone ? 70 : 170, phone ? 26 : 42, 3.3, .45, 1.1), layer(['bui0', 'da0', 'bui1', 'nam0', 'bui2'], phone ? 26 : 60, phone ? 48 : 80, 7.2, .42, 1, !phone)]
@@ -423,6 +425,7 @@ export function scenery(scene: T.Scene, phone: boolean) {
   gas.renderOrder = 4; scene.add(gas)
   const fumes = new T.InstancedMesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ color: '#b9d345', transparent: true, opacity: .3, depthWrite: false, map: canvasTex(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#fff8'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) }) }), 36); fumes.frustumCulled = false; scene.add(fumes)
   function frame(p: Point & { y: number }, cam: T.Vector3, time: number, wide: boolean) {
+    wind.value = time
     dome.position.copy(cam); sea.material.uniforms.t.value = time; aim.position.set(p.x, p.y, p.z); const g = 116 / M * 4; aim.position.x = Math.round(aim.position.x / g) * g; aim.position.z = Math.round(aim.position.z / g) * g; sun.position.copy(aim.position).addScaledVector(RAY, 1.2); sun.shadow.autoUpdate = !wide
     arrows.position.y = Math.sin(time * 3) * .09
     for (let i = 0; i < flagP.count; i++) { const x = flagP.getX(i); flagP.setZ(i, Math.sin(x * 1.3 - time * 5) * .09 * x) } flagP.needsUpdate = true

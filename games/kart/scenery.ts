@@ -1,4 +1,4 @@
-import { clamp, rng } from '@arcade/sdk'
+import { getGfx, clamp, rng } from '@arcade/sdk'
 import { Builder, canvasTex, mesh, paint, scatter, sky, tint } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { parts } from './parts'
@@ -28,7 +28,7 @@ function ribbon(T: Track, a: number, b: number, lift: number, vScale: number) {
 }
 
 export function buildWorld(scene: THREE.Scene, T: Track) {
-  const th = T.theme
+  const th = T.theme, rich = getGfx().detail
   const R = rng(T.id.length * 977 + 5)
   scene.add(sky(...th.sky, th.night))
   scene.fog = new THREE.Fog(th.fog, th.night ? 50 : 110, th.fogFar)
@@ -40,7 +40,8 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
   const c = sun.shadow.camera
   c.left = c.bottom = -190; c.right = c.top = 190; c.near = 10; c.far = 480
   sun.shadow.bias = -0.0012
-  sun.shadow.normalBias = 0.6
+  sun.shadow.normalBias = rich ? .15 : .6
+  if (rich) sun.shadow.bias = -.00035
   scene.add(sun)
 
   const near = (x: number, z: number) => {
@@ -85,16 +86,47 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
   scene.add(ground)
 
   // Mặt đường
-  const roadTex = canvasTex(256, 512, (g) => {
+  const density = rich ? 4 : 1
+  const roadTex = canvasTex(256*density, 512*density, (g) => {
+    g.scale(density,density)
     g.fillStyle = th.road
     g.fillRect(0, 0, 256, 512)
     for (let i = 0; i < 5200; i++) { g.fillStyle = R() > 0.5 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.07)'; g.fillRect(R() * 256, R() * 512, 2 + R() * 2, 2 + R() * 3) }
+    if (rich) {
+      const rand = rng(952)
+      // Rubber wear follows the lanes. Keep the fine aggregate below the paint.
+      for (const x of [47, 83, 173, 209]) {
+        const track = g.createLinearGradient(x-14,0,x+14,0)
+        track.addColorStop(0,'#100d1800'); track.addColorStop(.5,'#100d182a'); track.addColorStop(1,'#100d1800')
+        g.fillStyle=track; g.fillRect(x-14,0,28,512)
+      }
+      for(let i=0; i<45000; i++) {
+        g.fillStyle = rand()>.6 ? '#fff5ed29' : '#0607172a'
+        g.fillRect(rand()*256,rand()*512,.24+rand()*.42,.28+rand()*.53)
+      }
+    }
     g.fillStyle = 'rgba(255,244,220,.9)'
     g.fillRect(6, 0, 7, 512); g.fillRect(243, 0, 7, 512)
     g.fillStyle = 'rgba(255,244,220,.75)'
     g.fillRect(124, 40, 8, 180); g.fillRect(124, 296, 8, 180)
   }, true)
   const road = new THREE.Mesh(ribbon(T, -T.half, T.half, 0, 18), new THREE.MeshStandardMaterial({ map: roadTex, roughness: th.night ? 0.42 : 0.9, metalness: th.night ? 0.25 : 0 }))
+  if (rich) {
+    road.material.bumpMap = roadTex
+    road.material.bumpScale = .018
+    if (th.night) {
+      const wet = canvasTex(256,512,g=>{
+        g.fillStyle='#ddd'; g.fillRect(0,0,256,512)
+        for (const x of [34,90,160,213]) {
+          const r=g.createRadialGradient(x,x*1.9,0,x,x*1.9,47)
+          r.addColorStop(0,'#555'); r.addColorStop(1,'#dddddd00')
+          g.fillStyle=r; g.fillRect(0,0,256,512)
+        }
+      },true)
+      wet.colorSpace=THREE.NoColorSpace
+      road.material.roughnessMap=wet
+    }
+  }
   road.receiveShadow = true
   scene.add(road)
   const curbTex = canvasTex(8, 64, (g) => { g.fillStyle = th.curb[0]; g.fillRect(0, 0, 8, 32); g.fillStyle = th.curb[1]; g.fillRect(0, 32, 8, 32) }, true)
@@ -121,8 +153,8 @@ export function buildWorld(scene: THREE.Scene, T: Track) {
   gate.add(mesh(gb.build(), paint()))
   const ban = canvasTex(1024, 160, (g) => {
     for (let i = 0; i < 32; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? '#1b1530' : '#fff4dc'; g.fillRect(i * 32, j * 32, 32, 32) }
-    g.fillStyle = '#ffb61e'; g.fillRect(180, 14, 664, 132)
-    g.fillStyle = '#1b1530'; g.font = "800 104px 'Baloo 2', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RIIKON ARCADE GAMES', 512, 88, 950)
+    g.fillStyle = '#ffb61e'; g.fillRect(96, 12, 832, 136)
+    g.fillStyle = '#1b1530'; g.font = "800 82px 'Baloo 2', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RIIKON ARCADE GAMES', 512, 84, 780)
   })
   const bm = new THREE.MeshStandardMaterial({ map: ban, emissive: '#ffffff', emissiveMap: ban, emissiveIntensity: th.night ? 0.7 : 0.15 })
   const face = new THREE.Mesh(new THREE.PlaneGeometry(T.half * 2 + 4.6, 2.7), bm)

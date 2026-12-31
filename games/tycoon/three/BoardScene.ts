@@ -5,6 +5,7 @@ import { AnimName } from '../character/poses';
 import { imageUrl } from '../play/assets';
 import { SEAT_COLORS } from '../play/colors';
 import { BoardApi } from '../play/view';
+import { SceneDetail, Post, markGloss } from '@arcade/kit3d';
 import { getGfx, onGfx } from '@arcade/sdk';
 import { calculateRent, isOwnableTile } from '../core/economy';
 import { MOUNT_TIME, PACE, STEP_TIME, travelBy } from '../core/pacing';
@@ -88,6 +89,9 @@ export class BoardScene implements BoardApi {
   /** Called when the player moves the camera, so the recentre button can appear. */
   onUserCamera?: (moved: boolean) => void;
 
+  private readonly detail = getGfx().detail ? new SceneDetail() : null;
+  private post?: Post;
+  private nextDetail = 0;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(26, 1, 1, 600);
@@ -170,7 +174,8 @@ export class BoardScene implements BoardApi {
     this.theme = theme;
     this.layout = createLayout(location.tiles.length, state.config.boardSkinId === 'classic_square');
     this.seats = state.players.map((p) => p.id);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: getGfx().aa !== 'off', powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.detail && getGfx().aa !== 'off', powerPreference: 'high-performance' });
+    if (this.detail) { markGloss(getGfx().mirror); this.post = new Post(this.renderer); }
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.autoUpdate = false;
     this.scene.background = new THREE.Color(this.theme.sea);
@@ -181,8 +186,9 @@ export class BoardScene implements BoardApi {
     this.scene.add(this.hemi);
     this.sun.intensity = this.theme.sun;
     this.sun.position.set(-18, 34, 16);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.castShadow = getGfx().shadow > 0;
+    this.sun.shadow.mapSize.setScalar(this.detail ? Math.min(4096, this.renderer.capabilities.maxTextureSize) : 2048);
+    if (this.detail) this.sun.shadow.radius = 2.5;
     const reach = this.layout.half * 1.5;
     Object.assign(this.sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 110 });
     this.sun.shadow.bias = -0.0006;
@@ -808,7 +814,7 @@ export class BoardScene implements BoardApi {
     this.calm = o.calm;
     if (o.low !== this.low) {
       this.low = o.low;
-      this.setShadows(!o.low);
+      this.setShadows(!o.low && getGfx().shadow > 0);
       this.dpr = o.low ? Math.min(1, this.maxDpr) : this.maxDpr;
       this.resize();
     }
@@ -1053,7 +1059,14 @@ export class BoardScene implements BoardApi {
     this.step(dt, dt * this.rate);
     this.renderer.shadowMap.needsUpdate = this.needsShadow || this.tweens.size > 0;
     this.needsShadow = false;
-    this.renderer.render(this.scene, this.camera);
+    if (this.detail && this.post) {
+      if (now >= this.nextDetail) {
+        this.scene.traverse(o => this.detail!.visit(o));
+        this.nextDetail = now + 1000;
+      }
+      const w = this.canvas.clientWidth, h = this.canvas.clientHeight, gfx = getGfx();
+      if (w && h) this.post.render(this.scene, [this.camera], [{x:0, y:0, w, h}], w, h, dt, gfx, gfx.aa === 'msaa' ? 4 : 0);
+    } else this.renderer.render(this.scene, this.camera);
   };
 
   private step(dt: number, gameDt: number): void {
@@ -1212,6 +1225,7 @@ export class BoardScene implements BoardApi {
       }
     });
     this.offGfx();
+    this.detail?.dispose(); this.post?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }

@@ -8,7 +8,7 @@ export const wantsPost = (g: Gfx) => g.aa === 'fxaa' || g.bloom > 0 || g.ao || g
 const STOCK = THREE.ShaderLib.physical.fragmentShader
 /** Vật liệu bóng ghi độ bóng vào kênh alpha để bước soi gương biết chỗ nào phản chiếu. */
 export function markGloss(on: boolean) {
-  THREE.ShaderLib.physical.fragmentShader = on ? STOCK.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef OPAQUE\n gl_FragColor.a = 1.0 - 0.8 * smoothstep( 0.62, 0.08, roughnessFactor );\n#endif') : STOCK
+  THREE.ShaderLib.physical.fragmentShader = on ? STOCK.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef OPAQUE\n gl_FragColor.a = 0.2 + 0.8 * smoothstep( 0.08, 0.62, roughnessFactor );\n#endif') : STOCK
 }
 
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }'
@@ -18,7 +18,14 @@ const v2 = () => ({ value: new THREE.Vector2() }), tex = () => ({ value: null as
 const DOWN = `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float cut;
 void main(){ vec3 c = texture2D(t, vUv).rgb * 4.0;
  c += texture2D(t, vUv + px * vec2(-1., -1.)).rgb + texture2D(t, vUv + px * vec2(1., -1.)).rgb + texture2D(t, vUv + px * vec2(-1., 1.)).rgb + texture2D(t, vUv + px).rgb; c /= 8.0;
- if (cut > 0.0) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(cut, 1.02, l); }
+ // For detailed scenes isolate luminous sources in linear light. Reduce
+ // energy from flat white paper, sky and other large light surfaces.
+ if (cut < 0.) {
+   vec3 lin = pow(max(c, vec3(0.)),vec3(2.2));
+   float peak = max(lin.r,max(lin.g,lin.b)), light = dot(lin,vec3(.2126,.7152,.0722));
+   float hot = smoothstep(.55,1.,light*.65+peak*.35);
+   c = lin * (hot*.52 + .56*smoothstep(.66,1.,peak)*(peak-light));
+ } else if (cut > 0.0) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(cut, 1.02, l); }
  gl_FragColor = vec4(c, 1.0); }`
 const UP = `varying vec2 vUv; uniform sampler2D t, u; uniform vec2 px;
 void main(){ vec3 c = vec3(0.0);
@@ -27,7 +34,7 @@ void main(){ vec3 c = vec3(0.0);
  gl_FragColor = vec4(c / 12.0 + texture2D(u, vUv).rgb, 1.0); }`
 /** Toạ độ vUv chạy 0..1 trong khung của từng người; box đổi sang chỗ của khung đó trên cả màn. */
 const MIX = `#include <packing>
-varying vec2 vUv; uniform sampler2D t, d, b; uniform vec4 box; uniform vec2 px; uniform mat4 P, Q, R; uniform vec2 nf; uniform float kFxaa, kBloom, kAo, kMir, kBlur, kGrain, kBright, kRay, kDof, time; uniform vec3 sun, glow;
+varying vec2 vUv; uniform sampler2D t, d, b; uniform vec4 box; uniform vec2 px; uniform mat4 P, Q, R; uniform vec2 nf; uniform float kFxaa, kBloom, kAo, kMir, kBlur, kGrain, kBright, kRay, kDof, kDetail, time; uniform vec3 sun, glow;
 vec2 at(vec2 u){ return box.xy + clamp(u, 0.001, 0.999) * box.zw; }
 float dep(vec2 u){ return texture2D(d, at(u)).r; }
 vec3 pos(vec2 u){ vec4 q = Q * vec4(vec3(u, dep(u)) * 2.0 - 1.0, 1.0); return q.xyz / q.w; }
@@ -50,9 +57,9 @@ void main(){
   vec3 p = pos(u); vec2 e = px / box.zw; vec3 r1 = pos(u + vec2(e.x, 0.)) - p, l1 = p - pos(u - vec2(e.x, 0.)), t1 = pos(u + vec2(0., e.y)) - p, b1 = p - pos(u - vec2(0., e.y));
   vec3 N = normalize(cross(abs(r1.z) < abs(l1.z) ? r1 : l1, abs(t1.z) < abs(b1.z) ? t1 : b1));
   if (kAo > 0.0) {
-   float R0 = clamp(-p.z * .026, .1, .6), occ = 0.0, asp = P[1][1] / P[0][0];
-   for (int i = 0; i < 14; i++) { float k = (float(i) + .35 + n0 * .3) / 14.0, g = float(i) * 2.399963 + n0 * 6.2832; vec2 w = vec2(cos(g), sin(g)) * sqrt(k) * R0 * P[1][1] * .5 / -p.z; w.x /= asp; vec3 q = pos(u + w) - p; float dd = dot(q, q); occ += max(0.0, dot(N, q) - .02 * R0 - .0012 * -p.z) / (dd + .02 * R0) * R0 * max(0.0, 1.0 - dd / (R0 * R0 * 2.2)); }
-   c *= mix(1.0, clamp(1.0 - occ * .15, .58, 1.0), kAo * smoothstep(140., 60., -p.z));
+   float R0 = clamp(-p.z * mix(.026,.021,kDetail), mix(.1,.055,kDetail), .6), occ = 0.0, asp = P[1][1] / P[0][0];
+   for (int i = 0; i < 14; i++) { float k = (float(i) + .35 + n0 * .3) / 14.0, g = float(i) * 2.399963 + n0 * 6.2832; vec2 w = vec2(cos(g), sin(g)) * mix(sqrt(k),k,kDetail) * R0 * P[1][1] * .5 / -p.z; w.x /= asp; vec3 q = pos(u + w) - p; float dd = dot(q, q); occ += max(0.0, dot(N, q) - .02 * R0 - .0012 * -p.z) / (dd + .02 * R0) * R0 * max(0.0, 1.0 - dd / (R0 * R0 * 2.2)); }
+   c *= mix(1.0, clamp(1.0 - occ * .15, .58, 1.0), kAo * (1. - smoothstep(60., 140., -p.z)));
   }
   float gl = (1.0 - raw.a) * kMir;
   if (gl > .04) {
@@ -76,6 +83,11 @@ void main(){
   c += glow * a / 18.5 * kRay * sun.z * exp(-dot(e, e) * 1.5) * (z < 1.0 ? .15 : .04) * (1.0 - c * .85);
  }
  c += texture2D(b, at(u)).rgb * kBloom * (1.0 - c * c) * (z < 1.0 ? 1.0 : .3);
+ if(kDetail > .5) {
+   // A restrained S curve preserves near blacks and white highlights.
+   vec3 bounded = clamp(c,0.,1.);
+   c += .32 * bounded * (1.-bounded) * (bounded-.44);
+ }
  c *= kBright;
  if (kGrain > 0.0) { vec2 q = u - .5; c *= 1.0 - dot(q, q) * .55 * min(1.0, kGrain); c += (hash(gl_FragCoord.xy + fract(time * 7.13) * 911.0) - .5) * .075 * kGrain * (1.15 - luma(c)); }
  gl_FragColor = vec4(c, 1.0);
@@ -87,7 +99,7 @@ export class Post {
   private ups: THREE.WebGLRenderTarget[] = []
   private down = quad(DOWN, { t: tex(), px: v2(), cut: { value: 0 } })
   private up = quad(UP, { t: tex(), u: tex(), px: v2() })
-  private mix = quad(MIX, { t: tex(), d: tex(), b: tex(), box: { value: new THREE.Vector4() }, px: v2(), P: { value: new THREE.Matrix4() }, Q: { value: new THREE.Matrix4() }, R: { value: new THREE.Matrix4() }, nf: v2(), sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color('#ffd9a0').convertLinearToSRGB() }, time: { value: 0 }, ...Object.fromEntries(['kFxaa', 'kBloom', 'kAo', 'kMir', 'kBlur', 'kGrain', 'kBright', 'kRay', 'kDof'].map((k) => [k, { value: 0 }])) })
+  private mix = quad(MIX, { t: tex(), d: tex(), b: tex(), box: { value: new THREE.Vector4() }, px: v2(), P: { value: new THREE.Matrix4() }, Q: { value: new THREE.Matrix4() }, R: { value: new THREE.Matrix4() }, nf: v2(), sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color('#ffd9a0').convertLinearToSRGB() }, time: { value: 0 }, ...Object.fromEntries(['kFxaa', 'kBloom', 'kAo', 'kMir', 'kBlur', 'kGrain', 'kBright', 'kRay', 'kDof', 'kDetail'].map((k) => [k, { value: 0 }])) })
   private mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mix)
   private scene = new THREE.Scene()
   private cam = new THREE.OrthographicCamera()
@@ -98,21 +110,24 @@ export class Post {
   private v = new THREE.Vector3()
   constructor(private r: THREE.WebGLRenderer) { this.mesh.frustumCulled = false; this.scene.add(this.mesh); this.black.needsUpdate = true }
 
-  private size(w: number, h: number, ms: number) {
-    const k = `${w}|${h}|${ms}`; if (k === this.key) return
+  private size(w: number, h: number, ms: number, bloom: boolean) {
+    const k = `${w}|${h}|${ms}|${bloom}`; if (k === this.key) return
     this.key = k; this.free()
     const rt = (this.rt = new THREE.WebGLRenderTarget(w, h, { samples: ms, colorSpace: THREE.SRGBColorSpace, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }))
     // Cho vật liệu tô màu y như khi vẽ thẳng ra màn, nhờ vậy bật hậu kỳ không làm đổi màu cả game
     ;(rt as any).isXRRenderTarget = true
     // Ép cùng một định dạng, không thì khung nhiều mẫu và ảnh gộp lệch nhau, ra màn đen
     rt.texture.internalFormat = 'RGBA8'
-    for (let i = 0, a = w, b = h; i < 4; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); const o = { depthBuffer: false, type: THREE.HalfFloatType }; this.mips.push(new THREE.WebGLRenderTarget(a, b, o)); if (i < 3) this.ups.push(new THREE.WebGLRenderTarget(a, b, o)) }
+    if (!bloom) return
+    const type = this.r.extensions.has('EXT_color_buffer_float') || this.r.extensions.has('EXT_color_buffer_half_float')
+      ? THREE.HalfFloatType : THREE.UnsignedByteType
+    for (let i = 0, a = w, b = h; i < 4; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); const o = { depthBuffer: false, type }; this.mips.push(new THREE.WebGLRenderTarget(a, b, o)); if (i < 3) this.ups.push(new THREE.WebGLRenderTarget(a, b, o)) }
   }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.mesh.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam) }
 
   render(scene: THREE.Scene, cams: THREE.PerspectiveCamera[], rects: Rect[], W: number, H: number, dt: number, g: Gfx, ms: number, before?: (i: number) => void, sun: THREE.Vector3 | null = null, focus = 0) {
     const r = this.r, pr = r.getPixelRatio(), w = Math.max(2, Math.floor(W * pr)), h = Math.max(2, Math.floor(H * pr))
-    this.size(w, h, ms)
+    this.size(w, h, Math.min(ms, r.capabilities.maxSamples), !!g.bloom)
     const rt = this.rt!, U = this.mix.uniforms, many = cams.length > 1, auto = r.info.autoReset
     r.info.autoReset = false; r.info.reset()
     cams.forEach((c, i) => {
@@ -122,10 +137,11 @@ export class Post {
     })
     if (g.bloom) {
       let from: THREE.Texture = rt.texture, a = w, b = h
-      this.mips.forEach((m, i) => { const u = this.down.uniforms; u.t.value = from; u.px.value.set(1 / a, 1 / b); u.cut.value = i ? 0 : 0.8; this.pass(this.down, m); from = m.texture; a = m.width; b = m.height })
+      this.mips.forEach((m, i) => { const u = this.down.uniforms; u.t.value = from; u.px.value.set(1 / a, 1 / b); u.cut.value = i ? 0 : g.detail ? -1 : 0.8; this.pass(this.down, m); from = m.texture; a = m.width; b = m.height })
       for (let i = 2; i >= 0; i--) { const u = this.up.uniforms, s = i === 2 ? this.mips[3] : this.ups[i + 1]; u.t.value = s.texture; u.u.value = this.mips[i].texture; u.px.value.set(1 / s.width, 1 / s.height); this.pass(this.up, this.ups[i]) }
     }
     U.t.value = rt.texture; U.d.value = rt.depthTexture; U.b.value = g.bloom ? this.ups[0].texture : this.black; U.px.value.set(1 / w, 1 / h); U.time.value = (U.time.value + dt) % 60
+    U.kDetail.value = g.detail ? 1 : 0
     U.kFxaa.value = g.aa === 'fxaa' ? 1 : 0; U.kBloom.value = [0, 0.11, 0.21][g.bloom]; U.kAo.value = g.ao ? 1 : 0; U.kMir.value = g.mirror ? 1 : 0; U.kGrain.value = [0, 0.7, 1.4][g.grain]; U.kBright.value = g.bright; U.kRay.value = g.rays && sun ? 1 : 0; U.kDof.value = g.dof ? focus : 0
     r.setRenderTarget(null); r.setScissorTest(many)
     cams.forEach((c, i) => {

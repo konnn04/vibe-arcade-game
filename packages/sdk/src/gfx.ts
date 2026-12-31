@@ -1,6 +1,8 @@
 /** Cài đặt đồ hoạ, lưu riêng trên từng máy vì TV và mỗi điện thoại mạnh yếu khác nhau. */
 export interface Gfx {
   preset: 'auto' | 'low' | 'high' | 'cine' | 'ultra' | 'own'
+  /** Hình khối, bề mặt và ánh sáng chi tiết ở mức Siêu cao. */
+  detail: boolean
   /** Tỉ lệ số điểm ảnh vẽ thật so với mức chuẩn của game. */
   scale: number
   /** Tự hạ khi máy vẽ không kịp. */
@@ -29,13 +31,13 @@ export interface Gfx {
   grain: number
   bright: number
 }
-const base: Omit<Gfx, 'preset'> = { scale: 1, adapt: true, aa: 'msaa', fps: 0, meter: false, shadow: 2, bloom: 0, ao: false, mirror: false, rays: false, dof: false, far: 1, ui: 1, blur: 0, grain: 0, bright: 1 }
+const base: Omit<Gfx, 'preset'> = { detail: false, scale: 1, adapt: true, aa: 'msaa', fps: 0, meter: false, shadow: 2, bloom: 0, ao: false, mirror: false, rays: false, dof: false, far: 1, ui: 1, blur: 0, grain: 0, bright: 1 }
 export const PRESETS: Record<Exclude<Gfx['preset'], 'own'>, typeof base> = {
   auto: base,
   low: { ...base, scale: 0.65, aa: 'off', shadow: 0, far: 0.7 },
   high: { ...base, scale: 1.25, shadow: 3, bloom: 1, ao: true },
   cine: { ...base, scale: 1.25, shadow: 3, bloom: 2, ao: true, mirror: true, rays: true, dof: true, far: 1.5, blur: 1, grain: 1 },
-  ultra: { ...base, scale: 1.5, adapt: false, shadow: 4, bloom: 2, ao: true, mirror: true, rays: true, dof: true, far: 2 },
+  ultra: { ...base, detail: true, scale: 1.5, adapt: false, shadow: 4, bloom: 2, ao: true, mirror: true, rays: true, dof: true, far: 2 },
 }
 const LIM: Record<string, unknown[]> = { scale: [0.5, 0.65, 0.8, 1, 1.25, 1.5, 2], aa: ['off', 'fxaa', 'msaa'], fps: [0, 30, 45, 60, 90, 120], shadow: [0, 1, 2, 3, 4], far: [0.5, 0.7, 1, 1.5, 2, 3], ui: [0.7, 0.8, 0.9, 1, 1.15, 1.3], bloom: [0, 1, 2], blur: [0, 1, 2], grain: [0, 1, 2], bright: [0.8, 0.9, 1, 1.1, 1.2, 1.3] }
 export const gfxChoices = (k: keyof Gfx) => LIM[k] ?? [false, true]
@@ -61,8 +63,8 @@ export function setGfx(d: Partial<Gfx>) {
   try { localStorage.setItem(KEY, JSON.stringify(n)) } catch { /* ẩn danh */ }
   subs.forEach((f) => f())
 }
-/** Khử răng cưa và mặt bóng gắn vào lúc tạo cảnh, đổi thì phải dựng lại cảnh. */
-export const gfxBuild = (g: Gfx) => `${g.aa === 'msaa'}${g.mirror}`
+/** Khử răng cưa, mặt bóng và độ chi tiết gắn vào lúc tạo cảnh, đổi thì phải dựng lại cảnh. */
+export const gfxBuild = (g: Gfx) => `${g.aa === 'msaa'}${g.mirror}${g.detail}`
 
 /** Chặn tốc độ khung hình: trả thời gian đã dồn khi tới lượt vẽ, chưa tới thì trả -1. */
 export class Pace {

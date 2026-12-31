@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.22.0
+
+- **Ultra graphics across all 43 games.** Look for textured surfaces, highlights along edges, softer shadows and more natural skies, grass and water. The drawing game gets a textured sketchbook.
+- **Scene detail** can be switched on or off separately. Phones and TVs still start on **Medium**.
+- Fixed overflowing text on the Riikon race gate and improved the readability of player names, scoreboards and table labels.
+
 ## 0.21.2
 
 - **Survival: armour on the phone now shows as separate plates** in their own row above the health bar. They used to stack into one block that covered the health bar.

@@ -302,6 +302,38 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
     return asp > 1.15 && tall > 1.25 ? -PI / 2 : asp > 1.15 && tall > 0.95 ? -PI / 4 : 0
   }
   let heading = 0, zoom = 1, following = false
+  // Stack names in screen space. With the overhead camera a vertical
+  // displacement in world space barely separates balls on the same tee.
+  function arrangeNames() {
+    cam.aspect = stage.W/stage.H
+    cam.updateProjectionMatrix()
+    cam.updateMatrixWorld()
+    const occupied: {x:number; y:number}[] = []
+    const size = clamp(stage.H*.041, 17, 34)
+    for (const a of actors) {
+      if (!a?.name.visible) continue
+      const depth = -v3tag.copy(a.g.position).applyMatrix4(cam.matrixWorldInverse).z
+      if (depth <= cam.near) { a.name.visible = false; continue }
+      const pxPerUnit = stage.H*cam.projectionMatrix.elements[5]/(2*depth)
+      const offset = max(size*1.15, BR*a.g.scale.x*pxPerUnit + size*.72)
+      const p = a.name.position.copy(a.g.position).project(cam)
+      if (p.z >= 1 || p.z < -1) { a.name.visible = false; continue }
+      const x = (p.x+1)*stage.W/2
+      const top = (1-p.y)*stage.H/2
+      let y = top-offset
+      const collides = () => occupied.some(t=>abs(x-t.x)<size*3.5 && abs(y-t.y)<size*.98)
+      while (collides()) y -= size
+      if (y < size) {
+        y = top + offset
+        while (collides()) y += size
+      }
+      occupied.push({x,y})
+      p.y = 1-2*y/stage.H
+      p.unproject(cam)
+      const h = size/pxPerUnit
+      a.name.scale.set(h*4,h,1)
+    }
+  }
   function camera(s: GolfState, dt: number, focus?: GBall) {
     const h = hole!, asp = stage.W / stage.H, d = h.def
     const want = new THREE.Vector3(), at = new THREE.Vector3()
@@ -427,12 +459,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
         v3(x, y, max(floorZ, z - BR) + 0.02, a.ring.position)
         a.ring.scale.setScalar(big * (turn ? 1.5 + sin(time * 6) * 0.25 : can ? 1 + sin(time * 5 + i) * 0.09 : 0.85));
         (a.ring.material as THREE.MeshBasicMaterial).opacity = g.st === 0 ? 0.95 : 0.35
-        // Nhiều bóng đứng sát nhau thì tên xếp tầng
-        let stack = 0
-        for (let j = 0; j < i; j++) if (hypot(s.balls[j].x - g.x, s.balls[j].y - g.y) < 0.9) stack++
-        const dist = cam.position.distanceTo(p), ns = clamp(dist * (phone ? 0.036 : 0.043), 0.22, 1.1)
-        a.name.scale.set(ns * 1.7, ns * 0.42, 1)
-        a.name.position.set(p.x, p.y + 0.28 + ns * 0.3 + stack * ns * 0.36, p.z)
         if (phone && g.id === ctx.focus) a.name.visible = false
         a.iced.visible = !!(g.fx & FX.frozen); a.bubble.visible = !!(g.fx & (FX.shield | FX.ghost))
         ;(a.ball.material as THREE.MeshStandardMaterial).transparent = !!(g.fx & FX.ghost)
@@ -468,6 +494,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<GolfState> {
       })
       lans.forEach((c, i) => { const l = s.lan[i]; if (!l) return; const mine = phone ? s.balls.findIndex((g) => g.id === ctx.focus) : -1; c.visible = mine >= 0 ? !(l.got & (1 << mine)) : l.got !== (1 << s.balls.length) - 1; c.rotation.y = time + i })
       camera(s, dt, follow)
+      arrangeNames()
       fx.update(dt)
       if (!phone) { board(s); banners(s); labels(s) }
 

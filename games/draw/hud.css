@@ -50,3 +50,13 @@
 .dt-air { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .dt-fly { position: absolute; bottom: 2em; display: grid; justify-items: center; animation: dt-fly 2.6s ease-out forwards; } .dt-fly span { font-size: 3.4em; line-height: 1; } .dt-fly b { background: var(--c); color: #fff; text-shadow: 0 0 .2em #000; border-radius: 1em; padding: 0 .5em; font-size: .9em; }
 @keyframes dt-fly { 0% { translate: 0 2em; scale: .4; opacity: 0; } 15% { scale: 1.15; opacity: 1; } 75% { opacity: 1; } 100% { translate: 1em -16em; opacity: 0; } }
 .stage.demo .dt-head, .stage.demo .dt-foot { visibility: hidden; }
+
+/* The notebook binding sits in the gutter, outside the drawing surface. */
+.dt-detail { box-shadow: inset 1em 0 1.8em -.7em #83532d73, inset -.4em -.5em 1.3em #99654129; }
+.dt-detail::before { content: ""; position: absolute; pointer-events: none; inset: 0 auto 0 0; width: 2.5em;
+  background: linear-gradient(180deg,transparent .75em,#745f4a .79em,#fafaff .9em,#a3a6b0 1em,#565260 1.09em,transparent 1.14em) 0 0 / 1.57em 2em repeat-y,
+    radial-gradient(circle at 1.4em .94em,#342c27 .3em,#e2c297 .34em,#fff9eb .4em,transparent .43em) 0 0 / 100% 2em repeat-y;
+  filter: drop-shadow(.04em .09em .07em #5e493d70); }
+.dt-detail .dt-paper { box-shadow: 0 .06em .13em #42220e55, 0 .44em .9em -.25em #61381366; }
+.dt-detail .dt-note { background: linear-gradient(157deg,#fff4a2,#ffe077 90%); box-shadow: .09em .34em .5em #69421e55; }
+.dt-detail .dt-seat { box-shadow: inset 0 .08em white, 0 .18em .22em -.1em #642b1155; }

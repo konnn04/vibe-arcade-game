@@ -1,5 +1,5 @@
 /** Màn hình chung: một cuốn vở học sinh biết diễn, đủ to để đọc từ ghế sô pha. */
-import { EventReader, getLang, tr, type GameView, type Text, type ViewCtx } from '@arcade/sdk'
+import { getGfx, EventReader, getLang, tr, type GameView, type Text, type ViewCtx } from '@arcade/sdk'
 import { playMusic, sfx } from '@arcade/sdk/audio'
 import { keepBook, loadBooks, saveBook, type Book, type Page } from './album'
 import './hud.css'
@@ -20,6 +20,7 @@ const button = (label: string, f: () => void) => { const b = h<'button'>('button
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<DrawState> {
   const root = h('div.dt'), head = h('div.dt-head'), main = h('div.dt-main'), foot = h('div.dt-foot'), air = h('div.dt-air')
+  root.classList.toggle('dt-detail', getGfx().detail)
   root.append(head, main, foot, air)
   el.append(root)
   const tv = ctx.mode === 'tv'

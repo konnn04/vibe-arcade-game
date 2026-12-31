@@ -1,5 +1,6 @@
-import { getGfx, onGfx, type Gfx } from '@arcade/sdk'
+import { rng, getGfx, onGfx, type Gfx } from '@arcade/sdk'
 import * as THREE from 'three'
+import { SceneDetail } from './detail'
 import { markGloss, Post, wantsPost } from './post'
 
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -28,6 +29,7 @@ export class Stage {
   private maxDpr: number
   private baseDpr: number
   private g: Gfx = getGfx()
+  private detail = this.g.detail ? new SceneDetail() : null
   private post: Post | null = null
   private shT = 0
   private off = onGfx(() => this.retune())
@@ -45,7 +47,7 @@ export class Stage {
 
   constructor(public el: HTMLElement, o: { maxDpr?: number; shadows?: boolean } = {}) {
     markGloss(this.g.mirror)
-    this.renderer = new THREE.WebGLRenderer({ antialias: this.g.aa === 'msaa', powerPreference: 'high-performance' })
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.g.aa === 'msaa' && !this.g.mirror, powerPreference: 'high-performance' })
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.shadowMap.enabled = o.shadows ?? true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
@@ -68,18 +70,33 @@ export class Stage {
     this.renderer.setSize(w, h)
   }
   /** Người chơi vừa đổi cài đặt đồ hoạ. */
-  private retune() { const ui = this.g.ui; this.g = getGfx(); if (ui !== this.g.ui) queueMicrotask(() => dispatchEvent(new Event('resize'))); this.dpr = this.maxDpr = Math.min(3, this.baseDpr * this.g.scale); this.slow = this.fast = this.shT = 0; this.lag = 1; this.scene.traverse((o) => { if (o.userData.sh) o.userData.sh.weak = false }); this.resize() }
+  private retune() {
+    const prev = this.g
+    this.g = getGfx()
+    const uiChanged = prev.ui !== this.g.ui
+    if (uiChanged) queueMicrotask(() => dispatchEvent(new Event('resize')))
+    // Preserve the adaptive resolution when toggling the meter or brightness.
+    const quality = prev.scale !== this.g.scale || prev.adapt !== this.g.adapt || prev.shadow !== this.g.shadow
+    if (quality) {
+      this.dpr = this.maxDpr = Math.min(3, this.baseDpr * this.g.scale)
+      this.slow = this.fast = this.shT = 0
+      this.lag = 1
+      this.scene.traverse(o => { if (o.userData.sh) o.userData.sh.weak = false })
+    }
+    if (quality || uiChanged) this.resize()
+  }
   /** Chỉnh bóng đổ theo cài đặt. Đèn có thể được dựng lại giữa trận nên cứ một giây rà một lần. */
   private shade(dt: number) {
     if ((this.shT -= dt) > 0) return
     this.shT = 1; const lv = this.g.shadow; let sun: any = null
     this.scene.traverse((o: any) => {
+      this.detail?.visit(o)
       if (o.isDirectionalLight && !sun) sun = o
       if (!o.isLight || !o.shadow || (!o.castShadow && !o.userData.sh)) return
-      const u = (o.userData.sh ??= { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y }), k = lv === 1 ? 0.5 : lv === 3 ? 2 : lv === 4 ? 3 : 1* (this.lag > 1 ? 0.5 : 1), w = Math.min(lv === 4 ? 8192 : 4096, this.renderer.capabilities.maxTextureSize, u.w * k), h = Math.min(lv === 4 ? 8192 : 4096, this.renderer.capabilities.maxTextureSize, u.h * k)
+      const u = (o.userData.sh ??= { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y }), k = lv === 1 ? 0.5 : lv === 3 ? 2 : lv === 4 ? 3 : 1* (this.lag > 1 ? 0.5 : 1), w = Math.min(lv === 4 ? 6144 : 4096, this.renderer.capabilities.maxTextureSize, u.w * k), h = Math.min(lv === 4 ? 8192 : 4096, this.renderer.capabilities.maxTextureSize, u.h * k)
       if (o.castShadow !== lv > 0 && !u.weak) { o.castShadow = lv > 0; this.renderer.shadowMap.needsUpdate = true }
       if (lv && o.shadow.mapSize.x !== w) { o.shadow.mapSize.set(w, h); o.shadow.map?.dispose(); o.shadow.map = null; this.renderer.shadowMap.needsUpdate = true }
-      o.shadow.radius = lv === 4 ? 2.6 : 1
+      o.shadow.radius = lv === 4 ? 3.4 : 1
     })
     if (sun) (this.sun ??= new THREE.Vector3()).subVectors(sun.position, sun.target.position).normalize(); else this.sun = null
   }
@@ -91,7 +108,7 @@ export class Stage {
     if (this.slow > 1.5 && this.dpr > 0.6) { this.dpr = Math.max(0.6, this.dpr * 0.8); this.slow = 0; this.resize() }
     // Đã hạ hết cỡ mà vẫn chậm thì vẽ bóng thưa và thô hơn; vẫn chậm nữa mới bỏ hẳn
     if (this.slow > 3 && this.lag < 4) { this.slow = 0; this.lag *= 2; this.shT = 0 }
-    if (this.slow > 3) { this.slow = 0; this.scene.traverse((o: any) => { if (o.isLight && o.castShadow) { o.castShadow = false; o.userData.sh = { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y, weak: true } } }) }
+    if (this.slow > 3) { this.slow = 0; this.scene.traverse((o: any) => { if (o.isLight && o.castShadow) { o.castShadow = false; (o.userData.sh ??= { w: o.shadow.mapSize.x, h: o.shadow.mapSize.y }).weak = true } }) }
     if (this.fast > 20 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr * 1.12); this.fast = 0; this.resize() }
   }
   render(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {
@@ -107,7 +124,7 @@ export class Stage {
   private paint(cams: THREE.PerspectiveCamera[], rects: Rect[], dt: number, before?: (i: number) => void) {
     const r = this.renderer, W = this.W * this.zoom, H = this.H * this.zoom
     this.adapt(dt); this.shade(dt || 0.016)
-    const sm = r.shadowMap, every = this.beat * this.lag
+    const sm = r.shadowMap, every = (this.g.detail ? 1 : this.beat) * this.lag
     if (every > 1 && (sm.autoUpdate || this.thin)) { this.thin = true; sm.autoUpdate = false; if (this.tick++ % every === 0) sm.needsUpdate = true } else if (this.thin) { this.thin = false; sm.autoUpdate = true }
     const lensZoom = this.fit ? Math.min(1, (this.W / this.H / this.fit) ** 0.85) : 1
     const lens = (i: number) => {
@@ -137,15 +154,24 @@ export class Stage {
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(70, 16, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.6, 5), toneMapped: false }))
     lamp.position.set(-260, 420, 220)
     s.add(dome, floor, lamp)
+    // A broad cool window opposite the warm key reads as a band on curved metal.
+    const strip = this.detail ? new THREE.Mesh(new THREE.PlaneGeometry(360, 74),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.1, 2.6, 3.3), toneMapped: false })) : null
+    if (strip) {
+      strip.position.set(310, 100, -210)
+      strip.lookAt(0, 0, 0)
+      s.add(strip)
+    }
     this.env?.dispose()
     this.env = pm.fromScene(s, 0.02, 1, 1000)
     this.scene.environment = this.env.texture
     this.scene.environmentIntensity = k
     pm.dispose()
+    strip?.geometry.dispose(); strip?.material.dispose()
     for (const m of [dome, floor, lamp]) { m.geometry.dispose(); const q = m.material as THREE.MeshBasicMaterial; q.map?.dispose(); q.dispose() }
   }
   dispose() {
-    this.off(); this.post?.dispose()
+    this.off(); this.detail?.dispose(); this.post?.dispose()
     this.env?.dispose()
     this.scene.traverse((o: any) => {
       o.geometry?.dispose()
@@ -176,7 +202,9 @@ export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext
 }
 
 export function sky(top: string, mid: string, bottom: string, stars = false) {
-  const tex = canvasTex(stars ? 1024 : 16, 512, (g) => {
+  const rich = getGfx().detail
+  const tex = canvasTex(rich ? 2048 : stars ? 1024 : 16, rich ? 1024 : 512, (g) => {
+    if (rich) g.scale(2, 2)
     const gr = g.createLinearGradient(0, 0, 0, 512)
     gr.addColorStop(0, top)
     gr.addColorStop(0.42, mid)
@@ -184,7 +212,45 @@ export function sky(top: string, mid: string, bottom: string, stars = false) {
     gr.addColorStop(1, bottom)
     g.fillStyle = gr
     g.fillRect(0, 0, g.canvas.width, 512)
-    if (stars) for (let i = 0; i < 420; i++) {
+    if (rich) {
+      // Seamless banks of layered clouds or a band of stars. No global RNG
+      // so the gameplay and other procedural scenery don't depend on quality.
+      const random = rng(3318)
+      const light = new THREE.Color(mid)
+      if (stars) {
+        for (let i = 0; i < 1550; i++) {
+          const x = random()*1024, y = 10 + random()*210, size = .24 + random() ** 5 * .82
+          g.globalAlpha = (.24 + random()*.72) * Math.min(1,(222-y)/55)
+          g.fillStyle = i%5 ? '#d9efff' : '#ffe1a2'
+          g.beginPath(); g.arc(x,y,size,0,Math.PI*2); g.fill()
+          if (size > .99) {
+            g.globalAlpha *= .45
+            g.fillRect(x-.3,y-2.8,.6,5.6); g.fillRect(x-2.8,y-.3,5.6,.6)
+          }
+        }
+      } else {
+        const lit = '#' + light.clone().lerp(new THREE.Color(bottom),.44).lerp(new THREE.Color('#fffaee'),.42).getHexString()
+        for (let i=0; i<40; i++) {
+          const x=random()*1024, y=130+random()*115, w=(12+random()*50)*(1.6-y/230)
+          const clouds = Array.from({length:13},(_,j)=>{
+            const k = j/6-1
+            return { x:x+k*w, y:y+random()*w*.05, h:w*(.07+random()*.22)*(1-.65*k*k) }
+          })
+          const ramp = g.createLinearGradient(0,y-w*.3,0,y+w*.05)
+          ramp.addColorStop(0,lit); ramp.addColorStop(.75,bottom); ramp.addColorStop(1,mid)
+          g.globalAlpha=.28+random()*.42; g.fillStyle=ramp
+          for (const offset of [-1024,0,1024]) {
+            g.beginPath()
+            for (const c of clouds) {
+              g.moveTo(c.x+offset+2*c.h,c.y)
+              g.ellipse(c.x+offset,c.y,2*c.h,c.h,0,Math.PI,2*Math.PI)
+            }
+            g.fill()
+          }
+        }
+      }
+      g.globalAlpha=1
+    } else if (stars) for (let i = 0; i < 420; i++) {
       g.fillStyle = `rgba(255,255,255,${Math.random() * 0.8})`
       g.fillRect(Math.random() * 1024, Math.random() * 230, 1.4, 1.4)
     }
@@ -202,7 +268,9 @@ export function sky(top: string, mid: string, bottom: string, stars = false) {
 
 /** Bảng tên luôn quay về camera. */
 export function label(text: string, color: string, size = 1) {
-  const t = canvasTex(256, 64, (g) => {
+  const resolution = getGfx().detail ? 2 : 1
+  const t = canvasTex(256*resolution, 64*resolution, (g) => {
+    g.scale(resolution, resolution)
     g.font = "800 38px 'Baloo 2', sans-serif"
     g.textAlign = 'center'
     g.textBaseline = 'middle'

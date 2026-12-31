@@ -1,3 +1,4 @@
+import { usePaperDetail } from './detail'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getLang, tr, type ControllerProps, type Text } from '@arcade/sdk'
 import { buzz } from '@arcade/sdk/controls'
@@ -66,7 +67,7 @@ function Pic({ ops, className }: { ops?: Op[]; className?: string }) {
   return <canvas className={`dw-pic ${className ?? ''}`} width={S} height={S} ref={(c) => { if (c && ops) paint(c.getContext('2d', { willReadFrequently: true })!, ops) }} />
 }
 const Reacts = ({ send }: { send: Send }) => <div className="dw-reacts">{EMOJI.map((e, i) => <button key={e} aria-label={e} onClick={() => { buzz(12); send({ a: 'react', v: i }) }}>{e}</button>)}</div>
-const Screen = ({ title, sub, children, foot }: { title: ReactNode; sub?: ReactNode; children?: ReactNode; foot?: ReactNode }) => <div className="dw dw-page"><header><h2>{title}</h2>{sub && <p>{sub}</p>}</header><div className="dw-body">{children}</div>{foot && <footer>{foot}</footer>}</div>
+const Screen = ({ title, sub, children, foot }: { title: ReactNode; sub?: ReactNode; children?: ReactNode; foot?: ReactNode }) => <div data-detail={usePaperDetail() || undefined} className="dw dw-page"><header><h2>{title}</h2>{sub && <p>{sub}</p>}</header><div className="dw-body">{children}</div>{foot && <footer>{foot}</footer>}</div>
 
 /** Ô gõ chữ không can thiệp vào giá trị khi đang gõ, để bộ gõ tiếng Việt không vỡ chữ. */
 function TextBox({ first, max, onDraft, onEnter, disabled, placeholder, rows = 3 }: { first: string; max: number; onDraft(t: string): void; onEnter?(t: string): void; disabled?: boolean; placeholder: string; rows?: number }) {

@@ -1,5 +1,5 @@
-import { blobShadow, Builder, label, mesh, paint, scatter, sky, tint, type Stage } from '@arcade/kit3d'
-import { tr } from '@arcade/sdk'
+import { blobShadow, Builder, label, mesh, paint, scatter, sky, swayGrass, waterLight, tint, type Stage } from '@arcade/kit3d'
+import { getGfx, tr } from '@arcade/sdk'
 import * as THREE from 'three'
 import { parts as hide } from '../hide/models'
 import { holeCol, HOLES, open, REGIONS } from './data'
@@ -25,14 +25,34 @@ export function build(st: Stage, W: Isle, phone: boolean) {
   const R = REGIONS[W.no], L = LOOK[R.look], g = new THREE.Group(), pm = paint({ roughness: 0.8 }), r = rnd(R.seed * 977 + 13); st.scene.add(g); g.add(sky(L.sky[0], L.sky[1], L.sky[2], !!L.night)); st.ambient(L.sky[0], L.sky[1], L.sky[2], L.sand, 0.5); st.scene.fog = new THREE.Fog(L.fog, L.near, L.far); g.add(new THREE.HemisphereLight(L.sky[1], L.sand, L.amb))
   const sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(...L.at).multiplyScalar(1.4); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 4, far: 95 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; g.add(sun)
   const sand = new THREE.Color(L.sand), grass = new THREE.Color(L.grass), wet = sand.clone().multiplyScalar(0.62), A = [0.02, 0.2, 0.36, 0.5, 0.62, 0.72, 0.8, 0.86, 0.91, 0.95, 0.98, 1, 1.4, 2, 3, 4.5, 6.5, 9, 13, 20, 40, 90, 200]
-  const land = new THREE.Mesh(disc(W, A, 88, (_, __, h) => h, (x, z, h, c) => { const n = sin(x * 1.3) * cos(z * 1.1) * 0.5 + sin(x * 0.45 + z * 0.6) * 0.5; if (h < 0.12) c.copy(wet).lerp(sand, max(0, (h + 0.5) * 0.9)); else c.copy(sand).lerp(grass, max(0, min(1, (h - 0.52 + n * 0.16) * 5))); c.multiplyScalar(0.96 + n * 0.06) }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); land.receiveShadow = true; g.add(land)
+  const land = new THREE.Mesh(disc(W, A, getGfx().detail ? 176 : 88, (_, __, h) => h, (x, z, h, c) => { const n = sin(x * 1.3) * cos(z * 1.1) * 0.5 + sin(x * 0.45 + z * 0.6) * 0.5; if (h < 0.12) c.copy(wet).lerp(sand, max(0, (h + 0.5) * 0.9)); else c.copy(sand).lerp(grass, max(0, min(1, (h - 0.52 + n * 0.16) * 5))); c.multiplyScalar(0.96 + n * 0.06) }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); land.receiveShadow = true; g.add(land)
   const wm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: new THREE.Color(L.deep) }, b: { value: new THREE.Color(L.shoal) }, w: { value: new THREE.Color(L.foam) }, f: { value: new THREE.Color(L.fog) }, s: { value: new THREE.Vector3(...L.at).normalize() }, sc: { value: new THREE.Color(L.sun) }, fr: { value: new THREE.Vector2(L.near, L.far) } }, vertexShader: 'attribute float d; varying float h; varying vec3 p; void main(){ h=d; p=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', fragmentShader: `varying float h; varying vec3 p; uniform float t; uniform vec3 a,b,w,f,s,sc; uniform vec2 fr;
 float n(vec2 q){ float v=0.; mat2 m=mat2(.8,.6,-.6,.8); for(int i=0;i<3;i++){ q=m*q*1.4; v+=abs(sin(q.x+sin(q.y*1.3+t*.8)+t*.4)+sin(q.y*.9+t*.55)); } return v/3.; }
 void main(){ if(h>.12) discard; vec3 V=cameraPosition-p; float D=length(V); V/=D; float k=clamp(-h/2.4,0.,1.); vec3 c=mix(b,a,sqrt(k)); float q=n(p.xz*.8), z=smoothstep(60.,10.,D); c+=w*smoothstep(.3,.1,q)*.22*z; float wob=sin(p.x*1.1+t*1.3)*.05+sin(p.z*1.3-t)*.05; float fo=smoothstep(-.42+wob+sin(t*.9)*.1,-.05,h)+smoothstep(.035,.0,abs(h+.5+sin(t*.7+p.x*.2)*.12+wob))*.6; c=mix(c,w,clamp(fo,0.,1.)*.85);
-vec3 N=normalize(vec3((n(p.xz*.5+.1)-.5)*.22,1.,(n(p.zx*.5)-.5)*.22)); float fz=pow(1.-max(dot(V,N),0.),4.); c=mix(c,f,fz*.5); c+=sc*pow(max(dot(reflect(-s,N),V),0.),90.)*.9; float al=clamp(mix(.3,.8,k)+fz*.3+fo*.5,0.,.97); c=mix(c,f,smoothstep(fr.x,fr.y,D)); gl_FragColor=vec4(c,al);
+vec3 N=normalize(vec3((n(p.xz*.5+.1)-.5)*.22,1.,(n(p.zx*.5)-.5)*.22)); float fz=pow(1.-max(dot(V,N),0.),4.); c=mix(c,f,fz*.5); c+=sc*pow(max(dot(reflect(-s,N),V),0.),90.)*.9;
+${waterLight('p', 's', '1.-k', '1.-smoothstep(.05,.45,abs(h+.26+wob))')}
+float al=clamp(mix(.3,.8,k)+fz*.3+fo*.5,0.,.97); c=mix(c,f,smoothstep(fr.x,fr.y,D)); gl_FragColor=vec4(c,al);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}` }), sea = new THREE.Mesh(disc(W, [0.9, 0.95, 1, 1.5, 2.2, 3, 4.5, 7, 11, 18, 30, 60, 120, 400], 88, () => 0, null), wm); sea.renderOrder = 2; g.add(sea)
+}` }), sea = new THREE.Mesh(disc(W, [0.9, 0.95, 1, 1.5, 2.2, 3, 4.5, 7, 11, 18, 30, 60, 120, 400], getGfx().detail ? 176 : 88, () => 0, null), wm); sea.renderOrder = 2; g.add(sea)
+  if (getGfx().detail) {
+    const rand = rnd(8191 + W.no)
+    const blades = new Builder(), spots = []
+    for (let j=0; j<7; j++) {
+      const a=j*2.4, h=.2 + .19*rand()
+      blades.cone(.034,h, j%2 ? L.grass : grass.clone().multiplyScalar(.68), [sin(a)*.12,h*.45,cos(a)*.12],[.32*cos(a),0,-.32*sin(a)],4)
+    }
+    for (let i=0; i<2500; i++) {
+      const x=rand()*28-14, z=rand()*28-14, y=W.h(x,z)
+      if (y<.62 || (Math.abs(x)<2 && z>2) || sin(x*1.6)+cos(z*2.3+x*.5)<.48) continue
+      spots.push({x,y:y-.035,z,r:rand()*6.28,s:.62+rand()*.72})
+    }
+    const bladesMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.93})
+    bladesMat.onBeforeCompile = shader => swayGrass(shader,wm.uniforms.t)
+    const meadow = scatter(blades.build(),bladesMat,spots,false)
+    meadow.receiveShadow = true
+    if (spots.length) g.add(meadow)
+  }
   // Cây, đá
   const B = new Builder(), glow = new Builder(), palm = tint(hide.caydua), trees = W.rocks.filter((q) => q.k === 'cay'), at = (q: { x: number; z: number }) => ({ x: q.x, y: W.h(q.x, q.z) - 0.05, z: q.z, r: r() * 6.28, s: 0.85 + r() * 0.3 })
   if (R.look === 'dua' || R.look === 'san') g.add(scatter(palm, pm, trees.map(at)))

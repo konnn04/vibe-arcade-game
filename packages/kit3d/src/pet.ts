@@ -1,3 +1,4 @@
+import { getGfx } from '@arcade/sdk'
 import * as THREE from 'three'
 import { mesh } from './build'
 import { canvasTex } from './stage'
@@ -61,7 +62,29 @@ export function petMat(slot: number, color: THREE.ColorRepresentation) {
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFur, uCloth; vec3 petC;').replace('#include <map_fragment>', `vec4 px = texture2D(map, vMapUv); float wf = px.a > 0.5 ? 1.0 - (px.a - 0.5) * 2.0 : clamp((px.a - 0.12) / 0.38, 0.0, 1.0), wc = px.a < 0.5 ? 1.0 - wf : 0.0; petC = px.rgb * (uFur * wf + uCloth * wc + vec3(1.0 - wf - wc)); diffuseColor.rgb = petC;`).replace('#include <opaque_fragment>', 'float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0); outgoingLight += (petC * 0.55 + 0.05) * rim;\n#include <opaque_fragment>') }
   m.customProgramCacheKey = () => 'pet'; return m
 }
-const face = (p: Pet) => { const e = mesh(p.eyes, p.eyeM, false), g = new THREE.Group(); e.position.y = p.info.at[1] - NECK; g.add(e); if (p.whisk) g.add(new THREE.Mesh(p.whisk, whiskM)); return { g, e } }
+// Share the clear coat between characters of the same species.
+const lenses = new WeakMap<Pet, THREE.MeshPhysicalMaterial>()
+function cornea(p: Pet) {
+  let material = lenses.get(p)
+  if (!material) {
+    material = new THREE.MeshPhysicalMaterial({ map:p.eyeM.map, roughness:.17, clearcoat:.78,
+      clearcoatRoughness:.09, envMapIntensity:1.35 })
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+        #include <map_fragment>
+        vec2 uvEye = (vMapUv - vec2(.484,.523))*vec2(1.1,1.);
+        float radial = length(uvEye);
+        float theta = atan(uvEye.y,uvEye.x);
+        float iris = smoothstep(.18,.26,radial)*(1.-smoothstep(.345,.392,radial));
+        float fibres = sin(88.*theta+sin(21.*theta)+radial*16.)*sin(47.*theta+radial*6.);
+        diffuseColor.rgb *= 1.+iris*fibres*.30*(1.-smoothstep(.001,.005,fwidth(radial)));
+      `)
+    }
+    lenses.set(p,material)
+  }
+  return material
+}
+const face = (p: Pet) => { const e = mesh(p.eyes, getGfx().detail ? cornea(p) : p.eyeM, false), g = new THREE.Group(); e.position.y = p.info.at[1] - NECK; g.add(e); if (p.whisk) g.add(new THREE.Mesh(p.whisk, whiskM)); return { g, e } }
 /** Đầu rời, gốc ở cổ, mặt nhìn +z: cho xe, bàn chơi, quân cờ. */
 export function headMesh(slot: number, color: THREE.ColorRepresentation, m = petMat(slot, color), shadow = true) { const p = pets[petNo(slot)], h = mesh(p.head, m, shadow); h.name = 'head'; h.add(face(p).g); return h }
 /** Thân rời không tay chân, cổ ở gốc. */

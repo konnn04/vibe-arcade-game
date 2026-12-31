@@ -3,3 +3,5 @@
 .c-time { width: 14em; height: .5em; margin: .3em auto 0; border-radius: 1em; background: rgba(27,21,48,.6); overflow: hidden; } .c-time i { display: block; height: 100%; background: #ffb61e; transition: width .3s linear; } .c-time.low i { background: #ff4b3e; }
 .c-seat { position: absolute; translate: -50% -100%; text-align: center; white-space: nowrap; } .c-seat { display: flex; align-items: center; gap: .4em; } .c-seat b { padding: .05em .6em; border-radius: 1em; background: rgba(27,21,48,.78); border-bottom: .2em solid var(--c); text-shadow: none; }
 .c-seat span { padding: .05em .5em; border-radius: 1em; background: rgba(27,21,48,.6); text-shadow: none; } .c-seat.on b { background: #ffb61e; color: #1b1530; font-size: 1.2em; } .c-seat.hot span { color: #ffd23f; font-size: 1.15em; } .c-seat.off { opacity: .8; }
+
+.c-seat b { max-width: 9em; text-overflow: ellipsis; overflow: hidden; }

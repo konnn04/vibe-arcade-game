@@ -1,4 +1,5 @@
-import { canvasTex, merge, mesh, sky, tint, type Stage } from '@arcade/kit3d'
+import { getGfx } from '@arcade/sdk'
+import { canvasTex, masonry, merge, mesh, sky, tint, type Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { parts } from './models'
 import { RIVER_HALF, type Box, type GameMap, type Mat, type Prop } from './world'
@@ -105,7 +106,7 @@ export function buildWorld(stage: Stage, m: GameMap, phone: boolean) {
   const sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(L.at[0], L.at[1], L.at[2]).multiplyScalar(2.6); sun.castShadow = true; const s = sun.shadow; s.mapSize.set(2048, 2048); Object.assign(s.camera, { left: -59, right: 59, top: 52, bottom: -52, near: 1, far: 175 }); s.bias = -0.0006; s.normalBias = 0.04; sc.add(sun)
   if (phone) stage.beat = 3
   const by = new Map<Mat, Box[]>(); for (const b of [...m.box, ...R.box]) if (b.m) { const l = by.get(b.m); l ? l.push(b) : by.set(b.m, [b]) }
-  for (const [k, l] of by) { if (!k) continue; const [t, draw] = TEX[k], tex = canvasTex(256, 256, draw, true); sc.add(mesh(boxes(l, t), new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: k === 'ton' ? 0.55 : 0.88, metalness: k === 'ton' ? 0.15 : 0 }))) }
+  for (const [k, l] of by) { if (!k) continue; const [t, draw] = TEX[k], tex = canvasTex(256, 256, draw, true); sc.add(mesh(boxes(l, t), masonry(tex, k, k === 'ton' ? .55 : .88, k === 'ton' ? .15 : 0, getGfx().detail))) }
   // Đồ bày gộp theo từng ô sân để phần ngoài khung hình khỏi vẽ
   const cell = new Map<string, THREE.BufferGeometry[]>(), glow: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0)
   for (const p of [...m.prop, ...R.prop]) { const src = parts[p.k]; if (!src) { console.error('no model ' + p.k); continue } const g = tint(src, p.c ?? (p.k === 'mai' ? '#b8503a' : '#ffffff')).applyMatrix4(M.compose(new THREE.Vector3(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.r), new THREE.Vector3(p.width ?? p.s, p.s, p.width ?? p.s))); if (p.k === 'den') { glow.push(g); continue } const c = `${Math.floor((p.x + 60) / 20)}_${Math.floor((p.z + 60) / 15)}`, l = cell.get(c); l ? l.push(g) : cell.set(c, [g]) }

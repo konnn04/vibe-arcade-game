@@ -1,3 +1,4 @@
+import { getGfx } from '@arcade/sdk'
 import { Builder, mesh, paint, scatter } from '@arcade/kit3d'
 import * as THREE from 'three'
 import { H, W, type Drift, type Region } from './data'
@@ -13,7 +14,13 @@ const pm = paint({ roughness: 0.7 })
 /** Mặt nước: gợn sáng chạy theo dòng, trong ở chỗ nông để thấy cá. */
 export const water = (L: Look, top: number) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: new THREE.Color(L.deep) }, b: { value: new THREE.Color(L.mid) }, g: { value: new THREE.Color(L.glint) }, ice: { value: 0 }, top: { value: top } }, vertexShader: 'varying vec3 p; void main(){ p=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', fragmentShader: `varying vec3 p; uniform float t,ice,top; uniform vec3 a,b,g;
 float c(vec2 q){ float v=0.; mat2 m=mat2(.8,.6,-.6,.8); for(int i=0;i<3;i++){ q=m*q*1.35; v+=abs(sin(q.x+sin(q.y*1.3+t*.7)+t*.35)+sin(q.y*.9+t*.5)); } return v/3.; }
-void main(){ float s=t*(1.-ice); vec2 q=p.xz*.75+vec2(s*.1,0.); float w=c(q); float l=smoothstep(.34,.12,w); float d=smoothstep(0.,1.,w*.6); vec3 k=mix(b,a,d*.75+.1); float e=smoothstep(9.2,11.5,abs(p.z)); if(top>.5){ gl_FragColor=vec4(mix(g,vec3(.9,.98,1.),ice),l*.1+ice*.16); } else { k=mix(k,g,l*.13); gl_FragColor=vec4(k,.62+e*.25); } #include <tonemapping_fragment>
+void main(){ float s=t*(1.-ice); vec2 q=p.xz*.75+vec2(s*.1,0.); float w=c(q); float l=1.-smoothstep(.12,.34,w); float d=smoothstep(0.,1.,w*.6); vec3 k=mix(b,a,d*.75+.1); float e=smoothstep(9.2,11.5,abs(p.z)); if(top>.5){
+  ${getGfx().detail ? `vec3 eye=normalize(cameraPosition-p);
+    vec2 slope=.1*vec2(sin(p.x*3.+s)+sin(p.z*4.2+s),cos(p.z*2.-s)+sin(p.x*5.-s));
+    vec3 N=normalize(vec3(slope.x,1.,slope.y));
+    float spec=pow(max(0.,dot(reflect(normalize(vec3(.45,-1.,.4)),N),eye)),70.);
+    l += (spec*1.6+.6*pow(1.-clamp(dot(eye,N),0.,1.),4.))*(1.-ice);` : ''}
+  gl_FragColor=vec4(mix(g,vec3(.9,.98,1.),ice),l*.1+ice*.16); } else { k=mix(k,g,l*.13); gl_FragColor=vec4(k,.62+e*.25); } #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`.replace(' #include <tone', '\n#include <tone') })
 const bed = (L: Look) => { const m = new THREE.MeshLambertMaterial({ color: L.bed }); return { m } }

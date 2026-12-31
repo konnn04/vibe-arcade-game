@@ -20,3 +20,11 @@
 .dg.dg-ph .nt-goal { left: 50%; translate: -50%; top: 58px; max-width: 46%; font-size: 13px; padding: 4px 10px 6px; } .dg.dg-ph .nt-mid { top: 27%; } .dg.dg-ph .nt-list { top: 25%; } .dg-tv .nt-goal { font-size: 19px; } .dg-tv .nt-list { bottom: 19%; } .dg-ph .dg-big { top: 40%; }
 @media (prefers-reduced-motion: reduce) { .dg-arrow svg { animation: none; } }
 .dg-tv .dg-arrow { font-size: 21px; } .dg-tv .dg-arrow svg { width: 46px; height: 46px; }
+
+/* Keep the floor reveal below the objective on short landscape screens. */
+.dg-tv .dg-big { top: max(24%, min(37%, 138px)); }
+.dg-tv .dg-big b { font-size: clamp(25px, 7.2vh, 52px); -webkit-text-stroke-width: .15em; }
+.dg-tv .dg-big span { font-size: clamp(14px, 3.4vh, 24px); }
+@media (max-height: 520px) {
+  .dg-tv .nt-goal { font-size: clamp(11px, 3.6vh, 17px); }
+}

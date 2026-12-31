@@ -64,3 +64,7 @@
 .dw-albums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; } .dw-albums button { font-size: 14px; font-weight: 800; min-height: 46px; line-height: 1.1; padding: 4px; }
 .dw-shelf { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; } .dw-shelf li { display: flex; align-items: center; gap: 6px; background: #fffdf4; border-radius: 10px; padding: 3px 8px; font-weight: 800; font-size: 14px; } .dw-shelf span { flex: 1; min-width: 0; display: grid; } .dw-shelf small { font-weight: 600; font-size: 12px; opacity: .6; } .dw-shelf button { min-height: 38px; min-width: 38px; box-shadow: none; }
 @media (orientation: landscape) { .dw-page { gap: 4px; } .dw-page h2 { font-size: 18px; } .dw-reacts { grid-template-columns: repeat(6, 1fr); } .dw-reacts button { min-height: 44px; font-size: 24px; } .dw .dw-see { width: min(40vw, 46vh); } .dw .dw-heart { min-height: 48px; } .dw-votes { grid-template-columns: repeat(4, 1fr); } .dw-votes.long { grid-template-columns: 1fr 1fr; } .dw-picks { grid-template-columns: repeat(3, 1fr); } .dw-mask { font-size: 22px; } .dw-lead { grid-template-columns: 1fr 1.6fr; align-items: center; } }
+
+.dw[data-detail] { box-shadow: inset .45rem 0 1rem -.6rem #6e3a1c99, inset -.4rem -.5rem 1.4rem #99654125; }
+.dw[data-detail] .dw-paper { box-shadow: 0 1px 3px #42220e55, 0 6px 16px -5px #61381366; }
+.dw[data-detail] .dw-role { box-shadow: 0 .3em .6em -.1em #61381355; }

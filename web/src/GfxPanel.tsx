@@ -4,9 +4,10 @@ import { getGfx, gfxChoices, onGfx, Pace, setGfx, tr, type Gfx } from '@arcade/s
 import { IconButton } from '@arcade/sdk/controls'
 
 const pc = (v: number) => Math.round(v * 100) + '%', step = (v: number) => tr(['Tắt', 'Vừa', 'Mạnh'][v])
-const PRE: [Gfx['preset'], string, string][] = [['auto', 'Tự động', 'Đẹp vừa đủ, máy yếu thì tự hạ'], ['low', 'Nhẹ máy', 'Mượt và đỡ nóng máy nhất'], ['high', 'Đẹp', 'Nét hơn, có ánh sáng toả'], ['cine', 'Điện ảnh', 'Như xem phim, cần card rời'], ['ultra', 'Siêu cao', 'Nét nhất, cho máy chơi game mạnh']]
+const PRE: [Gfx['preset'], string, string][] = [['auto', 'Trung bình', 'Đẹp vừa đủ, máy yếu thì tự hạ'], ['low', 'Nhẹ máy', 'Mượt và đỡ nóng máy nhất'], ['high', 'Đẹp', 'Nét hơn, có ánh sáng toả'], ['cine', 'Điện ảnh', 'Như xem phim, cần card rời'], ['ultra', 'Siêu cao', 'Nét nhất, cho máy chơi game mạnh']]
 const ROWS: { k: keyof Gfx; t: string; d: string; f?(v: any): string }[] = [
   { k: 'ui', t: 'Quy mô giao diện', d: 'Cỡ chữ, thanh máu, bản đồ nhỏ, nút bấm', f: pc },
+  { k: 'detail', t: 'Chi tiết cảnh', d: 'Vân vật liệu, cạnh bắt sáng và bầu trời nhiều lớp' },
   { k: 'far', t: 'Khoảng cách render', d: 'Xa thì thấy nhà, cây, người ở xa hơn, nặng máy hơn', f: pc },
   { k: 'scale', t: 'Tỉ lệ render', d: 'Cao thì nét, thấp thì nhẹ', f: pc },
   { k: 'adapt', t: 'Tự hạ khi giật', d: 'Máy vẽ không kịp thì giảm độ nét' },

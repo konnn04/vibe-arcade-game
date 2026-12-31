@@ -1,3 +1,5 @@
+import { getGfx } from '@arcade/sdk'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -21,7 +23,14 @@ export class Builder {
     g.dispose()
     return this
   }
-  box(w: number, h: number, d: number, c: THREE.ColorRepresentation, at: V3 = [0, 0, 0], rot?: V3) { return this.add(new THREE.BoxGeometry(w, h, d), c, { at, rot }) }
+  box(w: number, h: number, d: number, c: THREE.ColorRepresentation, at: V3 = [0, 0, 0], rot?: V3) {
+    // Only bevel substantial props. Leave thin trim, floor tiles and distant
+    // scenery inexpensive, and keep the original outer dimensions.
+    const min = Math.min(w, h, d), max = Math.max(w, h, d)
+    const bevel = getGfx().detail && min >= .15 && max <= 12 && max < min * 12 && w*h*d >= .06
+    const geo = bevel ? new RoundedBoxGeometry(w, h, d, 1, Math.min(.08, .1*min, .025*max)) : new THREE.BoxGeometry(w, h, d)
+    return this.add(geo, c, { at, rot })
+  }
   /** Hộp vát cạnh, bắt sáng đẹp hơn hộp thường. */
   bevel(w: number, h: number, d: number, r: number, c: THREE.ColorRepresentation, at: V3 = [0, 0, 0], rot?: V3) {
     const s = new THREE.Shape()

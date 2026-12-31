@@ -1,4 +1,5 @@
-import { canvasTex, merge, mesh, sky, tint, type Stage } from '@arcade/kit3d'
+import { getGfx } from '@arcade/sdk'
+import { canvasTex, masonry, merge, mesh, sky, tint, type Stage } from '@arcade/kit3d'
 import * as THREE from 'three'
 import type { Box, Deco, GameMap, Mat, Roof } from './maps'
 import { parts } from './models'
@@ -72,7 +73,7 @@ export function buildWorld(stage: Stage, m: GameMap, phone: boolean) {
   const L = LOOK[m.look], night = m.look === 'dem', sc = stage.scene, R = rim(m); sc.add(sky(L.sky[0], L.sky[1], L.sky[2], night)); stage.ambient(L.sky[0], L.sky[1], L.sky[2], L.low, L.env); sc.fog = new THREE.Fog(L.fog, 34, 120); sc.add(new THREE.HemisphereLight(L.amb, L.low, L.ambK))
   const sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(L.at[0], L.at[1], L.at[2]).multiplyScalar(1.6); sun.castShadow = true; const s = sun.shadow, z = phone ? 1024 : 2048; s.mapSize.set(z, z); Object.assign(s.camera, { left: -24, right: 24, top: 22, bottom: -22, near: 5, far: 90 }); s.bias = -0.0006; s.normalBias = 0.04; sc.add(sun); if (phone) stage.beat = 3
   const texs = new Map<string, THREE.Texture>(), tex = (k: Exclude<Mat, ''>) => { let t = texs.get(k); if (!t) texs.set(k, (t = canvasTex(256, 256, TEX[k][1], true))); return t }, by = new Map<Mat, Box[]>(); for (const b of [...m.box, ...R.box]) if (b.m) { const l = by.get(b.m); l ? l.push(b) : by.set(b.m, [b]) }
-  for (const [k, l] of by) if (k) sc.add(mesh(boxes(l, TEX[k][0]), new THREE.MeshStandardMaterial({ map: tex(k), vertexColors: true, roughness: k === 'ton' ? 0.5 : 0.88, metalness: k === 'ton' ? 0.2 : 0 })))
+  for (const [k, l] of by) if (k) sc.add(mesh(boxes(l, TEX[k][0]), masonry(tex(k), k, k === 'ton' ? .5 : .88, k === 'ton' ? .2 : 0, getGfx().detail)))
   const roofs = new THREE.Group(); for (const [own, l] of [[true, m.roof], [false, R.roof]] as const) for (const k of ['ngoi', 'ton', 'tre'] as const) { const q = l.filter((r) => (r.m ?? 'ngoi') === k); if (!q.length) continue; const o = mesh(roofGeo(q, TEX[k][0]), new THREE.MeshStandardMaterial({ map: tex(k), vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })); (own ? roofs : sc).add(o) } sc.add(roofs)
   const land = new THREE.Mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: L.land, roughness: 1 })); land.position.y = m.water ? -2.1 : -0.35; sc.add(land)
   if (m.look === 'dem') { const l2 = new THREE.Mesh(new THREE.RingGeometry(22, 130, 40, 1).rotateX(-Math.PI / 2), land.material); l2.position.y = -0.35; sc.add(l2) }

@@ -1,3 +1,4 @@
+import { usePaperDetail } from './detail'
 /** Bàn vẽ trên điện thoại: một ngón vẽ, hai ngón phóng to và kéo giấy, công cụ không bao giờ đè lên giấy. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from 'react'
 import { tr } from '@arcade/sdk'
@@ -36,6 +37,7 @@ export interface PadProps {
 interface Cur { id: number; t: Tool; c: string; w: number; pts: number[]; from: number; at: number; moved: number; sx: number; sy: number; drawn: number; sent: number }
 
 export function DrawPad({ ops, onChange, base, onion, blind, live, one, locked, head, done }: PadProps) {
+  const detail = usePaperDetail()
   const [, bump] = useState(0), again = () => bump((v) => v + 1)
   const [armed, setArmed] = useState(false), [zoom, setZoom] = useState(1)
   const frame = useRef<HTMLDivElement>(null), view = useRef<HTMLDivElement>(null), ink = useRef<HTMLCanvasElement>(null), top = useRef<HTMLCanvasElement>(null), ghost = useRef<HTMLCanvasElement>(null), dot = useRef<HTMLElement>(null)
@@ -148,7 +150,7 @@ export function DrawPad({ ops, onChange, base, onion, blind, live, one, locked, 
   const btn = (k: Pick) => <button key={k} className="dw-tool" aria-label={tr(NAMES[k])} aria-pressed={tool === k} disabled={!!one && k !== 'p'} onClick={() => set(k === tool && (k === 'r' || k === 'o') ? { solid: !kit.solid } : { tool: k })}><Icon n={k} fill={kit.solid && (k === 'r' || k === 'o')} /></button>
 
   return (
-    <div className="dw dw-pad">
+    <div data-detail={detail || undefined} className="dw dw-pad">
       <div className="dw-head">{head}</div>
       <div className="dw-area">
         <div className={`dw-paper ${blind ? 'blind' : ''}`} ref={frame} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
