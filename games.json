@@ -1,5 +1,5 @@
 {
-  "version": "0.25.0",
+  "version": "0.26.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -2464,6 +2464,13 @@
             ]
           },
           {
+            "title": "Playing with the camera",
+            "lines": [
+              "Stand the phone half a metre to a metre in front of you in good light.",
+              "Keep your hand inside the dashed frame. Moving slowly only hovers, a quick swing slices."
+            ]
+          },
+          {
             "title": "Scoring",
             "lines": [
               "Three or more fruits in quick succession earn a bonus that grows fast.",
@@ -2507,6 +2514,13 @@
             "lines": [
               "Khung trên điện thoại chính là màn hình TV. Nhìn TV và vuốt nhanh qua trái cây.",
               "Chạm yên một chỗ không chém được, phải vuốt."
+            ]
+          },
+          {
+            "title": "Chơi bằng cam",
+            "lines": [
+              "Dựng điện thoại trước mặt, cách bạn nửa mét tới một mét, chỗ đủ sáng.",
+              "Giữ bàn tay trong khung nét đứt. Đưa chậm là rê, vung nhanh là chém."
             ]
           },
           {
@@ -2594,6 +2608,14 @@
             ]
           },
           {
+            "title": "Playing with the camera",
+            "lines": [
+              "Stand the phone half a metre to a metre in front of you in good light.",
+              "Hold out your index finger and thumb like a gun, pointing up and not straight into the camera. Move your hand to aim and fold the thumb to shoot.",
+              "Open your whole hand to reload."
+            ]
+          },
+          {
             "title": "Scoring",
             "lines": [
               "Every five hits in a row adds half a multiplier, up to triple. One miss resets it.",
@@ -2643,6 +2665,14 @@
               "Muốn ngắm bằng cách chĩa máy thì vào phòng bằng kết nối bảo mật, ở mục nghiêng máy lúc nhập tên.",
               "Tâm ngắm bị lệch thì chĩa vào giữa TV rồi bấm Về giữa.",
               "Không có cảm biến thì vuốt ngón tay trên màn hình để ngắm."
+            ]
+          },
+          {
+            "title": "Bắn bằng cam",
+            "lines": [
+              "Dựng điện thoại trước mặt, cách bạn nửa mét tới một mét, chỗ đủ sáng.",
+              "Giơ ngón trỏ và ngón cái như khẩu súng. Ngón trỏ chỉ lên trên, đừng chĩa thẳng vào cam. Di tay để ngắm, gập ngón cái để bắn.",
+              "Xoè cả bàn tay để nạp đạn."
             ]
           },
           {
