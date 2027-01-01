@@ -10,7 +10,7 @@ export const shots = join(root, 'artifacts/tmp')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 export const chrome = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync)
 
-export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi', init } = {}) {
+export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi', init, flags = [] } = {}) {
   mkdirSync(shots, { recursive: true })
   const data = mkdtempSync(join(tmpdir(), 'arcade-'))
   const args = ['--port', port, '--https-port', port + 400, '--data', data, '--no-open', '--no-update-check'].map(String)
@@ -24,7 +24,7 @@ export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN,
   await startHost()
   const browser = await puppeteer.launch({
     executablePath: chrome, headless: true, acceptInsecureCerts: true, protocolTimeout: 60000,
-    args: ['--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--no-sandbox', ...(soft ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu', '--use-angle=default'])],
+    args: [...flags, '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--no-sandbox', ...(soft ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu', '--use-angle=default'])],
   })
   const errors = []
   const watch = (p, n) => { p.on('pageerror', (e) => errors.push(`${n}: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_CONNECTION|WebSocket|Failed to load resource/.test(m.text())) errors.push(`${n}: ${m.text()}`) }) }

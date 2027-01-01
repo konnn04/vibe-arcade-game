@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## 0.26.0
+
+- **Chơi bằng cam điện thoại.** Chém Hoa Quả và Trùm Bắn Vịt có thêm mục Điều khiển: Cam điện thoại. Dựng máy lên cho cam trước nhìn vào bạn, trên máy có hình xem thử và khung ứng với màn hình TV. Vung ngón trỏ để chém quả. Bắn vịt thì giơ tay hình khẩu súng, gập ngón cái để bắn, xoè cả bàn tay để nạp đạn.
+- Ván chờ mọi người bật cam xong mới bắt đầu, ai không thích thì đổi về chơi bằng tay. Nhận diện tay chạy ngay trên điện thoại, hình không gửi đi đâu. Cam cần kết nối bảo mật, điện thoại hiện sẵn nút mở trước ván.
+- File máy chủ nặng thêm khoảng 22 MB vì gói sẵn bộ nhận diện tay, không cần internet.
+
 ## 0.25.0
 
 - **Game mới: Chém Hoa Quả.** Vuốt trên điện thoại, lưỡi dao quét đúng chỗ đó trên TV. Chém nhiều trái liền tay được thưởng, nhớ né bom. Có đấu điểm, hai đội, và cùng giữ vườn chung ba tim. Dừa với sầu riêng phải chém vài nhát, giữa trận có Sầu Riêng Vua ra cho cả nhà xúm vào.

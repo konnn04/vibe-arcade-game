@@ -54,8 +54,8 @@ Lái bằng cách nghiêng máy cần HTTPS, vì trình duyệt chỉ mở cảm
 | Vượt Ải Chợ Nổi | 1 đến 8, 26 bài thi chạy nhảy: đua, sinh tồn, tranh điểm, đấu đội; đại hội vương miện, loại dần hoặc tính giờ; tủ đồ mở dần | TV |
 | Vườn Rắn Ham Ăn | 1 đến 8, sinh tồn, tiệc trái cây hoặc 20 vườn cùng đội | TV |
 | Vũ Hội Ngón Tay | 1 đến 8, thảm chín ô, làn chạy và trống Taiko cùng phòng, bốn mức khó, 21 bài và thêm được nhạc của bạn, lưu diễn 12 đêm | TV, sàn nhảy trên điện thoại |
-| Chém Hoa Quả | 1 đến 8, vuốt điện thoại để xẻ trái cây bay trên TV: đấu điểm, hai đội, cùng giữ vườn chung ba tim; dừa và sầu riêng phải chém vài nhát, giữa trận có Sầu Riêng Vua | TV |
-| Trùm Bắn Vịt | 1 đến 8, điện thoại là súng chĩa lên TV; 12 màn đi săn có ba trùm, đấu điểm, hai đội | TV |
+| Chém Hoa Quả | 1 đến 8, vuốt điện thoại hoặc vung tay trước cam để xẻ trái cây bay trên TV: đấu điểm, hai đội, cùng giữ vườn chung ba tim; dừa và sầu riêng phải chém vài nhát, giữa trận có Sầu Riêng Vua | TV |
+| Trùm Bắn Vịt | 1 đến 8, điện thoại là súng chĩa lên TV, hoặc giơ tay hình súng trước cam; 12 màn đi săn có ba trùm, đấu điểm, hai đội | TV |
 | Bắn Tăng | 1 đến 8, đấu đơn, chia đội hoặc hợp sức 24 ải có nâng cấp | TV |
 | Bida 3D | 1 đến 8: 8 bi, 9 bi, phăng, ba băng, 24 thế bi câu đố | TV, ngắm và lấy lực trên điện thoại |
 | Cờ Cá Ngựa | 1 đến 8, có thẻ phép, chia đội | TV |

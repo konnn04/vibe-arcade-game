@@ -1,10 +1,10 @@
-import { clamp, EventLog, msg, rng, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
+import { CamWait, clamp, EventLog, msg, rng, type GameEvent, type GameHost, type HostCtx, type Rng, type Text } from '@arcade/sdk'
 import { ASP, DUCK, DUEL, GUNS, POWER, STAGES, TY, type Kind, type Power, type Stage } from './data'
 
 export interface Hunter { id: string; team: number; x: number; y: number; gun: number; ammo: number; rel: number; cd: number; pts: number; combo: number; best: number; shots: number; hits: number; pow: Power; pt: number; got: number }
 export interface Bird { id: number; k: Kind; x: number; y: number; d: number; vx: number; vy: number; hp: number; max: number; /** 0 đang bay, 1 rơi, 2 bay thoát. */ st: 0 | 1 | 2; t: number; /** Trứng: chỗ sẽ đập vào. */ tx: number; ty: number }
 export interface DuckGame {
-  mode: 'camp' | 'duel' | 'team'; phase: 'ready' | 'play' | 'sum' | 'over'; t: number; left: number; stage: number; round: number; rounds: number; list: number[]; quota: number; total: number; x2: boolean; slow: number; p: Hunter[]; b: Bird[]; splat: { id: number; x: number; y: number; t: number }[]; pass: number; note: Text; ev: GameEvent[]
+  mode: 'camp' | 'duel' | 'team'; phase: 'ready' | 'play' | 'sum' | 'over'; t: number; left: number; stage: number; round: number; rounds: number; list: number[]; quota: number; total: number; /** Còn mấy người đang bật cam. */ wait: number; x2: boolean; slow: number; p: Hunter[]; b: Bird[]; splat: { id: number; x: number; y: number; t: number }[]; pass: number; note: Text; ev: GameEvent[]
 }
 interface In { x: number; y: number; n: number; r: number; g: number; h: boolean; sn: number; sr: number }
 interface AI { t: number; tg: number; ex: number; ey: number; wait: number }
@@ -20,22 +20,24 @@ export class DuckSim implements GameHost<DuckGame> {
     const o = ctx.options, mode = (['camp', 'duel', 'team'].includes(o.mode) ? o.mode : 'camp') as DuckGame['mode'], n = ctx.players.length; this.r = rng(ctx.seed)
     this.lv = { easy: 0.3, mid: 0.6, hard: 0.92 }[o.bots ?? 'mid'] ?? 0.6; this.aid = { easy: 0.05, mid: 0.022, hard: 0 }[o.aid ?? 'mid'] ?? 0.022
     const rounds = mode === 'camp' ? 1 : clamp(Number(o.rounds) || 4, 2, 7), pool = [...DUEL].sort(() => this.r() - 0.5), list = mode === 'camp' ? [clamp(Number(o.stage) || 1, 1, STAGES.length) - 1] : [...pool.slice(0, rounds - 1), 10]
-    this.state = { mode, phase: 'ready', t: 0, left: 0, stage: list[0], round: 0, rounds, list, quota: 0, total: 0, x2: false, slow: 0, b: [], splat: [], pass: 0, note: '', ev: this.ev.list, p: ctx.players.map((p, i) => { this.inp.set(p.id, { x: 0, y: 0, n: 0, r: 0, g: 0, h: false, sn: 0, sr: 0 }); if (!p.online) this.off.add(p.id); this.ai.push({ t: 0, tg: -1, ex: 0, ey: 0, wait: this.r() }); return { id: p.id, team: i % 2, x: ((i + 0.5) / n) * 1.4 - 0.7, y: 0, gun: 0, ammo: GUNS[0].ammo, rel: 0, cd: 0, pts: 0, combo: 0, best: 0, shots: 0, hits: 0, pow: '', pt: 0, got: 0 } as Hunter }) }
+    this.cams = new CamWait(ctx.options.ctl === 'cam', ctx.players)
+    this.state = { mode, phase: 'ready', t: 0, left: 0, stage: list[0], round: 0, rounds, list, quota: 0, total: 0, wait: 0, x2: false, slow: 0, b: [], splat: [], pass: 0, note: '', ev: this.ev.list, p: ctx.players.map((p, i) => { this.inp.set(p.id, { x: 0, y: 0, n: 0, r: 0, g: 0, h: false, sn: 0, sr: 0 }); if (!p.online) this.off.add(p.id); this.ai.push({ t: 0, tg: -1, ex: 0, ey: 0, wait: this.r() }); return { id: p.id, team: i % 2, x: ((i + 0.5) / n) * 1.4 - 0.7, y: 0, gun: 0, ammo: GUNS[0].ammo, rel: 0, cd: 0, pts: 0, combo: 0, best: 0, shots: 0, hits: 0, pow: '', pt: 0, got: 0 } as Hunter }) }
     this.open(0)
   }
   private get S(): Stage { return STAGES[this.state.stage] }
   private bot(i: number) { const p = this.ctx.players[i]; return p.bot || this.off.has(p.id) }
   private open(k: number) { const s = this.state, n = s.p.length; s.round = k; s.stage = s.list[k]; s.phase = 'ready'; s.t = 0; s.b = []; s.splat = []; s.slow = 0; s.left = this.S.secs; s.x2 = s.mode !== 'camp' && k === s.rounds - 1; s.quota = s.mode === 'camp' ? Math.round((this.S.quota * 1.25 * n ** 0.7) / 50) * 50 : 0; this.mv.clear(); this.spawnT = 0.3; this.eggT = 5; this.giftT = 9; this.bossSeen = false; this.base = s.p.map((p) => p.pts); for (const p of s.p) { p.ammo = GUNS[p.gun].ammo; p.rel = p.cd = p.pt = 0; p.pow = ''; p.combo = 0; p.got = 0 } this.ev.push('card') }
-  setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); const q = this.inp.get(id); if (q) q.h = false }
+  private cams: CamWait
+  setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); if (!on) this.cams.drop(id); const q = this.inp.get(id); if (q) q.h = false }
   input(id: string, d: any) {
-    const q = this.inp.get(id), i = this.state.p.findIndex((p) => p.id === id); if (!q || !d || i < 0) return; const p = this.state.p[i]
+    const q = this.inp.get(id), i = this.state.p.findIndex((p) => p.id === id); if (!q || !d || i < 0) return; const p = this.state.p[i]; this.cams.note(id, d)
     q.x = num(d.x, -1.05, 1.05); q.y = num(d.y, -1.05, 1.05); q.h = !!d.h
     for (const [k, sk] of [['n', 'sn'], ['r', 'sr']] as const) if (Number.isInteger(d[k])) { if (d[k] < q[sk]) q[sk] = d[k]; q[k] = min(d[k], q[sk] + 2) }
     if ([0, 1, 2].includes(d.g) && d.g !== p.gun) { p.gun = d.g; p.ammo = 0; p.rel = 0.5 }
     if (q.n > q.sn) { q.sn = q.n; p.x = num(d.sx, -1.05, 1.05); p.y = num(d.sy, -1.05, 1.05); this.fire(i) } if (q.r > q.sr) { q.sr = q.r; this.reload(i) }
   }
   snapshot() { return this.state }
-  hud(id: string) { const s = this.state, i = s.p.findIndex((p) => p.id === id), p = s.p[i]; return p ? { phase: s.phase, pts: p.pts, combo: p.combo, ammo: p.ammo, gun: p.gun, rel: p.rel > 0, pow: p.pow, team: s.mode === 'team' ? p.team : -1, rank: 1 + s.p.filter((q) => q.pts > p.pts).length, n: s.p.length } : null }
+  hud(id: string) { const s = this.state, i = s.p.findIndex((p) => p.id === id), p = s.p[i]; return p ? { phase: s.phase, wait: s.wait, pts: p.pts, combo: p.combo, ammo: p.ammo, gun: p.gun, rel: p.rel > 0, pow: p.pow, team: s.mode === 'team' ? p.team : -1, rank: 1 + s.p.filter((q) => q.pts > p.pts).length, n: s.p.length } : null }
 
   private reload(i: number) { const p = this.state.p[i], g = GUNS[p.gun]; if (p.rel > 0 || p.ammo >= g.ammo) return; p.rel = g.rel; this.ev.push('rel', { a: i }); this.ctx.sound(p.id, 'rack') }
   /** Bắn vào đúng chỗ tâm ngắm đang chỉ. */
@@ -74,7 +76,7 @@ export class DuckSim implements GameHost<DuckGame> {
   }
   step(dt: number) {
     const s = this.state; if (this.done) return; s.t += dt
-    if (s.phase === 'ready') { this.aim(dt); if (s.t > 4.2) { s.phase = 'play'; s.t = 0; this.ev.push('go') } return }
+    if (s.phase === 'ready') { this.aim(dt); s.wait = this.cams.step(dt); if (s.wait) s.t = min(s.t, 0.5); if (s.t > 4.2) { s.phase = 'play'; s.t = 0; this.ev.push('go') } return }
     if (s.phase === 'play') {
       s.left = max(0, s.left - dt); s.slow = max(0, s.slow - dt); this.flow(dt); this.fly(dt * (s.slow > 0 ? 0.35 : 1)); this.aim(dt)
       const won = this.S.boss && this.bossSeen && !s.b.some((b) => DUCK[b.k].boss && !b.st); if (s.left <= 0 || won) { s.phase = 'sum'; s.t = 0; s.slow = 0; for (const b of s.b) if (!b.st) b.st = 2; s.total = s.p.reduce((a, p, i) => a + p.pts - this.base[i], 0); s.pass = s.mode !== 'camp' ? 1 : this.S.boss ? (won ? (s.left > this.S.secs * 0.45 ? 3 : s.left > this.S.secs * 0.2 ? 2 : 1) : 0) : s.total >= s.quota * 1.7 ? 3 : s.total >= s.quota * 1.35 ? 2 : s.total >= s.quota ? 1 : 0; this.ev.push('sum', { a: s.pass }) }

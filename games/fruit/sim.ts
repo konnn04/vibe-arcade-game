@@ -1,9 +1,9 @@
-import { clamp, EventLog, msg, rng, type GameEvent, type GameHost, type HostCtx, type Rng } from '@arcade/sdk'
+import { CamWait, clamp, EventLog, msg, rng, type GameEvent, type GameHost, type HostCtx, type Rng } from '@arcade/sdk'
 import { ASP, COMMON, comboPts, FRUIT, type Kind } from './data'
 
-export interface Cutter { id: string; team: number; x: number; y: number; /** Lưỡi dao đang chạm. */ d: boolean; pts: number; cut: number; best: number; cn: number; /** Còn bao lâu dao bị mẻ. */ stun: number; x2: number }
+export interface Cutter { id: string; team: number; x: number; y: number; /** Lưỡi dao đang chạm. */ d: boolean; pts: number; cut: number; best: number; cn: number; /** Còn bao lâu dao bị mẻ. */ stun: number; x2: number; /** Chơi bằng cam: tay đang rê, chưa chém. */ o: boolean }
 export interface Fruit { id: number; k: Kind; x: number; y: number; vx: number; vy: number; r: number; hp: number; max: number; t: number }
-export interface FruitGame { mode: 'duel' | 'team' | 'coop'; phase: 'ready' | 'play' | 'over'; t: number; left: number; total: number; lives: number; wave: number; slow: number; rush: number; p: Cutter[]; f: Fruit[]; ev: GameEvent[] }
+export interface FruitGame { mode: 'duel' | 'team' | 'coop'; phase: 'ready' | 'play' | 'over'; t: number; left: number; total: number; /** Còn mấy người đang bật cam. */ wait: number; lives: number; wave: number; slow: number; rush: number; p: Cutter[]; f: Fruit[]; ev: GameEvent[] }
 interface Hand { s: number; px: number; py: number; down: boolean; inside: Set<number>; ct: number }
 interface AI { wait: number; t: number; dur: number; x0: number; y0: number; x1: number; y1: number }
 const { max, min, hypot, floor, sin, PI } = Math, G = 1.75, LIFT = 9
@@ -14,25 +14,25 @@ export const reach = (x: number, y: number, a: number, b: number, c: number, d: 
 export class FruitSim implements GameHost<FruitGame> {
   state: FruitGame
   private r: Rng; private ev = new EventLog(); private hands: Hand[]; private ai: AI[]; private off = new Set<string>(); private ids = 0
-  private queue: { at: number; k: Kind; x: number; vx: number; vy: number; y?: number }[] = []; private nextT = 0.4; private clock = 0; private giftT = 11; private bossT: number; private done = false; private skill: number; private aid: number
+  private queue: { at: number; k: Kind; x: number; vx: number; vy: number; y?: number }[] = []; private nextT = 0.4; private clock = 0; private giftT = 11; private bossT: number; private done = false; private cams: CamWait; private skill: number; private aid: number
   constructor(private ctx: HostCtx) {
     const o = ctx.options, mode = (['duel', 'team', 'coop'].includes(o.mode) ? o.mode : 'duel') as FruitGame['mode'], left = mode === 'coop' ? 0 : clamp(Number(o.time) || 90, 30, 180)
     this.r = rng(ctx.seed); this.skill = { easy: 0.25, mid: 0.55, hard: 0.9 }[o.bots ?? 'mid'] ?? 0.55; this.aid = { easy: 0.06, mid: 0.03, hard: 0 }[o.aid ?? 'mid'] ?? 0.03; this.bossT = mode === 'coop' ? 1e9 : left * 0.5
-    this.state = { mode, phase: 'ready', t: 0, left, total: left, lives: 3, wave: 0, slow: 0, rush: 0, f: [], ev: this.ev.list, p: ctx.players.map((p, i) => ({ id: p.id, team: p.team ?? i % 2, x: 0, y: 0, d: false, pts: 0, cut: 0, best: 0, cn: 0, stun: 0, x2: 0 })) }
+    this.state = { mode, phase: 'ready', t: 0, left, total: left, wait: 0, lives: 3, wave: 0, slow: 0, rush: 0, f: [], ev: this.ev.list, p: ctx.players.map((p, i) => ({ id: p.id, team: p.team ?? i % 2, x: 0, y: 0, d: false, pts: 0, cut: 0, best: 0, cn: 0, stun: 0, x2: 0, o: false })) }; this.cams = new CamWait(o.ctl === 'cam', ctx.players)
     for (const p of ctx.players) if (!p.online) this.off.add(p.id)
     this.hands = ctx.players.map(() => ({ s: 0, px: 0, py: 0, down: false, inside: new Set(), ct: 0 })); this.ai = ctx.players.map(() => ({ wait: 0.5 + this.r(), t: 9, dur: 0.2, x0: 0, y0: 0, x1: 0, y1: 0 }))
   }
   private bot(i: number) { const p = this.ctx.players[i]; return p.bot || this.off.has(p.id) }
-  setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); const i = this.state.p.findIndex((p) => p.id === id); if (i >= 0) this.lift(i) }
+  setOnline(id: string, on: boolean) { on ? this.off.delete(id) : this.off.add(id); if (!on) this.cams.drop(id); const i = this.state.p.findIndex((p) => p.id === id); if (i >= 0) this.lift(i) }
   /** Điện thoại gửi vài điểm cuối của đường vuốt kèm số thứ tự, nên gói tin rớt cũng không đứt nhát chém. Điểm (9, 9) là nhấc tay. */
   input(id: string, d: any) {
     const i = this.state.p.findIndex((p) => p.id === id); if (i < 0 || !d || !fin(d.s) || !Array.isArray(d.p) || this.bot(i)) return
-    const h = this.hands[i], n = min(12, floor(d.p.length / 2)); if (d.s < h.s) h.s = d.s
+    this.cams.note(id, d); const h = this.hands[i], n = min(12, floor(d.p.length / 2)); if (d.s < h.s) h.s = d.s
     for (let k = max(0, n - max(0, d.s - h.s)); k < n; k++) { const x = d.p[k * 2], y = d.p[k * 2 + 1]; if (!fin(x) || !fin(y)) continue; if (x === LIFT) this.lift(i); else this.move(i, clamp(x, -1.1, 1.1) * ASP, clamp(y, -1.1, 1.1)) }
-    h.s = d.s
+    h.s = d.s; const q = this.state.p[i]; q.o = Array.isArray(d.c) && fin(d.c[0]) && fin(d.c[1]); if (q.o && !h.down) { q.x = clamp(d.c[0], -1.1, 1.1) * ASP; q.y = clamp(d.c[1], -1.1, 1.1) }
   }
   snapshot() { return this.state }
-  hud(id: string) { const s = this.state, p = s.p.find((q) => q.id === id); return p ? { phase: s.phase, mode: s.mode, pts: p.pts, cn: p.cn, stun: p.stun > 0, x2: p.x2 > 0, team: s.mode === 'team' ? p.team : -1, lives: s.lives, wave: s.wave, left: Math.ceil(s.left), rank: 1 + s.p.filter((q) => q.pts > p.pts).length, n: s.p.length } : null }
+  hud(id: string) { const s = this.state, p = s.p.find((q) => q.id === id); return p ? { phase: s.phase, wait: s.wait, mode: s.mode, pts: p.pts, cn: p.cn, stun: p.stun > 0, x2: p.x2 > 0, team: s.mode === 'team' ? p.team : -1, lives: s.lives, wave: s.wave, left: Math.ceil(s.left), rank: 1 + s.p.filter((q) => q.pts > p.pts).length, n: s.p.length } : null }
 
   private lift(i: number) { const h = this.hands[i]; h.down = false; h.inside.clear(); this.state.p[i].d = false }
   private move(i: number, x: number, y: number) {
@@ -85,7 +85,7 @@ export class FruitSim implements GameHost<FruitGame> {
 
   step(dt: number) {
     const s = this.state; if (this.done) return; s.t += dt
-    if (s.phase === 'ready') { if (s.t > 3.2) { s.phase = 'play'; s.t = 0; this.ev.push('go') } return }
+    if (s.phase === 'ready') { s.wait = this.cams.step(dt); if (s.wait) s.t = min(s.t, 0.5); if (s.t > 3.2) { s.phase = 'play'; s.t = 0; this.ev.push('go') } return }
     const q = dt * (s.slow > 0 ? 0.4 : 1); this.clock += q; s.slow = max(0, s.slow - dt)
     if (s.mode !== 'coop') { const was = Math.ceil(s.left); s.left = max(0, s.left - dt); if (s.left < 5 && Math.ceil(s.left) !== was) this.ev.push('tick') }
     if (s.rush > 0) { s.rush = max(0, s.rush - dt); if (this.r() < dt * 9) this.toss(this.pick()) }

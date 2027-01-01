@@ -1,5 +1,8 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Ván này chơi bằng cam. Mở kết nối bảo mật trước để được bật cam.': 'This round uses your camera. Open the secure connection first so it can be turned on.',
+  'Cam chỉ mở được qua kết nối bảo mật.': 'The camera only works over a secure connection.', 'Trình duyệt chưa cho dùng cam. Mở quyền máy ảnh cho trang này rồi thử lại.': 'The browser blocked the camera. Allow camera access for this page, then try again.', 'Không tìm thấy cam trước trên máy này.': 'No front camera was found on this phone.', 'Không khởi động được phần nhận diện tay.': 'Hand tracking could not start.',
+  'Giơ một bàn tay vào khung': 'Hold one hand inside the frame', 'Thử lại': 'Try again', 'Bấm Cho phép để bật cam trước': 'Tap Allow to turn on the front camera', 'Đang nạp bộ nhận diện tay… {0}%': 'Loading hand tracking… {0}%', 'Hình chỉ xử lý ngay trên máy này, không gửi đi đâu.': 'The picture is processed on this phone and never sent anywhere.', 'Chơi bằng vuốt': 'Play by touch',
   'Người đóng góp': 'Contributors',
   'Bộ bài đang lệch nhiều. Muốn chơi thật thì bấm Bắt đầu lần nữa.': 'This deck is far off balance. Press Start again to play it anyway.',
   'Trêu bạn cùng bàn': 'Tease someone at the table', 'Gạch': 'Brick', 'Dép': 'Flip-flop', 'Cà chua': 'Tomato', 'Hoa': 'Flower', 'Thả tim': 'Heart', 'Trà đá': 'Iced tea',

@@ -208,3 +208,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .tm-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: .6em .8em; border-radius: .9em; background: #fff4dc; color: var(--ink); } .tm-ask p { flex: 1 1 10em; margin: 0; font-weight: 800; } .tm-ask button { min-height: 44px; }
 .gmenu > .teams { grid-column: 2; grid-row: 1; align-self: end; justify-self: end; width: min(100%, 32em); padding: .9em 1.1em; border-left: 4px solid var(--ink); }
 .ph-foot .tm-ask { width: 100%; text-align: left; }
+.ph-cam { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 15px; text-align: center; } .ph-cam .button { min-height: 40px; padding: 6px 14px; }

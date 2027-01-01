@@ -87,6 +87,8 @@ export interface GameManifest {
   /** Điện thoại có nút ném gạch, tặng hoa. View phải có seatAt. */
   toss?: boolean
   phoneView(o: Options): boolean
+  /** Ván này điều khiển bằng cam điện thoại: điện thoại được nhắc vào bằng https từ trước. */
+  cam?(o: Options): boolean
   /** Nạp thêm lựa chọn lưu trên máy chủ, gọi mỗi khi mở game hoặc gặp lựa chọn lạ. */
   boot?(): Promise<void>
 }
@@ -151,5 +153,7 @@ export interface ControllerProps<H = any> {
   players: GamePlayer[]
   options: Options
   caps: Caps
+  /** Đường vào lại đúng chỗ này bằng https, khi đang ở http. */
+  secure?: string
 }
 export interface ControllerModule { default: ComponentType<ControllerProps> }

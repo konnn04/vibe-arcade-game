@@ -31,6 +31,12 @@ if (location.hash.length > 1) {
   history.replaceState(null, '', location.pathname + location.search)
 }
 
+/** Link vào lại phòng này bằng https, giữ nguyên tên và chỗ ngồi. Đang ở https rồi thì rỗng. */
+function useSecure(room: string) {
+  const [port, set] = useState(0)
+  useEffect(() => { if (!window.isSecureContext) getInfo().then((i) => set(i.httpsPort ?? 0)).catch(() => {}) }, [])
+  return (name: string) => (port ? `https://${location.hostname}:${port}/?room=${room}${q.has('dev') ? '&dev=1' : ''}#${new URLSearchParams({ l: getLang(), n: name, t: load('token-' + room) })}` : '')
+}
 /** Chờ một mẫu cảm biến thật, vì nhiều máy có API nhưng không có con quay. */
 function probeGyro(ms = 900): Promise<boolean> {
   return new Promise((res) => {
@@ -81,11 +87,10 @@ function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Ca
   const muted = useSyncExternalStore(subscribeAudio, getMuted)
   const [name, setName] = useState(load('name'))
   const [busy, setBusy] = useState(false)
-  const [https, setHttps] = useState('')
+  const https = useSecure(room)(name)
   const secure = window.isSecureContext
   const touch = navigator.maxTouchPoints > 0
   const vib = 'vibrate' in navigator
-  useEffect(() => { if (!secure) getInfo().then((i) => i.httpsPort && setHttps(`https://${location.hostname}:${i.httpsPort}/?room=${room}`)).catch(() => {}) }, [])
   const join = async () => {
     setBusy(true)
     const nm = name.trim()
@@ -118,7 +123,7 @@ function Join({ room, back, go }: { room: string; back(): void; go(n: Net, c: Ca
       <div className="veil-ic"><AudioButton /><LangButton /></div>
       {https && <details className="tilt"><summary>{tr('Tôi muốn lái bằng cách nghiêng máy')}</summary>
         <p>{tr('Trình duyệt sẽ báo kết nối không riêng tư, vì chứng chỉ do chính máy chủ trong nhà bạn tạo ra. Chọn “Nâng cao”, rồi “Tiếp tục truy cập”.')}</p>
-        <a className="button" href={`${https}${q.has('dev') ? '&dev=1' : ''}#${new URLSearchParams({ l: getLang(), n: name, t: load('token-' + room) })}`}>{tr('Mở kết nối bảo mật')}</a></details>}
+        <a className="button" href={https}>{tr('Mở kết nối bảo mật')}</a></details>}
     </main>
   )
 }
@@ -156,6 +161,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
 
   const nav = (a: string, v?: unknown) => { if (a !== 'aim') buzz(10); net.send('host', { k: 'nav', a, v }) }
   const meIn = st?.players.find((p) => p.id === s.me?.id)
+  const secure = useSecure(s.room)(load('name'))
   const leader = !!s.me && st?.leader === s.me.id
   const hostOn = s.members.some((m) => m.host && m.online)
   const g = gameById(st?.game ?? null)
@@ -164,7 +170,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
   const gfxBtn = <GfxButton tv={leader && st?.gfx ? { g: st.gfx, set: (v) => net.send('host', { k: 'nav', a: 'gfx', v }) } : undefined} />
   let body
   if (!st || !s.me) body = <main className="landing"><div className="spin" /><h1>{tr('Đang vào phòng')}</h1></main>
-  else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} />
+  else if (active && g) body = <Controller net={net} st={st} hud={hud} caps={caps} me={meIn!} secure={secure} />
   else {
     const quit = () => { net.leave(); exit(true) }
     const top = <header className="ph-top" style={{ background: color }}>{mine && <button className="ph-pet" aria-label={tr('Đổi nhân vật')} onClick={() => setLook(true)}><PetPic look={mine} /></button>}<b>{s.members.find((m) => m.id === s.me!.id)?.name || `P${s.me.slot + 1}`}</b><span>{s.room}<small> · {s.ping} ms{caps.gyro ? ' · ' + tr('có nghiêng') : ''}</small></span><AudioButton />{gfxBtn}<FullButton /><LangButton /><button className="ph-x" aria-label={tr('Rời phòng')} onClick={quit}>×</button></header>
@@ -178,9 +184,10 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
     const ready = !!st.rsvp?.includes(s.me.id)
     const fix = g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>
     const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
+    const camera = g?.cam?.(st.options) && secure && <p className="ph-cam"><span>{tr('Ván này chơi bằng cam. Mở kết nối bảo mật trước để được bật cam.')}</span><a className="button" href={secure}>{tr('Mở kết nối bảo mật')}</a></p>
     const note = st.note && <p className="note">{tr(st.note)}</p>
     if (st.phase === 'results' && meIn) body = <main className="ph two">{top}<div className="ph-foot"><h1>{st.result && tr(st.result.title)}</h1>{leader ? <>{note}<AfterMatch st={st} nav={nav} /></> : <p>{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}</div><div className="ph-body"><Ranking st={st} me={s.me.id} /></div></main>
-    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{controls}{note}<ReadyList st={st} members={s.members} />{leader ? <div className="acts"><button className="big" onClick={() => nav('start', st.go ? 'now' : undefined)}><Ico n="start" />{tr(st.go ? 'Vào luôn' : 'Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><div className="acts"><button className={'big' + (ready ? ' is-set' : '')} aria-pressed={ready} onClick={() => { buzz(15); net.send('host', { k: 'rsvp', v: !ready }) }}><Ico n={ready ? 'ok' : 'start'} />{tr(ready ? 'Đã sẵn sàng' : 'Sẵn sàng')}</button><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><TeamBoard st={st} members={s.members} me={s.me.id} leader={leader} send={(d) => { buzz(10); net.send('host', d) }} /><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
+    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{controls}{camera}{note}<ReadyList st={st} members={s.members} />{leader ? <div className="acts"><button className="big" onClick={() => nav('start', st.go ? 'now' : undefined)}><Ico n="start" />{tr(st.go ? 'Vào luôn' : 'Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><div className="acts"><button className={'big' + (ready ? ' is-set' : '')} aria-pressed={ready} onClick={() => { buzz(15); net.send('host', { k: 'rsvp', v: !ready }) }}><Ico n={ready ? 'ok' : 'start'} />{tr(ready ? 'Đã sẵn sàng' : 'Sẵn sàng')}</button><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><TeamBoard st={st} members={s.members} me={s.me.id} leader={leader} send={(d) => { buzz(10); net.send('host', d) }} /><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
     else if (st.phase === 'lobby' || (!g && leader)) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}{!leader && <p className="ph-hint">{tr('Trưởng phòng mở game. Bạn thích game nào thì gửi yêu cầu.')}</p>}<GameList st={st} members={s.members} nav={nav} want={leader ? undefined : { mine: st.wants?.[s.me.id], send: (v) => { buzz(15); net.send('host', { k: 'want', v }) } }} /></div></main>
     else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><Clip id={g.id} /><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></> : <p className="lead">{tr(!g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
   }
@@ -221,7 +228,7 @@ function EditPad({ id, st, caps, me, done }: { id: string; st: RoomState; caps: 
     {wrongWay && <div className="veil solid"><div className="veil-in"><div className="turn landscape" /><h1>{tr('Xoay ngang điện thoại')}</h1><button onClick={done}>{tr('Xong')}</button></div></div>}</div>
 }
 
-function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: any; caps: Caps; me: RoomState['players'][number] }) {
+function Controller({ net, st, hud, caps, me, secure }: { net: Net; st: RoomState; hud: any; caps: Caps; secure: string; me: RoomState['players'][number] }) {
   const g = gameById(st.game)!
   const [C, setC] = useState<ComponentType<ControllerProps> | null>(null)
   const [err, setErr] = useState(false)
@@ -244,7 +251,7 @@ function Controller({ net, st, hud, caps, me }: { net: Net; st: RoomState; hud: 
   return (
     <div className={`controller ${phoneView ? 'pad-glass' : ''}`}>
       {phoneView && <RemoteStage net={net} st={st} mode="phone" focus={me.id} onError={g.id === 'golf' ? () => setFallback(true) : undefined} onReady={() => setViewOk(true)} />}
-      {C && (ok || seen > 0) && <C send={send} paused={st.phase === 'paused'} hud={hud} me={me} players={st.players} options={fallback ? { ...st.options, view: 'tv' } : st.options} caps={caps} />}
+      {C && (ok || seen > 0) && <C send={send} paused={st.phase === 'paused'} hud={hud} me={me} players={st.players} options={fallback ? { ...st.options, view: 'tv' } : st.options} caps={caps} secure={secure} />}
       {(st.phase === 'loading' || !C) && <div className="veil solid" style={{ background: g.accent }}><div className="veil-in"><h1>{tr(g.title)}</h1>{err ? <><p className="lead">{tr('Tải tay cầm thất bại.')}</p><button className="big" onClick={() => location.reload()}>{tr('Tải lại')}</button></> : <><ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul><p className="lead">{tr(C && viewOk ? 'Đang chờ người khác…' : 'Đang tải tay cầm…')}</p></>}</div></div>}
       {wrongWay && <div className="veil solid"><div className="veil-in"><div className={`turn ${way}`} /><h1>{tr(way === 'landscape' ? 'Xoay ngang điện thoại' : 'Dựng dọc điện thoại')}</h1></div></div>}
     </div>

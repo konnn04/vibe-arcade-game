@@ -8,6 +8,11 @@ export default help({
     },
     stage: { _: ['Qua một màn thì mở màn sau. Điểm càng cao càng nhiều sao.', 'Clear a stage to unlock the next. Higher scores earn more stars.'] },
     rounds: { _: ['Mỗi vòng khoảng một phút, tính cả lúc đọc luật.', 'Each round takes about a minute including the rule card.'] },
+    ctl: {
+      _: ['Cách ngắm và bắn.', 'How you aim and shoot.'],
+      touch: ['Chĩa điện thoại lên TV, máy không có cảm biến thì vuốt.', 'Point the phone at the TV, or drag if it has no sensor.'],
+      cam: ['Dựng điện thoại lên, tay làm hình khẩu súng trước cam. Cần mở kết nối bảo mật; hình không rời khỏi điện thoại.', 'Stand the phone up and make a finger gun in front of its camera. Needs the secure connection, and the picture never leaves the phone.'],
+    },
     aid: {
       _: ['Đạn được phép lệch bao nhiêu mà vẫn tính trúng.', 'How far off a shot can be and still count.'],
       easy: ['Hợp trẻ nhỏ và người mới.', 'Good for small kids and first timers.'],
@@ -22,6 +27,10 @@ export default help({
       ['Muốn ngắm bằng cách chĩa máy thì vào phòng bằng kết nối bảo mật, ở mục nghiêng máy lúc nhập tên.', 'Pointing needs the secure connection, found in the tilt section where you type your name.'],
       ['Tâm ngắm bị lệch thì chĩa vào giữa TV rồi bấm Về giữa.', 'If the crosshair drifts, point at the middle of the TV and press Centre.'],
       ['Không có cảm biến thì vuốt ngón tay trên màn hình để ngắm.', 'Without a sensor, drag on the screen to aim.']],
+    [['Bắn bằng cam', 'Playing with the camera'],
+      ['Dựng điện thoại trước mặt, cách bạn nửa mét tới một mét, chỗ đủ sáng.', 'Stand the phone half a metre to a metre in front of you in good light.'],
+      ['Giơ ngón trỏ và ngón cái như khẩu súng. Ngón trỏ chỉ lên trên, đừng chĩa thẳng vào cam. Di tay để ngắm, gập ngón cái để bắn.', 'Hold out your index finger and thumb like a gun, pointing up and not straight into the camera. Move your hand to aim and fold the thumb to shoot.'],
+      ['Xoè cả bàn tay để nạp đạn.', 'Open your whole hand to reload.']],
     [['Ghi điểm', 'Scoring'],
       ['Cứ năm phát trúng liền nhau thì điểm nhân thêm nửa lần, tới gấp ba. Bắn trượt là mất chuỗi.', 'Every five hits in a row adds half a multiplier, up to triple. One miss resets it.'],
       ['Trúng ngay giữa con vịt được thêm 40 điểm.', 'A dead centre hit adds 40 points.'],

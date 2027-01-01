@@ -1,5 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
+  'Điều khiển': 'Controls', 'Cam điện thoại': 'Phone camera', 'Bật cam điện thoại': 'Turn on your phone camera', 'Dựng điện thoại lên, cam trước nhìn vào bạn. Còn chờ {0} người': 'Stand your phone up with the front camera facing you. Waiting for {0}',
+  'Vuốt': 'Swipe', 'Dựng máy lên, lùi lại chừng một sải tay. Khung nét đứt là màn hình TV, vung ngón trỏ để chém.': 'Stand the phone up and step back about an arm’s length. The dashed frame is the TV. Swing your index finger to slice.',
   'Chém Hoa Quả': 'Fruit Slash', 'Vuốt điện thoại, trái cây trên TV xẻ đôi': 'Swipe your phone to slice fruit on the TV',
   'Vuốt trên điện thoại, lưỡi dao của bạn quét đúng chỗ đó trên TV': 'Swipe on your phone and your blade sweeps the same spot on the TV', 'Một nhát trúng từ ba trái trở lên được thưởng thêm': 'Three or more fruits in one go earn a bonus', 'Đừng chạm bom: mất điểm và dao mẻ một lúc': 'Avoid bombs: they cost points and dull your blade', 'Dừa và sầu riêng vỏ cứng, phải chém vài nhát': 'Coconuts and durians are tough and take a few cuts',
   'Chế độ': 'Mode', 'Đấu điểm': 'Score battle', 'Hai đội': 'Two teams', 'Cùng giữ vườn': 'Guard the orchard', 'Thời gian': 'Time', '1 phút': '1 minute', '1 phút rưỡi': '1 and a half minutes', '2 phút rưỡi': '2 and a half minutes', 'Dao to': 'Blade size', 'To': 'Large', 'Vừa': 'Medium', 'Mảnh': 'Thin', 'Độ khó của máy': 'Bot difficulty', 'Dễ': 'Easy', 'Khó': 'Hard',

@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.26.0
+
+- **Play with your phone camera.** Fruit Slash and Duck Boss have a new Controls option: Phone camera. Stand the phone up with the front camera facing you, and a live preview shows your hand and the area that matches the TV. Swing your index finger to slice fruit. For ducks, make a finger gun, fold your thumb to shoot and open your hand to reload.
+- The round waits until everyone's camera is on, and anyone can switch back to touch. Hand tracking runs on the phone itself, and the picture never leaves it. The camera needs the secure connection, and your phone shows the button for it before the round.
+- The host file is about 22 MB larger because hand tracking is built in and works without internet.
+
 ## 0.25.0
 
 - **New game: Fruit Slash.** Swipe your phone and your blade sweeps the same spot on the TV. Slice several fruits at once for a bonus and keep away from the bombs. Play a score battle, two teams, or guard the orchard together with three shared hearts. Coconuts and durians take several cuts, and King Durian drops in at half time for everyone to hack at.

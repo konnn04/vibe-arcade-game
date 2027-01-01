@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.bat eol=crlf
 *.png binary
+*.wasm binary
+*.task binary
+packages/sdk/src/hand/vendor/*.js -text
+packages/sdk/src/hand/vendor/*.mjs -text
