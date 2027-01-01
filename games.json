@@ -1,5 +1,5 @@
 {
-  "version": "0.24.0",
+  "version": "0.25.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -2423,6 +2423,119 @@
         "modes": [
           "Hai đường, 8 đến 11 phút",
           "Một đường, 5 đến 6 phút"
+        ]
+      }
+    },
+    {
+      "id": "fruit",
+      "shareImage": "games/fruit/share.jpg",
+      "contributors": [
+        "Konnn04",
+        "ai:Claude"
+      ],
+      "kind": "action",
+      "accent": "#d8382c",
+      "tags": "chem trai cay hoa qua fruit ninja dao kiem camera ban tay",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "defaultPlayers": 8,
+      "maxSeats": 8,
+      "orientation": "landscape",
+      "usesTilt": false,
+      "phoneView": false,
+      "cover": "games/fruit/cover.webp",
+      "video": "games/fruit/clip.mp4",
+      "images": [],
+      "en": {
+        "title": "Fruit Slash",
+        "tagline": "Swipe your phone to slice fruit on the TV",
+        "howto": [
+          "Swipe on your phone and your blade sweeps the same spot on the TV",
+          "Three or more fruits in one go earn a bonus",
+          "Avoid bombs: they cost points and dull your blade",
+          "Coconuts and durians are tough and take a few cuts"
+        ],
+        "guide": [
+          {
+            "title": "Slicing",
+            "lines": [
+              "The frame on your phone is the TV screen. Watch the TV and swipe quickly through the fruit.",
+              "Holding still does nothing. You have to swipe."
+            ]
+          },
+          {
+            "title": "Scoring",
+            "lines": [
+              "Three or more fruits in quick succession earn a bonus that grows fast.",
+              "A cut through the middle adds 5 points.",
+              "Limes are small but worth more. Coconuts take 2 cuts and durians 3."
+            ]
+          },
+          {
+            "title": "Special fruit",
+            "lines": [
+              "The frozen mango slows everything for 5 seconds.",
+              "The golden orange doubles your points for 8 seconds.",
+              "The firecracker apple brings a rain of fruit."
+            ]
+          },
+          {
+            "title": "Watch for",
+            "lines": [
+              "Touching a bomb costs 40 points and dulls your blade for a second and a half."
+            ]
+          }
+        ],
+        "modes": [
+          "Score battle",
+          "Two teams",
+          "Guard the orchard"
+        ]
+      },
+      "vi": {
+        "title": "Chém Hoa Quả",
+        "tagline": "Vuốt điện thoại, trái cây trên TV xẻ đôi",
+        "howto": [
+          "Vuốt trên điện thoại, lưỡi dao của bạn quét đúng chỗ đó trên TV",
+          "Một nhát trúng từ ba trái trở lên được thưởng thêm",
+          "Đừng chạm bom: mất điểm và dao mẻ một lúc",
+          "Dừa và sầu riêng vỏ cứng, phải chém vài nhát"
+        ],
+        "guide": [
+          {
+            "title": "Cách chém",
+            "lines": [
+              "Khung trên điện thoại chính là màn hình TV. Nhìn TV và vuốt nhanh qua trái cây.",
+              "Chạm yên một chỗ không chém được, phải vuốt."
+            ]
+          },
+          {
+            "title": "Ghi điểm",
+            "lines": [
+              "Liền tay từ ba trái trở lên được thưởng, càng nhiều trái thưởng càng lớn.",
+              "Chém ngay giữa trái được thêm 5 điểm.",
+              "Chanh nhỏ nhưng nhiều điểm. Dừa phải chém 2 nhát, sầu riêng 3 nhát."
+            ]
+          },
+          {
+            "title": "Trái đặc biệt",
+            "lines": [
+              "Xoài đá làm mọi thứ chậm lại 5 giây.",
+              "Cam vàng nhân đôi điểm của người chém trong 8 giây.",
+              "Táo pháo làm trái cây rơi như mưa."
+            ]
+          },
+          {
+            "title": "Để ý",
+            "lines": [
+              "Chạm bom thì mất 40 điểm và dao mẻ một giây rưỡi."
+            ]
+          }
+        ],
+        "modes": [
+          "Đấu điểm",
+          "Hai đội",
+          "Cùng giữ vườn"
         ]
       }
     },
