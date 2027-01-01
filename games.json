@@ -1,5 +1,5 @@
 {
-  "version": "0.23.0",
+  "version": "0.24.0",
   "donate": "https://ko-fi.com/konnn04",
   "contributors": {
     "Konnn04": {
@@ -39,7 +39,7 @@
         "tagline": "An old village at night: who is a wolf in disguise?",
         "howto": [
           "Everyone has a secret role on their phone. Let nobody see it",
-          "Night: everyone picks someone on their phone. The phone says what the pick is for",
+          "Night: when it is your turn, your phone buzzes three times. Players without a power sleep",
           "Day: work out who is a wolf, nominate someone, then vote hang or spare",
           "The village wins when all wolves are hanged. Wolves win when they match everyone else"
         ],
@@ -57,7 +57,7 @@
             "lines": [
               "Your phone tells you what your pick does: bite, read, guard, save...",
               "Pick someone, then press the gold button to confirm.",
-              "People without powers pick too, so looking around gives nothing away.",
+              "Your phone buzzes three times when it is your turn. People without powers just sleep.",
               "Then everyone gets a letter. Flip it to see what you learned."
             ]
           },
@@ -106,7 +106,7 @@
         "tagline": "Đêm làng cổ, ai là sói đội lốt người",
         "howto": [
           "Mỗi người có một vai bí mật trên điện thoại. Đừng cho ai thấy",
-          "Đêm: ai cũng chọn một người trên điện thoại. Điện thoại nói rõ chọn để làm gì",
+          "Đêm: tới lượt ai thì điện thoại người đó rung ba nhịp. Ai không có phép thì ngủ",
           "Ngày: bàn xem ai là sói, đề cử một người rồi bỏ phiếu treo hay tha",
           "Dân làng thắng khi treo hết sói. Sói thắng khi đông bằng phe còn lại"
         ],
@@ -124,7 +124,7 @@
             "lines": [
               "Điện thoại nói rõ bạn chọn người để làm gì: cắn, soi, bảo vệ, cứu...",
               "Chọn một người, rồi bấm nút vàng ở dưới để xác nhận.",
-              "Người không có phép cũng chọn. Vì vậy nhìn quanh không đoán được ai là gì.",
+              "Tới lượt ai thì điện thoại người đó rung ba nhịp. Người không có phép cứ ngủ.",
               "Sau đó ai cũng nhận một lá tin. Lật ra để xem bạn biết được gì."
             ]
           },
