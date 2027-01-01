@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## 0.25.0
+
+- **Game mới: Chém Hoa Quả.** Vuốt trên điện thoại, lưỡi dao quét đúng chỗ đó trên TV. Chém nhiều trái liền tay được thưởng, nhớ né bom. Có đấu điểm, hai đội, và cùng giữ vườn chung ba tim. Dừa với sầu riêng phải chém vài nhát, giữa trận có Sầu Riêng Vua ra cho cả nhà xúm vào.
+
 ## 0.24.0
 
 - **Ma Sói: tự lập bộ bài.** Chọn vai, số sói, số người, có thước đo cho biết bộ bài nghiêng về phe nào và nên sửa gì. Bộ lệch quá nhiều thì phải bấm Bắt đầu hai lần.

@@ -2,6 +2,10 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.25.0
+
+- **New game: Fruit Slash.** Swipe your phone and your blade sweeps the same spot on the TV. Slice several fruits at once for a bonus and keep away from the bombs. Play a score battle, two teams, or guard the orchard together with three shared hearts. Coconuts and durians take several cuts, and King Durian drops in at half time for everyone to hack at.
+
 ## 0.24.0
 
 - **Werewolf: build your own deck.** Pick the roles, wolves and village size, and a balance meter shows who the deck favours and how to fix it. A badly lopsided deck asks you to press Start twice.

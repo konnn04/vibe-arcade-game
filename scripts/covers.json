@@ -15,6 +15,7 @@
   "cook": {"warm": 25, "h": "all", "cam": 1, "az": 20, "el": 28, "d": 5},
   "dance": {"warm": 14, "h": [0, 1], "d": 3.4, "el": 10, "az": -12},
   "dash": {"warm": 12, "h": 0, "d": 4.6, "az": 15},
+  "fruit": {"warm": 3.4, "settle": 500, "run": "const s=g.state; s.f=[]; for(const [k,x,y] of [['dh',-0.62,0.42],['thom',0.62,0.5],['xoai',-0.95,-0.1],['long',0.98,-0.02],['dua',0.45,-0.55],['tao',-0.45,-0.62],['bom',0.98,-0.62]]) g.add(k,x,y,0,0); const e=(k,x,y,z)=>g.ev.push('cut',{a:0,x,y,b:k,z}); e('cam',0.02,0.62,0.5); setTimeout(()=>e('dh',0,-0.02,0.5),250)", "at": "[0,0,0,1]", "abs": true, "el": 2, "d": 12.5},
   "duck": {"warm": 14, "o": {"mode": "duel"}, "d": 0.8, "az": 10, "el": 6},
   "dungeon": {"warm": 70, "h": 0, "el": 24, "d": 4, "az": 25},
   "duo": {"warm": 7, "bots": 1, "h": [0, 1], "cam": 1, "az": 15, "d": 4.5, "el": 10},

@@ -10,7 +10,7 @@ const clips = import.meta.glob<string>('../../games/*/clip.mp4', { eager: true, 
 const screens = import.meta.glob<ScreenModule>('../../games/*/screen.ts')
 const pads = import.meta.glob<ControllerModule>('../../games/*/controller.tsx')
 
-const order = ['wolf', 'goose', 'draw', 'party', 'golf', 'tower', 'movers', 'hide', 'dungeon', 'net', 'band', 'bluff', 'poker', 'fps', 'survival', 'moba', 'duck', 'dance', 'raid', 'dash', 'snake', 'tycoon', 'tuong', 'caro', 'cook', 'ball', 'ludo', 'stick', 'bomb', 'fish', 'fight', 'brawl', 'kart', 'zombie', 'duo', 'tank', 'pool', 'buckshot', 'uno', 'tienlen', 'xidach']
+const order = ['wolf', 'goose', 'draw', 'party', 'golf', 'tower', 'movers', 'hide', 'dungeon', 'net', 'band', 'bluff', 'poker', 'fps', 'survival', 'moba', 'fruit', 'duck', 'dance', 'raid', 'dash', 'snake', 'tycoon', 'tuong', 'caro', 'cook', 'ball', 'ludo', 'stick', 'bomb', 'fish', 'fight', 'brawl', 'kart', 'zombie', 'duo', 'tank', 'pool', 'buckshot', 'uno', 'tienlen', 'xidach']
 const rank = (id: string) => (order.indexOf(id) + 1 || 99)
 const dir = (id: string) => `../../games/${id}/`
 
