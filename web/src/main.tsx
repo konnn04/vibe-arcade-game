@@ -1,3 +1,4 @@
+import './old'
 import { useEffect, useState } from 'react'
 import { tr } from '@arcade/sdk'
 import { LangButton, useLang } from '@arcade/sdk/controls'

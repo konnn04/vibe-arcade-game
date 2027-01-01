@@ -17,7 +17,7 @@ interface Flight { amt: number; from: string; to: string; seat: number; t: numbe
 interface Seat {
   root: THREE.Group; body: THREE.Group; hero: Hero; pos: THREE.Vector3; dir: THREE.Vector3; side: THREE.Vector3
   stack: THREE.Vector3; bet: THREE.Vector3; shown: THREE.Vector3; hold: THREE.Vector3
-  el: HTMLElement; betEl: HTMLElement; key: string; ledger: number; look: number; hop: number; sad: number; knock: number; toss: number; bubble: number; say: HTMLElement; w: number; hand: THREE.Vector3; eq: number
+  el: HTMLElement; betEl: HTMLElement; key: string; sized: string; wide: number; high: number; ledger: number; look: number; hop: number; sad: number; knock: number; toss: number; bubble: number; say: HTMLElement; w: number; hand: THREE.Vector3; eq: number
 }
 
 export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PKGame> {
@@ -57,7 +57,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PKGame> {
     const e = document.createElement('div'); e.className = 'pk-seat'; e.style.setProperty('--c', p.color); e.innerHTML = '<b></b><span></span><em></em>'; hud.append(e)
     const betEl = document.createElement('div'); betEl.className = 'pk-bet'; hud.append(betEl)
     const say = document.createElement('div'); say.className = 'pk-say'; hud.append(say)
-    return { root, body, hero, pos, dir, side, stack: at(1.02, 0.42), bet: at(1.88, 0), shown: at(1.38, -0.12), hold: at(0.98, -0.36, 1.46), el: e, betEl, key: '', ledger: 0, look: 0, hop: 0, sad: 0, knock: 0, toss: 0, bubble: 0, say, w: 0, hand: v3(), eq: -1 }
+    return { root, body, hero, pos, dir, side, stack: at(1.02, 0.42), bet: at(1.88, 0), shown: at(1.38, -0.12), hold: at(0.98, -0.36, 1.46), el: e, betEl, key: '', sized: '', wide: 0, high: 0, ledger: 0, look: 0, hop: 0, sad: 0, knock: 0, toss: 0, bubble: 0, say, w: 0, hand: v3(), eq: -1 }
   })
   const potAt = v3(0, TOP, -0.72)
   const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 60), cp = v3(0, 10.4, 6.4), cl = v3(0, 0.6, 0.2), wp = v3(), wl = v3(), V = v3()
@@ -264,8 +264,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PKGame> {
         // Ghế gần máy quay đặt bảng tên dưới ghế để khỏi che bàn
         const front = o.pos.z > 0.4
         const [x, y] = screen(tmp.set(o.pos.x * (front ? 1.04 : 1), front ? 0.35 : 3.05, o.pos.z * (front ? 1.12 : 1)))
-        const wide = o.el.offsetWidth / 2 + 4
-        o.el.style.left = clamp(x, wide, stage.W - wide) + 'px'; o.el.style.top = clamp(y, stage.H * 0.19, stage.H - o.el.offsetHeight - 4) + 'px'
+        // Đo cỡ bảng tên chỉ khi chữ đổi: đo mỗi khung hình bắt trình duyệt tính lại bố cục liên tục
+        if (o.sized !== o.key + stage.W) { o.sized = o.key + stage.W; o.wide = o.el.offsetWidth / 2 + 4; o.high = o.el.offsetHeight + 4 }
+        const wide = o.wide
+        o.el.style.left = clamp(x, wide, stage.W - wide) + 'px'; o.el.style.top = clamp(y, stage.H * 0.19, stage.H - o.high) + 'px'
         const amt = g.seats[i].bet
         const bt = amt ? num(amt) : ''
         if (o.betEl.textContent !== bt) { o.betEl.textContent = bt; o.betEl.style.visibility = bt ? 'visible' : 'hidden' }

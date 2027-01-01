@@ -10,7 +10,7 @@ export const shots = join(root, 'artifacts/tmp')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 export const chrome = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync)
 
-export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi' } = {}) {
+export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN, soft = !!process.env.CI, wide = [1280, 720], lang = 'vi', init } = {}) {
   mkdirSync(shots, { recursive: true })
   const data = mkdtempSync(join(tmpdir(), 'arcade-'))
   const args = ['--port', port, '--https-port', port + 400, '--data', data, '--no-open', '--no-update-check'].map(String)
@@ -34,6 +34,7 @@ export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN,
     const p = await c.newPage()
     watch(p, n)
     await p.evaluateOnNewDocument((l) => { try { localStorage.lang ??= l } catch { /* about:blank */ } }, lang)
+    if (init) await p.evaluateOnNewDocument(init)
     await p.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 })
     return p
   }
@@ -59,7 +60,7 @@ export async function lab({ phones = 2, port = 18080, bin = process.env.LAB_BIN,
   const nav = (a, v) => tv.evaluate((x, y) => window.__host.nav(x, y), a, v)
   const shot = (p, n) => p.screenshot({ path: join(shots, n + '.jpg'), type: 'jpeg', quality: 82 })
   const until = async (phase, ms = 25000) => { const t = Date.now(); while ((await st()).phase !== phase) { if (Date.now() - t > ms) throw new Error(`đợi ${phase} quá lâu, đang ${(await st()).phase}; ${errors.join(' | ')}`); await sleep(150) } }
-  const play = async (game, opts = {}, bots = 0) => { if ((await st()).phase !== 'lobby') await nav('lobby'); await nav('game', game); await until('menu'); for (const [id, value] of Object.entries(opts)) await nav('option', { id, value }); await nav('bots', bots); await nav('start'); await until('playing') }
+  const play = async (game, opts = {}, bots = 0) => { if ((await st()).phase !== 'lobby') await nav('lobby'); await nav('game', game); await until('menu'); for (const [id, value] of Object.entries(opts)) await nav('option', { id, value }); await nav('bots', bots); await nav('start', 'now'); await until('playing') }
   /** Giữ/nhả một nút trên tay cầm bằng sự kiện con trỏ thật của trang. */
   const press = (p, label, down) => p.evaluate((l, d) => { const e = document.querySelector(`[aria-label="${l}"]`); if (!e) throw new Error('không thấy nút ' + l); const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(d ? 'pointerdown' : 'pointerup', { pointerId: 7, bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 })) }, label, down)
   const stick = (p, label, x, y) => p.evaluate((l, dx, dy) => { const e = document.querySelector(`[aria-label="${l}"]`); if (!e) throw new Error('không thấy cần ' + l); const r = e.getBoundingClientRect(); const cx = r.x + r.width / 2, cy = r.y + r.height / 2; const o = (t, X, Y) => e.dispatchEvent(new PointerEvent(t, { pointerId: 9, bubbles: true, clientX: X, clientY: Y })); if (dx === null) o('pointerup', cx, cy); else { o('pointerdown', cx, cy); o('pointermove', cx + dx * 60, cy + dy * 60) } }, label, x, y)

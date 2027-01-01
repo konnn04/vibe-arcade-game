@@ -2,6 +2,19 @@
 
 [English](CHANGELOG.md)
 
+## 0.23.0
+
+- **Sảnh chọn game mới.** TV chỉ hiện một khung chiếu thử lớn, game chơi gần đây và chơi nhiều nhất. Trưởng phòng cuộn tới game nào trên điện thoại thì TV chiếu game đó, chọn rồi TV mới mở bảng giới thiệu.
+- **Điện thoại mở ra danh sách ngắn** gồm game gần đây và hay chơi. Bấm Xem tất cả mới hiện hết.
+- **Bấm Sẵn sàng trước khi chơi.** Mọi người sẵn sàng thì game mới vào. Trưởng phòng thấy ai rồi (xanh), ai chưa (cam), và có thể bấm Vào luôn.
+- **Yêu cầu game.** Người không phải trưởng phòng cũng xem được game và gửi yêu cầu, trưởng phòng bấm vào là xem được game đó.
+- **Đồ họa mức Thấp nay chơi được trên TV.** Ánh sáng, mô hình và ảnh được làm lại cho chip yếu, nên game mở nhanh và mượt hơn. Khi thử trên máy bị làm chậm, Vua Câu Cá từ 8 lên 25 hình mỗi giây, Moba từ 19 lên 34. TV nay bắt đầu ở mức **Thấp**, muốn đẹp hơn thì tăng trong phần Đồ họa.
+- **Cò Quay Nga** không còn treo ở phát bắn đầu. Mọi hiệu ứng được chuẩn bị xong trước khi vào trận.
+- **Sinh Tồn** nạp nhanh hơn nhiều và nhẹ hình hơn hẳn để mở được trên TV.
+- **Thêm hỗ trợ trình duyệt TV đời cũ** (Samsung từ 2022). TV hết bộ nhớ đồ họa thì cảnh được dựng lại, không đen màn hình.
+- **Sinh Tồn: dời và đổi cỡ nút trên điện thoại.** Bấm Tạm dừng rồi chọn Chỉnh nút.
+- Máy chơi Golf Mini chia nhỏ phần tính toán nên không còn làm khựng hình.
+
 ## 0.22.0
 
 - **Nâng cấp đồ hoạ Siêu cao cho cả 43 game.** Bề mặt có vân, cạnh vật thể bắt sáng, bóng đổ mềm hơn. Bầu trời, cỏ và mặt nước trông tự nhiên hơn. Game vẽ có thêm sổ phác thảo với vân giấy.

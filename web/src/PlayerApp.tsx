@@ -14,7 +14,7 @@ import { useScreenWakeLock } from './wakeLock'
 import { RemoteStage } from './RemoteStage'
 import { Clip, GuideButton, OptionRows } from './Settings'
 import { TeamBoard } from './TeamBoard'
-import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking } from './ui'
+import { AfterMatch, ERRORS, GameList, PauseMenu, Ranking, ReadyList } from './ui'
 
 const q = new URLSearchParams(location.search)
 export const isPhone = () => q.has('dev') || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches)
@@ -153,7 +153,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
 
   if (s.status === 'failed') return <main className="landing"><h1>{tr('Đã ngắt kết nối')}</h1><p className="lead">{tr(ERRORS[s.error ?? ''] ?? 'Có lỗi xảy ra.')}</p><button className="big" onClick={() => exit(s.error === 'no_room')}>{tr(s.error === 'no_room' ? 'Nhập mã khác' : 'Vào lại')}</button></main>
 
-  const nav = (a: string, v?: unknown) => { buzz(10); net.send('host', { k: 'nav', a, v }) }
+  const nav = (a: string, v?: unknown) => { if (a !== 'aim') buzz(10); net.send('host', { k: 'nav', a, v }) }
   const meIn = st?.players.find((p) => p.id === s.me?.id)
   const leader = !!s.me && st?.leader === s.me.id
   const hostOn = s.members.some((m) => m.host && m.online)
@@ -174,13 +174,14 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
         <button key={c.value} disabled={c.locked?.(st.save)} aria-pressed={(st.controls?.[s.me!.id] ?? individual.default) === c.value}
           onClick={() => { buzz(10); net.send('host', { k: 'control', game: g.id, v: c.value }) }}>{tr(c.label)}</button>)}</div>
     </div>
+    const ready = !!st.rsvp?.includes(s.me.id)
     const fix = g?.pad && <button className="k-pad" onClick={() => setEdit(true)}><Ico n="pad" />{tr('Chỉnh nút')}</button>
     const how = g && <ul className="howto">{g.howto.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
     const note = st.note && <p className="note">{tr(st.note)}</p>
     if (st.phase === 'results' && meIn) body = <main className="ph two">{top}<div className="ph-foot"><h1>{st.result && tr(st.result.title)}</h1>{leader ? <>{note}<AfterMatch st={st} nav={nav} /></> : <p>{tr('Chờ trưởng phòng chọn ván tiếp theo.')}</p>}</div><div className="ph-body"><Ranking st={st} me={s.me.id} /></div></main>
-    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{controls}{note}{leader ? <div className="acts"><button className="big" onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><p>{tr('Trưởng phòng đang thiết lập trận.')}</p><div className="acts"><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><TeamBoard st={st} members={s.members} me={s.me.id} leader={leader} send={(d) => { buzz(10); net.send('host', d) }} /><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
-    else if ((st.phase === 'lobby' || !g) && leader) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}<GameList nav={nav} /></div></main>
-    else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><Clip id={g.id} /><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></> : <p className="lead">{tr(st.phase === 'lobby' || !g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
+    else if (st.phase === 'menu' && g) body = <main className="ph two">{top}<div className="ph-foot"><h1>{tr(g.title)}</h1>{controls}{note}<ReadyList st={st} members={s.members} />{leader ? <div className="acts"><button className="big" onClick={() => nav('start', st.go ? 'now' : undefined)}><Ico n="start" />{tr(st.go ? 'Vào luôn' : 'Bắt đầu')}</button><button className="k-swap" onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button><GuideButton id={g.id} />{fix}</div> : <><div className="acts"><button className={'big' + (ready ? ' is-set' : '')} aria-pressed={ready} onClick={() => { buzz(15); net.send('host', { k: 'rsvp', v: !ready }) }}><Ico n={ready ? 'ok' : 'start'} />{tr(ready ? 'Đã sẵn sàng' : 'Sẵn sàng')}</button><GuideButton id={g.id} />{fix}</div></>}</div><div className="ph-body"><TeamBoard st={st} members={s.members} me={s.me.id} leader={leader} send={(d) => { buzz(10); net.send('host', d) }} /><OptionRows st={st} nav={leader ? nav : undefined} />{how}</div></main>
+    else if (st.phase === 'lobby' || (!g && leader)) body = <main className="ph">{top}<div className="ph-body"><h2>{tr('Chọn game')}</h2>{note}{!leader && <p className="ph-hint">{tr('Trưởng phòng mở game. Bạn thích game nào thì gửi yêu cầu.')}</p>}<GameList st={st} members={s.members} nav={nav} want={leader ? undefined : { mine: st.wants?.[s.me.id], send: (v) => { buzz(15); net.send('host', { k: 'want', v }) } }} /></div></main>
+    else body = <main className="ph">{top}<div className="ph-body mid">{st.phase === 'opening' && g ? <><h1>{tr(g.title)}</h1><Clip id={g.id} /><p className="opening"><span className="spin" />{tr('Đang mở game…')}</p></> : <p className="lead">{tr(!g ? 'Trưởng phòng đang chọn game.' : 'Trận đang diễn ra. Bạn sẽ vào chơi ở ván sau.')}</p>}</div></main>
   }
   return (
     <div className="padroot" style={{ ['--me' as any]: color }}>

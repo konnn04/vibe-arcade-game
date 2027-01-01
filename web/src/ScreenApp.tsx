@@ -18,7 +18,7 @@ import { TeamBoard } from './TeamBoard'
 import { UpdateNote } from './UpdateNote'
 import { Confetti, Crt, LoadBar, Marquee, Podium, Rays, Wipe } from './Arcade'
 import { Ico } from './Ico'
-import { AfterMatch, ERRORS, GameList, PauseMenu } from './ui'
+import { AfterMatch, ERRORS, GameList, PauseMenu, readyText } from './ui'
 
 const store = (k: string, v?: string) => { if (v !== undefined) sessionStorage.setItem('scr-' + k, v); return sessionStorage.getItem('scr-' + k) ?? '' }
 
@@ -168,7 +168,7 @@ function Lobby({ net, canEdit, nav, quit }: { net: Net; canEdit: boolean; nav(a:
         <UpdateNote />
       </aside>
       <section className="choose">
-        <GameList nav={nav} disabled={!canEdit} peek={st.peek ?? ''} />
+        <GameList tv nav={nav} disabled={!canEdit} st={st} members={s.members} />
         <div className="startrow">
           <p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : leader ? tr('{0} có thể chọn game bằng điện thoại', leader.name || `P${leader.slot + 1}`) : tr('Đang chờ điện thoại đầu tiên')}</p>
           <button className="quiet" onClick={quit}>{tr('Đóng phòng')}</button>
@@ -189,7 +189,7 @@ function GameMenu({ net, st, canEdit, nav, side }: { net: Net; st: RoomState; ca
         <button className="quiet" disabled={!canEdit} onClick={() => nav('lobby')}><Ico n="swap" />{tr('Đổi game')}</button>
         <Marquee><h1>{tr(g.title)}</h1></Marquee>
         <OptionRows st={st} nav={canEdit ? nav : undefined} />
-        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start')}><Ico n="start" />{tr('Bắt đầu')}</button><GuideButton id={g.id} /><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? '' : tr('Đang chờ điện thoại đầu tiên')}</p></div>
+        <div className="startrow"><button className="big" disabled={!canEdit || !any} onClick={() => nav('start', st.go ? 'now' : undefined)}><Ico n="start" />{tr(st.go ? 'Vào luôn' : 'Bắt đầu')}</button><GuideButton id={g.id} /><p className={st.note ? 'note' : ''}>{st.note ? tr(st.note) : any ? readyText(st, s.members) : tr('Đang chờ điện thoại đầu tiên')}</p></div>
       </section>
       {st.sides ? <TeamBoard st={st} members={s.members} host={canEdit} send={side} /> : <ul className="howto gm-how">{g.howto.map((x) => <li key={x}>{tr(x)}</li>)}</ul>}
       <p className="gm-room">{tr('Mã phòng')} <b>{s.room}</b></p>
@@ -204,10 +204,10 @@ function Slots({ net, canEdit }: { net: Net; canEdit: boolean }) {
       <ul className="slots">
         {COLORS.map((c, i) => {
           const p = players.find((m) => m.slot === i)
-          const look = p && s.state?.looks?.[p.id]
-          return <li key={i} className={p ? (p.online ? 'in' : 'off') : ''} style={{ ['--c' as any]: look ? COLORS[look.c] : c }}>
+          const look = p && s.state?.looks?.[p.id], set = s.state?.phase === 'menu' && p?.online && s.state.rsvp?.includes(p.id)
+          return <li key={i} className={p ? (p.online ? 'in' : 'off') + (set ? ' set' : '') : ''} style={{ ['--c' as any]: look ? COLORS[look.c] : c }}>
             {look ? <PetPic look={look} /> : <i>{i + 1}</i>}<b>{p ? p.name || `P${i + 1}` : tr('Mời vào')}</b>
-            {p && <small>{tr(!p.online ? 'mất kết nối' : p.caps?.gyro ? 'có nghiêng' : 'cảm ứng')}</small>}
+            {p && <small className={p.online && s.state?.phase === 'menu' ? 'no' : ''}>{set ? tr('Sẵn sàng') : p.online && s.state?.phase === 'menu' ? tr('Chưa sẵn sàng') : tr(!p.online ? 'mất kết nối' : p.caps?.gyro ? 'có nghiêng' : 'cảm ứng')}</small>}
             {p && canEdit && <button aria-label={tr('Mời {0} ra', p.name || `P${i + 1}`)} onClick={() => net.kickPlayer(p.id)}>×</button>}
           </li>
         })}

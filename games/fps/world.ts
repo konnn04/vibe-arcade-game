@@ -178,18 +178,21 @@ function shelter(m: GameMap): GameMap {
   const ground = m.box.filter((b) => b.y1 === 0), keep: [number, number, number][] = [...starts(m, 0), ...starts(m, 1)].map(([x, z]) => [x, z, 1.2] as [number, number, number])
   for (const p of m.item) if (p.y < 0.5) keep.push([p.x, p.z, 0.2])
   for (const p of [...m.sites, ...m.zone]) if (p.y < 0.5) keep.push([p.x, p.z, 0.2])
-  const spots: [number, number][] = []
-  for (let x = both ? 0.6 : -m.W + 1; x < m.W - 1; x += 1.1) for (let z = -m.H + 1; z < m.H - 1; z += 1.1) if (ground.some((b) => away(b, x, z) === 0 && Math.min(x - b.x0, b.x1 - x, z - b.z0, b.z1 - z) > 1.5)) spots.push([x, z])
-  const solid = (b: Box) => b.y1 > 0.05 && b.y0 < 2.6, room = (x: number, z: number) => {
-    let d = both ? Math.hypot(x, z) : 99
-    for (const [a, b, c] of keep) d = Math.min(d, Math.hypot(x - a, z - b) - c)
-    for (const b of box) { if (d < ROOM) return d; if (solid(b)) d = Math.min(d, away(b, x, z)) }
-    return d
+  let spots: [number, number, number][] = []
+  for (let x = both ? 0.6 : -m.W + 1; x < m.W - 1; x += 1.1) for (let z = -m.H + 1; z < m.H - 1; z += 1.1) if (ground.some((b) => away(b, x, z) === 0 && Math.min(x - b.x0, b.x1 - x, z - b.z0, b.z1 - z) > 1.5)) spots.push([x, z, 0])
+  const solid = (b: Box) => b.y1 > 0.05 && b.y0 < 2.6
+  // Mỗi chỗ nhớ khoảng trống quanh nó, đặt thêm món nào thì chỉ xét món đó: bốn sân tính xong ngay khi nạp game
+  for (const p of spots) { p[2] = both ? Math.hypot(p[0], p[1]) : 99; for (const [a, b, c] of keep) p[2] = Math.min(p[2], Math.hypot(p[0] - a, p[1] - b) - c) }
+  let seen = 0
+  const squeeze = () => {
+    const fresh = box.slice(seen).filter(solid); seen = box.length
+    spots = spots.filter((p) => { for (const b of fresh) { if (p[2] <= ROOM) return false; p[2] = Math.min(p[2], away(b, p[0], p[1])) } return p[2] > ROOM })
   }
   const wall: [Mat, string] = m.look === 'cang' ? ['be', '#c9c4b8'] : m.look === 'gom' ? ['gach', '#c46d4c'] : m.look === 'pho' ? ['gach', '#a85a48'] : ['vua', '#e6c48a']
   for (let n = 0; n < 60; n++) {
-    let best = ROOM, at: [number, number] | null = null
-    for (const p of spots) { const d = room(p[0], p[1]); if (d > best) { best = d; at = p } }
+    squeeze()
+    let best = ROOM, at: [number, number, number] | null = null
+    for (const p of spots) if (p[2] > best) { best = p[2]; at = p }
     if (!at) break
     const [x, z] = at, turn = pick([0, Math.PI / 2, 0.35, -0.4, 1.1]), kind = n % 5
     for (const s of both ? [1, -1] : [1]) {

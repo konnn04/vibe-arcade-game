@@ -197,7 +197,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<CamoGame> {
       jets.forEach((j) => { j.t += dt; if (j.t * 30 > j.l && j.w) { j.w = false; V.copy(j.a).addScaledVector(j.d, j.l); drops(V.x, V.y, V.z, 8, 1.8); sfx('drop', clamp(0.6 - V.distanceTo(eye()) / 30, 0, 0.4)) } }); while (jets.length && !jets[0].w) jets.shift(); for (let i = 0; i < 24; i++) { const j = jets[i]; if (j?.w) { O.position.copy(j.a).addScaledVector(j.d, j.t * 30); O.quaternion.setFromUnitVectors(ZF, j.d); O.scale.set(1, 1, 4) } else O.scale.setScalar(0); O.updateMatrix(); jet.setMatrixAt(i, O.matrix) } jet.instanceMatrix.needsUpdate = true
       scene.update(time); P.update(time, dt); fx.update(dt);
       hudDraw(s, dt); st.render([phone ? cam : tv], [{ x: 0, y: 0, w: st.W, h: st.H }], dt)
-      if (phone && (vm.visible || vp.visible)) { const r = st.renderer; vs.environment = sc.environment; vs.environmentIntensity = 0.5; vc.aspect = cam.aspect; vc.updateProjectionMatrix(); r.autoClear = false; r.clearDepth(); r.render(vs, vc); r.autoClear = true }
+      if (phone && (vm.visible || vp.visible)) { const r = st.renderer; st.lend(vs); vc.aspect = cam.aspect; vc.updateProjectionMatrix(); r.autoClear = false; r.clearDepth(); r.render(vs, vc); r.autoClear = true }
     },
     resize() { st.resize() },
     dispose() { pad.sp = -1; pad.fresh = -1; pad.hud = null; judge?.dispose(); for (const m of men) m.p.dispose(); P?.dispose(); st.dispose() },

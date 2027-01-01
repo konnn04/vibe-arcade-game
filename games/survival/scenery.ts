@@ -3,7 +3,6 @@ import { lootShape } from './arms'
 import type { Pile } from './sim'
 import { GUNS } from './guns'
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Builder, canvasTex, scatter, tint, swayGrass, waterLight } from '@arcade/kit3d'
 import { getGfx, rng } from '@arcade/sdk'
 import { boats, mapId, sandy, drops, STALLS, COVER, shelters, dropY, fences, gap, ground, houses, poles, roads, rocks, stations, trees, turn, yacht, CELLS, SPAN, LAKE, UNIT, type House, type Point } from './island'
@@ -30,7 +29,7 @@ function frustum(w0: number, d0: number, w1: number, d1: number, h: number) {
 class Soft extends Builder {
   override box(w: number, h: number, d: number, c: T.ColorRepresentation, at: V3 = [0, 0, 0], rot?: V3) {
     const m = Math.min(w, h, d); if (m < .17 || w * h * d < .1) return super.box(w, h, d, c, at, rot)
-    return this.add(new RoundedBoxGeometry(w, h, d, 1, m < .6 ? .045 : Math.min(.26, m * .42)), c, { at, rot })
+    return this.soft(w, h, d, m < .6 ? .045 : Math.min(.26, m * .42), c, at, rot)
   }
 }
 const dim = (c: string, k: number) => '#' + new T.Color(c).multiplyScalar(k).getHexString()

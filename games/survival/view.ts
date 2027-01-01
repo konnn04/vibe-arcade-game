@@ -28,8 +28,9 @@ const pi=Math.PI
 const ease=(a:number,b:number,t:number)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)}
 export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   loadMap(ctx.options.map)
-  const phone=ctx.mode==='phone', mine=ctx.players.findIndex(p=>p.id===ctx.focus)
-  const stage=new Stage(el,{maxDpr:phone?1.15:1.4,shadows:true}), sc=stage.scene;stage.reach=false;if(phone)stage.beat=3
+  // Việc nặng nhẹ theo sức máy: TV ở mức Thấp thì dùng cỡ của điện thoại
+  const phone=ctx.mode==='phone', few=phone||getGfx().lite, mine=ctx.players.findIndex(p=>p.id===ctx.focus)
+  const stage=new Stage(el,{maxDpr:few?1.15:1.4,shadows:true}), sc=stage.scene;stage.reach=false;if(few)stage.beat=3
   const cam=new T.PerspectiveCamera(72,1,.15,1750)
   sc.add(cam)
   // Bầu trời hắt lên kim loại súng, kính và lông thú; điện thoại bỏ qua cho nhẹ
@@ -37,8 +38,8 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   if(new URLSearchParams(location.search).has('dev'))(window as any).__gl={r:stage.renderer,sc}
   const spot3=new T.Vector3()
   let cover=terrain([]), collapsed=0, broke='', shake=0
-  const noise=ears(), junk=rubble(sc,phone)
-  const env=scenery(sc,phone), draw=overlay(stage.hud,phone,i=>!!ctx.players[i]&&!ctx.players[i].bot)
+  const noise=ears(), junk=rubble(sc,few)
+  const env=scenery(sc,few), draw=overlay(stage.hud,phone,i=>!!ctx.players[i]&&!ctx.players[i].bot)
   const fog=new T.FogExp2(mapId()==='dao'?0xc4dfe6:0xf0d8b4,.002)
   sc.fog=fog
   const jet=planeModel(), cabin=cabinModel()
@@ -49,7 +50,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const tone=(i:number)=>ctx.players[i]?.color??palette[i%8]
   /** Mỗi người một con thú cố định: nhìn gần, nhìn xa hay trong khoang máy bay đều là con đó. */
   const beast=(i:number)=>ctx.players[i]?.slot??i%12
-  const trip=flights(sc,cabin,i=>({slot:beast(i),color:tone(i)})), rides=garage(sc,cars.length,!phone), sack=packShape()
+  const trip=flights(sc,cabin,i=>({slot:beast(i),color:tone(i)})), rides=garage(sc,cars.length,!few), sack=packShape()
   const engine=new EngineSound()
   // Lớp mây trắng lướt qua ống kính
   const held=new T.Group(), arm=new T.Group(), tint=ctx.players[mine]?.color??palette[0]
@@ -60,8 +61,8 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   let useAt=0,useKind=0,swingAt=-9,ease1=1,swung=false,handSide=0,lastBlow=-1
   const glow=new T.MeshBasicMaterial({color:0xffd66a,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}), star=new Builder().cone(.05,.34,'#fff',[0,0,.17],[pi/2,0,0],6).cone(.035,.2,'#fff',[.09,0,.05],[0,0,-pi/2],5).cone(.035,.2,'#fff',[-.09,0,.05],[0,0,pi/2],5).cone(.035,.2,'#fff',[0,.09,.05],undefined,5).ball(.05,'#fff',[0,0,.02],undefined,6).build()
   const flash=new T.Mesh(star,glow);arm.add(flash)
-  const fx=new Particles(phone?260:500);sc.add(fx.points)
-  const clouds=new Clouds(sc,fx,[dye(gear.molo,'#d8452e'),dye(gear.fog,'#5a8f6a')],1.45,phone), murk=document.createElement('div'), known=new Set<string>()
+  const fx=new Particles(few?260:500);sc.add(fx.points)
+  const clouds=new Clouds(sc,fx,[dye(gear.molo,'#d8452e'),dye(gear.fog,'#5a8f6a')],1.45,few), murk=document.createElement('div'), known=new Set<string>()
   murk.style.cssText='position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(#dfe5ea,#a9b2ba)';stage.hud.prepend(murk)
   const wasAt=new T.Vector3(),wasTurn=new T.Quaternion(),eyeAt=new T.Vector3(),eyeTurn=new T.Quaternion()
   let lastShotKind='',lastWho=-1,slid=0,slide=0,boom=9,sat=-1
@@ -71,7 +72,7 @@ export function createView(el:HTMLElement,ctx:ViewCtx):GameView<Match>{
   const mix={run:0,load:0,use:0,aim:0,slide:0}
   const platedMat=new T.MeshLambertMaterial({vertexColors:true})
   const sipShape=canShape(), rollShape=new Builder().cyl(.16,.16,.2,'#fffaf0',undefined,[0,0,pi/2],14).cyl(.05,.05,.21,'#d8cbb2',undefined,[0,0,pi/2],8).build()
-  const rigs=Array.from({length:phone?14:24},(_,i)=>{
+  const rigs=Array.from({length:few?14:24},(_,i)=>{
     const color=tone(i), hero=new Hero(beast(i),color,{shadow:false}), group=new T.Group(), gun=gunMesh(1,color)
     const shadow=blobShadow(.7), vest=new T.Mesh(plate(color),platedMat), fire=new T.Mesh(star,glow)
     const bits=new T.Mesh(kitShape(5,1),gun.material), back=new T.Mesh(bladeShape(1),platedMat), prop=new T.Mesh(sipShape,platedMat);gun.add(bits);back.rotation.set(-pi/2,0,.35);prop.scale.setScalar(.5);

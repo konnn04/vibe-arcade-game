@@ -1,6 +1,10 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
   'Người đóng góp': 'Contributors',
+  'Chơi gần đây': 'Recently played', 'Gần đây và gợi ý': 'Recent and suggested', 'Chơi nhiều nhất': 'Most played', 'Thử game khác': 'Try something else', 'Xem tất cả {0} game': 'See all {0} games', 'Thu gọn': 'Less',
+  '{0} muốn chơi': '{0} wants to play', 'Bỏ yêu cầu {0}': 'Dismiss request for {0}', 'Bỏ yêu cầu': 'Cancel request', 'Yêu cầu': 'Request', 'Chưa sẵn sàng': 'Not ready',
+  'Trưởng phòng mở game. Bạn thích game nào thì gửi yêu cầu.': 'The room leader opens games. Request the one you want.',
+  'Ai cũng sẵn sàng rồi': 'Everyone is ready', 'Đang chờ {0} sẵn sàng': 'Waiting for {0} to be ready', '{0}/{1} người sẵn sàng': '{0}/{1} players ready', 'Vào luôn': 'Start anyway', 'Đã sẵn sàng': 'Ready', 'Sẵn sàng': 'Ready',
   'Góp ý': 'Feedback', 'Đánh giá ván chơi': 'Rate this round', 'Cảm ơn bạn!': 'Thank you!', '{0} sao': '{0} stars',
   'Trải nghiệm': 'Experience', 'Báo lỗi': 'Report bug', 'Bạn gặp lỗi gì?': 'What went wrong?', 'Bạn muốn cải thiện điều gì?': 'What could be improved?',
   'Gửi lên Discord của tác giả: số sao, nội dung, tên trong game, trình duyệt, loại máy và cỡ màn hình. Đừng ghi thông tin riêng tư.': "Sent to the author's Discord: stars, note, in-game name, browser, device type and screen size. Leave out private details.",
@@ -15,7 +19,7 @@ addEnglish({
   'Chào bạn, mình là {0}!': 'Hi, I’m {0}!',
   'Mở phòng trên TV hoặc laptop. Quét mã bằng điện thoại để chơi.': 'Open a room on your TV or laptop. Scan the code with your phone to play.',
   'Tác giả {0}': 'Made by {0}', 'Bỏ qua giới thiệu': 'Skip intro',
-  'Chơi game này': 'Play this game',
+  'Chơi': 'Play',
   'Đối thủ': 'Opponents',
   'Thiết bị này là gì?': 'What is this device?', 'Màn hình': 'Screen', 'TV hoặc laptop, nơi hiện game': 'TV or laptop that shows the game', 'Tay cầm': 'Controller', 'Điện thoại, dùng để chơi': 'Phone you play with', 'Phiên bản {0}': 'Version {0}', 'Có bản mới {0}, bấm để tải': 'Version {0} is out, click to download',
   '← Quay lại': '← Back', 'Quay lại': 'Back', 'Mở phòng mới': 'Open a new room', 'Hoặc làm màn hình thứ hai cho phòng đang mở': 'Or be the second screen of an open room', '{0} người chơi': 'Players: {0}', 'đủ 2 màn hình': 'has 2 screens already',

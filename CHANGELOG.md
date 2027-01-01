@@ -2,6 +2,19 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.23.0
+
+- **New lobby.** The TV shows one big game preview plus recent and most-played games. It follows the game the room leader scrolls to on the phone, and opens the full card once the leader picks one.
+- **Phones start with a short list** of recent and most-played games. Tap "See all" for every game.
+- **Ready check.** Everyone taps Ready before a game starts. The leader sees who is ready in green and who is not in orange, and can start anyway.
+- **Game requests.** Players who are not the leader can browse games and send a request. The leader taps it to open that game's card.
+- **Low graphics now runs on TVs.** Lighting, models and textures were rebuilt for weak chips, so games open faster and run more smoothly. In our slowed-down tests Fishing King went from 8 to 25 frames per second and Moba from 19 to 34. TVs now start on **Low**; you can raise it in Graphics.
+- **Buckshot Roulette** no longer freezes on the first shot. All effects are prepared before the match starts.
+- **Survival** loads much faster and uses far fewer triangles, so it can open on a TV.
+- **Added support for older TV browsers** (Samsung 2022 and later). If the TV runs out of graphics memory, the scene is rebuilt instead of turning black.
+- **Survival: move and resize the phone buttons.** Pause, then tap Edit buttons.
+- Mini Golf bots now spread out their thinking and no longer cause stutter.
+
 ## 0.22.0
 
 - **Ultra graphics across all 43 games.** Look for textured surfaces, highlights along edges, softer shadows and more natural skies, grass and water. The drawing game gets a textured sketchbook.

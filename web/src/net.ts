@@ -28,6 +28,10 @@ export interface RoomState {
   /** Cài đặt đồ hoạ của màn hình chính, để trưởng phòng chỉnh từ điện thoại. */
   gfx?: Gfx
   /** Game trưởng phòng đang xem giới thiệu, để TV chiếu theo. */ peek?: string
+  /** Game đang nằm giữa màn hình điện thoại trưởng phòng lúc cuộn. */ aim?: string
+  /** Game chơi gần đây và chơi nhiều nhất trên máy này. */ plays?: { recent: string[]; most: string[] }
+  /** Người trong phòng xin chơi game nào (người xin: game). */ wants?: Record<string, string>
+  /** Ai đã bấm Sẵn sàng ở menu game, và trưởng phòng đã bấm Bắt đầu hay chưa. */ rsvp?: string[]; go?: boolean
 }
 export type NetStatus = 'connecting' | 'online' | 'reconnecting' | 'failed'
 export interface NetSnap {

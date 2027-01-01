@@ -1,3 +1,4 @@
+import { played, plays } from './plays'
 import type { GameHost, GameManifest, GamePlayer, GameView, Options, ScreenModule } from '@arcade/sdk'
 import { clamp, getGfx, gfxBuild, msg, onGfx, Pace, setGfx } from '@arcade/sdk'
 import { setSfx } from '@arcade/sdk/audio'
@@ -37,10 +38,13 @@ export class HostSession {
   private offGfx = onGfx(() => {
     this.patch({ gfx: getGfx() })
     const k = gfxBuild(getGfx()); if (k === this.built) return
-    this.built = k; if (!this.view || !this.remake) return
+    this.built = k; this.redo()
+  })
+  private redo = () => {
+    if (!this.view || !this.remake) return
     this.view.dispose(); this.stage.replaceChildren()
     try { this.view = this.remake() } catch (e) { console.error(e); this.toMenu(msg('Màn hình này không chạy được đồ hoạ 3D (WebGL).')) }
-  })
+  }
   private hudCache = new Map<string, string>()
   private loadTimer = 0
   private off: () => void
@@ -57,11 +61,12 @@ export class HostSession {
 
   constructor(private net: Net) {
     this.stage.className = 'stage'
-    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '', looks: {}, gfx: getGfx() }
+    this.st = { phase: 'lobby', game: null, options: {}, save: {}, bots: 3, leader: null, ready: [], players: [], result: null, round: 0, note: '', looks: {}, gfx: getGfx(), plays: plays((id) => !!gameById(id)) }
     net.onMsg = (from, d) => this.recv(from, d)
     this.off = net.subscribe(() => this.membersChanged())
     document.addEventListener('visibilitychange', this.hidden)
     window.addEventListener('resize', this.resize)
+    window.addEventListener('gl-back', this.redo)
     this.membersChanged()
     this.push()
   }
@@ -72,6 +77,7 @@ export class HostSession {
     this.teardown()
     document.removeEventListener('visibilitychange', this.hidden)
     window.removeEventListener('resize', this.resize)
+    window.removeEventListener('gl-back', this.redo)
   }
   private resize = () => this.view?.resize()
   private hidden = () => { if (document.hidden && this.st.phase === 'playing') this.patch({ phase: 'paused', note: msg('Màn hình đang bị ẩn') }) }
@@ -111,6 +117,7 @@ export class HostSession {
     }
     this.patch({ leader, players, looks: assignLooks(this.net.snap.members.filter((m) => m.role === 'player'), this.st.looks) })
     if (this.st.phase === 'loading') this.tryBegin()
+    if (this.st.phase === 'menu') this.maybeGo()
   }
 
   private recv(from: string, d: any) {
@@ -133,7 +140,19 @@ export class HostSession {
     }
     if (d?.k === 'look') { const looks = ['loading', 'playing', 'paused'].includes(this.st.phase) ? null : changeLook(this.st.looks, from, d.v); if (looks) this.patch({ looks }); return }
     if (d?.k === 'side') return this.side(from, d)
-    if (d?.k === 'nav' && from === this.st.leader) this.nav(d.a, d.v)
+    if (d?.k === 'want' && this.st.phase === 'lobby' && this.humans().some((m) => m.id === from)) {
+      const { [from]: _, ...wants } = this.st.wants ?? {}
+      return this.patch({ wants: gameById(d.v) ? { ...wants, [from]: d.v } : wants })
+    }
+    if (d?.k === 'rsvp' && this.st.phase === 'menu') {
+      const on = (this.st.rsvp ?? []).filter((x) => x !== from)
+      this.patch({ rsvp: d.v ? [...on, from] : on })
+      return this.maybeGo()
+    }
+    if (d?.k === 'nav' && from === this.st.leader) {
+      if (d.a === 'start' && this.st.phase === 'menu' && !this.st.rsvp?.includes(from)) this.patch({ rsvp: [...(this.st.rsvp ?? []), from] })
+      this.nav(d.a, d.v)
+    }
   }
 
   /** Xếp đội: ai cũng tự đổi được đội mình; đổi chỗ với người khác thì phải được đồng ý. from rỗng là màn hình chính. */
@@ -152,12 +171,16 @@ export class HostSession {
     else if (d.do === 'yes' && asks[from]) set(trade(now, from, asks[from]), from, asks[from])
     else if (d.do === 'no') { delete asks[from]; this.patch({ asks }) }
   }
+  /** Trưởng phòng đã bấm Bắt đầu và ai cũng sẵn sàng thì vào trận. */
+  private maybeGo() { const r = this.st.rsvp ?? []; if (this.st.go && this.humans().length && this.humans().every((m) => r.includes(m.id))) void this.start() }
   /** Lệnh từ chuột/bàn phím ở màn hình hoặc từ điện thoại của trưởng phòng. */
   nav(a: string, v?: any) {
     const s = this.st
     const g = gameById(s.game)
     if (a === 'gfx') setGfx(v)
-    else if (a === 'peek' && s.phase === 'lobby') { if (gameById(v)) this.patch({ peek: v }) }
+    else if (a === 'peek' && s.phase === 'lobby') { this.patch({ peek: gameById(v) ? v : '' }) }
+    else if (a === 'aim' && s.phase === 'lobby') { if (gameById(v)) this.patch({ aim: v }) }
+    else if (a === 'unwant' && s.phase === 'lobby') this.patch({ wants: Object.fromEntries(Object.entries(s.wants ?? {}).filter(([, id]) => id !== v)) })
     else if (a === 'game' && s.phase === 'lobby') { const n = gameById(v); if (n) void this.open(n) }
     else if (a === 'refresh' && s.phase === 'menu' && g?.boot) {
       const option = g.options.find(o => o.id === v && o.add?.remove)
@@ -182,6 +205,11 @@ export class HostSession {
       this.picked.set(g!.id, this.st.options)
       if (o.scene) this.playDemo(350)
     } else if (a === 'bots' && s.phase === 'menu') this.patch({ bots: clamp(Number(v) | 0, 0, 7), note: '' })
+    else if (a === 'start' && s.phase === 'menu' && v !== 'now' && this.humans().length > 0) {
+      // Còn người chưa sẵn sàng thì gọi họ bằng rung, chờ đủ mới vào
+      this.patch({ go: true, note: '' }); this.maybeGo()
+      if (this.st.phase === 'menu') for (const m of this.humans()) if (!this.st.rsvp?.includes(m.id)) this.net.send(m.id, { k: 'fx', v: [120, 80, 120] })
+    }
     else if (a === 'start' && (s.phase === 'menu' || s.phase === 'results')) void this.start()
     else if (a === 'next' && s.phase === 'results' && s.result?.next) {
       this.carry = s.result.carry ?? ''
@@ -199,13 +227,13 @@ export class HostSession {
       } else { this.last = 0; this.patch({ phase: 'playing', note: '' }) }
     }
     else if (a === 'restart' && s.phase === 'paused') void this.start()
-    else if (a === 'lobby' && s.phase !== 'lobby') { this.teardown(); this.opening++; this.carry = ''; this.before = null; this.patch({ phase: 'lobby', game: null, result: null, players: [], note: '' }) }
+    else if (a === 'lobby' && s.phase !== 'lobby') { this.teardown(); this.opening++; this.carry = ''; this.before = null; this.patch({ phase: 'lobby', game: null, result: null, players: [], note: '', plays: plays((id) => !!gameById(id)) }) }
   }
 
   private async open(g: GameManifest) {
     const id = ++this.opening
     const save = readSave(g.id)
-    this.patch({ phase: 'opening', game: g.id, controls: {}, options: { ...(this.picked.get(g.id) ?? defaults(g)), ...g.resume?.(save) }, save, note: '', result: null })
+    this.patch({ phase: 'opening', game: g.id, controls: {}, options: { ...(this.picked.get(g.id) ?? defaults(g)), ...g.resume?.(save) }, save, note: '', result: null, peek: '', aim: '', wants: {} })
     try {
       // Giữ màn hình chờ đủ lâu để đọc được, kể cả khi game đã có sẵn trong bộ nhớ.
       await Promise.all([loadScreen(g.id), new Promise((r) => setTimeout(r, 900))])
@@ -217,7 +245,7 @@ export class HostSession {
   }
   private toMenu(note: RoomState['note'] = '') {
     this.teardown()
-    this.patch({ phase: 'menu', result: null, players: [], note, ...(this.before && { options: this.before }) })
+    this.patch({ phase: 'menu', result: null, players: [], note, rsvp: [], go: false, ...(this.before && { options: this.before }) })
     this.carry = ''; this.before = null
     this.playDemo(0)
   }
@@ -225,7 +253,8 @@ export class HostSession {
     clearTimeout(this.demoTimer)
     this.demoTimer = window.setTimeout(async () => {
       const g = gameById(this.st.game)
-      if (this.st.phase !== 'menu' || !g || this.demoSlow > 3) return
+      // Máy yếu không dựng ván nền sau menu: dựng hai cảnh liền nhau dễ làm TV hết bộ nhớ
+      if (this.st.phase !== 'menu' || !g || this.demoSlow > 3 || getGfx().lite) return
       const mod = await loadScreen(g.id).catch(() => null)
       if (!mod || this.st.phase !== 'menu' || this.st.game !== g.id) return
       this.teardown()
@@ -268,6 +297,7 @@ export class HostSession {
       if (plan.both) for (let t = 0; t < plan.n; t++) if (!players.some((p) => p.team === t)) return this.toMenu(msg('Mỗi đội cần ít nhất một người. Hãy xếp lại đội hoặc thêm máy.'))
     }
     const round = this.st.round + 1
+    played(g.id)
     this.patch({ phase: 'loading', players, ready: [], result: null, round, note: '' })
     this.loadTimer = window.setTimeout(() => this.tryBegin(true), LOAD_TIMEOUT)
     try {
@@ -321,6 +351,7 @@ export class HostSession {
     // Hết trận ngay trong nhịp này thì cảnh có thể đã đổi
     const d = this.cap.go(now, dt)
     if (d >= 0 && this.game && this.view) this.view.render(this.game.state, this.st.phase === 'paused' ? 0 : d)
+    Pace.cost += (performance.now() - this.drawn - Pace.cost) * 0.1
   }
   /** Luật chơi và nhịp gửi hình không phụ thuộc máy vẽ nhanh hay chậm, để điện thoại vẫn mượt khi laptop yếu. */
   private tick(now: number) {

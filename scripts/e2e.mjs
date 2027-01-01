@@ -34,7 +34,7 @@ const english = (games) => async (l) => {
       await finish(l); await sleep(500); await scan(g + ' kết quả')
     }
     // Hai máy hai ngôn ngữ trong cùng phòng
-    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Trưởng phòng đang chọn game.'); await has(l.pads[0], 'Choose a game')
+    await l.nav('lobby'); await l.click(l.pads[1], 'Tiếng Việt'); await has(l.pads[1], 'Trưởng phòng mở game.'); await has(l.pads[0], 'Choose a game')
     assert.deepEqual([...left], [])
 }
 /** Mỗi game chơi hết một trận, bảng kết quả hiện đúng trên điện thoại. */
@@ -46,7 +46,7 @@ const S = {
   // Trưởng phòng điều khiển mọi thứ từ điện thoại
   flow: [18700, 2, async (l) => {
     const [a, b] = l.pads
-    await l.click(a, 'Đua Kart'); await l.click(a, 'Chơi game này'); await l.until('menu'); await has(b, 'Trưởng phòng đang thiết lập'); await l.click(a, 'Đường đua'); await l.click(a, 'Phố Đêm'); await l.click(a, 'Bắt đầu')
+    await l.click(a, 'Xem tất cả'); await l.click(a, 'Đua Kart'); await a.waitForSelector('.gs-intro .big'); await a.evaluate(() => document.querySelector('.gs-intro .big').click()); await l.until('menu'); await has(b, 'Sẵn sàng'); await l.click(a, 'Đường đua'); await l.click(a, 'Phố Đêm'); await l.click(b, 'Sẵn sàng'); await l.click(a, 'Bắt đầu')
     await l.until('playing'); for (const p of l.pads) await l.click(p, 'Xong'); await a.waitForSelector('.kc')
     const x0 = (await reach(l, (v) => v.karts[0].sp > 3, 'xe phải tự chạy sau khi đếm ngược')).karts[0]
     await l.press(a, 'Rẽ trái', true)
@@ -61,8 +61,8 @@ const S = {
     // Người thứ 5 vào chế độ TV thì phải được báo rõ
     for (const i of [2, 3, 4]) l.pads.push(await l.addPhone(i))
     await has(l.pads[4], 'Trận đang diễn ra')
-    await l.nav('menu'); await l.nav('start'); assert.deepEqual((await l.st()).note.a, [4], 'phải báo giới hạn 4 người')
-    await l.nav('option', { id: 'display', value: 'phone' }); await l.nav('start'); await l.until('playing')
+    await l.nav('menu'); await l.nav('start', 'now'); assert.deepEqual((await l.st()).note.a, [4], 'phải báo giới hạn 4 người')
+    await l.nav('option', { id: 'display', value: 'phone' }); await l.nav('start', 'now'); await l.until('playing')
     await l.pads[4].waitForSelector('.k-vp.pad', { timeout: 60000 })
   }],
   reconnect: [18720, 2, async (l) => {
@@ -147,7 +147,7 @@ const S = {
     assert.equal(await finish(l), 'results')
     const sum = (c) => c.split(',').reduce((n, q) => n + Number(q.split('=')[1]), 0)
     assert.equal(sum((await l.st()).result.carry), sum(one) * 2)
-    await l.nav('menu'); await l.nav('start'); await l.until('playing')
+    await l.nav('menu'); await l.nav('start', 'now'); await l.until('playing')
     assert.equal(await l.tv.evaluate(() => window.__host.game.track.id), 'bay', 'về menu rồi vào lại thì giải phải bắt đầu từ chặng 1')
   }],
   // Bấm thật trên điện thoại: bài úp chỉ máy đó thấy, đánh xong bài mới rời tay
@@ -205,7 +205,7 @@ const S = {
     const a = l.pads[0], at = (n) => a.evaluate((n) => { const L = document.querySelectorAll(`[aria-label="${n}"]`), r = L[L.length - 1].getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width) } }, n)
     const tap = (t) => a.evaluate((t) => { const b = [...document.querySelectorAll('button')].filter((q) => q.textContent.trim() === t || q.getAttribute('aria-label') === t).pop(); if (!b) throw new Error('không thấy ' + t); b.click() }, t)
     const drag = (n, dx, dy) => a.evaluate((n, dx, dy) => { const L = document.querySelectorAll(`[aria-label="${n}"]`), e = L[L.length - 1], r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, o = (t, X, Y) => e.dispatchEvent(new PointerEvent(t, { pointerId: 5, bubbles: true, clientX: X, clientY: Y })); o('pointerdown', x, y); for (let i = 1; i < 6; i++) o('pointermove', x + dx * i / 5, y + dy * i / 5); o('pointerup', x + dx, y + dy) }, n, dx, dy)
-    await a.evaluate(() => { const e = document.querySelector('.finder input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'nguoi que'); e.dispatchEvent(new Event('input', { bubbles: true })) }); await sleep(200); assert.equal(await a.evaluate(() => document.querySelectorAll('.cover').length), 1, 'tìm không dấu phải ra đúng một game'); await l.shot(a, 'lay-find')
+    await l.click(a, 'Xem tất cả'); await a.waitForSelector('.finder input'); await a.evaluate(() => { const e = document.querySelector('.finder input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'nguoi que'); e.dispatchEvent(new Event('input', { bubbles: true })) }); await sleep(200); assert.equal(await a.evaluate(() => document.querySelectorAll('.cover').length), 1, 'tìm không dấu phải ra đúng một game'); await l.shot(a, 'lay-find')
     await l.play('stick', {}, 3); await sleep(500); const j0 = await at('Nhảy'); await l.nav('pause'); await l.until('paused'); await sleep(200); await tap('Chỉnh nút'); await sleep(500); await l.shot(a, 'lay-0')
     await drag('Nhảy', -140, -10); await sleep(150); const j1 = await at('Nhảy'); assert.ok(Math.abs(j1.x - (j0.x - 140)) < 4 && Math.abs(j1.y - (j0.y - 10)) < 4, `kéo sai chỗ ${JSON.stringify([j0, j1])}`); await tap('To ra'); await tap('To ra'); await sleep(100); assert.ok((await at('Nhảy')).w > j0.w + 8, 'chưa to ra'); await l.shot(a, 'lay-1')
     await tap('Xong'); await sleep(200); await l.nav('resume'); await l.until('playing'); await sleep(300); const j2 = await at('Nhảy'); assert.ok(Math.abs(j2.x - j1.x) < 4, 'trong trận chưa theo'); await a.reload(); await a.waitForSelector('#nm'); await l.click(a, 'Vào chơi'); await sleep(600); if ((await l.st()).phase === 'paused') await l.nav('resume'); await a.waitForFunction(() => document.querySelector('[aria-label="Nhảy"]'), { timeout: 15000 }); assert.ok(Math.abs((await at('Nhảy')).x - j1.x) < 4, 'tải lại thì quên')

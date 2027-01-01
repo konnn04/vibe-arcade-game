@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { clamp, tr, wrapAngle, type ControllerProps } from '@arcade/sdk'
 import { buzz, PadButton, Stick, useGyroAim, useInput } from '@arcade/sdk/controls'
-import { MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
+import { LayoutEdit, MOVE, PadArea, useSlot, type Slots } from '@arcade/sdk/layout'
 import { Bomb } from '../fps/icons'
 import { HANDICON } from './arms'
 import { GUNS } from './guns'
@@ -41,7 +41,12 @@ const ICON: Record<string,ReactNode> = {
 const WARN=new Set(['Túi đầy, vứt bớt đồ','Súng đã gắn món này'])
 const Svg=({n}:{n:string})=><svg className="pad-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden>{ICON[n]}</svg>
 
-export default function Controller({hud:h,send,paused,caps}: ControllerProps<Hud>) {
+/** Trạng thái mẫu khi chỉnh nút: có đủ súng, bom, giáp và món để bấm, nên nút nào cũng hiện ra mà dời. */
+const DEMO: Hud = { over:false,aboard:false,canJump:true,f:LIVE,hp:80,g:1,armor:20,slots:3,plates:2,kits:2,mag:12,reload:0,action:'crate',progress:0,vehicle:false,hurt:false,hit:0,hits:0,spread:.01,bleed:0,alt:5,from:null,ammo:60,drinks:2,boost:0,using:'',got:'',m:0,bag:[60,30,0,10],bombs:[1,1],load:20,room:100,pack:false,altMag:10,near:[],cap:30,fist:false,mel:0,at:0,altAt:0,flip:false,fast:false,blow:0,car:0 }
+
+export default function Controller({hud:live,send,paused,caps}: ControllerProps<Hud>) {
+  // Lúc chỉnh nút, tay cầm thật vẫn chạy bên dưới, nên bản này không được đụng vào góc nhìn chung
+  const edit = !!useContext(LayoutEdit), h = edit ? DEMO : live
   const input = useInput(neutral(),send)
   const [zoom, setZoom] = useState(false), [map, setMap] = useState(false)
   const [pose, setPose] = useState(0)
@@ -70,6 +75,7 @@ export default function Controller({hud:h,send,paused,caps}: ControllerProps<Hud
   })
   useEffect(()=>{
     // Mỗi khung hình: gửi góc nhìn mới, và quyết định lúc nào thật sự bóp cò
+    if(edit)return
     let id=0
     const f=()=>{
       id=requestAnimationFrame(f)
@@ -85,17 +91,18 @@ export default function Controller({hud:h,send,paused,caps}: ControllerProps<Hud
     f();return ()=>cancelAnimationFrame(id)
   },[])
   useEffect(()=>{
+    if(edit)return
     Object.assign(look,{active:true,a:-2.15,p:0,aim:false,map:false,fire:false,drag:false})
     return ()=>{ look.active=look.map=look.out=false }
   },[])
   useEffect(()=>{
-    if (paused || h?.f === OUT || h?.f === DOWN) {
+    if (!edit && (paused || h?.f === OUT || h?.f === DOWN)) {
       drag.current.id=-1; look.drag=false; held.current.clear(); trig.current={down:false,t:0,shot:0,on:false}; look.fire=false; look.aim=false; zoomed.current=false; tilt.reset(); setZoom(false); clearTimeout(lay.current.timer); clearTimeout(slip.current); lay.current.pose=0; setPose(0); setOpen('')
       input.set({fire:false,aim:false,crouch:false,prone:false,use:false,x:0,z:0},true)
     }
   },[paused,h?.f])
-  useEffect(()=>{ if(h?.fist){trig.current.on=false;tilt.reset();sight(false)} },[h?.fist])
-  look.using=h?.using??'';look.out=h?.f===OUT
+  useEffect(()=>{ if(!edit&&h?.fist){trig.current.on=false;tilt.reset();sight(false)} },[h?.fist])
+  if(!edit){look.using=h?.using??'';look.out=h?.f===OUT}
   const start = (e: React.PointerEvent, fire=false) => {
     try{e.currentTarget.setPointerCapture(e.pointerId)}catch{/* ngón vừa nhấc lên */}
     if (fire) { buzz(10);held.current.add(e.pointerId);const q=trig.current;if(q.down)return;q.down=true;q.t=performance.now();q.shot=0 }
@@ -124,13 +131,13 @@ export default function Controller({hud:h,send,paused,caps}: ControllerProps<Hud
   const used=h?.action ? tr(actions[h.action]) : ''
   const tap=(k:'jump'|'reload'|'heal'|'drink'|'burn'|'fog'|'plate')=>(d:boolean)=>{ if(d) input.set({[k]:input.cur[k]+1},true) }
   return <PadArea id="survival" slots={LAY} className={'sr-pad'+(map?' mapping':open?' busy':'')}>
-    <button className="sr-map-btn" aria-label={tr('Bản đồ đảo')} aria-pressed={map} onClick={()=>{ if(!map){look.mk=1;look.mx=look.mz=0} look.map=!map;setMap(!map) }} />
+    {!edit && <button className="sr-map-btn" aria-label={tr('Bản đồ đảo')} aria-pressed={map} onClick={()=>{ if(!map){look.mk=1;look.mx=look.mz=0} look.map=!map;setMap(!map) }} />}
     {phase<DOWN && <>
-      <div className="sr-drag" onPointerDown={e=>start(e)} {...touch}/>
+      {!edit && <div className="sr-drag" onPointerDown={e=>start(e)} {...touch}/>}
       {phase!==ABOARD && !h?.aboard && <Stick slot="move" label={tr('Di chuyển')} onMove={(x,z)=>input.set({x,z},!x&&!z)}/>}
       {!h?.vehicle && h?.canJump && <PadButton key={phase===LIVE?'jump':'air'} slot={phase===LIVE?'jump':'air'} className={'round'+(phase===LIVE?'':' sr-gold')} label={tr(jump)} onChange={d=>{ if(d&&pose)stand(0);else tap('jump')(d) }}><Svg n={jumpIcon}/></PadButton>}
       {armed && h && <>
-        {(['fire','fire2'] as const).map((k,i)=>opt.side!==(i?0:2)&&<Fire key={k} slot={k} label={tr(!h.fist?'Bắn':h.mel?'Đập':'Đấm')} hand={h.fist?h.mel:-1} on={e=>start(e,true)} touch={touch}/>)}
+        {(['fire','fire2'] as const).map((k,i)=>(edit||opt.side!==(i?0:2))&&<Fire key={k} slot={k} label={tr(!h.fist?'Bắn':h.mel?'Đập':'Đấm')} hand={h.fist?h.mel:-1} on={e=>start(e,true)} touch={touch}/>)}
         {!h.fist && <PadButton slot="aim" className={'round pad-lean'+(zoom?' sr-gold':'')+['  is-l','',' is-r'][tilt.ln+1]} label={tr('Ngắm')} onChange={tilt.down} onDrag={tilt.drag}><Svg n="aim"/></PadButton>}
         {!h.fist && <PadButton slot="load" className={'round'+(h.mag>=h.cap&&!h.reload?' sr-off':'')+(h.mag<=h.cap*.25&&!h.reload&&h.ammo>0?' sr-gold':'')} label={tr('Nạp')} onChange={tap('reload')}>{h.reload>0 ? <b>{h.reload.toFixed(1)}</b> : <Svg n="load"/>}</PadButton>}
         <PadButton slot="low" className={'round'+(pose?' sr-gold':'')} label={tr('Ngồi, giữ để nằm')} onChange={duck}><Svg n={pose===2?'lie':'low'}/></PadButton>
@@ -159,7 +166,7 @@ export default function Controller({hud:h,send,paused,caps}: ControllerProps<Hud
     {h?.from!=null && phase<OUT && <div className="sr-from" style={{rotate:`${look.a-h.from}rad`}}/>}
     {!!h && h.blow>0 && <div className="sr-blow" key={h.blow}><b>{h.blow}</b><span>{tr(h.vehicle?'Xe sắp nổ, nhảy ra!':'Xe sắp nổ, chạy ra xa!')}</span></div>}
     {h?.hurt && <div className="sr-hurt"/>}
-    {phase<DOWN && <button className="sr-gear" aria-label={tr('Cài đặt bắn súng')} onClick={()=>{buzz(8);setOpen(open==='set'?'':'set')}}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><path fillRule="evenodd" d="M10.300 1.500h3.400l.5 2.900 1.700.7 2.400-1.700 2.400 2.400-1.700 2.400.7 1.700 2.900.5v3.400l-2.900.5-.7 1.700 1.700 2.400-2.400 2.400-2.400-1.700-1.700.7-.5 2.900h-3.400l-.5-2.900-1.700-.7-2.400 1.700-2.400-2.400L5 16l-.7-1.700-2.900-.5v-3.400l2.900-.5L5 8.200 3.300 5.800l2.400-2.400 2.400 1.700 1.700-.7zM12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z"/></svg></button>}
+    {!edit && phase<DOWN && <button className="sr-gear" aria-label={tr('Cài đặt bắn súng')} onClick={()=>{buzz(8);setOpen(open==='set'?'':'set')}}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><path fillRule="evenodd" d="M10.300 1.500h3.400l.5 2.900 1.700.7 2.400-1.700 2.400 2.400-1.700 2.400.7 1.700 2.900.5v3.400l-2.900.5-.7 1.700 1.700 2.400-2.400 2.400-2.400-1.700-1.700.7-.5 2.900h-3.400l-.5-2.900-1.700-.7-2.400 1.700-2.400-2.400L5 16l-.7-1.700-2.900-.5v-3.400l2.900-.5L5 8.200 3.300 5.800l2.400-2.400 2.400 1.700 1.700-.7zM12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z"/></svg></button>}
     {open==='bag' && h && armed && <Bag h={h} act={act} use={k=>tap(k)(true)} close={()=>setOpen('')}/>}
     {open==='set' && <Setup gyro={!!caps?.gyro} redraw={()=>redraw(n=>n+1)} close={()=>setOpen('')}/>}
     {map && <Chart close={()=>{look.map=false;setMap(false)}}/>}

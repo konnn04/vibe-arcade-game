@@ -37,7 +37,7 @@ export function Clip({ id }: { id: string }) {
   return src && !bad ? <video className="gs-clip" key={id} src={src} poster={coverOf(id)} autoPlay muted loop playsInline disablePictureInPicture onError={() => setBad(true)} aria-hidden /> : <img className="gs-clip" src={coverOf(id)} alt="" />
 }
 /** Giới thiệu một game trước khi vào: xem clip, đọc luật nhanh rồi mới chọn. */
-export function IntroSheet({ id, players, close, play }: { id: string; players: number; close(): void; play?(): void }) {
+export function IntroSheet({ id, players, close, play, label = 'Chơi', icon = 'start' }: { id: string; players: number; close(): void; play?(): void; label?: string; icon?: Parameters<typeof Ico>[0]['n'] }) {
   const g = gameById(id)!
   return (
     <Sheet title={tr(g.title)} note={tr(g.tagline)} close={close}>
@@ -45,7 +45,7 @@ export function IntroSheet({ id, players, close, play }: { id: string; players: 
         <Clip id={id} />
         <p>{tr('Người đóng góp')} · {g.contributors.map(c => c.startsWith('ai:') ? '✦ ' + c.slice(3) + ' (AI)' : '@' + c).join(' · ')}</p>
         <ul className="howto">{g.howto.slice(0, 5).map((x) => <li key={x}>{tr(x)}</li>)}</ul>
-        <div className="row"><button className="big" disabled={!play} onClick={play}><Ico n="start" />{tr('Chơi game này')}</button><GuideButton id={id} /><small>{tr('Tối đa {0} người', players)}</small></div>
+        <div className="row"><button className="big" disabled={!play} onClick={play}><Ico n={icon} />{tr(label)}</button><GuideButton id={id} /><small>{tr('Tối đa {0} người', players)}</small></div>
       </div>
     </Sheet>
   )

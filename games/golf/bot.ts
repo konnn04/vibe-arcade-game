@@ -35,12 +35,11 @@ export class Planner {
     return n + 40
   }
   /** Vật cản đã đi chỗ khác so với lúc tính: thử lại mấy cú tốt nhất theo giờ mới, rẻ hơn tính lại cả. */
+  retimed = false
   retime(t: number) {
-    this.t = t
-    const top = this.list.slice(0, 10)
+    this.t = t; this.retimed = true; this.done = false; this.stage = 1; this.i = 0
+    this.queue = this.list.slice(0, 10).map((s) => [s.a, s.p])
     this.list = []
-    for (const s of top) this.trial(s.a, s.p)
-    this.list.sort((a, b) => a.score - b.score)
   }
   /** Chạy tối đa budget bước vật lý. Trả về số bước đã dùng. */
   work(budget: number): number {

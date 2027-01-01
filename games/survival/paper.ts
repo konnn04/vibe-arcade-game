@@ -1,8 +1,8 @@
-import { rng } from '@arcade/sdk'
+import { getGfx, rng } from '@arcade/sdk'
 import { gap, ground, houses, mapId, NGOC, ISLE, sandy, roads, SPAN, trees } from './island'
 
 /** Tấm nền vẽ sẵn của cả đảo: vừa trải lên mặt đất, vừa làm bản đồ trên HUD. */
-export const PX = 2048
+const PX = getGfx().lite ? 1024 : 2048
 let sheet: HTMLCanvasElement | null = null, drawn = ''
 export function paper() {
   if (sheet && drawn === mapId()) return sheet
@@ -11,7 +11,7 @@ export function paper() {
   c.width = c.height = PX
   const g = c.getContext('2d')!
   // Lớp đất, cỏ, cát theo độ cao
-  const n = 900, low = document.createElement('canvas'); low.width = low.height = n
+  const n = getGfx().lite ? 450 : 900, low = document.createElement('canvas'); low.width = low.height = n
   const l = low.getContext('2d')!, im = l.createImageData(n, n), step = SPAN / n
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)))
   const grass = home ? [122, 168, 74] : [146, 170, 72], lush = home ? [84, 142, 66] : [98, 146, 62], dry = home ? [172, 178, 92] : [206, 184, 98], red = [178, 104, 66], sand = [238, 214, 154], bed = [150, 150, 104], rock = [142, 126, 104], rice = [168, 196, 72], gold = [222, 196, 84]

@@ -3,7 +3,7 @@ import './en'
 
 export default {
   id: 'survival', title: 'Đấu Trường Sơn Màu: Sinh Tồn', tagline: 'Đổ bộ Đảo Mắt Bão, thoát màn khí độc từ du thuyền',
-  contributors: ['Konnn04'], accent: '#14857c', orientation: 'landscape', usesTilt: true, kind: 'action',
+  contributors: ['Konnn04'], accent: '#14857c', orientation: 'landscape', usesTilt: true, kind: 'action', pad: true,
   tags: "bắn súng sơn đảo sinh tồn nhảy dù battle royale squad paintball fps",
   minPlayers: 1, maxPlayers: () => 8, maxSeats: () => 8, cast: () => [], phoneView: () => true,
   howto: [

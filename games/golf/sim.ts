@@ -1,5 +1,5 @@
 /** Luật chơi golf: mọi người đánh cùng lúc (hoặc theo lượt), đấu gậy, ăn xu, đua, tiệc phá, đồng đội, sao và hành trình. */
-import { clamp, EventLog, msg, rng, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type ResultRow, type Rng, type Text } from '@arcade/sdk'
+import { clamp, EventLog, getGfx, msg, rng, round, wrapAngle, type GameEvent, type GameHost, type HostCtx, type ResultRow, type Rng, type Text } from '@arcade/sdk'
 import { choose, LEVELS, Planner, type Level, type Shot } from './bot'
 import { COURSES } from './courses'
 import { defOf, type Ref } from './daily'
@@ -412,9 +412,13 @@ export class GolfSim implements GameHost<GolfState> {
     if (s.mode === 'race' && q.finish === 1) s.left = min(s.left, 25)
   }
 
+  private spare = 0
   private think(dt: number) {
     const s = this.state
-    let budget = BRAIN
+    // Máy yếu thì cho máy chơi nghĩ chậm lại, khỏi làm khựng hình
+    // Một cú thử có khi lố phần của nhịp này, phần lố trừ vào các nhịp sau
+    let budget = Math.min(BRAIN, this.spare + (getGfx().lite ? BRAIN * 0.3 : BRAIN))
+    this.spare = Math.min(0, budget)
     for (let i = 0; i < this.seats.length; i++) {
       const q = this.seats[i], g = s.balls[i]
       if (!this.driven(i) || !this.can(i) || q.rest < 0.3) { if (!q.shot) q.plan = null; continue }
@@ -429,10 +433,10 @@ export class GolfSim implements GameHost<GolfState> {
           else q.plan = new Planner(this.hole, q.b, q.fire, q.level, { ...plain(), ghost: q.next.ghost, magnet: q.next.magnet, wide: q.next.wide }, s.mode === 'stars' ? s.lan.filter((l) => !(l.got & (1 << i))).map((l) => [l.x, l.y]) : [])
         }
         if (q.plan && budget > 0) {
-          budget -= q.plan.work(budget)
+          budget -= q.plan.work(budget); this.spare = Math.min(0, budget)
           if (q.plan.done) {
             // Nghĩ lâu quá, vật cản đã đi chỗ khác: xét lại theo giờ mới
-            if (moving && s.t > q.fire - 0.8) { q.fire = s.t + 0.9; q.plan.retime(q.fire); budget -= 6000 }
+            if (moving && !q.plan.retimed && s.t > q.fire - 0.8) { q.fire = s.t + 1.5; q.plan.retime(q.fire); continue }
             this.cache.push({ x: q.b.x, y: q.b.y, level: q.level, t: s.t, list: q.plan.list }); q.shot = choose(q.plan.list, q.level, this.r); q.plan = null; q.fire = max(q.fire, s.t + 0.9)
           }
         }

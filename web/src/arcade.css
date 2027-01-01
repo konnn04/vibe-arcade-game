@@ -97,3 +97,23 @@ button .ic { transition: scale .25s cubic-bezier(.3, 2.4, .5, 1); } button:activ
   .lobby { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding-top: 56px; } .join { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: center; align-content: center; } .join .qr { grid-row: 1 / 9; width: min(30vw, 24vh); } .join .coins { display: none; } .join h2 { font-size: 1.2em; } .lobby .attract { grid-template-columns: 44% minmax(0, 1fr); } .at-t b { font-size: 2em; }
   .slots { grid-template-columns: repeat(4, 1fr); } .gmenu { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding: 60px 12px 12px; } .gmenu section { grid-row: 2; } .gm-room { grid-column: 1; margin: 0; } .gm-how { display: none; }
 }
+
+/* Sảnh chọn game: kệ game hay chơi, yêu cầu của người trong phòng */
+.glist { display: grid; gap: .8em; align-content: start; min-width: 0; }
+.shelves { display: grid; gap: .8em; min-width: 0; } .shelf h3 { font-size: 1.05em; margin: 0 0 .35em .3em; }
+.f-all { justify-self: center; font-weight: 700; } .finder .f-back { min-height: 42px; }
+.wants { display: flex; flex-wrap: wrap; gap: .5em; } .want { display: flex; align-items: stretch; max-width: 100%; border: 3px solid var(--gold); border-radius: 1em; overflow: hidden; background: linear-gradient(100deg, var(--accent), #2a1c56); }
+.want button { border: 0; border-radius: 0; box-shadow: none; background: none; color: #fff; padding: 0; min-height: 0; opacity: 1; transform: none; } .want > button:first-child { display: flex; align-items: center; gap: .6em; text-align: left; padding-right: .8em; min-width: 0; }
+.want img { width: 4.2em; height: 3em; object-fit: cover; } .want span { display: grid; min-width: 0; } .want small { font-size: .78em; font-weight: 600; opacity: .95; } .want b { line-height: 1.15; } .want .w-x { width: 2.6em; font-size: 1.1em; background: rgba(20,10,40,.45); }
+.ph .glist .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ph-hint { font-size: .92em; opacity: .9; } .rsvp { font-weight: 700; }
+.acts .big.is-set, .ph-foot .acts .big.is-set { background: linear-gradient(#8af0a8, #2fb860 55%, #1f9448); } .big.is-set::after { display: none; }
+.lobby .glist { flex: 1; min-height: 0; grid-template-rows: none; display: flex; flex-direction: column; gap: .8em; } .lobby .glist.full .picker { flex: 1; min-height: 0; overflow: auto; }
+.lobby .glist:not(.full) .attract { flex: 1 1 0; min-height: 10em; grid-template: minmax(0, 1fr) / 48% minmax(0, 1fr); } .lobby .glist:not(.full) .attract .crt { height: 100%; min-height: 0; } .lobby .glist:not(.full) .attract .gs-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .lobby .glist:not(.full) .at-t b { font-size: 2.3em; }
+.lobby .shelf .picker { grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; padding: 0 6px 4px; } .lobby .shelf h3 { margin-bottom: .25em; } .lobby .f-all { align-self: center; }
+.screen .cover.aimed { box-shadow: 0 0 0 .3em var(--gold), 0 .5em 1.4em rgba(0,0,0,.5); z-index: 2; }
+.slots li.set { box-shadow: 0 0 0 .22em #4fe08a; } .slots li.set small, .slots li small.no { justify-self: start; width: max-content; max-width: 100%; padding: 0 .5em; border-radius: 1em; font-weight: 700; } .slots li.set small { color: #0d3a20; background: #6df0a0; }
+.gs-intro .row .big { flex: 1 1 100%; justify-content: center; white-space: nowrap; }
+.screen .gs-intro { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.05fr) minmax(0, 1fr); } .screen .gs-intro > .gs-clip { grid-area: 1 / 1 / 3 / 2; align-self: start; } .screen .gs-intro > p { grid-area: 1 / 2; } .screen .gs-intro > .howto { grid-area: 2 / 2; } .screen .gs-intro > .row { grid-area: 3 / 1 / 4 / 3; } .screen .gs-intro .row .big { flex: 1 1 auto; }
+.rlist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 8.6em; overflow: hidden auto; } .rlist li { display: flex; align-items: center; gap: .4em; padding: .15em .6em .15em .25em; border-radius: 1em; border: 2px solid #ffa53a; background: #5a3413; color: #fff; }
+.rlist li.ok { border-color: #4fe08a; background: #14522f; } .rlist .petpic { width: 1.9em; height: 1.9em; flex: none; } .rlist span { display: grid; line-height: 1.1; } .rlist small { font-size: .78em; font-weight: 700; color: #ffc27a; } .rlist .ok small { color: #7df0a8; } .rlist i { font-style: normal; font-weight: 800; color: #ffc27a; } .rlist .ok i { color: #7df0a8; }
+.slots li.in:not(.set) small.no { color: #4a2400; background: #ffbe5c; }
