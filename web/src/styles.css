@@ -75,10 +75,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .loading { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.5em; padding: 8vmin; color: #fff; }
 .loading h1 { font-size: 5em; }
 .howto { display: grid; gap: .4em; font-size: 1.15em; text-align: left; } .howto li { padding-left: 1.2em; position: relative; } .howto li::before { content: ''; position: absolute; left: 0; top: .45em; width: .6em; height: .6em; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
-.chips, .toasts { display: flex; gap: .7em; flex-wrap: wrap; }
-.chips span, .toasts span { background: var(--ink); color: var(--cream); padding: .3em .9em; border-radius: 2em; display: flex; align-items: center; gap: .5em; opacity: .7; } .chips .ok { opacity: 1; }
-.chips em, .toasts em, .ranking em { width: .9em; height: .9em; border-radius: 50%; border: 2px solid var(--cream); flex: none; }
-.toasts { position: absolute; left: 50%; top: 1em; translate: -50%; z-index: 6; }
+.chips { display: flex; gap: .7em; flex-wrap: wrap; }
+.chips span { background: var(--ink); color: var(--cream); padding: .3em .9em; border-radius: 2em; display: flex; align-items: center; gap: .5em; opacity: .7; } .chips .ok { opacity: 1; }
+.chips em, .ranking em { width: .9em; height: .9em; border-radius: 50%; border: 2px solid var(--cream); flex: none; }
 .veil { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; align-items: safe center; background: rgba(27,21,48,.78); overflow: auto; }
 .veil.solid { background: var(--grape); }
 .veil-in { display: grid; justify-items: center; gap: 1em; padding: 20px; text-align: center; max-width: 100%; }

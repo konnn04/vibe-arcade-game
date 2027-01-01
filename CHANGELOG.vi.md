@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md)
 
+## 0.24.0
+
+- **Ma Sói: tự lập bộ bài.** Chọn vai, số sói, số người, có thước đo cho biết bộ bài nghiêng về phe nào và nên sửa gì. Bộ lệch quá nhiều thì phải bấm Bắt đầu hai lần.
+- **Đêm Ma Sói nhanh hơn.** Người không có phép cứ ngủ, không còn lượt đoán câu giờ. Tới lượt ai thì điện thoại người đó rung ba nhịp.
+- **Màn hình Ma Sói gọn lại.** Tiến độ thành một dải mỏng sát đáy, tên người chơi bỏ nền tối. Cảnh treo nay là cảnh hài: sợi dây giật người bay vút lên trời.
+- **Bài xòe hình quạt** như cầm trên tay, cả trên điện thoại lẫn trên bàn. Poker hiện bài chung trên điện thoại, màn hình bớt rối.
+- **Ném gạch, tặng hoa.** Ở Xì Dách, Tiến Lên, Lá Cuối, Poker và Nói Xạo, bấm nút bông hoa để ném gạch, dép, cà chua, hoặc tặng hoa, thả tim, mời trà đá. Máy bị ném có khi ném trả.
+- **Báo mất mạng** nằm ở góc trái trên, vài giây sau thu lại còn hình người chơi nhỏ, ở mọi game.
+
 ## 0.23.0
 
 - **Sảnh chọn game mới.** TV chỉ hiện một khung chiếu thử lớn, game chơi gần đây và chơi nhiều nhất. Trưởng phòng cuộn tới game nào trên điện thoại thì TV chiếu game đó, chọn rồi TV mới mở bảng giới thiệu.

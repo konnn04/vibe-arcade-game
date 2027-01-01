@@ -32,6 +32,8 @@ export interface RoomState {
   /** Game chơi gần đây và chơi nhiều nhất trên máy này. */ plays?: { recent: string[]; most: string[] }
   /** Người trong phòng xin chơi game nào (người xin: game). */ wants?: Record<string, string>
   /** Ai đã bấm Sẵn sàng ở menu game, và trưởng phòng đã bấm Bắt đầu hay chưa. */ rsvp?: string[]; go?: boolean
+  /** Mấy món vừa ném hoặc tặng nhau: n tăng dần, a ném tới b. */ toss?: { n: number; a: string; b: string; k: string }[]
+  /** Đã báo thiết lập lệch nhiều, bấm Bắt đầu lần nữa là chơi. */ sure?: boolean
 }
 export type NetStatus = 'connecting' | 'online' | 'reconnecting' | 'failed'
 export interface NetSnap {

@@ -142,7 +142,9 @@ export default function WolfPad({ send, hud: h }: ControllerProps<Hud>) {
     body = <Flip up={turned} turn={() => setTurned(true)} hint={tr('Chạm để lật')}>{roleCard(h.role)}</Flip>
     main = h.done || ok ? { text: tr('Sẵn sàng. Còn chờ {0} người', wait), done: true } : turned ? { text: tr('Tôi hiểu vai rồi'), icon: 'check', go: () => { setOk(true); cmd({ a: 'ready' }) } } : { text: tr('Lật bài trước đã') }
   } else if (h.ph === 'dusk') {
-    ask = tr('Đêm xuống. CHE ĐIỆN THOẠI lại.'); why = tr('Sắp tới lúc chọn người. Ai cũng phải chọn, nên không ai biết bạn là gì.'); body = h.alive ? roleCard(h.role) : null
+    ask = tr('Đêm xuống. CHE ĐIỆN THOẠI lại.'); why = tr('Tới lượt bạn thì điện thoại rung ba nhịp.'); body = h.alive ? roleCard(h.role) : null
+  } else if (night && h.night?.task.k === 'sleep') {
+    ask = tr(h.night.task.ask); why = tr(h.night.task.why); body = <><div className="zz" aria-hidden><Ico k="moon" /><i>z</i><i>z</i><i>z</i></div>{h.night.task.victim >= 0 && hero([h.night.task.victim])}</>
   } else if (night && h.night) {
     const { task: t, pals } = h.night, md = t.modes[m] ?? t.modes[0], sel = p.slice(0, md.need), full = sel.length >= md.need
     const push = (np: number[], nm: number, done: boolean) => { setP(np); setM(nm); setOk(done); cmd({ a: 'night', p: np, m: nm, ok: done }) }
@@ -155,7 +157,7 @@ export default function WolfPad({ send, hud: h }: ControllerProps<Hud>) {
       {md.need === 0 && t.victim >= 0 && hero([t.victim])}
     </>
     main = ok ? { text: tr('Đã nhận: {0}', go), done: true } : full ? { text: go, icon: md.icon, go: () => push(sel, m, true) } : { text: tr(md.need === 2 ? (sel.length ? 'Chọn thêm một người nữa' : 'Chọn hai người trước') : 'Chọn một người trước') }
-    status = ok ? (wait ? tr('Chờ {0} người nữa. Muốn đổi thì chọn lại.', wait) : tr('Mọi người đã chọn xong.')) : tr('{0}/{1} người đã xong. Hết giờ thì lấy người đang chọn.', h.ready, h.total)
+    status = ok ? tr('Muốn đổi thì chọn lại.') : tr('Hết giờ thì lấy người đang chọn.')
   } else if (h.ph === 'dawn') tv(tr('Trời sáng. NHÌN LÊN MÀN HÌNH!'), tr('Xem đêm qua có ai gặp nạn không.'), 'sun')
   else if (h.ph === 'words' && h.dying) {
     if (h.shoot !== undefined) {
@@ -229,7 +231,7 @@ export default function WolfPad({ send, hud: h }: ControllerProps<Hud>) {
   const mail = seen && h.alive && !ended && h.ph !== 'dawn' ? h.letters.find((l) => l.d === h.day && !seen.has(l.i)) : undefined
   const chip = h.ph !== 'guide' && (h.ph !== 'intro' || h.done || ok), full = veil && h.alive && nightly && chip
   const low = h.time <= 5 && h.ph !== 'recap' && h.ph !== 'over'
-  const when = h.ph === 'guide' || h.ph === 'intro' || ended ? tr(PHASE[h.ph]) : `${tr(h.ph === 'dusk' || night ? 'Đêm {0}' : 'Ngày {0}', h.day)} · ${tr(PHASE[h.ph])}`
+  const when = h.ph === 'guide' || h.ph === 'intro' || ended ? tr(PHASE[h.ph]) : `${tr(h.ph === 'dusk' || night ? 'Đêm {0}' : 'Ngày {0}', h.day)} · ${tr(h.night?.task.k === 'sleep' ? 'Đang ngủ' : PHASE[h.ph])}`
   const talkOn = canSay || (night && h.alive && !!h.night?.pals)
 
   return shell(<>

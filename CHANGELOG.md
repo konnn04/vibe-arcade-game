@@ -2,6 +2,15 @@
 
 [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.24.0
+
+- **Werewolf: build your own deck.** Pick the roles, wolves and village size, and a balance meter shows who the deck favours and how to fix it. A badly lopsided deck asks you to press Start twice.
+- **Werewolf nights are faster.** Players without a power just sleep, with no more guessing tasks. Your phone buzzes three times when it is your turn.
+- **Werewolf screen tidied.** Progress is now a thin strip at the bottom, and name tags lost their dark boxes. The hanging scene is now a joke: a rope whisks the player into the sky.
+- **Card hands fan out** like real cards, on phones and on the table. Poker shows the shared cards on your phone, and its screen is less cluttered.
+- **Throw a brick, send a flower.** In Blackjack, Tien Len, Last Card, Poker and Liar's Bar, tap the flower button to throw bricks, flip-flops and tomatoes, or send flowers, hearts and iced tea. Bots may throw back.
+- **Lost connection notice** now sits in the top left and shrinks to a small avatar after a few seconds, in every game.
+
 ## 0.23.0
 
 - **New lobby.** The TV shows one big game preview plus recent and most-played games. It follows the game the room leader scrolls to on the phone, and opens the full card once the leader picks one.

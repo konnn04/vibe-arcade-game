@@ -25,8 +25,8 @@ const STEP: Partial<Record<Phase, number>> = { dusk: 0, n1: 0, n2: 0, dawn: 1, t
 /** Lời nhắc theo pha, cho người chơi lần đầu. */
 const TIP: Partial<Record<Phase, string>> = {
   intro: 'Lật lá bài trên điện thoại. Lấy tay che lại, đừng cho ai thấy.',
-  n1: 'Ai cũng có việc trên điện thoại, kể cả người không có phép. Nhìn quanh không đoán được ai là sói đâu!',
-  n2: 'Lật lá tin vừa nhận trên điện thoại, rồi chọn thêm một lần.',
+  n1: 'Cả làng nhắm mắt. Điện thoại rung ba nhịp là tới lượt bạn.',
+  n2: 'Điện thoại rung thêm lần nữa thì mở ra xem.',
   words: 'Người vừa chết được nói một câu cuối.',
   talk: 'Nói chuyện với nhau! Trên điện thoại, chạm vào một người để nói hay ghi chú về họ.',
   name: 'Trên điện thoại, chọn người bạn muốn đưa ra xử. Ai nhiều phiếu nhất phải ra giữa sân.',
@@ -35,7 +35,7 @@ const TIP: Partial<Record<Phase, string>> = {
 }
 const SLIDES: { t: string; s: string; art: (() => string)[] }[] = [
   { t: 'Trong làng có sói giả làm người', s: 'Mỗi người nhận một vai bí mật trên điện thoại. Đừng cho ai xem!', art: [() => roleArt('dan'), () => roleArt('soi')] },
-  { t: 'Đêm: chọn người trên điện thoại', s: 'Sói chọn người để cắn. Thầy Bói soi xem ai là sói. Ai cũng phải chọn, nên không ai bị lộ.', art: [() => backArt(), () => roleArt('tientri')] },
+  { t: 'Đêm: chọn người trên điện thoại', s: 'Sói chọn người để cắn. Thầy Bói soi xem ai là sói. Điện thoại rung ba nhịp là tới lượt bạn.', art: [() => backArt(), () => roleArt('tientri')] },
   { t: 'Sáng: xem ai gặp nạn', s: 'Người chết nói lời cuối, rồi thành hồn ma ngồi xem và đoán chơi.', art: [() => graveArt()] },
   { t: 'Ngày: bàn cãi rồi bỏ phiếu', s: 'Ai cũng được nói thật hoặc nói dối. Người bị nghi nhất phải ra xử: làng chọn treo hay tha.', art: [() => roleArt('lytruong'), () => roleArt('khung')] },
   { t: 'Ai thắng?', s: 'Dân làng thắng khi treo hết sói. Sói thắng khi đông bằng số người còn lại.', art: [() => roleArt('baove'), () => roleArt('soichua')] },
@@ -55,7 +55,10 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
   const nt = new Notice(stage.hud)
   const layout = () => hud.style.setProperty('--u', String(clamp(min(stage.W / 66, stage.H / 37), 9, 34))); layout()
   const scratch = '<svg viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M110 -10C96 90 70 190 20 300l18 6C96 196 124 96 128-6z"/><path d="M220 -10C204 96 176 200 120 306l22 4C204 204 236 100 242-6z"/><path d="M332 -10C316 90 290 190 236 300l20 6C314 196 346 96 352-6z"/></svg>'
-  track.innerHTML = TRACK.map(([k, t]) => `<span>${iconSvg(k)}<b>${esc(tr(t))}</b></span>`).join(`<i>›</i>`)
+  track.innerHTML = TRACK.map(([k, t]) => `<span>${iconSvg(k)}<b>${esc(tr(t))}</b></span>`).join('')
+  // Tiến độ gom vào một bảng nhỏ ở góc dưới, để giữa màn trống cho dân làng
+  const panel = document.createElement('div'); panel.className = 'wv-panel'; panel.innerHTML = '<div class="wv-head"></div><div class="wv-time"><i></i></div>'; hud.append(panel); panel.append(track, tip)
+  const head = panel.querySelector('.wv-head') as HTMLElement, fill = panel.querySelector('.wv-time i') as HTMLElement
 
   let land: ReturnType<typeof village> | null = null, people: Person[] = [], R = 3, time = 0, song = '', lastSay = 0, step = -1, seq = -1, booted = false
   let focus = -1, focusT = 0, picks: number[] = [], ready = 0, tick = 0, done = new Set<string>(), shotLate = 0, counts = [0, 0], queue: { i: number; v: number; w: number }[] = [], slide = -1, flipT = 0
@@ -81,8 +84,8 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
       const lit = new THREE.Mesh(new Builder().ball(0.125, '#ff9a3a', [0.47, 0.88, 0.1], [1, 1.2, 1], 10).cyl(0.06, 0.06, 0.04, '#ffe08a', [0.47, 1.02, 0.1]).build(), lampM); root.add(lit)
       // Bia gỗ và bát nhang cho người đã khuất
       const grave = mesh(new Builder().bevel(0.62, 0.9, 0.14, 0.05, '#a8a298', [0, 0.46, 0.1]).box(0.4, 0.07, 0.03, '#4a4640', [0, 0.68, 0.19]).box(0.26, 0.06, 0.03, '#4a4640', [0, 0.5, 0.19]).box(0.9, 0.1, 0.5, '#6a5a44', [0, 0.05, 0.15]).cyl(0.12, 0.09, 0.12, '#b8603a', [0, 0.16, 0.42]).cyl(0.008, 0.008, 0.3, '#c8362a', [-0.03, 0.34, 0.42]).cyl(0.008, 0.008, 0.3, '#c8362a', [0.04, 0.33, 0.42]).build(), M); grave.visible = false; root.add(grave)
-      // Dây kéo người bị treo lên khỏi sân
-      const rope = mesh(new Builder().cyl(0.03, 0.03, 9, '#c8a060', [0, 6.05, 0]).torus(0.13, 0.03, '#c8a060', [0, 1.5, 0]).build(), M); rope.visible = false; root.add(rope)
+      // Dây quấn quanh bụng, lát nữa giật người vút lên trời
+      const rope = mesh(new Builder().cyl(0.035, 0.035, 14, '#c8a060', [0, 7.6, -0.4]).torus(0.4, 0.04, '#c8a060', [0, 0.62, 0], [Math.PI / 2, 0, 0]).torus(0.4, 0.04, '#b08a4c', [0, 0.7, 0], [Math.PI / 2 + 0.1, 0, 0]).ball(0.08, '#b08a4c', [0, 0.66, -0.4]).build(), M); rope.visible = false; root.add(rope)
       // Triện đỏ trên đầu Lý Trưởng ra mặt
       const hat = mesh(new Builder().cyl(0.2, 0.24, 0.16, '#1b1530', [0, 1.78, 0]).cyl(0.34, 0.34, 0.03, '#1b1530', [0, 1.7, 0]).ball(0.07, '#e8b84a', [0, 1.9, 0]).build(), M, false); hat.visible = false; hero.attach(2, hat)
       const tag = document.createElement('div'); tag.className = 'wv-seat'; tag.style.setProperty('--c', p.color); const say = document.createElement('div'); say.className = 'wv-say'; say.hidden = true; seatsEl.append(tag, say)
@@ -213,8 +216,11 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
           const to = tally.querySelector<HTMLElement>(v.v ? '.up' : '.down'); if (to) fly(v.i >= 0 ? tagAt(v.i) : { x: stage.W / 2, y: stage.H * 0.75 }, to, v.i >= 0 ? petHtml(s.seats[v.i].slot, s.seats[v.i].color) : iconSvg('scale'), v.i >= 0 ? s.seats[v.i].color : '#fff')
           sfx('chips', 0.8); counts[v.v ? 0 : 1] += v.w
         }) })
-        if (s.t > T) once('stamp', () => { counts = [...s.tally]; const a = nameOf(s.seats[s.accused]); if (s.spared) { sfx('clap'); sfx('heal', 0.8) } else { sfx('ooh'); sfx('thunder', 0.6) } nt.big(msg(s.spared ? '{0} ĐƯỢC THA' : '{0} BỊ TREO', a), msg('{0} phiếu treo, {1} phiếu tha', s.tally[0], s.tally[1]), { icon: ICONS[s.spared ? 'heart' : 'rope'], tone: s.spared ? 'good' : 'bad', ms: s.spared ? 3900 : 2800 }) })
+        if (s.t > T) once('stamp', () => { counts = [...s.tally]; const a = nameOf(s.seats[s.accused]); if (s.spared) { sfx('clap'); sfx('heal', 0.8) } else { sfx('ooh'); sfx('thunder', 0.6) } nt.big(msg(s.spared ? '{0} ĐƯỢC THA' : '{0} ĐƯỢC MỜI LÊN TRỜI', a), msg('{0} phiếu treo, {1} phiếu tha', s.tally[0], s.tally[1]), { icon: ICONS[s.spared ? 'heart' : 'star'], tone: s.spared ? 'good' : 'bad', ms: s.spared ? 3900 : 2800 }) })
         if (lift > 0) once('lift', () => sfx('reel', 1))
+        if (lift > 0.75) once('snug', () => sfx('boing', 0.7))
+        if (lift > 1.7) once('yank', () => { sfx('launch', 1); sfx('jump', 1); sfx('gasp', 0.8) })
+        if (lift > 2.5) once('ting', () => { sfx('bell', 0.9); const g = document.createElement('div'); g.className = 'wv-ting'; g.innerHTML = iconSvg('star'); flyEl.append(g); g.onanimationend = () => g.remove() })
       }
       set(tally, p === 'sentence' && s.accused >= 0 ? `<div class="up"><b>${counts[0]}</b>${esc(tr('Treo'))}</div><div class="down"><b>${counts[1]}</b>${esc(tr('Tha'))}</div>` : '')
 
@@ -226,26 +232,27 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
         if (x.alive) o.dead = -1; else if (o.dead >= 0) o.dead += dt
         o.talk -= dt; if (o.talk <= 0 || night || ending) o.say.hidden = true
         const accused = s.accused === i && (trial || p === 'sentence'), up = accused && alive ? lift : 0
-        // Người bị xử bước ra giữa sân; bị treo thì dây kéo bổng lên
+        // Người bị xử bước ra giữa sân; bị treo thì dây giật bay khỏi màn hình
         const goal = accused && alive ? at.set(0, 0, R * 0.42) : o.home
         if (o.hung && o.dead >= 0) o.root.position.copy(o.home); else o.root.position.lerp(goal, 1 - Math.exp(-5 * dt))
         o.root.rotation.y = accused && alive ? 0 : Math.atan2(-o.home.x, -o.home.z)
-        // Dây hạ dần, căng rồi nhấc nhân vật lên và đung đưa nhẹ.
-        const pull = clamp((up - 1.25) / 1.65, 0, 1), h = 0.94 * pull * pull * (3 - 2 * pull)
-        const sway = 0.13 * sin((up - 1.25) * 2.7) * pull
-        o.rope.visible = up > 0
-        o.rope.position.set(sway, h + 3.5 * (1 - clamp(up / 1.25, 0, 1)) ** 2, 0)
-        o.hero.root.rotation.z = -sway * 0.42
+        // Dây thả xuống quấn bụng, khựng một nhịp cho kịp ngơ ngác, rồi giật vút lên trời.
+        const fly = max(0, up - 1.7), h = up > 1.7 ? 2 * fly + 26 * fly * fly : up > 1.35 ? -0.1 * sin((up - 1.35) / 0.35 * Math.PI) : 0
+        const sway = up > 0.75 && up < 1.7 ? 0.05 * sin(up * 34) : 0
+        o.rope.visible = up > 0 && h < 30
+        o.rope.position.set(sway, h + 5 * (1 - clamp(up / 0.75, 0, 1)) ** 2, 0)
+        o.hero.root.rotation.z = -sway * 0.42; if (accused || o.hero.root.rotation.y) o.hero.root.rotation.y = fly * 14
         o.stool.visible = !accused && !(o.dead > 1.3)
         o.post.visible = !(accused && alive && lift > 0); o.lit.visible = alive && !(accused && p === 'sentence' && lift > 0)
         const rise = clamp((o.dead - 1.5) * 2.5, 0, 1); o.grave.visible = rise > 0; o.grave.position.y = (rise - 1) * 0.9
-        o.hero.root.visible = alive || (!o.hung && o.dead < 1.9)
+        o.hero.root.visible = (alive && h < 30) || (!alive && !o.hung && o.dead < 1.9)
         const t = time + i * 1.7
         if (!alive) o.hero.pose('limp', t, dt, 0, 6)
         // Đêm: ai cũng cúi đầu nhắm mắt như nhau
         else if (night) { const base = POSES.sit(t); o.hero.set({ ...base, h: [0.55 + sin(t * 0.9) * 0.03, 0, 0], b: [0.18, 0, 0, -0.34] }, dt, 6) }
         else if (s.win?.who.includes(i)) o.hero.pose('cheer', t, dt)
-        else if (up > 1.25) o.hero.pose('hang', t, dt)
+        else if (up > 1.7) o.hero.pose('flail', t, dt, 0, 20)
+        else if (up > 0.75) o.hero.set({ ...POSES.idle(t), h: [-0.5, sin(up * 9) * 0.5, 0] }, dt, 14)
         else if (accused && p === 'sentence' && s.spared && s.t > s.dur * 0.5) o.hero.pose('cheer', t, dt)
         else if (accused) o.hero.pose(o.talk > 0 ? 'idle' : 'sad', t, dt)
         else if (o.talk > 3) o.hero.set({ ...POSES.sit(t), r: [-2.1 - sin(t * 9) * 0.3, 0.3, -0.5] }, dt)
@@ -268,21 +275,19 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<WolfState> {
       const living = people.filter((o) => o.dead < 0).length, day = msg('Ngày {0}', s.day), more = msg('còn {0} người', living), clock = mmss(s.time), prog = s.dur ? s.time / s.dur : 0, acc = s.seats[s.accused]
       const G: Partial<Record<Phase, [Text, Text, number?]>> = {
         guide: ['Hướng dẫn nhanh', s.watchers ? msg('Bỏ qua: {0}/{1}', s.skip, s.need) : '', prog], intro: ['Nhận vai: lật bài trên điện thoại', s.total ? msg('{0} · {1}/{2} đã xem', clock, s.ready, s.total) : clock, prog],
-        dusk: [msg('Đêm {0}: cả làng đi ngủ', s.day), more], n1: [msg('Đêm {0}: ai cũng đang chọn người', s.day), msg('{0} · {1}/{2} đã xong', clock, s.ready, s.total), prog], n2: [msg('Đêm {0}: xem tin và chọn lần hai', s.day), msg('{0} · {1}/{2} đã xong', clock, s.ready, s.total), prog],
+        dusk: [msg('Đêm {0}: cả làng đi ngủ', s.day), more], n1: [msg('Đêm {0}: người có phép ra tay', s.day), msg('{0} · {1}', clock, more), prog], n2: [msg('Đêm {0}: còn vài việc cuối', s.day), msg('{0} · {1}', clock, more), prog],
         dawn: [msg('Sáng ngày {0}', s.day), more], words: [msg('{0}: lời cuối', day), more, prog], talk: [msg('{0}: bàn xem ai là sói', day), msg('{0} · {1}', clock, more), prog],
         name: [msg('{0}: chọn người đưa ra xử', day), msg('{0} · {1}/{2} đã chọn', clock, s.ready, s.total), prog], defend: [msg('{0}: nghe {1} biện hộ', day, acc ? nameOf(acc) : ''), clock, prog],
         verdict: [msg('{0}: treo hay tha {1}?', day, acc ? nameOf(acc) : ''), msg('{0} · {1}/{2} đã bỏ phiếu', clock, s.ready, s.total), prog], sentence: [msg('{0}: đếm phiếu', day), more],
       }
-      const g = G[p]; if (g) nt.goal(g[0], g[2], g[1]); else nt.goal(null)
+      const g = G[p]; panel.hidden = !g; if (g) { set(head, `<b>${esc(tr(g[0]))}</b>${g[1] ? `<em>${esc(tr(g[1]))}</em>` : ''}`); fill.style.transform = `scaleX(${g[2] ?? 1})` }
       track.hidden = step < 0; if (step >= 0) [...track.querySelectorAll('span')].forEach((e, i) => { e.className = i === step ? 'on' : i < step ? 'past' : '' })
       const note = p === 'talk' && s.more + s.skip > 0 ? [s.skip ? tr('Xin đề cử luôn: {0}/{1}', s.skip, s.need) : '', s.more ? tr('Xin thêm giờ: {0}/{1}', s.more, s.need) : ''].filter(Boolean).join(' · ') : ''
       set(tip, p === 'guide' || ending ? '' : (TIP[p] ? `<p>${esc(tr(TIP[p]!))}</p>` : '') + (note ? `<p class="hi">${esc(note)}</p>` : '') + (s.matches > 1 && p === 'intro' ? `<p class="hi">${esc(tr('Trận {0}/{1}', s.match, s.matches))}</p>` : ''))
       shade.style.opacity = p === 'guide' ? '.8' : p === 'intro' ? '.62' : ending && !splash ? '1' : '0'; seatsEl.style.visibility = p === 'guide' || p === 'intro' || (ending && !splash) ? 'hidden' : ''
 
       /* ----- Đêm: bao nhiêu người đã xong, không nói là ai ----- */
-      if (s.ready > ready && (p === 'n1' || p === 'n2')) sfx('pickup', 0.35)
-      ready = s.ready
-      set(nightEl, (p === 'n1' || p === 'n2') && s.t > 0.4 ? `<b>${esc(tr('{0}/{1} người đã chọn xong', s.ready, s.total))}</b><div>${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.ready ? 'on' : ''}"></i>`).join('')}</div>` : '')
+      set(nightEl, '')
 
       // Bộ vai trong làng: ai cũng được biết có những gì, không biết của ai
       const count = new Map<Role, number>(); for (const r of s.deck) count.set(r, (count.get(r) ?? 0) + 1)

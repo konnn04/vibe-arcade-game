@@ -1,6 +1,7 @@
 import { addEnglish } from '@arcade/sdk'
 import '@arcade/cards/en'
 addEnglish({
+  'Bài chung': 'Community cards', 'Nói': 'Talk',
   "Texas Hold'em chip ảo: đọc bài, canh pot, dám tất tay": "Play-chip Texas Hold'em: read them, size the pot, dare to go all-in",
   'Ghép bộ năm lá mạnh nhất từ bài tẩy trên điện thoại và bài chung trên bàn': 'Make the best five cards from your hole cards and the board',
   'Mỗi vòng: bỏ, xem, theo hoặc tố; tố ít nhất bằng lần tố trước': 'Each street: fold, check, call or raise; a raise must at least match the last one',

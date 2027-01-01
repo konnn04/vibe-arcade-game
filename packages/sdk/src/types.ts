@@ -39,10 +39,14 @@ export interface GameOption {
   scene?: boolean
   /** Nhiều mục cùng nhóm (như bật tắt từng vai) gom vào một ô, bấm mới mở ra. */
   group?: string
+  /** Hình của mục bật tắt, chuỗi SVG. */
+  art?: string
   /** Nút thêm lựa chọn của riêng mình, ví dụ nạp một bài nhạc. Trả về giá trị vừa thêm. */
   add?: { label: string; accept: string; note: string; remove?(id: string): Promise<void>; run(f: File, say: (t: Text) => void): Promise<string> }
 }
 
+/** Kết quả xem thử một bộ thiết lập trước khi chơi. lean: -1 nghiêng hẳn về left, 1 nghiêng hẳn về right. */
+export interface SetCheck { tone: 'ok' | 'warn' | 'bad'; title: Text; verdict: string; lean: number; left: string; right: string; cards: { name: string; n: number; hue: string }[]; notes: Text[] }
 /** n đội, mỗi đội tối đa size người thật. even: chia đều. both: đội nào cũng phải có người (hoặc máy của phòng) mới bắt đầu. */
 export interface TeamPlan { n: number; size: number; even?: boolean; both?: boolean }
 export type Kind = 'action' | 'race' | 'party' | 'team' | 'board' | 'card'
@@ -78,6 +82,10 @@ export interface GameManifest {
   /** Lựa chọn khi mở lại game, ví dụ tới màn chưa chơi. */
   resume?(s: Save): Options
   /** true: hình 3D hiện trên điện thoại từng người. */
+  /** Xem thử thiết lập có hợp lý không. players gồm cả máy. tone bad thì phải bấm Bắt đầu hai lần. */
+  check?(o: Options, players: number): SetCheck | null
+  /** Điện thoại có nút ném gạch, tặng hoa. View phải có seatAt. */
+  toss?: boolean
   phoneView(o: Options): boolean
   /** Nạp thêm lựa chọn lưu trên máy chủ, gọi mỗi khi mở game hoặc gặp lựa chọn lạ. */
   boot?(): Promise<void>
@@ -121,6 +129,10 @@ export interface ViewCtx {
 }
 export interface GameView<S = any> {
   render(state: S, dt: number): void
+  /** Đầu của người ngồi ghế i nằm đâu trên cảnh (px). Có thì được ném gạch, tặng hoa cho nhau. */
+  seatAt?(i: number): [number, number] | null
+  /** Người ở ghế i vừa bị chọc (good: false) hoặc được tặng. */
+  react?(i: number, good: boolean): void
   resize(): void
   dispose(): void
 }

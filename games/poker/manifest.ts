@@ -7,7 +7,7 @@ export default {
   contributors: ['Konnn04', 'ai:Claude'],
   id: 'poker', title: 'Poker', tagline: "Texas Hold'em chip ảo: đọc bài, canh pot, dám tất tay", accent: '#1f6a4c', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài xì tố texas holdem omaha poker tố", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
-  maxPlayers: (o) => (onLadder(o) ? 6 : 8), maxSeats: () => 8, phoneView: () => false,
+  maxPlayers: (o) => (onLadder(o) ? 6 : 8), maxSeats: () => 8, toss: true, phoneView: () => false,
   howto: ['Ghép bộ năm lá mạnh nhất từ bài tẩy trên điện thoại và bài chung trên bàn', 'Mỗi vòng: bỏ, xem, theo hoặc tố; tố ít nhất bằng lần tố trước', "Thùng phá sảnh > tứ quý > cù lũ > thùng > sảnh > sám > hai đôi > đôi", 'Tất tay thì chỉ ăn được phần chip mình theo nổi, phần dư thành pot phụ', 'Chip ảo, chơi cho vui, không nạp, không đổi thưởng'],
   options: [
     { id: 'mode', label: 'Kiểu chơi', scene: true, default: 'tour', choices: [{ value: 'tour', label: 'Giải đấu' }, { value: 'free', label: 'Bàn tự do' }, { value: 'fast', label: 'Nhanh' }, { value: 'short', label: 'Short deck 6+' }, { value: 'omaha', label: 'Omaha giới hạn pot' }, ladderChoice()] }, ladderOption(),

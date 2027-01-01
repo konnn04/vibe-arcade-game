@@ -55,6 +55,9 @@ export class CardTable {
   private shade: THREE.Mesh
   private glow: THREE.Mesh
   private last = ''
+  private heads: [number, number][] = []
+  /** Dùng cho món đồ ném nhau: đầu từng người trên màn hình. */
+  seatAt = (i: number) => this.heads[i] ?? null
   private vc = paint({ roughness: 0.55 })
   private back: number
   private rows: number
@@ -136,8 +139,9 @@ export class CardTable {
   spot(i: number, r: number): [number, number] { const a = this.angle(i); return [Math.sin(a) * r * K, Math.cos(a) * r] }
   /** Xoè bài trước mặt một ghế. up: lật ngửa và quay về phía máy quay. */
   fan(i: number, faces: number[], o: { r?: number; s?: number; up?: boolean; gap?: number; wide?: number } = {}): Card[] {
-    const n = faces.length, s = o.s ?? 0.62, up = !!o.up, [x, z] = this.spot(i, o.r ?? 1.62), a = up ? 0 : Math.atan2(x, z), gap = Math.min(o.gap ?? 0.17, (o.wide ?? 1.25) / Math.max(1, n - 1))
-    return faces.map((face, j) => { const d = (j - (n - 1) / 2) * gap; return { id: `h${i}:${j}`, face, x: x + Math.cos(a) * d, z: z - Math.sin(a) * d, y: j * 0.011, yaw: a - (up ? 0 : d * 0.25), up, s } })
+    const n = faces.length, s = o.s ?? 0.62, up = !!o.up, [x, z] = this.spot(i, o.r ?? 1.62), a = up ? 0 : Math.atan2(x, z), gap = Math.min(o.gap ?? 0.17, (o.wide ?? 1.25) / Math.max(1, n - 1)), R = up ? 3.2 : 1.15
+    // Xoè hình quạt: lá ở giữa nhô về phía bàn, hai bên ngả ra như cầm trên tay
+    return faces.map((face, j) => { const q = ((j - (n - 1) / 2) * gap) / R, d = Math.sin(q) * R, b = (1 - Math.cos(q)) * R; return { id: `h${i}:${j}`, face, x: x + Math.cos(a) * d + Math.sin(a) * b, z: z - Math.sin(a) * d + Math.cos(a) * b, y: j * 0.011, yaw: a - q, up, s } })
   }
   react(i: number, how: 'hop' | 'sad') { if (this.seats[i]) this.seats[i][how] = 1 }
   confetti(i: number) { const [x, z] = this.spot(i, SEAT); for (const c of ['#ff4b3e', '#ffb61e', '#2fb8ff', '#22c36b']) this.fx.emit({ x, y: 2.3, z, n: 14, spread: 2.6, vy: 3, color: c, size: 0.13, life: 1.6, gravity: 4 }) }
@@ -222,13 +226,9 @@ export class CardTable {
       const t = f.tags[i] ?? {}, kk = [t.tag, t.hot, t.off, f.turn === i].join('|')
       if (kk !== o.key) { o.key = kk; o.tag.textContent = t.tag ?? ''; o.el.className = `c-seat ${f.turn === i ? 'on' : ''} ${t.hot ? 'hot' : ''} ${t.off ? 'off' : ''}` }
       this.v.copy(o.root.position).setY(2.72).project(c)
-      // The back seat sits directly under the timer. Put its tag beside
-      // the head to keep the eyes visible.
       const x = (this.v.x + 1) * .5 * stage.W, y = (1 - this.v.y) * .5 * stage.H
-      const beside = y < stage.H*.205 && Math.abs(this.v.x) < .22 && stage.W > stage.H
-      o.el.style.translate = beside ? '0 -100%' : ''
-      o.el.style.left = (beside ? x + stage.H*.087 : x) + 'px'
-      o.el.style.top = Math.max(y, stage.H * .205) + 'px'
+      this.heads[i] = [x, y + stage.H * 0.075]
+      o.el.style.left = x + 'px'; o.el.style.top = Math.max(y, stage.H * 0.1) + 'px'
     })
     stage.render([c], [{ x: 0, y: 0, w: stage.W, h: stage.H }], dt)
   }

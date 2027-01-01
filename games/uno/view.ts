@@ -53,6 +53,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<UnoGame> {
         },
       }, dt)
     },
-    resize: () => T.resize(), dispose: () => T.dispose(),
+    resize: () => T.resize(), seatAt: T.seatAt, react: (i, good) => T.react(i, good ? 'hop' : 'sad'), dispose: () => T.dispose(),
   }
 }

@@ -15,7 +15,7 @@ export default {
   cast: ladderCast(TABLES), resume: ladderResume,
   maxPlayers: (o) => (onLadder(o) ? 4 : 8),
   maxSeats: () => 8,
-  phoneView: () => false,
+  toss: true, phoneView: () => false,
   howto: ['Bài, xúc xắc, ô máy chỉ hiện trên điện thoại của bạn', 'Nói thật hay nói xạo đều được, miễn người ta tin', 'Bắt trúng kẻ xạo thì họ bị phạt, bắt sai thì bạn bị', 'Nhìn kỹ màn hình: ai xạo hay lộ tật'],
   options: [
     { id: 'mode', label: 'Trò chơi', scene: true, default: 'mon', choices: [...PLAYS.map((p) => ({ value: p.id as string, label: p.name })), ladderChoice()] }, ladderOption(),

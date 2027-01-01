@@ -9,6 +9,7 @@ const P = {
   help: <g className="m-wig"><path d="M7.5 8.500a4.5 4.5 0 1 1 6.6 4c-1.5.8-2.1 1.6-2.1 3" /><circle className="s" cx="12" cy="20" r="1" /></g>,
   exit: <><path d="M13 3.500H5v17h8" /><g className="m-go"><path d="M10 12h10" /><path d="m16 7.5 4.5 4.5-4.5 4.5" /></g></>,
   pad: <><rect className="s" x="1.5" y="7" width="21" height="11" rx="5.5" /><path className="k" d="M7.5 10v5M5 12.500h5" /><circle className="k s m-blink" cx="15" cy="14" r=".8" /><circle className="k s m-blink b" cx="18.2" cy="11.3" r=".8" /></>,
+  offline: <><path d="M2.5 9.500a14 14 0 0 1 19 0M6.300 13.500a8.500 8.500 0 0 1 11.4 0" /><circle className="s" cx="12" cy="18" r="1.6" /><path d="m4 3 16 18" /></>,
   ok: <path className="m-draw" pathLength="1" d="m4 12.5 5.5 5.500L20.5 6" />,
 }
 export type IcoName = keyof typeof P

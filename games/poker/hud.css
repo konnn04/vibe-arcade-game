@@ -1,17 +1,17 @@
 .pk-hud { position: absolute; inset: 0; color: #fff4dc; font: 800 calc(var(--u) * 1px)/1.15 'Baloo 2', sans-serif; }
-.pk-top { position: absolute; top: .4em; left: 0; right: 0; text-align: center; text-shadow: 0 .06em 0 #1b1530, 0 0 .35em #1b1530; }
-.pk-top b { display: block; font-size: 1.9em; } .pk-top small { display: block; font-size: 1.05em; font-weight: 600; }
+.pk-top { position: absolute; bottom: .6em; left: 50%; translate: -50%; white-space: nowrap; text-align: center; text-shadow: 0 .06em 0 #1b1530, 0 0 .35em #1b1530; }
+.pk-top b { display: block; font-size: 1.55em; } .pk-top small { display: block; opacity: .85; font-size: 1.05em; font-weight: 600; }
 .pk-time { width: 14em; height: .45em; margin: .25em auto 0; border-radius: 1em; background: rgba(27,21,48,.65); overflow: hidden; } .pk-time i { display: block; height: 100%; background: #ffb61e; transition: width 1s linear; } .pk-time.low i { background: #ff4b3e; }
 .pk-seat { position: absolute; translate: -50% -50%; display: grid; justify-items: center; gap: .12em; white-space: nowrap; }
-.pk-seat b { padding: .08em .65em; border-radius: 1em; background: rgba(27,21,48,.85); border-bottom: .22em solid var(--c); font-size: 1.05em; }
-.pk-seat span:not(:empty) { padding: .02em .6em; border-radius: 1em; background: #fff4dc; color: #1b1530; }
-.pk-seat span.fold, .pk-seat span.muck { background: #6a6478; color: #fff; } .pk-seat span.raise, .pk-seat span.bet { background: #ff9a2a; } .pk-seat span.allin { background: #ff3b30; color: #fff; font-size: 1.15em; }
+.pk-seat b { border-bottom: .14em solid var(--c); font-size: 1.1em; line-height: 1.1; text-shadow: 0 .06em 0 #1b1530, 0 0 .35em #1b1530, 0 0 .2em #1b1530; }
+.pk-seat span:not(:empty) { padding: 0 .5em; border-radius: .45em; background: #fff4dc; color: #1b1530; font-size: .9em; }
+.pk-seat span.fold, .pk-seat span.muck { background: none; color: #cfc8de; text-shadow: 0 .06em 0 #1b1530, 0 0 .35em #1b1530, 0 0 .2em #1b1530; } .pk-seat span.raise, .pk-seat span.bet { background: #ff9a2a; } .pk-seat span.allin { background: #ff3b30; color: #fff; font-size: 1.15em; }
 .pk-seat span.won { background: #ffd23f; font-size: 1.35em; } .pk-seat span.eq { background: #2fb8ff; font-size: 1.45em; }
 .pk-seat em { font-style: normal; font-size: .75em; font-weight: 600; opacity: .85; text-shadow: 0 0 .3em #1b1530, 0 0 .3em #1b1530; }
-.pk-seat.on b { background: #ffb61e; color: #1b1530; font-size: 1.25em; } .pk-seat.off { opacity: .62; } .pk-seat.win b { background: #ffd23f; color: #1b1530; }
-.pk-pot { position: absolute; translate: -50% -50%; white-space: pre; text-align: center; font-size: 1.35em; color: #ffd98a; padding: .05em .7em; border-radius: .8em; background: rgba(27,21,48,.72); visibility: hidden; }
+.pk-seat.on b { background: #ffb61e; color: #1b1530; padding: 0 .5em; border-radius: .45em; text-shadow: none; font-size: 1.2em; } .pk-seat.off { opacity: .62; } .pk-seat.win b { color: #ffd23f; }
+.pk-pot { position: absolute; translate: -50% -50%; white-space: pre; text-align: center; font-size: 1.35em; color: #ffd98a; text-shadow: 0 .06em 0 #1b1530, 0 0 .35em #1b1530, 0 0 .2em #1b1530; visibility: hidden; }
 .pk-pot::first-line { font-size: 1.2em; }
-.pk-bet { position: absolute; translate: -50% 0; font-size: .95em; padding: 0 .55em; border-radius: 1em; background: rgba(27,21,48,.78); color: #ffe6a0; visibility: hidden; }
+.pk-bet { position: absolute; translate: -50% 0; font-size: .95em; text-shadow: 0 .06em 0 #1b1530, 0 0 .35em #1b1530, 0 0 .2em #1b1530; color: #ffe6a0; visibility: hidden; }
 .pk-banner { position: absolute; top: .35em; left: 50%; translate: -50% 0; white-space: pre; text-align: center; font-size: 1.5em; padding: .12em 1.1em; border-radius: .7em; background: linear-gradient(#ffd85a, #ff9a2a); color: #1b1530; border: .12em solid #1b1530; box-shadow: 0 .2em 0 #1b1530; opacity: 0; scale: .6; transition: opacity .2s, scale .25s cubic-bezier(.2, 1.8, .4, 1); }
 .pk-banner.on { opacity: 1; scale: 1; }
 .pk-say { position: absolute; translate: -50% -100%; padding: .25em .7em; border-radius: .9em .9em .9em .1em; background: #fff; color: #1b1530; border: .1em solid #1b1530; font-size: 1.15em; white-space: nowrap; opacity: 0; transition: opacity .2s; }

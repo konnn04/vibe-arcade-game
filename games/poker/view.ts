@@ -267,7 +267,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PKGame> {
         // Đo cỡ bảng tên chỉ khi chữ đổi: đo mỗi khung hình bắt trình duyệt tính lại bố cục liên tục
         if (o.sized !== o.key + stage.W) { o.sized = o.key + stage.W; o.wide = o.el.offsetWidth / 2 + 4; o.high = o.el.offsetHeight + 4 }
         const wide = o.wide
-        o.el.style.left = clamp(x, wide, stage.W - wide) + 'px'; o.el.style.top = clamp(y, stage.H * 0.19, stage.H - o.high) + 'px'
+        o.el.style.left = clamp(x, wide, stage.W - wide) + 'px'; o.el.style.top = clamp(y, stage.H * 0.05, stage.H - o.high) + 'px'
         const amt = g.seats[i].bet
         const bt = amt ? num(amt) : ''
         if (o.betEl.textContent !== bt) { o.betEl.textContent = bt; o.betEl.style.visibility = bt ? 'visible' : 'hidden' }
@@ -277,6 +277,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<PKGame> {
       })
     },
     resize() { stage.resize(); layout() },
+    seatAt: (i) => (seats[i] ? (screen(tmp.copy(seats[i].pos).setY(2.05)) as [number, number]) : null), react: (i, good) => { if (seats[i]) seats[i][good ? 'hop' : 'sad'] = 1 },
     dispose() { playMusic(null); stage.dispose() },
   }
 }

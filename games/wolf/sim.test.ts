@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { GamePlayer, GameResult, Options } from '@arcade/sdk'
-import { ALL, CUSTOM, deal, isWolf, ROLES } from './rules'
+import { ALL, CUSTOM, deal, checkDeck, isWolf, ROLES } from './rules'
 import { fallAt, WolfSim } from './sim'
 import { rng } from '@arcade/sdk'
 
@@ -56,19 +56,22 @@ test('không lộ vai: hình chung và tay cầm người khác không đổi d�
   }
 })
 
-test('đêm: ai còn sống cũng có việc với lời dặn rõ ràng, rung giống nhau cùng lúc, không tiếng riêng', () => {
+test('đêm: ai có việc thì máy rung ba nhịp, người không có phép ngủ, xong hết việc là qua lượt', () => {
   const { s, out } = make(8, 0, 5, { set: 'honloan', size: '8' })
   until(s, () => s.state.phase === 'n1')
-  const shape = () => s.state.seats.map((_, i) => { const h = s.hud('p' + i) as any; const t = h.night.task; expect(t.ask).toBeTruthy(); expect(t.why).toBeTruthy(); expect(t.modes.length).toBeGreaterThan(0); expect(t.ban).toHaveLength(8); return h.night.step })
-  expect(new Set(shape()).size).toBe(1)
-  expect(new Set(out.buzz.map((b) => JSON.stringify(b[1]))).size).toBe(1); expect(out.buzz).toHaveLength(8)
-  out.buzz.length = 0
-  // Không ai bấm thì hết giờ vẫn qua lượt
-  until(s, () => s.state.phase === 'n2', 100); expect(new Set(shape()).size).toBe(1); expect(out.buzz).toHaveLength(8); expect(new Set(out.buzz.map((b) => JSON.stringify(b[1]))).size).toBe(1)
-  // Tin đêm bật lên cho tất cả cùng lúc, kể cả người không có phép
+  const jobs = () => s.state.seats.map((_, i) => { const t = (s.hud('p' + i) as any).night.task; expect(t.ask).toBeTruthy(); expect(t.why).toBeTruthy(); expect(t.ban).toHaveLength(8); return t.k as string })
+  const busy = jobs().flatMap((k, i) => (k === 'act' ? ['p' + i] : [])); expect(busy.length).toBeGreaterThan(0); expect(busy.length).toBeLessThan(8)
+  const buzzed = () => out.buzz.filter((b) => Array.isArray(b[1])).map((b) => b[0]).sort(); expect(buzzed()).toEqual(busy.sort())
+  out.buzz.length = 0; until(s, () => s.state.phase === 'n2', 100); expect(buzzed()).toEqual(jobs().flatMap((k, i) => (k === 'act' ? ['p' + i] : [])).sort())
   for (let i = 0; i < 8; i++) expect((s.hud('p' + i) as any).letters.filter((l: any) => l.d === 1).length).toBeGreaterThan(0)
-  out.buzz.length = 0
-  until(s, () => s.state.phase === 'dawn', 100); expect(out.buzz).toHaveLength(8)
+  until(s, () => s.state.phase === 'dawn', 100)
+})
+
+test('thước đo bộ bài: bộ sẵn thì cân, lệch thì báo đúng phe', () => {
+  for (const size of ['6', '8', '10', '12']) for (const set of ['coban', 'roinao', 'honloan']) expect(checkDeck({ set, size }, 4).tone).toBe('ok')
+  const own = (o: object) => checkDeck({ set: 'tuy', size: '8', ...o } as any, 4)
+  expect(own({ wolves: '1', r_tientri: '1', r_baove: '1', r_phuthuy: '1', r_thosan: '1' }).verdict).toBe('Dân quá mạnh')
+  expect(own({ wolves: '4' }).verdict).toBe('Sói quá mạnh')
 })
 
 test('người thật không làm gì vẫn hết trận; rớt mạng thì máy chơi thay; dữ liệu rác bỏ qua', () => {
@@ -109,7 +112,7 @@ test('đêm: chọn sai người thì bị bỏ, thiếu người thì chưa xon
   const seer = id('tientri'), old = id('ongdo'), sk = id('satnhan'), wolf = s.roles.findIndex(isWolf), prey = id('dan')
   send(seer, { a: 'night', p: [seer], ok: true }); expect(night(seer).ok).toBe(false); send(seer, { a: 'night', p: [wolf], ok: true }); expect(night(seer).ok).toBe(true)
   send(old, { a: 'night', p: [wolf], ok: true }); expect(night(old).ok).toBe(false); send(old, { a: 'night', p: [wolf, wolf], ok: true }); expect(night(old).ok).toBe(false); send(old, { a: 'night', p: [wolf, prey], ok: true }); expect(night(old).ok).toBe(true)
-  send(sk, { a: 'night', p: [prey], ok: true }); s.step(0.1); expect(s.state.ready).toBe(3); expect(s.state.total).toBe(8)
+  send(sk, { a: 'night', p: [prey], ok: true }); s.step(0.1); expect(s.state.total).toBe(8)
   until(s, () => s.state.phase === 'n2'); const news = (s.hud('p' + seer) as any).letters.at(-1); expect(news.big).toBe('LÀ SÓI!'); expect(news.who).toEqual([wolf])
   until(s, () => s.state.phase === 'dawn'); expect(s.state.fallen).toContain(prey)
   expect(s.state.causes[s.state.fallen.indexOf(prey)]).toBe('knife')
@@ -128,7 +131,7 @@ test('đêm: chọn sai người thì bị bỏ, thiếu người thì chưa xon
 })
 
 test('người chết cược và hù được, trúng thì có điểm; hướng dẫn mở đầu bỏ qua được', () => {
-  const s = new WolfSim({ players: mk(6, 0), options: { size: '8' }, seed: 3, vibrate() {}, sound() {}, setSave() {}, end() {} }, true)
+  const s = new WolfSim({ players: mk(6, 0), options: { size: '12' }, seed: 4, vibrate() {}, sound() {}, setSave() {}, end() {} }, true)
   expect(s.state.phase).toBe('guide'); const send = (i: number, d: object) => s.input('p' + i, { ...d, k: s.state.seq })
   s.step(1.2); for (let i = 0; i < 4; i++) send(i, { a: 'skip' }); s.step(0.1); expect(s.state.phase).toBe('intro')
   until(s, () => s.state.phase === 'talk' && s.state.seats.slice(0, 6).some((q) => !q.alive) || s.state.phase === 'recap', 900)

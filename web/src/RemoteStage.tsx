@@ -3,6 +3,7 @@ import type { GameView, ScreenModule } from '@arcade/sdk'
 import { getGfx, gfxBuild, onGfx, Pace, tr } from '@arcade/sdk'
 import type { Net, RoomState } from './net'
 import { Playout } from './playout'
+import { shown } from './Toss'
 import { loadScreen } from './registry'
 
 /** Vẽ game từ ảnh chụp trạng thái: dùng cho màn hình phụ và hình trên điện thoại. */
@@ -28,7 +29,7 @@ export function RemoteStage({ net, st, mode, focus, onReady, onError }: { net: N
     loadScreen(st.game!).then((mod: ScreenModule) => {
       if (dead || !el.current) return
       const v = mod.createView(el.current, { players: st.players, options: st.options, mode, focus })
-      view = v
+      view = shown.v = v
       onReady?.()
       let last = 0
       const frame = (now: number) => {
@@ -45,7 +46,7 @@ export function RemoteStage({ net, st, mode, focus, onReady, onError }: { net: N
     }).catch((e) => { if (dead) return; if (onError) { onError(); onReady?.(); return }; console.error(e); setErr('Máy này không chạy được đồ hoạ 3D.'); onReady?.() })
     const rs = () => view?.resize()
     window.addEventListener('resize', rs)
-    return () => { dead = true; unwatch(); cancelAnimationFrame(raf); window.removeEventListener('resize', rs); view?.dispose(); net.onMsg = prev; el.current?.replaceChildren() }
+    return () => { dead = true; unwatch(); cancelAnimationFrame(raf); window.removeEventListener('resize', rs); view?.dispose(); if (shown.v === view) shown.v = null; net.onMsg = prev; el.current?.replaceChildren() }
   }, [st.round, st.game, mode, focus, build])
   return <><div className="stage" ref={el} />{err && <p className="stage-err">{tr(err)}</p>}</>
 }

@@ -1,3 +1,4 @@
+import { TossButton } from './Toss'
 import { AudioButton } from './AudioButton'
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { getLang, setLang, tr, type Caps, type ControllerProps } from '@arcade/sdk'
@@ -191,6 +192,7 @@ function Pad({ net, caps, exit }: { net: Net; caps: Caps; exit(all: boolean): vo
       {st && meIn && (active || st.phase === 'results') && <Feedback key={st.round} net={net} st={st} />}
       {active && st!.phase === 'playing' && <button className="menu-btn" aria-label={tr('Tạm dừng')} onClick={() => (leader ? nav('pause') : setMenu(true))}><i /><i /></button>}
       {active && st!.phase === 'playing' && <PadFull />}
+      {active && st!.phase === 'playing' && g?.toss && <TossButton st={st!} me={s.me!.id} send={(d) => net.send('host', d)} />}
       {menu && <div className="veil"><div className="veil-in"><h1>{tr('Tuỳ chọn')}</h1><p className="lead">{tr('Chỉ trưởng phòng mới tạm dừng được trận.')}</p><div className="veil-ic"><AudioButton />{gfxBtn}<FullButton /></div><div className="acts"><button className="big" onClick={() => setMenu(false)}><Ico n="play" />{tr('Chơi tiếp')}</button>{g && <GuideButton id={g.id} />}{g?.pad && <button className="k-pad" onClick={() => { setMenu(false); setEdit(true) }}><Ico n="pad" />{tr('Chỉnh nút')}</button>}<button className="k-exit" onClick={() => { net.leave(); exit(true) }}><Ico n="exit" />{tr('Rời phòng')}</button></div></div></div>}
       {active && st?.countdown && <div className="resume-count" role="status">{st.countdown}</div>}
       {active && st!.phase === 'paused' && !st!.countdown && <div className="veil"><div className="veil-in"><h1>{tr('Tạm dừng')}</h1><div className="veil-ic"><AudioButton />{gfxBtn}<FullButton /></div>{st!.note && <p className="lead">{tr(st!.note)}</p>}

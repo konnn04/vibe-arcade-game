@@ -44,6 +44,6 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<XDGame> {
         },
       }, dt)
     },
-    resize: () => T.resize(), dispose: () => T.dispose(),
+    resize: () => T.resize(), seatAt: T.seatAt, react: (i, good) => T.react(i, good ? 'hop' : 'sad'), dispose: () => T.dispose(),
   }
 }

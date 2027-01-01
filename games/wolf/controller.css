@@ -7,7 +7,7 @@
 .wp .lang, .wp .soi, .wp .rieng { color: #fff; } .wp .lang { background: var(--lang); } .wp .soi { background: var(--soi); } .wp .rieng { background: var(--rieng); }
 .wp .pic { display: block; border-radius: 14px; overflow: hidden; border: 3px solid var(--ink); flex: none; }
 
-.wp > header { display: flex; align-items: center; gap: 7px; min-height: 38px; padding-right: 60px; } .wp > header b { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wp > header em { font-style: normal; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; } .wp em.low { color: #ff8a7a; }
+.wp > header { display: flex; align-items: center; gap: 7px; min-height: 38px; padding-right: 104px; } .wp > header b { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wp > header em { font-style: normal; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; } .wp em.low { color: #ff8a7a; }
 .wp .bar { height: 7px; border-radius: 5px; background: rgba(0,0,0,.35); overflow: hidden; } .wp .bar i { display: block; height: 100%; background: var(--gold); border-radius: 5px; transition: width 1s linear; } .wp .bar.low i { background: #ff5a48; }
 .wp .chiprow { display: flex; gap: 8px; align-items: stretch; }
 .wp .chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 3px 10px 3px 4px; min-height: 50px; border-radius: 14px; background: rgba(255,244,220,.14); color: #fff4dc; box-shadow: none; text-align: left; } .wp .chip .pic { width: 42px; height: 42px; border-width: 2px; border-radius: 10px; } .wp .chip p { min-width: 0; display: grid; } .wp .chip b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wp .chip span:not(.pic, .pt) { font-size: 13px; opacity: .9; }
@@ -76,3 +76,5 @@
 .wp .wp-nt .nt-list { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); } .wp .wp-nt .nt-toast { max-width: 92%; }
 /* Đang che thì không để lời nhắn của bầy lộ ra ngoài. */
 .wp:has(.cover) .wp-nt, .wp:has(.mail) .wp-nt { display: none; }
+.zz { position: relative; display: grid; place-items: center; min-height: 34vh; color: #ffe9a0; } .zz .ic { width: 120px; height: 120px; } .zz i { position: absolute; left: 58%; top: 40%; font-style: normal; font-weight: 800; font-size: 30px; animation: zz 3s ease-in infinite; } .zz i:nth-of-type(2) { animation-delay: 1s; } .zz i:nth-of-type(3) { animation-delay: 2s; }
+@keyframes zz { from { opacity: 0; transform: translate(0, 0) scale(.5); } 30% { opacity: 1; } to { opacity: 0; transform: translate(56px, -90px) scale(1.5); } }

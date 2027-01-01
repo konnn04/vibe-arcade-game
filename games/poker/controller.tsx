@@ -48,12 +48,13 @@ export default function PokerPad({ send, hud: h, me, players }: ControllerProps<
         <span><small>{tr('Pot')}</small><b>{num(h.pot)}</b></span>
         <span>{odds && h.mine ? <><small>{tr('Cần thắng hơn')}</small><b>{odds}%</b></> : <><small>{h.variant === 'short' ? tr('Ante') : tr('Mù')}</small><b>{h.variant === 'short' ? num(h.ante) : `${num(h.sb)}/${num(h.bb)}`}</b></>}</span>
       </div>
+      <div className="board" aria-label={tr('Bài chung')}>{Array.from({ length: 5 }, (_, i) => h.board[i] === undefined ? <i key={i} /> : <span key={i} className={see && h.used.includes(h.board[i]) ? 'used' : ''}><CardFace code={h.board[i]} /></span>)}</div>
       <div className="hole" data-n={h.hole.length} onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* con trỏ đã mất */ } buzz(8); setPeek(true) }} onPointerUp={() => setPeek(false)} onPointerCancel={() => setPeek(false)} onLostPointerCapture={() => setPeek(false)} onContextMenu={(e) => e.preventDefault()} role="button" aria-label={tr('Chạm giữ để xem bài')}>
         {h.hole.map((c, i) => <span key={h.hand + ':' + i} className={`c ${see && h.used.includes(c) ? 'used' : ''} ${h.folded ? 'dead' : ''}`}>{see ? <CardFace code={c} /> : <CardFace code={c} draw={back} />}</span>)}
         {!h.hole.length && <p>{h.out ? tr('Không có bài') : tr('Bài đã bỏ')}</p>}
       </div>
       <p className="nm">{see ? (h.name ? tr(h.name) : h.hole.length ? tr('Chưa thành bộ') : '') : h.hole.length ? tr('Chạm giữ để hé xem') : ''}
-        {h.hole.length > 0 && <button className={'eye ' + (open ? 'on' : '')} onClick={() => setOpen(!open)}>{open ? tr('Che bài') : tr('Để ngửa')}</button>}</p>
+        {h.hole.length > 0 && <button className={'eye ' + (open ? 'on' : '')} onClick={() => setOpen(!open)}>{open ? tr('Che bài') : tr('Để ngửa')}</button>}<button className={'eye ' + (talk ? 'on' : '')} onClick={() => setTalk(!talk)}>{talk ? tr('Đóng') : tr('Nói')}</button></p>
       <div className="low">
         {talk ? <div className="emotes">{EMOTES.map((e, i) => <button key={e} onClick={() => { cmd({ a: 'emote', v: i }); setTalk(false) }}>{tr(e)}</button>)}</div>
           : sure ? <>
@@ -85,7 +86,6 @@ export default function PokerPad({ send, hud: h, me, players }: ControllerProps<
             {!h.folded && !h.out && !h.allin && (h.phase === 'bet' || h.phase === 'deal' || h.phase === 'gather' || h.phase === 'board') && <button className={'big pre ' + (h.pre ? 'on' : '')} onClick={() => cmd({ a: 'pre' })}>{h.pre ? '✓ ' : ''}{tr('Chọn trước: Xem hoặc Bỏ')}</button>}
           </div>}
       </div>
-      <button className="chat" onClick={() => setTalk(!talk)}>{talk ? tr('Đóng') : tr('Biểu cảm')}</button>
     </div>
   )
 }

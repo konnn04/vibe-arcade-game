@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Ico } from './Ico'
 import { createPortal } from 'react-dom'
-import { tr, type GameOption } from '@arcade/sdk'
+import { tr, type GameOption, type SetCheck } from '@arcade/sdk'
 import type { RoomState } from './net'
 import { clipOf, coverOf, gameById, helpOf, known, learn, picOf } from './registry'
 
@@ -79,6 +79,13 @@ export function GuideButton({ id }: { id: string }) {
  * Thiết lập trận: chế độ là thẻ lớn có lời giải thích, mục còn lại là ô gọn, chạm vào mới mở bảng chọn.
  * Không có nav (người không phải trưởng phòng) thì chỉ xem.
  */
+/** Thước đo: bộ thiết lập này nghiêng về phe nào, gồm những lá gì, nên sửa gì. */
+const CheckCard = ({ c }: { c: SetCheck }) => <div className={'gs-check ' + c.tone} role="status">
+  <p className="ck-t"><b>{tr(c.title)}</b><em>{tr(c.verdict)}</em></p>
+  <div className="ck-bar" aria-hidden><span>{tr(c.left)}</span><i><u style={{ left: `${50 + c.lean * 48}%` }} /></i><span>{tr(c.right)}</span></div>
+  {c.cards.length > 0 && <p className="ck-c">{c.cards.map((x) => <span key={x.name} style={{ background: x.hue }}>{tr(x.name)}{x.n > 1 && ` ×${x.n}`}</span>)}</p>}
+  {c.notes.map((x, i) => <p key={i} className="ck-n">{tr(x)}</p>)}
+</div>
 export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
   const g = gameById(st.game)!, h = helpOf(g.id), [open, setOpen] = useState(''), [, again] = useState(0), ok = known(g, st.options)
   useEffect(() => { if (!ok) void learn(g.id)?.then(() => again((n) => n + 1)) }, [ok, g.id, st.options])
@@ -102,6 +109,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
     if (isSwitch(o)) return <button key={o.id} className="gs-tile gs-sw" disabled={!nav} aria-pressed={isOn(st, o)} title={about(o)} onClick={() => nav?.('option', flip(st, o))}><span>{tr(o.label)}</span><b>{tr(c.label)}</b><i /></button>
     return <button key={o.id} className={o.add ? 'gs-tile gs-pop song' : pic ? 'gs-tile gs-pop gs-haspic' : 'gs-tile gs-pop'} disabled={!nav} aria-haspopup="dialog" onClick={() => setOpen(o.id)}>{pic && <img src={pic} alt="" />}<span>{tr(o.label)}</span><b>{tr(c.label)}</b>{nav && <Caret />}</button>
   }
+  const check = g.check?.(st.options, Math.max(1, Object.keys(st.looks).length) + st.bots)
   const seenGroup = new Set<string>()
   const chosen = shown.find((o) => o.id === open), group = open.startsWith('g:') ? rest.filter((o) => o.group === open.slice(2)) : []
   return (
@@ -111,6 +119,7 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
         <span>{tr(main.label)}</span><b>{tr(now(st, main).label)}</b>{about(main, now(st, main).value) && <p>{about(main, now(st, main).value)}</p>}
         {nav && main.choices.length > 1 && <em>{tr('Đổi')}<Caret /></em>}
       </button>}
+      {check && <CheckCard c={check} />}
       <div className="gs-tiles">
         {rest.map((o) => {
           if (!o.group) return tile(o)
@@ -123,7 +132,8 @@ export function OptionRows({ st, nav }: { st: RoomState; nav?: Nav }) {
           {nav && <><button aria-label={tr('Bớt máy')} disabled={st.bots < 1} onClick={() => nav('bots', st.bots - 1)}>−</button><button aria-label={tr('Thêm máy')} onClick={() => nav('bots', st.bots + 1)}>+</button></>}</div>}
       </div>
       {groups.length > 0 && group.length > 0 && <Sheet title={tr(open.slice(2))} close={() => setOpen('')}>
-        <div className="gs-picks">{group.map((o) => <button key={o.id} disabled={!nav} aria-pressed={isOn(st, o)} className="gs-pick gs-sw" onClick={() => nav?.('option', flip(st, o))}><b>{tr(o.label)}</b><i />{about(o) && <p>{about(o)}</p>}</button>)}</div>
+        {check && <CheckCard c={check} />}
+        <div className="gs-picks">{group.map((o) => <button key={o.id} disabled={!nav} aria-pressed={isOn(st, o)} className="gs-pick gs-sw" onClick={() => nav?.('option', flip(st, o))}>{o.art && <span className="gs-art" dangerouslySetInnerHTML={{ __html: o.art }} />}<b>{tr(o.label)}</b><i />{about(o) && <p>{about(o)}</p>}</button>)}</div>
       </Sheet>}
       {chosen && <Sheet title={tr(chosen.label)} note={about(chosen)} close={() => setOpen('')}>
         {chosen.add && nav && <AddOwn add={chosen.add} done={(value) => { setOpen(''); nav('option', { id: chosen.id, value }) }} />}

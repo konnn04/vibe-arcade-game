@@ -1,10 +1,11 @@
 import type { GameManifest, GameOption, Options } from '@arcade/sdk'
-import { CUSTOM, ROLES } from './rules'
+import { roleArt } from './art'
+import { checkDeck, CUSTOM, ROLES } from './rules'
 import './en'
 
 const own = (o: Options) => o.set === 'tuy', yn = [{ value: '0', label: 'Không' }, { value: '1', label: 'Có' }]
 /** Mỗi vai một công tắc, chỉ hiện khi trưởng phòng chọn Tự chọn. */
-const picks: GameOption[] = CUSTOM.map((r) => ({ id: 'r_' + r, label: ROLES[r].name, desc: ROLES[r].desc, group: 'Vai trong bộ bài', when: own, default: r === 'tientri' || r === 'baove' || r === 'phuthuy' ? '1' : '0', choices: yn }))
+const picks: GameOption[] = CUSTOM.map((r) => ({ id: 'r_' + r, label: ROLES[r].name, desc: ROLES[r].desc, group: 'Vai trong bộ bài', art: roleArt(r), when: own, default: r === 'tientri' || r === 'baove' || r === 'phuthuy' ? '1' : '0', choices: yn }))
 
 export default {
   contributors: ['Konnn04', 'ai:Claude'],
@@ -18,10 +19,11 @@ export default {
   maxPlayers: () => 8,
   maxSeats: () => 8,
   phoneView: () => false,
-  howto: ['Mỗi người có một vai bí mật trên điện thoại. Đừng cho ai thấy', 'Đêm: ai cũng chọn một người trên điện thoại. Điện thoại nói rõ chọn để làm gì', 'Ngày: bàn xem ai là sói, đề cử một người rồi bỏ phiếu treo hay tha', 'Dân làng thắng khi treo hết sói. Sói thắng khi đông bằng phe còn lại'],
+  check: checkDeck,
+  howto: ['Mỗi người có một vai bí mật trên điện thoại. Đừng cho ai thấy', 'Đêm: tới lượt ai thì điện thoại người đó rung ba nhịp. Ai không có phép thì ngủ', 'Ngày: bàn xem ai là sói, đề cử một người rồi bỏ phiếu treo hay tha', 'Dân làng thắng khi treo hết sói. Sói thắng khi đông bằng phe còn lại'],
   options: [
     { id: 'set', label: 'Bộ vai', default: 'coban', choices: [{ value: 'coban', label: 'Cơ bản' }, { value: 'roinao', label: 'Rối não' }, { value: 'honloan', label: 'Hỗn loạn' }, { value: 'tuy', label: 'Tự chọn vai' }] },
-    { id: 'size', label: 'Số dân trong làng', scene: true, default: 'auto', choices: [{ value: 'auto', label: 'Tự chia' }, ...['6', '7', '8', '9', '10', '12', '14', '16'].map((v) => ({ value: v, label: v }))] },
+    { id: 'size', label: 'Số người trong làng', scene: true, default: 'auto', choices: [{ value: 'auto', label: 'Tự chia' }, ...['6', '7', '8', '9', '10', '12', '14', '16'].map((v) => ({ value: v, label: v }))] },
     { id: 'wolves', label: 'Số sói', default: 'auto', choices: [{ value: 'auto', label: 'Tự chia' }, ...['1', '2', '3', '4'].map((v) => ({ value: v, label: v }))] },
     ...picks,
     { id: 'talk', label: 'Thời gian bàn cãi', default: '90', choices: [{ value: '60', label: '1 phút' }, { value: '90', label: '1 phút rưỡi' }, { value: '150', label: '2 phút rưỡi' }, { value: '240', label: '4 phút' }] },

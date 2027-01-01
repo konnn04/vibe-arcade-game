@@ -1,6 +1,8 @@
 import { addEnglish } from '@arcade/sdk'
 addEnglish({
   'Người đóng góp': 'Contributors',
+  'Bộ bài đang lệch nhiều. Muốn chơi thật thì bấm Bắt đầu lần nữa.': 'This deck is far off balance. Press Start again to play it anyway.',
+  'Trêu bạn cùng bàn': 'Tease someone at the table', 'Gạch': 'Brick', 'Dép': 'Flip-flop', 'Cà chua': 'Tomato', 'Hoa': 'Flower', 'Thả tim': 'Heart', 'Trà đá': 'Iced tea',
   'Chơi gần đây': 'Recently played', 'Gần đây và gợi ý': 'Recent and suggested', 'Chơi nhiều nhất': 'Most played', 'Thử game khác': 'Try something else', 'Xem tất cả {0} game': 'See all {0} games', 'Thu gọn': 'Less',
   '{0} muốn chơi': '{0} wants to play', 'Bỏ yêu cầu {0}': 'Dismiss request for {0}', 'Bỏ yêu cầu': 'Cancel request', 'Yêu cầu': 'Request', 'Chưa sẵn sàng': 'Not ready',
   'Trưởng phòng mở game. Bạn thích game nào thì gửi yêu cầu.': 'The room leader opens games. Request the one you want.',

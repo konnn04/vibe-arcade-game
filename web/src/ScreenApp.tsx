@@ -13,6 +13,7 @@ import { COLORS, getInfo, getRooms, Net, type Info, type RoomState } from './net
 import { gameById } from './registry'
 import { RemoteStage } from './RemoteStage'
 import { GuideButton, OptionRows } from './Settings'
+import { TossLayer } from './Toss'
 import { PetPic } from './Look'
 import { TeamBoard } from './TeamBoard'
 import { UpdateNote } from './UpdateNote'
@@ -127,7 +128,8 @@ function ScreenLive({ net, quit }: { net: Net; quit(): void }) {
         {isHost && <PauseMenu nav={nav} id={g?.id} />}</Veil>}
       {phase === 'results' && st && <Veil><Confetti /><Marquee><h1>{st.result && tr(st.result.title)}</h1></Marquee><Podium st={st} />
         {isHost && <AfterMatch st={st} nav={nav} />}{st.note && <p className="note">{tr(st.note)}</p>}</Veil>}
-      {inGame && <div className="toasts">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id}><em style={{ background: p.color }} />{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</span>)}</div>}
+      {inGame && st && gameById(st.game)?.toss && <TossLayer key={st.round} st={st} />}
+      {inGame && <div className="lost">{st?.players.filter((p) => !p.online).map((p) => <span key={p.id} style={{ ['--c' as any]: p.color }} role="status">{st.looks[p.id] ? <PetPic look={st.looks[p.id]} /> : <i />}<Ico n="offline" /><b>{tr('{0} mất kết nối, máy đang chơi thay', p.name)}</b></span>)}</div>}
       {s.status !== 'online' && <Veil><div className="spin" /><h1>{tr(s.status === 'connecting' ? 'Đang kết nối' : 'Đang kết nối lại')}</h1><p className="lead">{tr('Kiểm tra máy chủ {0} còn đang mở không.', document.title)}</p></Veil>}
       <Wipe k={phase === 'paused' || (phase === 'results' && inGame) ? 'playing' : phase} />
       <div className="corner">

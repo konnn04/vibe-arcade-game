@@ -25,7 +25,7 @@ export default help({
     [['Ban đêm làm gì?', 'What happens at night?'],
       ['Điện thoại nói rõ bạn chọn người để làm gì: cắn, soi, bảo vệ, cứu...', 'Your phone tells you what your pick does: bite, read, guard, save...'],
       ['Chọn một người, rồi bấm nút vàng ở dưới để xác nhận.', 'Pick someone, then press the gold button to confirm.'],
-      ['Người không có phép cũng chọn. Vì vậy nhìn quanh không đoán được ai là gì.', 'People without powers pick too, so looking around gives nothing away.'],
+      ['Tới lượt ai thì điện thoại người đó rung ba nhịp. Người không có phép cứ ngủ.', 'Your phone buzzes three times when it is your turn. People without powers just sleep.'],
       ['Sau đó ai cũng nhận một lá tin. Lật ra để xem bạn biết được gì.', 'Then everyone gets a letter. Flip it to see what you learned.']],
     [['Ban ngày làm gì?', 'What happens by day?'],
       ['Màn hình cho biết đêm qua ai chết.', 'The screen shows who died in the night.'],

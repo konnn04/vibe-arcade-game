@@ -7,7 +7,7 @@ export default {
   contributors: ['Konnn04', 'ai:Claude'],
   id: 'tienlen', title: 'Tiến Lên', tagline: 'Miền Nam hoặc miền Bắc: chặt heo, cóng, tới trắng', accent: '#1f6a4c', orientation: 'portrait', usesTilt: false, kind: 'card', tags: "bài", minPlayers: 2,
   cast: ladderCast(TABLES), resume: ladderResume,
-  maxPlayers: (o) => (onLadder(o) ? 3 : 4), maxSeats: () => 4, phoneView: () => false,
+  maxPlayers: (o) => (onLadder(o) ? 3 : 4), maxSeats: () => 4, toss: true, phoneView: () => false,
   howto: ['Mỗi người 13 lá, ai hết bài trước thì về nhất', 'Đánh lẻ, đôi, ba lá, sảnh; chặn bằng bộ cùng loại lớn hơn', 'Heo lớn nhất, chỉ thua tứ quý và đôi thông', 'Bốn đôi thông được chặt bất cứ lúc nào', 'Chưa đánh lá nào mà có người về nhất là bị cóng'],
   options: [
     { id: 'mode', label: 'Kiểu chơi', scene: true, default: 'open', choices: [{ value: 'open', label: 'Bàn thường' }, ladderChoice()] }, ladderOption(),

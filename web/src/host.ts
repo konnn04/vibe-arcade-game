@@ -1,3 +1,4 @@
+import { ITEMS, shown } from './Toss'
 import { played, plays } from './plays'
 import type { GameHost, GameManifest, GamePlayer, GameView, Options, ScreenModule } from '@arcade/sdk'
 import { clamp, getGfx, gfxBuild, msg, onGfx, Pace, setGfx } from '@arcade/sdk'
@@ -21,7 +22,9 @@ export class HostSession {
   st: RoomState
   private mod: ScreenModule | null = null
   private game: GameHost | null = null
-  private view: GameView | null = null
+  private get view() { return shown.v }
+  private set view(v: GameView | null) { shown.v = v }
+  private tossed = new Map<string, number>()
   private raf = 0
   /** Khung hình gần nhất, và đồng hồ chạy thay khi máy vẽ không kịp. */
   private drawn = 0
@@ -144,6 +147,7 @@ export class HostSession {
       const { [from]: _, ...wants } = this.st.wants ?? {}
       return this.patch({ wants: gameById(d.v) ? { ...wants, [from]: d.v } : wants })
     }
+    if (d?.k === 'toss') return this.toss(from, d.to, d.v)
     if (d?.k === 'rsvp' && this.st.phase === 'menu') {
       const on = (this.st.rsvp ?? []).filter((x) => x !== from)
       this.patch({ rsvp: d.v ? [...on, from] : on })
@@ -174,6 +178,14 @@ export class HostSession {
   /** Trưởng phòng đã bấm Bắt đầu và ai cũng sẵn sàng thì vào trận. */
   private maybeGo() { const r = this.st.rsvp ?? []; if (this.st.go && this.humans().length && this.humans().every((m) => r.includes(m.id))) void this.start() }
   /** Lệnh từ chuột/bàn phím ở màn hình hoặc từ điện thoại của trưởng phòng. */
+  /** Ném gạch, tặng hoa giữa ván. Mỗi người hai giây một món; máy bị ném thì đôi khi ném trả. */
+  private toss(a: string, b: unknown, k: unknown) {
+    const s = this.st, now = Date.now(), has = (id: unknown) => s.players.find((p) => p.id === id)
+    if (s.phase !== 'playing' || !gameById(s.game)?.toss || typeof k !== 'string' || !Object.hasOwn(ITEMS, k) || a === b || !has(a) || !has(b) || now - (this.tossed.get(a) ?? 0) < 2000) return
+    this.tossed.set(a, now); const old = s.toss ?? []
+    this.patch({ toss: [...old.slice(-5), { n: (old[old.length - 1]?.n ?? 0) + 1, a, b: b as string, k }] })
+    const back = has(b)!; if (back.bot && !has(a)!.bot && Math.random() < 0.6) { const r = s.round; setTimeout(() => { if (this.st.round === r) this.toss(back.id, a, ITEMS[k].bad ? ['gach', 'dep', 'cachua'][Math.floor(Math.random() * 3)] : 'tim') }, 1500) }
+  }
   nav(a: string, v?: any) {
     const s = this.st
     const g = gameById(s.game)
@@ -201,11 +213,12 @@ export class HostSession {
       // Bài nhạc vừa được thêm từ điện thoại: nạp danh sách rồi chọn lại
       if (o?.add && !c && !v.again) { void learn(g!.id)?.then(() => this.nav('option', { ...v, again: true })); return }
       if (!o || !c || c.locked?.(s.save) || s.options[o.id] === c.value) return
-      this.patch({ options: { ...s.options, [o.id]: c.value }, note: '' })
+      this.patch({ options: { ...s.options, [o.id]: c.value }, note: '', sure: false })
       this.picked.set(g!.id, this.st.options)
       if (o.scene) this.playDemo(350)
     } else if (a === 'bots' && s.phase === 'menu') this.patch({ bots: clamp(Number(v) | 0, 0, 7), note: '' })
     else if (a === 'start' && s.phase === 'menu' && v !== 'now' && this.humans().length > 0) {
+      if (!s.sure && g!.check?.(s.options, this.humans().length + s.bots)?.tone === 'bad') return this.patch({ sure: true, note: msg('Bộ bài đang lệch nhiều. Muốn chơi thật thì bấm Bắt đầu lần nữa.') })
       // Còn người chưa sẵn sàng thì gọi họ bằng rung, chờ đủ mới vào
       this.patch({ go: true, note: '' }); this.maybeGo()
       if (this.st.phase === 'menu') for (const m of this.humans()) if (!this.st.rsvp?.includes(m.id)) this.net.send(m.id, { k: 'fx', v: [120, 80, 120] })
@@ -245,7 +258,7 @@ export class HostSession {
   }
   private toMenu(note: RoomState['note'] = '') {
     this.teardown()
-    this.patch({ phase: 'menu', result: null, players: [], note, rsvp: [], go: false, ...(this.before && { options: this.before }) })
+    this.patch({ phase: 'menu', result: null, players: [], note, rsvp: [], go: false, sure: false, ...(this.before && { options: this.before }) })
     this.carry = ''; this.before = null
     this.playDemo(0)
   }

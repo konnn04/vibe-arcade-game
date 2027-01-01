@@ -1,7 +1,7 @@
 import { EventLog, msg, tr, packPoints, pick, readPoints, rng, shuffle, type GameEvent, type GameHost, type HostCtx, type ResultRow, type Rng, type Text } from '@arcade/sdk'
 import { judge, nominate, prey, speak, suspicion, type Ballot, type Claim, type Know, type Line } from './brain'
 import type { Ic } from './icons'
-import { ACH, CHATS, deal, EVENTS, hasPower, isWolf, NPC, NPC_COLORS, ROLES, SAYS, type AchId, type Camp, type Happen, type Role, type Say } from './rules'
+import { ACH, CHATS, deal, villageSize, EVENTS, hasPower, isWolf, NPC, NPC_COLORS, ROLES, SAYS, type AchId, type Camp, type Happen, type Role, type Say } from './rules'
 
 export type Cause = 'wolf' | 'poison' | 'knife' | 'ghost' | 'heart'
 /** guide: hướng dẫn lần đầu; intro: xem bài; dusk: chạng vạng; n1, n2: hai lượt đêm; dawn: trời sáng; words: trăn trối; talk: bàn cãi; name: đề cử; defend: biện hộ; verdict: treo hay tha; sentence: công bố; recap: kể lại; over: xong. */
@@ -27,7 +27,7 @@ interface Mind { bot: boolean; auto: boolean; think: number; told: Set<number>; 
 /** Một cách làm trong đêm. need: phải chọn mấy người; go: chữ trên nút xác nhận; left: còn mấy lần; off: vì sao không dùng được. */
 export interface Mode { label: Text; note: Text; icon: Ic; need: number; go: Text; left?: number; off?: Text }
 /** Việc của một người trong lượt đêm này. act: có phép thật; ban[i]: vì sao không chọn được người đó ('' là được). */
-export interface Task { k: 'act' | 'mark' | 'guess' | 'blame'; ask: Text; why: Text; modes: Mode[]; ban: Text[]; /** Người vừa bị sói cắn, chỉ vai được biết mới có. */ victim: number }
+export interface Task { k: 'act' | 'sleep'; ask: Text; why: Text; modes: Mode[]; ban: Text[]; /** Người vừa bị sói cắn, chỉ vai được biết mới có. */ victim: number }
 /** Tin riêng, bật lên thành thẻ lớn. morn: tin buổi sáng. */
 export interface Letter { i: number; d: number; morn: boolean; k: Ic; tone: 'good' | 'bad' | 'info' | 'gold'; big: Text; text: Text; who: number[]; role?: Role }
 /** Lựa chọn đêm của một người. */
@@ -60,7 +60,7 @@ export class WolfSim implements GameHost<WolfState> {
   constructor(ctx: HostCtx, guide = false) {
     this.ctx = ctx
     const o = ctx.options, r = (this.r = rng(ctx.seed)), humans = ctx.players.length
-    const want = Number(o.size) || Math.max(8, humans), n = Math.min(16, Math.max(5, humans, Math.floor(want)))
+    const n = villageSize(o, humans)
     this.opt = { talk: Number(o.talk) || 90, open: o.vote !== 'secret', tie: o.tie ?? 'none', reveal: o.reveal !== 'off', events: o.events === 'on', matches: Math.max(1, Number(o.series) || 1) }
     const names = shuffle(r, [...NPC]), seats: Seat[] = ctx.players.map((p) => ({ name: p.name, npc: false, bot: p.bot, color: p.color, slot: p.slot, alive: true, role: null, mayor: false }))
     for (let i = seats.length; i < n; i++) seats.push({ name: names[i % names.length], npc: true, bot: true, color: NPC_COLORS[i % NPC_COLORS.length], slot: (i * 5) % 12, alive: true, role: null, mayor: false })
@@ -122,7 +122,7 @@ export class WolfSim implements GameHost<WolfState> {
       for (let i = 0; i < s.seats.length; i++) if (this.bot(i) && !this.picks[i].ok && s.t >= this.m[i].think) this.botNight(i, p === 'n1' ? 1 : 2)
       // Người còn sống ai cũng bấm Xong thì qua lượt, không chờ riêng ai
       const h = this.people()
-      if (up || (s.t > 7 && h.length && h.every((i) => this.picks[i].ok)) || (!h.length && s.t > 4.5)) { if (p === 'n1') this.endStep1(); else this.endNight() }
+      if (up || (s.t > this.hold && h.every((i) => this.picks[i].ok))) { if (p === 'n1') this.endStep1(); else this.endNight() }
     } else if (p === 'dawn') { if (up) this.toWords() }
     else if (p === 'words') {
       for (const i of this.queue) if (this.bot(i)) this.botWords(i)
@@ -162,7 +162,17 @@ export class WolfSim implements GameHost<WolfState> {
     this.ev.push('night'); this.buzzAll(200)
     this.begin('dusk', DUSK, 'Cầm điện thoại lên, lấy tay che lại.', s.event ? msg('{0}: {1}', msg(EVENTS[s.event].name), msg(EVENTS[s.event].desc)) : '')
   }
-  private toStep(n: 1 | 2) { this.begin(n === 1 ? 'n1' : 'n2', n === 1 ? this.dur(40, 9) : this.dur(30, 7), n === 1 ? 'Ai cũng có việc trên điện thoại, kể cả người không có phép.' : 'Đọc tin vừa nhận trên điện thoại rồi chọn thêm một lần.'); if (n === 2) this.buzzAll(80) }
+  private toStep(n: 1 | 2) { this.begin(n === 1 ? 'n1' : 'n2', n === 1 ? this.dur(40, 9) : this.dur(30, 7), n === 1 ? 'Ai có phép thì điện thoại rung ba nhịp.' : 'Ai còn việc thì điện thoại rung thêm lần nữa.')
+    // Không ai phải làm gì thì đêm vẫn kéo dài một quãng bất kỳ, để không lộ là vai đó đã chết
+    this.hold = n === 1 ? 5 + this.r() * 3 : 3 + this.r() * 3
+    this.state.seats.forEach((q, i) => {
+      if (this.bot(i) || (!q.alive && this.haunt?.by !== i)) return
+      if (q.alive && this.task(i, n).k === 'sleep') this.picks[i].ok = true; else this.buzz(i)
+    })
+  }
+  private hold = 5
+  /** Tới lượt ai thì máy người đó rung ba nhịp. */
+  private buzz(i: number) { const q = this.ctx.players[i]; if (q && !this.bot(i)) this.ctx.vibrate(q.id, [220, 130, 220, 130, 220]) }
   /** Vai của người này còn làm được gì không. */
   private power(i: number): Role { const r = this.roles[i]; return this.powersOff && hasPower(r) ? 'dan' : r }
   private botNight(i: number, step: 1 | 2) {
@@ -208,10 +218,8 @@ export class WolfSim implements GameHost<WolfState> {
     return top.length ? pick(this.r, top) : -1
   }
   private wolvesAlive = () => this.alive().filter((i) => isWolf(this.roles[i]))
-  private jobs: (Task | null)[] = []
   private endStep1() {
     const s = this.state, live = this.alive()
-    this.jobs = s.seats.map((q, i) => (q.alive ? this.task(i, 1) : null))
     for (const i of live) if (!this.picks[i].ok) { const k = this.picks[i]; if (!k.p.length) { if (this.bot(i)) this.botNight(i, 1); else k.p = [-1, -1] } }
     this.victim = this.packChoice()
     // Bầy không ai chọn thì cắn đại, không để trận đứng yên
@@ -253,7 +261,6 @@ export class WolfSim implements GameHost<WolfState> {
         else if (x < 0.65) { this.victim = i; this.tell(i, 'SÓI THẤY BẠN!', 'Bầy sói nhìn thẳng vào khe cửa và đổi ý: đêm nay chúng cắn bạn.', { k: 'fang', tone: 'bad' }); this.rec(true, msg('Cô Bé {0} rình bị bầy sói phát hiện', this.name(i)), [i]) }
         else this.tell(i, 'KHÔNG THẤY GÌ', 'Tối quá, bạn không thấy gì.', { k: 'door' })
       } else if (role === 'satnhan' && s.day % 2 === 1) this.strike = a
-      if (!this.bot(i) && this.jobs[i]?.k === 'mark' && a >= 0 && this.notes[i][a] === 0) this.notes[i][a] = 1
     }
     if (!live.some((i) => this.power(i) === 'baove')) this.guard = -1
     if (this.haunt) this.haunt.t = this.picks[this.haunt.by].p[0] ?? -1
@@ -279,7 +286,6 @@ export class WolfSim implements GameHost<WolfState> {
       else if (k.m === 2 && !this.used.poison && t >= 0 && t !== witch && s.seats[t].alive) { poison = t; this.used.poison = true; this.rec(true, msg('Bà Lang {0} đầu độc {1}', this.name(witch), this.name(t)), [t]); if (isWolf(this.roles[t])) { this.feats[witch].add('doc'); this.bonus[witch] += 2 } }
     }
     if (alpha !== undefined && this.picks[alpha].m === 1 && !this.used.infect && this.victim >= 0) infect = true
-    const jobs = s.seats.map((q, i) => (q.alive ? this.task(i, 2) : null))
     const second = this.frenzyNow && this.wolvesAlive().length ? this.packChoice(this.victim) : -1
     const bite = (v: number, main: boolean) => {
       if (v < 0 || !s.seats[v].alive) return
@@ -301,7 +307,6 @@ export class WolfSim implements GameHost<WolfState> {
       this.haunt = null
     }
     // Đoán trúng người gặp nạn được thêm điểm
-    for (const i of live) if (jobs[i]?.k === 'guess' && die.has(this.picks[i].p[0])) { this.bonus[i]++; if (!die.has(i)) this.tell(i, 'ĐOÁN TRÚNG!', msg('{0} gặp nạn đúng như bạn đoán. Bạn được 1 điểm.', this.name(this.picks[i].p[0])), { k: 'star', tone: 'gold', who: [this.picks[i].p[0]], morn: true }) }
     this.night = new Set(die.keys())
     for (const [i, why] of die) this.rec(true, why, [i])
     const gone = this.kill([...die.keys()], true, (i) => fate.get(i) ?? '')
@@ -343,7 +348,7 @@ export class WolfSim implements GameHost<WolfState> {
     this.state.causes = []
     this.begin('words', this.sceneTime(this.queue.some((i) => !this.bot(i)) ? WORDS + 8 : WORDS, 5), this.queue.length === 1 ? msg('{0} trăn trối.', this.name(this.queue[0])) : 'Những người vừa mất trăn trối.')
     this.shooter.clear()
-    for (const i of this.queue) if (!this.bot(i)) this.ctx.vibrate(this.ctx.players[i].id, 200)
+    for (const i of this.queue) this.buzz(i)
   }
   private canShoot(i: number) { return this.roles[i] === 'thosan' && !this.powersOff && !this.shot.has(i) }
   private botWords(i: number) {
@@ -447,7 +452,7 @@ export class WolfSim implements GameHost<WolfState> {
     const t = top.length === 1 ? top[0] : top.length && this.opt.tie === 'draw' ? pick(this.r, top) : -1
     if (t < 0) { s.picks = s.seats.map(() => -1); s.accused = -1; s.spared = true; this.rec(false, 'Làng không đưa ai ra xử'); this.begin('sentence', this.dur(5, 4), top.length > 1 ? 'Hoà phiếu đề cử. Hôm nay không ai bị xử.' : 'Không ai bị đề cử. Làng tạm tha cho nhau.'); return }
     s.accused = t; s.picks = s.seats.map(() => -1)
-    this.begin('defend', this.dur(20, 6), msg('{0} bị {1} phiếu đề cử, phải ra giữa sân.', this.name(t), max))
+    this.begin('defend', this.dur(20, 6), msg('{0} bị {1} phiếu đề cử, phải ra giữa sân.', this.name(t), max)); this.buzz(t)
     this.m[t].talkAt = 1.2; this.m[t].lines = []; if (this.bot(t)) this.plan(t, true)
     for (const i of this.alive()) if (i !== t) { this.m[i].lines = []; this.m[i].talkAt = 1e9 }
     this.ev.push('trial', { a: t })
@@ -571,9 +576,9 @@ export class WolfSim implements GameHost<WolfState> {
     if (a === 'night') {
       const jest = !q.alive && this.haunt?.by === i
       if ((s.phase !== 'n1' && s.phase !== 'n2') || (!q.alive && !jest)) return
-      const step = s.phase === 'n1' ? 1 : 2, k = this.clean(i, step, data.p, data.m), was = this.picks[i].ok
+      const step = s.phase === 'n1' ? 1 : 2, k = this.clean(i, step, data.p, data.m)
+      if (this.task(i, step).k === 'sleep') return
       this.picks[i] = { p: k.p, m: k.m, ok: data.ok === true && k.full }
-      if (!was && this.picks[i].ok && this.task(i, step).k === 'blame') this.chats.push({ d: s.day, by: i, k: 3, t: k.p[0] })
     } else if (a === 'vote') { if (s.phase === 'name' && q.alive) this.nominateAct(i, this.int(data.v), data.ok !== false) }
     else if (a === 'judge') { if (s.phase === 'verdict' && q.alive && i !== s.accused) this.judgeAct(i, data.v === 1, data.ok !== false) }
     else if (a === 'skip') {
@@ -633,20 +638,20 @@ export class WolfSim implements GameHost<WolfState> {
     const ban = (self: Text, f: (j: number) => Text = () => '') => s.seats.map((q, j): Text => (!q.alive ? 'Đã chết' : j === i ? self : f(j)))
     const one = (k: Task['k'], ask: Text, why: Text, icon: Ic, go: Text, b = ban('Là bạn'), need = 1): Task => ({ k, ask, why, ban: b, victim: -1, modes: [{ label: '', note: '', icon, go, need: Math.min(need, b.filter((x) => x === '').length) }] })
     if (ghost) { const l = this.haunt?.list ?? []; return one('act', 'Chọn một người để KÉO THEO.', 'Đây là những người đã bỏ phiếu treo bạn. Người bạn chọn sẽ chết vào sáng mai.', 'ghost', 'Kéo {0} theo', s.seats.map((q, j) => (!q.alive ? 'Đã chết' : l.includes(j) ? '' : 'Không treo bạn'))) }
-    const mark = (why: Text) => one('mark', 'Chọn người bạn NGHI là sói.', why, 'think', 'Nghi {0}')
+    const rest = (why: Text = 'Tới lượt bạn thì điện thoại rung ba nhịp.'): Task => ({ k: 'sleep', ask: 'Bạn đang NGỦ.', why, ban: ban(''), victim: -1, modes: [{ label: '', note: '', icon: 'sleep', need: 0, go: 'Ngủ yên' }] })
     const pack = isWolf(role), rain = s.event === 'mua'
     if (step === 1) {
       if (pack) return one('act', 'Chọn một người để CẮN.', this.wolvesAlive().length > 1 ? 'Cả bầy nên chọn chung một người. Ai bị nhiều sói chọn nhất sẽ chết.' : 'Người này sẽ chết vào sáng mai, trừ khi có ai cứu.', 'fang', 'Cắn {0}', ban('Là bạn', (j) => (isWolf(this.roles[j]) ? 'Cùng bầy' : '')))
       if (role === 'tientri') return one('act', 'Chọn một người để SOI.', rain ? 'Đêm nay mưa to, soi sẽ không thấy gì.' : 'Bạn sẽ biết ngay người đó có phải sói hay không.', 'eye', 'Soi {0}')
       if (role === 'baove') return one('act', 'Chọn một người để BẢO VỆ.', 'Đêm nay sói không cắn được người này. Bạn được tự bảo vệ mình.', 'shield', 'Bảo vệ {0}', ban('', (j) => (j === this.guard ? 'Vừa gác đêm qua' : '')).map((x, j) => (j === i && i === this.guard ? 'Vừa gác đêm qua' : x)))
-      if (role === 'satnhan') return s.day % 2 ? one('act', 'Chọn một người để GIẾT.', 'Người này sẽ chết vào sáng mai, trừ khi có ai bảo vệ.', 'knife', 'Giết {0}') : mark('Đêm chẵn bạn không được ra tay. Tên này được ghi vào Sổ của bạn.')
+      if (role === 'satnhan') return s.day % 2 ? one('act', 'Chọn một người để GIẾT.', 'Người này sẽ chết vào sáng mai, trừ khi có ai bảo vệ.', 'knife', 'Giết {0}') : rest('Đêm chẵn bạn không được ra tay.')
       if (role === 'caotinh') return one('act', 'Chọn một người để ĐÁNH HƠI.', 'Bạn sẽ biết người đó có phép hay không, để chỉ cho bầy sói.', 'nose', 'Đánh hơi {0}', ban('Là bạn', (j) => (isWolf(this.roles[j]) ? 'Cùng phe' : '')))
-      if (role === 'codong') return s.seats.some((q) => !q.alive) ? one('act', 'Chọn một người đã chết để GỌI HỒN.', 'Bạn sẽ biết lúc sống họ là vai gì.', 'ghost', 'Gọi hồn {0}', s.seats.map((q, j) => (j === i ? 'Là bạn' : q.alive ? 'Còn sống' : ''))) : mark('Chưa ai chết nên chưa gọi hồn được. Tên này được ghi vào Sổ của bạn.')
+      if (role === 'codong') return s.seats.some((q) => !q.alive) ? one('act', 'Chọn một người đã chết để GỌI HỒN.', 'Bạn sẽ biết lúc sống họ là vai gì.', 'ghost', 'Gọi hồn {0}', s.seats.map((q, j) => (j === i ? 'Là bạn' : q.alive ? 'Còn sống' : ''))) : rest('Chưa ai chết nên chưa gọi hồn được.')
       if (role === 'cupid' && s.day === 1) return one('act', 'Chọn HAI người để SE DUYÊN.', 'Một người chết thì người kia chết theo. Bạn được chọn cả chính mình.', 'heart', 'Se duyên {0} và {1}', ban(''), 2)
       if (role === 'ongdo') return one('act', 'Chọn HAI người để SO.', 'Bạn sẽ biết hai người đó cùng phe hay khác phe.', 'scale', 'So {0} với {1}', ban('Là bạn'), 2)
       if (role === 'thoisao') return one('act', 'Chọn HAI người để THỔI MÊ.', 'Khi mọi người còn sống đều bị mê, bạn thắng.', 'flute', 'Thổi mê {0} và {1}', ban('Là bạn', (j) => (this.charmed.has(j) ? 'Đã mê rồi' : '')), 2)
       if (role === 'rinh') return { k: 'act', ask: 'Bạn có muốn hé cửa RÌNH SÓI không?', why: rain ? 'Đêm nay mưa to, rình sẽ không thấy gì.' : 'Rình thì có thể thấy một con sói, nhưng cũng có thể bị sói cắn.', ban: ban('Là bạn'), victim: -1, modes: [{ label: 'Ngủ yên', note: 'An toàn, không biết gì thêm', icon: 'sleep', need: 0, go: 'Ngủ yên đêm nay' }, { label: 'Hé cửa', note: 'Có thể thấy sói, có thể bị cắn', icon: 'door', need: 0, go: 'Hé cửa rình sói' }] }
-      return mark(this.powersOff && hasPower(this.roles[i]) ? 'Làng đã treo Già Làng nên bạn mất phép. Tên này được ghi vào Sổ của bạn.' : role === 'phuthuy' && !(this.used.cure && this.used.poison) ? 'Lát nữa bạn mới được dùng thuốc. Tên này được ghi vào Sổ của bạn.' : 'Bạn không có phép ban đêm. Tên này được ghi vào Sổ để sáng mai bàn cho nhanh.')
+      return rest(this.powersOff && hasPower(this.roles[i]) ? 'Làng đã treo Già Làng nên bạn mất phép.' : role === 'phuthuy' && !(this.used.cure && this.used.poison) ? 'Lát nữa bạn mới được dùng thuốc. Điện thoại sẽ rung.' : 'Bạn không có phép ban đêm. Sáng mai hãy bàn cho kỹ.')
     }
     if (role === 'phuthuy' && !(this.used.cure && this.used.poison)) {
       const know = !this.used.cure && v >= 0, none: Mode = { label: 'Để dành', note: 'Không dùng thuốc đêm nay', icon: 'sleep', need: 0, go: 'Không dùng thuốc' }
@@ -658,9 +663,9 @@ export class WolfSim implements GameHost<WolfState> {
       const b = ban('Là bạn', (j) => (isWolf(this.roles[j]) ? 'Cùng bầy' : this.frenzyNow && j === v ? 'Đã bị cắn' : '')), mad = this.frenzyNow
       if (role === 'soichua' && !this.used.infect && v >= 0) return { k: 'act', ask: mad ? 'Bầy nổi điên! Chọn thêm một người để CẮN.' : msg('Bạn muốn làm gì với {0}?', vic), why: 'Bạn chỉ được biến người thành sói một lần trong cả ván.', ban: b, victim: v, modes: [{ label: 'Cắn chết', note: msg('{0} chết vào sáng mai', vic), icon: 'fang', need: mad ? 1 : 0, go: mad ? 'Cắn thêm {0}' : msg('Cắn chết {0}', vic) }, { label: 'Biến thành sói', note: msg('{0} sống và nhập bầy', vic), icon: 'moon', need: mad ? 1 : 0, go: mad ? msg('Lây {0}, cắn thêm {1}', vic, '{0}') : msg('Biến {0} thành sói', vic), left: 1 }] }
       if (mad) return { ...one('act', 'Bầy nổi điên! Chọn thêm một người để CẮN.', 'Sói Con đã chết nên đêm nay bầy được cắn hai người.', 'fang', 'Cắn thêm {0}', b), victim: v }
-      return { ...one('blame', 'Chọn người để ĐỔ TỘI sáng mai.', msg('Bầy sẽ cắn {0}. Cả bầy cùng đổ tội cho một người thì làng dễ tin hơn.', vic), 'point', 'Đổ tội cho {0}', b.map((x, j) => (j === v ? 'Đã bị cắn' : x))), victim: v }
+      return { ...rest(msg('Bầy sẽ cắn {0}.', vic)), victim: v }
     }
-    return one('guess', 'Đoán xem đêm nay AI GẶP NẠN.', 'Đoán trúng người chết đêm nay thì bạn được 1 điểm.', 'star', 'Đoán là {0}', ban(''))
+    return rest()
   }
 
   snapshot(): WolfState { return this.state }

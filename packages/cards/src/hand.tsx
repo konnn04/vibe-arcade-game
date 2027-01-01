@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { buzz, useInput } from '@arcade/sdk/controls'
 import { drawCard52, nameOf } from './deck'
 import './hand.css'
@@ -16,13 +16,20 @@ export function CardFace({ code, draw = drawCard52 }: { code: number; draw?: Dra
   return <canvas ref={ref} width={154} height={220} className="cf" />
 }
 export interface HandProps { cards: number[]; draw?: Draw; name?(c: number): string; tap?(c: number, i: number): void; up?(c: number, i: number): boolean; off?(c: number, i: number): boolean; /** Số cột, để trống thì tự chia. */ cols?: number }
+/** Bài cầm trên tay: xoè hình quạt, nhiều lá thì chia hai ba hàng chồng nhẹ lên nhau để ngón tay vẫn bấm trúng. */
 export function Hand({ cards, draw, name = nameOf, tap, up, off, cols }: HandProps) {
-  const n = cards.length, c = cols ?? (n <= 8 ? 4 : n <= 15 ? 5 : n <= 24 ? 6 : 8)
+  const [wide, setWide] = useState(() => innerWidth > innerHeight)
+  useEffect(() => { const f = () => setWide(innerWidth > innerHeight); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  const n = cards.length, per = cols ?? (wide ? 13 : n > 21 ? 9 : 7), rows = Math.max(1, Math.ceil(n / per)), base = Math.floor(n / rows), more = n % rows
+  let k = 0
   return (
-    <div className="hand" style={{ ['--cols' as any]: c }}>
-      {cards.map((x, i) => {
-        const dead = !!off?.(x, i)
-        return <button key={x + ':' + cards.slice(0, i).filter((y) => y === x).length} aria-label={name(x)} aria-pressed={up ? up(x, i) : undefined} className={`card ${up?.(x, i) ? 'up' : ''} ${dead ? 'dead' : ''}`} disabled={!tap || dead} onClick={() => { buzz(12); tap?.(x, i) }}><CardFace code={x} draw={draw} /></button>
+    <div className={`hand ${wide ? 'h-wide' : cols && cols < 5 ? 'h-big' : ''}`}>
+      {Array.from({ length: rows }, (_, r) => {
+        const m = base + (r >= rows - more ? 1 : 0), from = k; k += m
+        return <div className="h-row" key={r} style={{ ['--n' as any]: m }}>{cards.slice(from, k).map((x, j) => {
+          const i = from + j, dead = !!off?.(x, i), d = j - (m - 1) / 2, lean = Math.min(3, 16 / m)
+          return <button key={x + ':' + cards.slice(0, i).filter((y) => y === x).length} aria-label={name(x)} aria-pressed={up ? up(x, i) : undefined} className={`card ${up?.(x, i) ? 'up' : ''} ${dead ? 'dead' : ''}`} style={{ ['--r' as any]: d * lean + 'deg', ['--y' as any]: d * d * lean * 0.45 + 'px' }} disabled={!tap || dead} onClick={() => { buzz(12); tap?.(x, i) }}><CardFace code={x} draw={draw} /></button>
+        })}</div>
       })}
     </div>
   )

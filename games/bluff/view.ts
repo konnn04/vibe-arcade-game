@@ -326,6 +326,7 @@ export function createView(el: HTMLElement, ctx: ViewCtx): GameView<BluffGame> {
       stage.render([cam], [{ x: 0, y: 0, w: stage.W, h: stage.H }], raw)
     },
     resize() { stage.resize(); layout() },
+    seatAt(i) { const o = seats[i]; if (!o) return null; P.copy(o.root.position).setY(1.9).project(cam); return P.z < 1 ? [((P.x + 1) / 2) * stage.W, ((1 - P.y) / 2) * stage.H] : null },
     dispose() { playMusic(null); seats.forEach((o) => o.mon.dispose()); stage.dispose(); forget(); void CELLS },
   }
 }

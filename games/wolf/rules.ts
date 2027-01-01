@@ -1,4 +1,4 @@
-import { pick, shuffle, type Options, type Rng } from '@arcade/sdk'
+import { msg, pick, rng, shuffle, type Options, type Rng, type SetCheck } from '@arcade/sdk'
 
 export type Role = 'dan' | 'tientri' | 'baove' | 'phuthuy' | 'thosan' | 'cupid' | 'gialang' | 'nguyen' | 'codong' | 'rinh' | 'lytruong' | 'ongdo' | 'soi' | 'soichua' | 'soicon' | 'caotinh' | 'khung' | 'satnhan' | 'thoisao'
 /** lang: dân làng; soi: phe sói; rieng: đánh một mình. */
@@ -38,8 +38,46 @@ export const hasPower = (r: Role) => r !== 'dan' && r !== 'nguyen' && ROLES[r].c
 /** Tổng số con phe sói theo số người. */
 export const wolfCount = (n: number) => (n <= 6 ? 1 : n <= 9 ? 2 : n <= 13 ? 3 : n <= 15 ? 4 : 5)
 
-/** Chia vai cho n người. Trả danh sách đã xáo. */
+/** Làng có mấy người: theo số chọn, ít nhất đủ chỗ cho mọi người chơi. */
+export const villageSize = (o: Options, players: number) => Math.min(16, Math.max(5, players, Math.floor(Number(o.size) || Math.max(8, players))))
+
+/** Sức nặng từng vai: dương giúp dân, âm giúp sói. Cộng cả bộ gần 0 là cân. */
+export const WEIGHT: Record<Role, number> = {
+  dan: 1, tientri: 7, baove: 3, phuthuy: 4, thosan: 3, cupid: -3, gialang: 2, nguyen: -3, codong: 3, rinh: 4, lytruong: 2, ongdo: 4,
+  soi: -6, soichua: -9, soicon: -8, caotinh: -4, khung: -2, satnhan: -6, thoisao: -5,
+}
+/** Làng càng đông thì càng nhiều ngày để dò ra sói, nên cộng thêm cho dân (đo bằng máy tự chơi). */
+export const weigh = (deck: Role[]) => deck.reduce((a, r) => a + WEIGHT[r], 0) + Math.max(0, deck.length - 12) * 3
+const FINDS: Role[] = ['tientri', 'rinh', 'ongdo', 'codong']
+
+/** Xem thử bộ bài trước khi chơi: có những lá nào, nghiêng về phe nào, nên sửa gì. */
+export function checkDeck(o: Options, players: number): SetCheck {
+  const n = villageSize(o, players), own = o.set === 'tuy', fixed = own || (o.set ?? 'coban') === 'coban'
+  const some = Array.from({ length: fixed && !own ? 1 : 24 }, (_, i) => deal(o, n, rng(i * 97 + 5))), sum = some.reduce((a, d) => a + weigh(d), 0) / some.length, lean = Math.max(-1, Math.min(1, sum / 16))
+  const count = new Map<Role, number>(); for (const r of some[0]) count.set(r, (count.get(r) ?? 0) + 1)
+  const order = { lang: 0, soi: 1, rieng: 2 }, hue = { lang: '#2f7a62', soi: '#b03038', rieng: '#6b4ab0' }
+  const on = own ? CUSTOM.filter((r) => o['r_' + r] === '1') : [], w = some[0].filter((r) => ROLES[r].camp === 'soi').length, wolfy = on.filter((r) => ROLES[r].camp === 'soi').length
+  const notes: SetCheck['notes'] = [], lost = Math.max(0, wolfy - w) + Math.max(0, on.length - wolfy - (n - w))
+  if (lost) notes.push(msg('Bật nhiều vai hơn số chỗ, {0} vai sẽ bị bỏ bớt ngẫu nhiên.', lost))
+  if (own && !on.some((r) => FINDS.includes(r))) notes.push('Không có vai nào dò ra sói. Nên bật Thầy Bói.')
+  if (sum > 4) notes.push('Muốn cân hơn: thêm sói hoặc bớt vai có phép của dân.')
+  if (sum < -4) notes.push('Muốn cân hơn: bớt một sói, hoặc thêm vai có phép của dân.')
+  return {
+    title: msg('Bộ bài {0} người, {1} thuộc phe sói', n, w), lean, left: 'Sói mạnh', right: 'Dân mạnh',
+    tone: Math.abs(sum) > 9 ? 'bad' : Math.abs(sum) > 4 || lost ? 'warn' : 'ok',
+    verdict: Math.abs(sum) <= 4 ? 'Cân bằng' : sum > 9 ? 'Dân quá mạnh' : sum >= 0 ? 'Dân hơi mạnh' : -9 >= sum ? 'Sói quá mạnh' : 'Sói hơi mạnh',
+    cards: fixed && !lost ? [...count].sort((a, b) => order[ROLES[a[0]].camp] - order[ROLES[b[0]].camp]).map(([r, c]) => ({ name: ROLES[r].name, n: c, hue: hue[ROLES[r].camp] })) : [],
+    notes: fixed ? notes : ['Vai được bốc lại mỗi ván, chỉ lấy bộ nào đủ cân.'],
+  }
+}
+
+/** Chia vai cho n người. Bộ ngẫu nhiên thì bốc lại tới khi hai phe ngang sức. */
 export function deal(o: Options, n: number, r: Rng): Role[] {
+  let best = draw(o, n, r)
+  if (o.set === 'roinao' || o.set === 'honloan') for (let k = 0; k < 40 && Math.abs(weigh(best)) > 2; k++) { const d = draw(o, n, r); if (Math.abs(weigh(d)) < Math.abs(weigh(best))) best = d }
+  return best
+}
+function draw(o: Options, n: number, r: Rng): Role[] {
   const set = o.set ?? 'coban', w = Math.max(1, Math.min(Math.floor((n - 1) / 2), Number(o.wolves) || wolfCount(n)))
   const vill: Role[] = [], wolf: Role[] = [], solo: Role[] = []
   if (set === 'tuy') {
